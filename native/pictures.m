@@ -9,12 +9,12 @@
 
 #define SCALE 2.0
 
-// Tinycast's own pictures.
+// The logo is nacoo's own; the others are Tinycast's.
 #define DATA(name, file)                                                                                                       \
     __asm__(".section __TEXT,__const\n.globl _" #name "\n_" #name ":\n.incbin \"../data/pictures/" file "\"\n.globl _" #name  \
             "_end\n_" #name "_end:\n.byte 0\n");                                                                              \
     extern const char name[], name##_end[];
-DATA(nk_thunder, "thunder.svg")
+DATA(nk_logo, "logo.svg")
 DATA(nk_github, "github.svg")
 DATA(nk_compact_jpg, "compact.jpg")
 DATA(nk_expanded_jpg, "expanded.jpg")
@@ -22,7 +22,7 @@ __asm__(".text");
 
 static NSData *own(const char *name) {
     static const struct { const char *name, *from, *to; } all[] = {
-        {"thunder", nk_thunder, nk_thunder_end}, {"github", nk_github, nk_github_end}, {"compact", nk_compact_jpg, nk_compact_jpg_end}, {"expanded", nk_expanded_jpg, nk_expanded_jpg_end}};
+        {"logo", nk_logo, nk_logo_end}, {"github", nk_github, nk_github_end}, {"compact", nk_compact_jpg, nk_compact_jpg_end}, {"expanded", nk_expanded_jpg, nk_expanded_jpg_end}};
     for (size_t n = 0; n < sizeof all / sizeof *all; n++)
         if (!strcmp(name, all[n].name)) return [NSData dataWithBytesNoCopy:(void *)all[n].from length:(NSUInteger)(all[n].to - all[n].from) freeWhenDone:NO];
     return nil;

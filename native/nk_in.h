@@ -7,7 +7,7 @@ void nk_post(int32_t kind, int32_t value, NSString *text);
 void nk_wake(void);
 void nk_listen(void);
 NSRunningApplication *nk_before(void); // the app used before the panel came
-NSImage *nk_mark(const char *name); // "thunder", "github"
+NSImage *nk_mark(const char *name); // "logo", "github"
 void nk_pixels(CGImageRef i, nk_img *out);
 extern BOOL nk_recording; // nk_record is on
 extern NSWindow *nk_window_of; // the engine's window

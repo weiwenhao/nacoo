@@ -284,7 +284,7 @@ void nk_menu_bar(const char *items) {
         }
         if (!item) {
             item = [NSStatusBar.systemStatusBar statusItemWithLength:NSSquareStatusItemLength];
-            item.button.image = nk_mark("thunder");
+            item.button.image = nk_mark("logo");
             item.button.image.template = YES;
             item.button.image.accessibilityDescription = @"nacoo";
             target = [NacooMenu new];

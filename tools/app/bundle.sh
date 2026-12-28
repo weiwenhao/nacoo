@@ -1,7 +1,7 @@
 #!/bin/sh
 # bundle.sh <program> <nax|rs>: makes <program>'s nacoo.app beside it, in a folder of that name. The two have different identifiers:
 # macOS gives permissions, hotkeys and the login item to an identifier.
-# The icon is Tinycast's; nacoo.icns comes from `actool nacoo.icon --compile <dir> --app-icon nacoo --platform macosx
+# nacoo.icns comes from `actool nacoo.icon --compile <dir> --app-icon nacoo --platform macosx
 # --minimum-deployment-target 14.0 --output-partial-info-plist <file>`.
 set -e
 at=$(cd "$(dirname "$0")" && pwd)

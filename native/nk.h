@@ -44,8 +44,8 @@ void nk_paragraph(const char *s, int32_t n, float size, int32_t weight, int32_t 
 
 // An SF Symbol of `size` points; rgba is null when there is none of that name. `fit` > 0 puts it into such a square instead, as
 // SwiftUI does with one that is resizable. `flags`: 1–3 the system's small, medium, large (0 medium); NK_LAYERS its lesser parts
-// paler, as SwiftUI's hierarchical (what Tinycast's SymbolImage does unless it is monochrome). With `fit`, ":thunder" and ":github"
-// are Tinycast's own marks.
+// paler, as SwiftUI's hierarchical (what Tinycast's SymbolImage does unless it is monochrome). With `fit`, ":logo" and ":github"
+// are the marks in data/pictures.
 enum { NK_LAYERS = 128 };
 void nk_symbol(const char *name, float size, int32_t weight, int32_t flags, float fit, uint32_t color, nk_img *out);
 // An icon like those of apps: a symbol on a rounded tile, `side` points with the tile `extent` of it.

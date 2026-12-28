@@ -1,8 +1,8 @@
 # nacoo
 
 A launcher for macOS, written twice to the same pixels: in nax with [cpui-x](nax), and in Rust with [cpui](rs). The interface and
-behavior are those of [Tinycast](https://github.com/abue-ammar/tinycast) by Abue Ammar; its sources were the model, and its words, icons
-and measures are used here. See [docs/design.md](docs/design.md) for what is there and how the two versions share it.
+behavior are those of [Tinycast](https://github.com/abue-ammar/tinycast) by Abue Ammar; its sources were the model, and its words
+and measures are used here; the logo is nacoo's own. See [docs/design.md](docs/design.md) for what is there and how the two versions share it.
 
 [docs/bench.md](docs/bench.md) compares the two and Tinycast in start, memory, processor time and size.
 

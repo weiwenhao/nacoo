@@ -2,8 +2,9 @@ nacoo
 
 nacoo follows Tinycast, https://github.com/abue-ammar/tinycast, Copyright (C) 2026 Abue Ammar, GNU Affero General Public License v3.0.
 Its interface, measures, colors, words and their translations, the names and order of its emoji, and the rules by which it matches and
-orders what it finds, its app icon, marks and pictures were taken from there, the code written anew in nax, Rust and Objective-C. nacoo is not Tinycast and is not made or
-endorsed by its author.
+orders what it finds, and two pictures in its settings (compact.jpg, expanded.jpg) were taken from there, the code written anew in nax,
+Rust and Objective-C. nacoo is not Tinycast and is not made or endorsed by its author. The app icon and the logo are nacoo's own. The
+GitHub mark is a trademark of GitHub, Inc.
 
 The nax version is drawn by cpui-x, Apache License 2.0, a port of cpui to nax. The Rust version is drawn by cpui, https://github.com/DEEIX-AI/cpui, Apache License 2.0; a changed copy is in rs/vendor with its license.
 
