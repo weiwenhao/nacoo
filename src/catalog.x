@@ -1,10 +1,10 @@
 // catalog.x: what the search in the settings finds: every row and list, by its name, where it is, and other words for it
 import allocator as ac
-import 'fuzzy.x'
-import 'nk.x'
-import 'panes.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.fuzzy
+import nacoo.src.nk
+import nacoo.src.panes
+import nacoo.src.str
+import nacoo.src.words
 
 // What a hit leads to.
 pub const ROW = 0

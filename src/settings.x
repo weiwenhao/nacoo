@@ -2,21 +2,21 @@
 import allocator as ac
 import cpui.core as core
 import cpui.render as render
-import 'catalog.x'
-import 'dialog.x'
-import 'entries.x'
-import 'form.x'
-import 'glass.x'
-import 'ink.x'
-import 'items.x'
-import 'motion.x'
-import 'nk.x'
-import 'pal.x'
-import 'panes.x'
-import 'rank.x'
-import 'store.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.catalog
+import nacoo.src.dialog
+import nacoo.src.entries
+import nacoo.src.form
+import nacoo.src.glass
+import nacoo.src.ink
+import nacoo.src.items
+import nacoo.src.motion
+import nacoo.src.nk
+import nacoo.src.pal
+import nacoo.src.panes
+import nacoo.src.rank
+import nacoo.src.store
+import nacoo.src.str
+import nacoo.src.words
 
 const WIDE = 900.0
 const HIGH = 700.0

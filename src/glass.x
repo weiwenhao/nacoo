@@ -2,8 +2,8 @@
 import allocator as ac
 import cpui.core as core
 import cpui.render as render
-import 'nk.x'
-import 'pal.x'
+import nacoo.src.nk
+import nacoo.src.pal
 
 pub type draw_t = fn(ptr<core.ui_core_t>):void
 

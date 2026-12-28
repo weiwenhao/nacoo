@@ -3,18 +3,18 @@ import allocator as ac
 import cpui.core as core
 import cpui.render as render
 import libc
-import 'color.x'
-import 'dialog.x'
-import 'hud.x'
-import 'ink.x'
-import 'menu.x'
-import 'nk.x'
-import 'pal.x'
-import 'paths.x'
-import 'reader.x'
-import 'store.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.color
+import nacoo.src.dialog
+import nacoo.src.hud
+import nacoo.src.ink
+import nacoo.src.menu
+import nacoo.src.nk
+import nacoo.src.pal
+import nacoo.src.paths
+import nacoo.src.reader
+import nacoo.src.store
+import nacoo.src.str
+import nacoo.src.words
 
 const TEXT = 84 // T
 const FILES = 70 // F

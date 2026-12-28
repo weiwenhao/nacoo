@@ -2,8 +2,8 @@
 import allocator as ac
 import cpui.core as core
 import libc
-import 'nk.x'
-import 'str.x'
+import nacoo.src.nk
+import nacoo.src.str
 
 type pair_t = struct {
     string key

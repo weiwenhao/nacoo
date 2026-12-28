@@ -1,6 +1,6 @@
 // link.x: links, nacoo://<kind>/<id>, and what they name
-import 'items.x'
-import 'str.x'
+import nacoo.src.items
+import nacoo.src.str
 
 // What a link names besides an entry, whose kind is one of `items`.
 pub const NOTHING = -1

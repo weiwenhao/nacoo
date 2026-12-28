@@ -1,18 +1,18 @@
 // launcher.x: the first screen: apps, panes, system actions and commands, found by what is typed
 import allocator as ac
 import cpui.core as core
-import 'files.x'
-import 'hud.x'
-import 'ink.x'
-import 'items.x'
-import 'link.x'
-import 'menu.x'
-import 'nk.x'
-import 'pal.x'
-import 'rank.x'
-import 'store.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.files
+import nacoo.src.hud
+import nacoo.src.ink
+import nacoo.src.items
+import nacoo.src.link
+import nacoo.src.menu
+import nacoo.src.nk
+import nacoo.src.pal
+import nacoo.src.rank
+import nacoo.src.store
+import nacoo.src.str
+import nacoo.src.words
 
 const HEAD = 0
 const ENTRY = 1

@@ -3,11 +3,11 @@ import allocator as ac
 import cpui.core as core
 import cpui.render as render
 import libc
-import 'ink.x'
-import 'motion.x'
-import 'nk.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.ink
+import nacoo.src.motion
+import nacoo.src.nk
+import nacoo.src.str
+import nacoo.src.words
 
 pub const W = 750.0
 pub const H = 475.0

@@ -3,22 +3,22 @@ import allocator as ac
 import cpui.core as core
 import cpui.render as render
 import libc
-import 'actions.x'
-import 'clips.x'
-import 'dialog.x'
-import 'emoji.x'
-import 'files.x'
-import 'glass.x'
-import 'ink.x'
-import 'items.x'
-import 'launcher.x'
-import 'menu.x'
-import 'motion.x'
-import 'nk.x'
-import 'pal.x'
-import 'store.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.actions
+import nacoo.src.clips
+import nacoo.src.dialog
+import nacoo.src.emoji
+import nacoo.src.files
+import nacoo.src.glass
+import nacoo.src.ink
+import nacoo.src.items
+import nacoo.src.launcher
+import nacoo.src.menu
+import nacoo.src.motion
+import nacoo.src.nk
+import nacoo.src.pal
+import nacoo.src.store
+import nacoo.src.str
+import nacoo.src.words
 
 // A screen left for another one, to come back to.
 type kept_t = struct {

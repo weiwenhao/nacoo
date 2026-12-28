@@ -2,15 +2,15 @@
 import allocator as ac
 import cpui.core as core
 import libc
-import 'fuzzy.x'
-import 'ink.x'
-import 'menu.x'
-import 'motion.x'
-import 'nk.x'
-import 'pal.x'
-import 'store.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.fuzzy
+import nacoo.src.ink
+import nacoo.src.menu
+import nacoo.src.motion
+import nacoo.src.nk
+import nacoo.src.pal
+import nacoo.src.store
+import nacoo.src.str
+import nacoo.src.words
 
 // An emoji: where its parts stand in the table, and the folded ones in the copy that is searched.
 type glyph_t = struct {

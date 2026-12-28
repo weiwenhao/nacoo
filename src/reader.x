@@ -1,9 +1,9 @@
 // reader.x: a long text in a box: laid out in pieces, only as far as it shows
 import allocator as ac
 import cpui.core as core
-import 'ink.x'
-import 'pal.x'
-import 'str.x'
+import nacoo.src.ink
+import nacoo.src.pal
+import nacoo.src.str
 
 // The bytes from `from` to `to`, at `y` of the whole.
 type block_t = struct {

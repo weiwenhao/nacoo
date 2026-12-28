@@ -1,8 +1,8 @@
 // words.x: the interface's words in the user's language
 import allocator as ac
 import cpui.core as core
-import 'nk.x'
-import 'str.x'
+import nacoo.src.nk
+import nacoo.src.str
 
 type word_t = struct {
     string en

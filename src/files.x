@@ -2,18 +2,18 @@
 import allocator as ac
 import cpui.core as core
 import libc
-import 'dialog.x'
-import 'disk.x'
-import 'hud.x'
-import 'ink.x'
-import 'menu.x'
-import 'nk.x'
-import 'pal.x'
-import 'paths.x'
-import 'reader.x'
-import 'store.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.dialog
+import nacoo.src.disk
+import nacoo.src.hud
+import nacoo.src.ink
+import nacoo.src.menu
+import nacoo.src.nk
+import nacoo.src.pal
+import nacoo.src.paths
+import nacoo.src.reader
+import nacoo.src.store
+import nacoo.src.str
+import nacoo.src.words
 
 // Counts changes of what was found.
 pub int version = 1

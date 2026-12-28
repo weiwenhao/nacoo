@@ -1,7 +1,7 @@
 // paths.x: what a file's path says of it
 import libc
-import 'nk.x'
-import 'str.x'
+import nacoo.src.nk
+import nacoo.src.str
 
 pub fn name(string path):string {
     var i = path.len() - 1

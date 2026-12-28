@@ -1,7 +1,7 @@
 // motion.x: values on their way from one to another, on the curves of SwiftUI and with the times of the model's source
 import allocator as ac
-import 'pal.x'
-import 'str.x'
+import nacoo.src.pal
+import nacoo.src.str
 
 // The setting `motion`: off, everything jumps.
 pub bool on = true

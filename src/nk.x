@@ -1,6 +1,6 @@
 // nk.x: the system layer (../native/nk.h) as nax sees it
 import libc
-import 'str.x'
+import nacoo.src.str
 
 pub type img_t = struct {
     anyptr rgba

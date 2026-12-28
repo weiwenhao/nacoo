@@ -3,27 +3,27 @@ import allocator as ac
 import cpui.core as core
 import cpui.render as render
 import libc
-import 'actions.x'
-import 'clips.x'
-import 'dialog.x'
-import 'emoji.x'
-import 'files.x'
-import 'hud.x'
-import 'ink.x'
-import 'items.x'
-import 'launcher.x'
-import 'link.x'
-import 'menu.x'
-import 'motion.x'
-import 'nk.x'
-import 'pal.x'
-import 'palette.x'
-import 'panes.x'
-import 'rank.x'
-import 'settings.x'
-import 'store.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.actions
+import nacoo.src.clips
+import nacoo.src.dialog
+import nacoo.src.emoji
+import nacoo.src.files
+import nacoo.src.hud
+import nacoo.src.ink
+import nacoo.src.items
+import nacoo.src.launcher
+import nacoo.src.link
+import nacoo.src.menu
+import nacoo.src.motion
+import nacoo.src.nk
+import nacoo.src.pal
+import nacoo.src.palette
+import nacoo.src.panes
+import nacoo.src.rank
+import nacoo.src.settings
+import nacoo.src.store
+import nacoo.src.str
+import nacoo.src.words
 
 pub type nacoo_t:core.app_t = struct {
     bool ready

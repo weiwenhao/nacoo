@@ -1,6 +1,6 @@
 // color.x: what of a copied text is a color, in the notations CSS has
 import libc
-import 'str.x'
+import nacoo.src.str
 
 // Red, green, blue and alpha, 0 to 1.
 pub type color_t = struct {

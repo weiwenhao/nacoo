@@ -1,11 +1,11 @@
 // actions.x: running a system action: what is asked before, and what is told after
-import 'dialog.x'
-import 'hud.x'
-import 'items.x'
-import 'nk.x'
-import 'pal.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.dialog
+import nacoo.src.hud
+import nacoo.src.items
+import nacoo.src.nk
+import nacoo.src.pal
+import nacoo.src.str
+import nacoo.src.words
 
 // The action a dialog asks about, as a place among items.actions.
 int asked = 0

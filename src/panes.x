@@ -3,18 +3,18 @@ import allocator as ac
 import cpui.core as core
 import cpui.render as render
 import libc
-import 'dialog.x'
-import 'entries.x'
-import 'form.x'
-import 'ink.x'
-import 'items.x'
-import 'nk.x'
-import 'pal.x'
-import 'paths.x'
-import 'rank.x'
-import 'store.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.dialog
+import nacoo.src.entries
+import nacoo.src.form
+import nacoo.src.ink
+import nacoo.src.items
+import nacoo.src.nk
+import nacoo.src.pal
+import nacoo.src.paths
+import nacoo.src.rank
+import nacoo.src.store
+import nacoo.src.str
+import nacoo.src.words
 
 pub type page_t = struct {
     string id

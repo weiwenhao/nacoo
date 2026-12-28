@@ -2,14 +2,14 @@
 import allocator as ac
 import cpui.core as core
 import libc
-import 'glass.x'
-import 'hud.x'
-import 'ink.x'
-import 'motion.x'
-import 'nk.x'
-import 'pal.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.glass
+import nacoo.src.hud
+import nacoo.src.ink
+import nacoo.src.motion
+import nacoo.src.nk
+import nacoo.src.pal
+import nacoo.src.str
+import nacoo.src.words
 
 type done_t = fn():void
 

@@ -1,9 +1,9 @@
 // disk.x: the index of the files on disk, which nk_walk writes (its form is in ../native/nk.h), and the search in it
 import allocator as ac
 import libc
-import 'fuzzy.x'
-import 'nk.x'
-import 'str.x'
+import nacoo.src.fuzzy
+import nacoo.src.nk
+import nacoo.src.str
 
 pub type hit_t = struct {
     string path // kept

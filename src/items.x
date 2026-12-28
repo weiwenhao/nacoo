@@ -1,11 +1,11 @@
 // items.x: what the launcher finds: apps, panes of System Settings, system actions and nacoo's own commands
 import allocator as ac
 import libc
-import 'ink.x'
-import 'nk.x'
-import 'store.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.ink
+import nacoo.src.nk
+import nacoo.src.store
+import nacoo.src.str
+import nacoo.src.words
 
 // Kinds, in the order their sections come.
 pub const APP = 0

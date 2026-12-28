@@ -2,12 +2,12 @@
 import allocator as ac
 import cpui.core as core
 import libc
-import 'fuzzy.x'
-import 'items.x'
-import 'nk.x'
-import 'store.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.fuzzy
+import nacoo.src.items
+import nacoo.src.nk
+import nacoo.src.store
+import nacoo.src.str
+import nacoo.src.words
 
 const NO = -1000000000
 const EXACT = 1000000000

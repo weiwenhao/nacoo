@@ -4,8 +4,8 @@ import allocator.types.{allocatable}
 import cpui.core as core
 import cpui.render as render
 import libc
-import 'nk.x'
-import 'str.x'
+import nacoo.src.nk
+import nacoo.src.str
 import reflect.{vec_t}
 
 pub type pic_t = struct {

@@ -5,14 +5,14 @@
 import allocator as ac
 import cpui.core as core
 import cpui.render as render
-import 'dialog.x'
-import 'ink.x'
-import 'motion.x'
-import 'nk.x'
-import 'pal.x'
-import 'store.x'
-import 'str.x'
-import 'words.x'
+import nacoo.src.dialog
+import nacoo.src.ink
+import nacoo.src.motion
+import nacoo.src.nk
+import nacoo.src.pal
+import nacoo.src.store
+import nacoo.src.str
+import nacoo.src.words
 
 pub const LEFT = 260.0
 // Where the rows' content begins.
