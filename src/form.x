@@ -196,6 +196,7 @@ fn mark(string key, bool section, f32 middle) {
     lit_at = pal.now
     from = list.at
     to = middle - high / 2.0
+    pal.again = true
 }
 
 // Before a frame: moves to what was sought. The light goes after two seconds.
