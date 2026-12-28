@@ -1,7 +1,6 @@
-ref/
-build/
-build_*
-nax/lib/
+/build/
+/native/build/
+/ref/
 target/
 .DS_Store
 *.dylib

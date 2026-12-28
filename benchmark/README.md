@@ -3,7 +3,7 @@
 2026-12-28, a Mac mini M4 with macOS 26.5.2 and Simplified Chinese as its language. One round. Most rows of nax and Rust
 were within a tenth of earlier rounds; those of Swift go up and down by a quarter and more. Less is better in every row.
 
-- **nax**: `nax/`, cpui-x e6a1479, compiler of nax PR #437 at b3832c49.
+- **nax**: `src/`, cpui-x e6a1479, compiler of nax PR #437 at b3832c49.
 - **rust**: `benchmark/cpui`, the same program on the same system layer, cpui 0.4.3, release build.
 - **swift**: Tinycast, release build. What it has and nacoo has not is switched off, but still in the program, so its size, memory
   and start are not only those of the language or the toolkit.

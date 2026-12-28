@@ -1,0 +1,12 @@
+name = "nacoo"
+version = "0.1.0"
+authors = ["nacoo contributors"]
+description = "A small, fast launcher for macOS"
+license = "Apache-2.0"
+type = "bin"
+
+[dependencies]
+cpui = { type = "local", version = "v0.3.0", path = "../cpui-x" }
+
+[links]
+nk = { darwin_arm64 = "native/build/libnk.a", darwin_amd64 = "native/build/libnk.a" }

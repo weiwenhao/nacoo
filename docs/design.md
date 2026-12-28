@@ -1,7 +1,7 @@
 # nacoo
 
-A launcher for macOS: the interface and behavior of [Tinycast](https://github.com/abue-ammar/tinycast), written twice, to the
-same pixels: `nax/` in nax with cpui-x, `benchmark/cpui/` in Rust with cpui. Both use the same system layer (`native/`), words and emoji
+A launcher for macOS: the interface and behavior of [Tinycast](https://github.com/weiwenhao/nacoo), written twice, to the
+same pixels: `src/` in nax with cpui-x, `benchmark/cpui/` in Rust with cpui. Both use the same system layer (`native/`), words and emoji
 (`data/`), files on disk and rules below, so that they can be compared.
 
 ## What it does
@@ -89,7 +89,7 @@ without pages is not there.
 | Clipboard (`clipboard`) | all but the search for text in pictures |
 | File Search (`file-search`) | all |
 | Emoji & Symbols (`emoji`) | all |
-| About (`about`) | the icon (`nk_icon` of the running bundle), name, version, line below; Links with one row: `:github`, "GitHub", `github.com/abue-ammar/tinycast`; the line at the bottom |
+| About (`about`) | the icon (`nk_icon` of the running bundle), name, version, line below; Links with one row: `:github`, "GitHub", `github.com/weiwenhao/nacoo`; the line at the bottom |
 
 Not there: updates, the welcome guide, icon style, interface size, switching the input source, the hyper key, number format, links from
 other apps. A switch writes `settings` and tells the other process at once (`nk_tell`), as Tinycast's do; there is no Save.
@@ -114,4 +114,4 @@ called when the launcher comes up; it reads only the folders that changed.
 
 ## Words
 
-`data/words.tsv`: the English text as it stands in Tinycast's sources is the key; `tools/words.py` takes the keys that stand as literals in `nax/*.x`, `benchmark/cpui/src/*.rs` and `native/*.m` from Tinycast's catalog. English and Simplified Chinese.
+`data/words.tsv`: the English text as it stands in Tinycast's sources is the key; `tools/words.py` takes the keys that stand as literals in `src/*.x`, `benchmark/cpui/src/*.rs` and `native/*.m` from Tinycast's catalog. English and Simplified Chinese.

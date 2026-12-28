@@ -186,7 +186,7 @@ impl Choice {
 const TYPED: Tone = Tone::ink(0.85, 0.70); // drawn by the system: the search field of a sidebar
 
 const PRIVACY: &str = "x-apple.systempreferences:com.apple.preference.security?";
-const SOURCE: &str = "github.com/abue-ammar/tinycast";
+const SOURCE: &str = "github.com/weiwenhao/nacoo";
 
 impl Desk {
     pub fn new(store: Store, inbox: Rc<Inbox>) -> Desk {

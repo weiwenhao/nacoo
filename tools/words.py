@@ -7,7 +7,7 @@ import json, pathlib, re, sys
 root = pathlib.Path(__file__).resolve().parent.parent
 literal = re.compile(r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\"")
 used = set()
-for p in [*root.glob("nax/*.x"), *root.glob("benchmark/cpui/src/**/*.rs"), *root.glob("native/*.m")]:
+for p in [*root.glob("src/*.x"), *root.glob("benchmark/cpui/src/**/*.rs"), *root.glob("native/*.m")]:
     for m in literal.finditer(p.read_text()):
         s = m.group(1) if m.group(1) is not None else m.group(2)
         used.add(s.replace("\\n", "\n").replace("\\'", "'").replace('\\"', '"').replace("\\t", "\t"))

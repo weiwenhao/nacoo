@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """theme.py <tinycast> [-v]: holds the colors and icons of both versions against Tinycast's source.
 
-What is not in its source is the system's: system.tsv has those of macOS 26, as `tools/mac/colors.sh` prints them.
+What is not in its source is the system's: system.tsv has those of macOS 26, as `tools/colors.sh` prints them.
 Says which color comes from nowhere and which icon, tint or gradient differs; -v where each color comes from."""
 import re, sys, os
 
@@ -36,11 +36,11 @@ def near(a, b): return all(abs((a >> s & 255) - (b >> s & 255)) <= 1 for s in (0
 def origin(d, a): return [n for n, (x, y) in known.items() if near(d, x) and near(a, y)]
 
 ours = {'nax': [], 'rs': []}
-s = read(f'{HERE}/nax/ink.x')
+s = read(f'{HERE}/src/ink.x')
 for m in re.finditer(r'pub fn (\w+)\(\):u32 \{ return ink\(([\d.]+), ([\d.]+)\)', s): ours['nax'].append((m[1], ink(1, float(m[2])), ink(0, float(m[3]))))
 for m in re.finditer(r'pub fn (\w+)\(\):u32 \{ return either\((0x\w+), (0x\w+)\)', s): ours['nax'].append((m[1], int(m[2], 16), int(m[3], 16)))
-for f in sorted(x for x in os.listdir(f'{HERE}/nax') if x.endswith('.x')):
-    for i, l in enumerate(read(f'{HERE}/nax/{f}').splitlines(), 1):
+for f in sorted(x for x in os.listdir(f'{HERE}/src') if x.endswith('.x')):
+    for i, l in enumerate(read(f'{HERE}/src/{f}').splitlines(), 1):
         for m in re.finditer(r'ink\.shade\(([\d.]+)\)', l): ours['nax'].append((f'{f}:{i}', ink(1, float(m[1])), ink(0, float(m[1]))))
         if f not in ('ink.x', 'disk.x'):
             for m in re.finditer(r'\b0x([0-9a-f]{8})\b', l): ours['nax'].append((f'{f}:{i}', int(m[1], 16), int(m[1], 16)))
@@ -56,7 +56,7 @@ for f in sorted(os.path.relpath(os.path.join(d, x), src) for d, _, xs in os.walk
         for m in re.finditer(r'Tone::one\((0x\w+)\)', l): ours['rs'].append((w, n(m[1]), n(m[1])))
 # A line that says "drawn by the system" has a color measured in a picture of the model, for want of any source.
 seen, drawn = [], {'nax': set(), 'rs': set()}
-for v, d_ in (('nax', f'{HERE}/nax'), ('rs', src)):
+for v, d_ in (('nax', f'{HERE}/src'), ('rs', src)):
     for f in (os.path.relpath(os.path.join(d, x), d_) for d, _, xs in os.walk(d_) for x in xs if x.endswith(('.x', '.rs'))):
         for i, l in enumerate(read(f'{d_}/{f}').splitlines(), 1):
             if 'drawn by the system' in l:
@@ -76,7 +76,7 @@ rs = read(f'{HERE}/benchmark/cpui/src/ink.rs')
 for m in re.finditer(r'Tint::(\w+) => \((0x\w+), (0x\w+)\)', rs):
     g = tuple(n(m[k]) & 0xffffff for k in (2, 3))
     if grad.get(m[1].lower()) != g: say('rs gradient', m[1], g, 'is', grad.get(m[1].lower()))
-nx = read(f'{HERE}/nax/ink.x')
+nx = read(f'{HERE}/src/ink.x')
 def ends(f):
     b = nx[nx.index(f'fn {f}('):]; b = b[:b.index('\n}')]
     out = {m[1].lower(): int(m[2], 16) & 0xffffff for m in re.finditer(r't == ([A-Z]+) \{ return (0x\w+)', b)}
@@ -106,7 +106,7 @@ tabs = {}
 sy, ti = cases(part(tab, 'var systemImage', 'var tint')), cases(part(tab, 'var tint', 'enum SettingsSection'))
 for c in sy: tabs[re.sub(r'([A-Z])', lambda m: '-' + m[1].lower(), c)] = (sy[c], ti[c])
 got = {'nax': {}, 'rs': {}}
-for m in re.finditer(r"(?:act|command)\('[^']+', '([^']+)', '([^']+)', ink\.(\w+)\)", read(f'{HERE}/nax/items.x')): got['nax'][m[1]] = (m[2], m[3].lower())
+for m in re.finditer(r"(?:act|command)\('[^']+', '([^']+)', '([^']+)', ink\.(\w+)\)", read(f'{HERE}/src/items.x')): got['nax'][m[1]] = (m[2], m[3].lower())
 for m in re.finditer(r'"([^"]+)",\s*"([^"]+)",\s*Tint::(\w+)', read(f'{HERE}/benchmark/cpui/src/items.rs')): got['rs'][m[1]] = (m[2], m[3].lower())
 for v, g in got.items():
     ok = 0
@@ -115,7 +115,7 @@ for v, g in got.items():
         elif want[name] != x: say(v, 'icon', name, x, 'is', want[name])
         else: ok += 1
     print(v, 'icons as in the source:', ok)
-pages = {'nax': re.findall(r"page\('([^']+)', '[^']+', '([^']+)', ink\.(\w+)", read(f'{HERE}/nax/panes.x')),
+pages = {'nax': re.findall(r"page\('([^']+)', '[^']+', '([^']+)', ink\.(\w+)", read(f'{HERE}/src/panes.x')),
          'rs': re.findall(r'\("([^"]+)",\s*"[^"]+",\s*"([^"]+)",\s*Tint::(\w+)', read(f'{src}/settings.rs'))}
 for v, g in pages.items():
     ok = 0
