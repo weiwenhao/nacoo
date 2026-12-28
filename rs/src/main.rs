@@ -1,0 +1,55 @@
+//! nacoo, a launcher for macOS.
+
+mod actions;
+mod clipboard;
+mod clips;
+mod color;
+mod compact;
+mod dialog;
+mod disk;
+mod emoji;
+mod field;
+mod files;
+mod finder;
+mod fuzzy;
+mod glass;
+mod glyphs;
+mod hud;
+mod inbox;
+mod ink;
+mod items;
+mod launcher;
+mod link;
+mod list;
+mod menu;
+mod motion;
+mod nk;
+mod palette;
+mod parts;
+mod paths;
+mod pen;
+mod rank;
+mod reader;
+mod screen;
+mod settings;
+mod store;
+mod usage;
+mod words;
+
+use std::env;
+
+use settings::Page;
+
+fn main() -> Result<(), cpui::Error> {
+    if nk::helper() {
+        return Ok(());
+    }
+    let mut args = env::args().skip(1);
+    match args.next().as_deref() {
+        Some("--settings") => {
+            let page = args.next().and_then(|id| Page::find(&id));
+            settings::run(page.unwrap_or(Page::General))
+        }
+        first => palette::run(first == Some("--show")),
+    }
+}

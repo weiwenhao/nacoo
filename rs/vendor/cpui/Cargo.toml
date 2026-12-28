@@ -1,0 +1,27 @@
+[package]
+name = "cpui"
+version = "0.3.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/DEEIX-AI/cpui"
+authors = ["Chenyme", "DEEIX AI"]
+
+# As in cpui 0.3.0, less what only other systems need.
+[dependencies]
+cpui-render = { path = "../cpui-render" }
+cpui-icons = { path = "../cpui-icons" }
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
+unicode-segmentation = "1"
+unicode-bidi = "0.3"
+sys-locale = "0.3"
+accesskit = "0.25"
+accesskit_winit = "0.34"
+icu_segmenter = { version = "2", default-features = false, features = ["compiled_data"] }
+libc = "0.2"
+objc2 = "0.6"
+
+[features]
+word-break = []
+jpeg = []
+webp = []
+i18n = []

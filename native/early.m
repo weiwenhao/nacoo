@@ -1,0 +1,120 @@
+// early.m: the pictures of the first frame, made on other threads while the system makes the window
+//
+// The launcher shows nearly the same at every start. What it asks for until its panel comes is written down, and the next start
+// makes these pictures before they are asked for. What does not fit any more is made when it is asked for, as always.
+#import <AppKit/AppKit.h>
+#include <pthread.h>
+#import "nk.h"
+#import "nk_in.h"
+
+enum { MOST = 400, FORM = 0x6e6b3031 }; // the form changes with nk_ask
+enum { WAITING, MAKING, MADE, GONE };
+
+typedef struct {
+    nk_ask ask;
+    const char *s;
+    int32_t n, state;
+    nk_img img;
+} early_t;
+
+static early_t *g_all;
+static int g_n, g_next;
+static NSData *g_read;       // what the start before wrote down; the texts of g_all are in it
+static NSMutableData *g_now; // what this one asks for; none before the start and after the panel came
+static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_made = PTHREAD_COND_INITIALIZER;
+
+static NSString *file(void) {
+    char *folder = nk_folder(0);
+    NSString *p = [@(folder) stringByAppendingPathComponent:@"early"];
+    nk_free(folder);
+    return p;
+}
+
+void nk_early_read(void) {
+    int32_t form = FORM;
+    g_now = [NSMutableData dataWithBytes:&form length:sizeof form];
+    g_read = [NSData dataWithContentsOfFile:file()];
+    const char *p = g_read.bytes, *end = p + g_read.length;
+    if (g_read.length < sizeof form || memcmp(p, &form, sizeof form)) return;
+    p += sizeof form;
+    g_all = calloc(MOST, sizeof *g_all);
+    while (g_n < MOST && end - p >= (ptrdiff_t)(sizeof(nk_ask) + 4)) {
+        early_t *e = g_all + g_n;
+        memcpy(&e->ask, p, sizeof e->ask);
+        memcpy(&e->n, p + sizeof e->ask, 4);
+        p += sizeof e->ask + 4;
+        if (e->n < 0 || end - p <= e->n || p[e->n]) break; // each text ends with a 0
+        e->s = p;
+        p += e->n + 1;
+        g_n++;
+    }
+}
+
+static void make(early_t *e) {
+    const nk_ask *a = &e->ask;
+    if (a->kind == NK_ASK_TEXT) nk_text(e->s, e->n, a->size, a->weight, a->flags, a->more, a->color, &e->img);
+    else if (a->kind == NK_ASK_SYMBOL) nk_symbol(e->s, a->size, a->weight, a->flags, a->more, a->color, &e->img);
+    else if (a->kind == NK_ASK_TILE) nk_tile(e->s, a->color, a->other, a->size, a->more, &e->img);
+    else if (a->kind == NK_ASK_ICON) nk_icon(e->s, a->size, &e->img);
+}
+
+static void make_all(void) {
+    pthread_mutex_lock(&g_lock);
+    while (g_next < g_n) {
+        early_t *e = g_all + g_next++;
+        if (e->state != WAITING) continue;
+        e->state = MAKING;
+        pthread_mutex_unlock(&g_lock);
+        make(e);
+        pthread_mutex_lock(&g_lock);
+        e->state = g_now ? MADE : GONE;
+        if (!g_now) nk_room_free(e->img.rgba);
+        pthread_cond_broadcast(&g_made);
+    }
+    pthread_mutex_unlock(&g_lock);
+}
+
+void nk_early_start(void) {
+    static BOOL started;
+    if (started || !g_n) return;
+    started = YES;
+    for (int i = 0; i < 3; i++) dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{ make_all(); });
+}
+
+int nk_early(const nk_ask *a, const char *s, int32_t n, nk_img *out) {
+    if (!pthread_main_np() || !g_now) return 0;
+    if (g_now.length < 65536) { // it may be days until the panel comes, and there is the HUD
+        [g_now appendBytes:a length:sizeof *a];
+        [g_now appendBytes:&n length:4];
+        [g_now appendBytes:s length:n];
+        [g_now appendBytes:"" length:1];
+    }
+    int got = 0;
+    pthread_mutex_lock(&g_lock);
+    for (int i = 0; i < g_n; i++) {
+        early_t *e = g_all + i;
+        if (e->state == GONE || e->n != n || memcmp(&e->ask, a, sizeof *a) || memcmp(e->s, s, n)) continue;
+        while (e->state == MAKING) pthread_cond_wait(&g_made, &g_lock);
+        got = e->state == MADE;
+        if (got) *out = e->img;
+        e->state = GONE;
+        break;
+    }
+    pthread_mutex_unlock(&g_lock);
+    return got;
+}
+
+void nk_early_end(void) {
+    if (!g_now) return;
+    NSData *now = g_now, *before = g_read;
+    pthread_mutex_lock(&g_lock);
+    g_now = nil;
+    g_next = g_n;
+    for (int i = 0; i < g_n; i++)
+        if (g_all[i].state == MADE) nk_room_free(g_all[i].img.rgba);
+    pthread_mutex_unlock(&g_lock);
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        if (![now isEqualToData:before]) [now writeToFile:file() atomically:YES];
+    });
+}

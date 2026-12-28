@@ -1,0 +1,391 @@
+// main.x: nacoo, a launcher for macOS: the loop between the system's events and the palette
+import allocator as ac
+import cpui.core as core
+import cpui.render as render
+import libc
+import nacoo.actions
+import nacoo.clips
+import nacoo.dialog
+import nacoo.emoji
+import nacoo.files
+import nacoo.hud
+import nacoo.ink
+import nacoo.items
+import nacoo.launcher
+import nacoo.link
+import nacoo.menu
+import nacoo.motion
+import nacoo.nk
+import nacoo.pal
+import nacoo.palette
+import nacoo.panes
+import nacoo.rank
+import nacoo.settings
+import nacoo.store
+import nacoo.str
+import nacoo.words
+
+pub type nacoo_t:core.app_t = struct {
+    bool ready
+}
+
+pub fn nacoo_t.ui(*self, ptr<core.ui_core_t> ui) {
+    str.next_frame()
+    ink.next_frame()
+    palette.ui(ui)
+}
+
+// --- the settings in force --------------------------------------------------------------------------------------------------
+
+// The entry keys that have a shortcut: the shortcut `i + 1` is that of the i-th. 0 is the launcher's.
+vec<string> bound = []
+// What the list of items was made with.
+string made = ''
+
+fn hotkey(int id, string s) {
+    var bar = str.find(s, '|', 0)
+    if bar > 0 { nk.hotkey(id, str.number(s), str.number(str.sub(s, bar + 1, s.len()))) } else { nk.hotkey(id, -1, 0) }
+}
+
+fn hotkeys() {
+    var i = 0
+    for i < bound.len() {
+        nk.hotkey(i + 1, -1, 0)
+        str.drop(&bound[i])
+        i += 1
+    }
+    str.clear<string>(&bound)
+    var keys = store.keys('hotkey.')
+    var launcher_key = '49|4'
+    i = 0
+    for i < keys.len() {
+        var s = store.get(keys[i])
+        if keys[i] == 'hotkey.launcher' { launcher_key = s } else {
+            bound.push(str.keep(str.sub(keys[i], 7, keys[i].len())))
+            hotkey(bound.len(), s)
+        }
+        i += 1
+    }
+    keys.deinit()
+    hotkey(0, launcher_key)
+}
+
+fn menu_bar() {
+    if !store.on('menubar', true) {
+        nk.no_menu_bar()
+        return
+    }
+    var o = str.buf()
+    o.add(words.tf('Open %@', 'nacoo'))
+    o.add('\t\tnacoo://command/launcher\n')
+    if store.on('clipboard', true) {
+        o.add(words.t('Clipboard History'))
+        o.add('\t\tnacoo://command/clipboard-history\n')
+    }
+    o.add('-\n')
+    o.add(words.t('Settings…'))
+    o.add('\t,\tnacoo://command/settings\n-\n')
+    o.add(words.tf('Quit %@', 'nacoo'))
+    o.add('\t\tnacoo://command/quit\n')
+    nk.menu_bar(o.done())
+}
+
+// Where the user dragged the panel to, on each display: `x,y`, or `x,y,middle`.
+fn places() {
+    nk.panel_follow(store.on('cursor.screen', true))
+    nk.panel_nowhere()
+    var keys = store.keys('place.')
+    var i = 0
+    for i < keys.len() {
+        var parts = str.split(store.get(keys[i]), 44)
+        if parts.len() > 1 { nk.panel_at(str.sub(keys[i], 6, keys[i].len()), str.real(parts[0]), str.real(parts[1]), parts.len() > 2) }
+        parts.deinit()
+        i += 1
+    }
+    keys.deinit()
+}
+
+// `s`: the display and where on it; `how`: 0 there, 1 at its usual place, 2 in the middle.
+fn moved(int how, string s) {
+    var parts = str.split(s, 32)
+    var at = str.cat3(parts[1], ',', parts[2])
+    if how == 1 { at = '' } else if how == 2 { at = str.cat(at, ',middle') }
+    store.put(str.cat('place.', parts[0]), at)
+    parts.deinit()
+}
+
+fn look() {
+    nk.look(store.num('look', 0) as i32)
+    ink.look()
+    pal.again = true
+}
+
+fn apply() {
+    words.choose(store.get('language'))
+    motion.on = store.on('motion', true)
+    nk.motion(motion.on)
+    look()
+    hotkeys()
+    menu_bar()
+    places()
+    clips.watch()
+    files.apply()
+    var now = str.cat3(store.get('language'), str.cat3(store.get('clipboard'), '|', store.get('emoji')), str.cat('|', store.get('files')))
+    if now == made { return }
+    str.assign(&made, now)
+    // At the start they are made when the apps are known.
+    if items.all.len() > 0 { items.build() }
+}
+
+// --- what a shortcut, the menu bar or a link asks for -----------------------------------------------------------------------
+
+fn command(string id, bool only_show) {
+    var mode = -1
+    if id == 'launcher' { mode = pal.LAUNCHER } else if id == 'clipboard-history' { mode = pal.CLIPS } else if id == 'search-emoji' { mode = pal.EMOJI } else if id == 'search-files' { mode = pal.FILES }
+    if mode >= 0 {
+        if only_show && palette.shown && pal.mode == mode { return }
+        palette.toggle(mode)
+    } else if id == 'paste-sequentially' { clips.paste_next() } else if id == 'settings' { open_settings('general') } else if id == 'about' { open_settings('about') } else if id == 'quit' { palette.quit = true }
+}
+
+fn run(string key) {
+    var at = items.by_key(key)
+    if at < 0 || !rank.allowed(&items.all[at]) { return }
+    var e = &items.all[at]
+    if e.kind == items.COMMAND { command(str.sub(e.id, 8, e.id.len()), false) } else if e.kind == items.ACTION {
+        palette.hide(0)
+        actions.run(str.sub(e.id, 14, e.id.len()))
+    } else if e.kind == items.APP { nk.toggle(e.id) } else { nk.open(str.cat('x-apple.systempreferences:', e.key)) }
+}
+
+// The entry a link from outside names, until the user says yes.
+string linked = ''
+
+fn run_linked() { run(linked) }
+
+// Opening a screen of ours harms nobody. What acts outside asks first: any web page can have such a link. False when there is no
+// such entry.
+fn from_outside(int kind, string key):bool {
+    var at = items.by_key(key)
+    if at >= 0 && items.all[at].kind != kind { return false }
+    var name = items.command_name(key)
+    if at >= 0 { name = items.all[at].name }
+    if name.len() == 0 { return false }
+    if at < 0 || !rank.allowed(&items.all[at]) {
+        hud.say(words.tf('“%@” is turned off', name), hud.BAD)
+        return true
+    }
+    if kind == items.PANE { run(key) } else if kind == items.COMMAND && key != 'command:quit' && key != 'command:paste-sequentially' {
+        command(str.sub(key, 8, key.len()), true)
+    } else if !dialog.open {
+        str.assign(&linked, key)
+        dialog.ask(dialog.NO_MORE, 'link', words.tf('Run “%@” from a link?', name), words.t('An app or web page asked nacoo to run this. Allow only links you trust.'), words.t('Run Once'), words.t('Cancel'), dialog.WARY, run_linked)
+    }
+    return true
+}
+
+const SHOW = 'nacoo://command/launcher'
+// A link that came before the apps were known.
+string early = ''
+
+fn open(string s, bool outside) {
+    if items.all.len() == 0 {
+        if s.len() == 0 { str.assign(&early, SHOW) } else { str.assign(&early, s) }
+        return
+    }
+    if s.len() == 0 {
+        if !palette.shown { palette.show(pal.LAUNCHER) }
+        return
+    }
+    var to = link.read(s)
+    if to[0] == link.LAUNCHER || to[1] == 'command:launcher' { command('launcher', true) } else if to[0] == link.SETTINGS && panes.find(to[1]) >= 0 { open_settings(to[1]) } else if !outside {
+        // From the menu in the menu bar, which has commands only.
+        command(str.sub(to[1], 8, to[1].len()), true)
+    } else if to[0] > items.COMMAND || to[0] < 0 || !from_outside(to[0], to[1]) { hud.say(words.t('nacoo can’t open this link'), hud.BAD) }
+}
+
+// --- the settings' window, which is another process -------------------------------------------------------------------------
+
+#linkid posix_spawn
+fn spawn(ptr<i32> pid, libc.cstr path, anyptr files, anyptr how, anyptr args, anyptr env):i32
+
+#linkid waitpid
+fn wait(i32 pid, anyptr status, i32 how):i32
+
+#linkid _NSGetEnviron
+fn environment():ptr<anyptr>
+
+i32 other = 0
+
+fn open_settings(string page) {
+    // It is there already: it turns to the page and comes to the front.
+    if other > 0 && wait(other, null, 1) == 0 {
+        nk.tell(str.cat('page:', page))
+        return
+    }
+    var path = nk.argument(0)
+    [anyptr; 4] args = [path.to_cstr() as anyptr, '--settings'.to_cstr() as anyptr, page.to_cstr() as anyptr, null]
+    if spawn(&other, path.to_cstr(), null, null, &args[0] as anyptr, *environment()) != 0 { other = 0 }
+}
+
+// --- the loop ---------------------------------------------------------------------------------------------------------------
+
+// What the system told since the last turn; false when it told nothing.
+fn events():bool {
+    var some = false
+    for true {
+        var e = nk.next()
+        if e[0] == nk.NONE { return some }
+        some = true
+        pal.again = true
+        if e[0] == nk.HOTKEY {
+            if e[1] == 0 { palette.toggle(pal.LAUNCHER) } else if e[1] <= bound.len() { run(bound[e[1] - 1]) }
+        } else if e[0] == nk.CLIP {
+            clips.copied(e[2])
+        } else if e[0] == nk.APPS {
+            items.build()
+            if early.len() > 0 {
+                open(early, true)
+                str.assign(&early, '')
+            }
+        } else if e[0] == nk.RUNNING {
+            launcher.look_running()
+        } else if e[0] == nk.RESIGN {
+            // A dialog and the system's preview take the keyboard while they are open.
+            if !nk.quick_looking() && !dialog.open { palette.hide(0) }
+        } else if e[0] == nk.LOOK {
+            look()
+        } else if e[0] == nk.TOLD {
+            if e[2] == 'settings' {
+                store.read()
+                apply()
+            } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() }
+        } else if e[0] == nk.OPEN {
+            open(e[2], e[1] == 1)
+        } else if e[0] == nk.ACTED {
+            actions.ended(e[1], e[2])
+        } else if e[0] == nk.INDEXED {
+            files.indexed(e[1], palette.shown)
+            if e[1] < 0 { nk.tell('unindexed') } else { nk.tell('indexed') }
+        } else if e[0] == nk.CHANGED {
+            files.changed(palette.shown)
+        } else if e[0] == nk.READY {
+            ink.ready(e[2], e[1] != 0)
+            // One that was asked for before the panel went.
+            if !palette.shown { ink.drop_large() }
+        } else if e[0] == nk.UNOPENED {
+            files.unopened(e[2])
+        } else if e[0] == nk.MOVED {
+            moved(e[1], e[2])
+        } else if e[0] == nk.PRESS {
+            dialog.press(e[1])
+        } else if e[0] == nk.POINT {
+            var gap = str.find(e[2], ' ', 0)
+            dialog.point(e[1], str.number(e[2]) as f32, str.number(str.sub(e[2], gap + 1, e[2].len())) as f32)
+        }
+    }
+    return some
+}
+
+fn main() {
+    if nk.helper() { return }
+    str.start()
+    ink.start()
+    store.start()
+    words.start()
+    items.start()
+    rank.start()
+    pal.start()
+    dialog.start()
+    panes.start()
+    if nk.argument(1) == '--settings' {
+        settings.run(nk.argument(2))
+        return
+    }
+    menu.start()
+    launcher.start()
+    clips.start()
+    emoji.start()
+    files.start()
+    hud.start()
+    palette.start()
+    bound = vec<string>.alloc(&ac.heap, '', 0)
+    words.choose(store.get('language'))
+    // It looks for the apps by itself while the window is made.
+    nk.scan(store.lines(store.list('scopes', store.SCOPES)))
+    nk.app(0)
+    var s = nacoo_t{}
+    var theme = core.theme_light(true)
+    theme.background = render.color_hex(0xffffff).alpha(0.0)
+    theme.ring = theme.background
+    var options = core.options_new('nacoo').size(pal.W, pal.H).with_decorations(false).with_transparent(true).with_resizable(false).with_visible(false).theme(theme)
+    var nat = core.app_runner_native_new_options(core.app_runner_app_for(&s), options, false)
+    if !nat.has_window || !nk.panel('nacoo', pal.W, pal.H, 26.0) {
+        println('nacoo needs the window server')
+        return
+    }
+    apply()
+    nat.runner.start()
+    if nk.argument(1) == '--show' { str.assign(&early, SHOW) }
+    f64 wake = 0.0
+    for true {
+        var p = nk.pool()
+        pal.now = pal.seconds()
+        var due = pal.again || (wake > 0.0 && pal.now >= wake)
+        if nat.pump_events() > 0 { due = true }
+        // Keys on their way when the panel went are not for the next time it shows.
+        if !palette.shown { nat.runner.ui.ctx.input.end_frame() }
+        var told = events()
+        due = due || pal.again
+        if palette.shown && !nk.panel_visible() {
+            // An app that came or went since the last time shows up in a moment.
+            nk.scan(store.lines(store.list('scopes', store.SCOPES)))
+            nat.view_unhide()
+            nat.window_visible = true
+        }
+        if palette.shown && due {
+            nk.together(0)
+            nat.runner.ui.ctx.repaint = true
+            var out = nat.frame_step(pal.now)
+            nat.apply_frame_output(&out)
+            nk.flush()
+            wake = pal.next_due
+            if wake == 0.0 || (out.has_wake && out.wake < wake) { wake = out.wake }
+            if out.repaint { pal.again = true }
+            if palette.settings.len() > 0 {
+                open_settings(palette.settings)
+                str.assign(&palette.settings, '')
+            }
+            if palette.shown && !nk.panel_visible() {
+                nk.panel_show()
+                nk.flush()
+            }
+        } else if told { str.next_frame() }
+        if !palette.shown && nat.window_visible {
+            nat.view_hide()
+            nat.window_visible = false
+            ink.drop_large()
+            wake = 0.0
+            pal.again = false
+        }
+        if palette.quit { break }
+        // How long nothing is due.
+        var until = pal.now + 3600.0
+        if palette.shown {
+            if pal.again { until = pal.now } else if wake > 0.0 { until = wake }
+        }
+        [f64; 2] ticks = [hud.tick(), dialog.tick()]
+        var i = 0
+        for i < 2 {
+            if ticks[i] > 0.0 && ticks[i] < until { until = ticks[i] }
+            i += 1
+        }
+        var at = nat.poll(pal.now)
+        if at[0] && at[1] < until { until = at[1] }
+        var ms = (until - pal.seconds()) * 1000.0 + 1.0
+        if ms < 0.0 || until <= pal.now { ms = 0.0 }
+        nat.wait_native_events(ms as i32)
+        nk.drain(p)
+    }
+    nk.tell('quit')
+}
