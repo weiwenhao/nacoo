@@ -200,9 +200,12 @@ pub fn look_near(string query) {
 
 // --- the screen's list ------------------------------------------------------------------------------------------------------
 
+// How high the list is, with its margins.
+pub f32 tall = 0.0
+
 pub fn update() {
     ask(pal.query.text, pal.filter)
-    pal.list.content = 34.0 + 38.0 * found.len() as f32
+    tall = 34.0 + 38.0 * found.len() as f32
 }
 
 pub fn count():int { return found.len() }

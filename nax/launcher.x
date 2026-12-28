@@ -92,6 +92,9 @@ fn elided(string q):string {
     return str.cat3(str.sub(q, 0, a), '…', str.sub(q, b, q.len()))
 }
 
+// How high the list is, with its margins.
+pub f32 tall = 0.0
+
 // Works the rows out again when something they come from has changed.
 pub fn update() {
     files.look_near(pal.query.text)
@@ -157,7 +160,7 @@ pub fn update() {
         line(FALLBACK, 0, -1)
     }
     if rows.len() == 0 { at_y = 0.0 }
-    pal.list.content = at_y + 8.0
+    tall = at_y + 8.0
 }
 
 pub fn count():int { return picks.len() }

@@ -374,6 +374,9 @@ fn bucket(f64 at, day_t now):int {
     return 5
 }
 
+// How high the list is, with its margins.
+pub f32 tall = 0.0
+
 pub fn update() {
     load()
     var now = day_of(pal.clock())
@@ -410,7 +413,7 @@ pub fn update() {
         }
         i -= 1
     }
-    pal.list.content = y + 8.0
+    tall = y + 8.0
 }
 
 fn answers(ptr<clip_t> c, string q):bool { return q.len() == 0 || (c.kind != IMAGE && str.holds(c.text, q)) }

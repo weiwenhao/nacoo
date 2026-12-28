@@ -313,6 +313,9 @@ fn add_kind(int kind) {
     close_part(kind, start)
 }
 
+// How high the list is, with its margins.
+pub f32 tall = 0.0
+
 pub fn update() {
     load()
     if asked == pal.query.text && asked_filter == pal.filter && asked_columns == columns() && seen == version { return }
@@ -338,7 +341,7 @@ pub fn update() {
         y += head(i) + rows(i) as f32 * (side() + GAP) - GAP
         i += 1
     }
-    pal.list.content = y + 8.0
+    tall = y + 8.0
 }
 
 fn head(int part):f32 {

@@ -188,7 +188,20 @@ fn landed() {
 // --- the screens ------------------------------------------------------------------------------------------------------------
 
 fn update() {
-    if pal.mode == pal.CLIPS { clips.update() } else if pal.mode == pal.EMOJI { emoji.update() } else if pal.mode == pal.FILES { files.update() } else { launcher.update() }
+    // A screen that works nothing out again still has its own height, not that of the one before.
+    if pal.mode == pal.CLIPS {
+        clips.update()
+        pal.list.content = clips.tall
+    } else if pal.mode == pal.EMOJI {
+        emoji.update()
+        pal.list.content = emoji.tall
+    } else if pal.mode == pal.FILES {
+        files.update()
+        pal.list.content = files.tall
+    } else {
+        launcher.update()
+        pal.list.content = launcher.tall
+    }
     if fresh {
         fresh = false
         if pal.mode == pal.CLIPS { pal.selection = clips.landing() }
