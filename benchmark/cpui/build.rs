@@ -58,18 +58,18 @@ fn main() {
         println!("cargo:rerun-if-changed={}", source.display());
     }
 
-    let library = out.join("libnk.a");
+    let library = out.join("libmac.a");
     let _ = fs::remove_file(&library);
     let archived = Command::new("ar").arg("rcs").arg(&library).args(&objects).status();
     assert!(archived.is_ok_and(|status| status.success()), "ar failed");
 
     println!("cargo:rustc-link-search=native={}", out.display());
-    println!("cargo:rustc-link-lib=static=nk");
+    println!("cargo:rustc-link-lib=static=mac");
     println!("cargo:rustc-link-lib=compression");
     for framework in FRAMEWORKS {
         println!("cargo:rustc-link-lib=framework={framework}");
     }
-    for beside in ["nk.h", "nk_in.h", "../data"] {
+    for beside in ["mac.h", "mac_in.h", "../data"] {
         println!("cargo:rerun-if-changed={}", native.join(beside).display());
     }
 }

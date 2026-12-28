@@ -5,15 +5,15 @@
 #import <CommonCrypto/CommonDigest.h>
 #import <ServiceManagement/ServiceManagement.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
-#import "nk.h"
-#import "nk_in.h"
+#import "mac.h"
+#import "mac_in.h"
 #include <fcntl.h>
 #include <os/lock.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 
 // The system's pasteboard; tests name one of their own, to leave the user's alone.
-static NSPasteboard *nk_board(void) {
+static NSPasteboard *mac_board(void) {
     const char *own = getenv("NACOO_BOARD");
     return own ? [NSPasteboard pasteboardWithName:@(own)] : NSPasteboard.generalPasteboard;
 }
@@ -24,18 +24,18 @@ static NSPasteboard *nk_board(void) {
     __asm__(".section __TEXT,__const\n.globl _" #name "\n_" #name ":\n.incbin \"" file "\"\n.globl _" #name "_end\n_" #name   \
             "_end:\n.byte 0\n");                                                                                               \
     extern const char name[], name##_end[];
-DATA(nk_words, "../data/words.tsv")
-DATA(nk_emoji, "../data/emoji.tsv")
-DATA(nk_pinyin, "../data/pinyin")
+DATA(mac_words, "../data/words.tsv")
+DATA(mac_emoji, "../data/emoji.tsv")
+DATA(mac_pinyin, "../data/pinyin")
 __asm__(".text");
 
-const char *nk_data(int32_t which, int64_t *n) {
-    const char *a = which ? nk_emoji : nk_words, *b = which ? nk_emoji_end : nk_words_end;
+const char *mac_data(int32_t which, int64_t *n) {
+    const char *a = which ? mac_emoji : mac_words, *b = which ? mac_emoji_end : mac_words_end;
     *n = b - a;
     return a;
 }
 
-char *nk_give(NSString *s) { return strdup(s.UTF8String ?: ""); }
+char *mac_give(NSString *s) { return strdup(s.UTF8String ?: ""); }
 
 static NSString *string(const char *s, int32_t n) {
     return [[NSString alloc] initWithBytes:s length:n encoding:NSUTF8StringEncoding] ?: @"";
@@ -56,8 +56,8 @@ static NSString *fold(NSString *s) {
     return [t stringByFoldingWithOptions:NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch | NSWidthInsensitiveSearch locale:nil];
 }
 
-char *nk_fold(const char *s, int32_t n) {
-    @autoreleasepool { return nk_give(fold(string(s, n))); }
+char *mac_fold(const char *s, int32_t n) {
+    @autoreleasepool { return mac_give(fold(string(s, n))); }
 }
 
 static BOOL within(UTF32Char c, const UTF32Char *r) {
@@ -94,8 +94,8 @@ static NSString *pinyin(NSString *s) {
     // Chinese signs, and what they become.
     static const unichar signs[] = u"、,。.《«》»〈‹〉›「‘」’『“』”〜~";
     uint16_t many;
-    memcpy(&many, nk_pinyin, 2);
-    const char *readings = nk_pinyin + 2, *of = readings + many * 6;
+    memcpy(&many, mac_pinyin, 2);
+    const char *readings = mac_pinyin + 2, *of = readings + many * 6;
     NSUInteger n = s.length;
     NSMutableData *room = [NSMutableData dataWithLength:n * 7 * sizeof(unichar)];
     unichar *out = room.mutableBytes, *o = out;
@@ -159,15 +159,15 @@ static NSString *latin(NSString *s) {
     return [r isEqualToString:fold(s)] ? @"" : r;
 }
 
-char *nk_latin(const char *s, int32_t n) {
-    @autoreleasepool { return nk_give(latin(string(s, n))); }
+char *mac_latin(const char *s, int32_t n) {
+    @autoreleasepool { return mac_give(latin(string(s, n))); }
 }
 
-int32_t nk_compare(const char *a, int32_t na, const char *b, int32_t nb) {
+int32_t mac_compare(const char *a, int32_t na, const char *b, int32_t nb) {
     @autoreleasepool { return (int32_t)[string(a, na) localizedStandardCompare:string(b, nb)]; }
 }
 
-int32_t nk_compare_plain(const char *a, int32_t na, const char *b, int32_t nb) {
+int32_t mac_compare_plain(const char *a, int32_t na, const char *b, int32_t nb) {
     @autoreleasepool { return (int32_t)[string(a, na) localizedCaseInsensitiveCompare:string(b, nb)]; }
 }
 
@@ -178,8 +178,8 @@ static NSArray<NSString *> *languages(void) {
     return l.count ? l : NSLocale.preferredLanguages;
 }
 
-char *nk_languages(void) {
-    @autoreleasepool { return nk_give([languages() componentsJoinedByString:@"\n"]); }
+char *mac_languages(void) {
+    @autoreleasepool { return mac_give([languages() componentsJoinedByString:@"\n"]); }
 }
 
 // --- events ----------------------------------------------------------------------------------------------------------------
@@ -188,7 +188,7 @@ static NSMutableArray<NSArray *> *g_events;
 // Posted to by any thread, from before there is an NSApp on.
 static os_unfair_lock g_events_lock = OS_UNFAIR_LOCK_INIT;
 
-void nk_wake(void) {
+void mac_wake(void) {
     dispatch_async(dispatch_get_main_queue(), ^{
         NSEvent *e = [NSEvent otherEventWithType:NSEventTypeApplicationDefined location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:0 context:nil
                                          subtype:0 data1:0 data2:0];
@@ -196,16 +196,16 @@ void nk_wake(void) {
     });
 }
 
-void nk_post(int32_t kind, int32_t value, NSString *text) {
+void mac_post(int32_t kind, int32_t value, NSString *text) {
     NSArray *e = @[ @(kind), @(value), text ?: (id)NSNull.null ];
     os_unfair_lock_lock(&g_events_lock);
     if (!g_events) g_events = [NSMutableArray array];
     [g_events addObject:e];
     os_unfair_lock_unlock(&g_events_lock);
-    nk_wake();
+    mac_wake();
 }
 
-int32_t nk_next(int32_t *value, char **text) {
+int32_t mac_next(int32_t *value, char **text) {
     *text = 0;
     os_unfair_lock_lock(&g_events_lock);
     NSArray *e = g_events.firstObject;
@@ -213,26 +213,26 @@ int32_t nk_next(int32_t *value, char **text) {
     os_unfair_lock_unlock(&g_events_lock);
     if (!e) return 0;
     *value = [e[1] intValue];
-    if (e[2] != NSNull.null) *text = nk_give(e[2]);
+    if (e[2] != NSNull.null) *text = mac_give(e[2]);
     return [e[0] intValue];
 }
 
-void nk_tick(int32_t ms) {
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)ms * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ nk_wake(); });
+void mac_tick(int32_t ms) {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)ms * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ mac_wake(); });
 }
 
 // Only those with the same files hear each other.
 static NSString *told_name(void) {
     static NSString *name;
     if (!name) {
-        char *folder = nk_folder(0);
+        char *folder = mac_folder(0);
         name = [@"nacoo.told." stringByAppendingString:@(folder)];
         free(folder);
     }
     return name;
 }
 
-void nk_tell(const char *what) {
+void mac_tell(const char *what) {
     @autoreleasepool {
         [NSDistributedNotificationCenter.defaultCenter postNotificationName:told_name() object:@(what)
             userInfo:@{@"from" : @(getpid())} deliverImmediately:YES];
@@ -245,22 +245,22 @@ static void look_running(void);
 @end
 @implementation NacooDelegate
 - (void)told:(NSNotification *)n {
-    if ([n.userInfo[@"from"] intValue] != getpid()) nk_post(NK_TOLD, 0, n.object);
+    if ([n.userInfo[@"from"] intValue] != getpid()) mac_post(MAC_TOLD, 0, n.object);
 }
 - (void)look:(NSNotification *)n {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 100 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
-        nk_recolor();
-        nk_post(NK_LOOK, 0, nil);
+        mac_recolor();
+        mac_post(MAC_LOOK, 0, nil);
     });
 }
 - (void)observeValueForKeyPath:(NSString *)k ofObject:(id)o change:(NSDictionary *)c context:(void *)x { look_running(); }
 - (void)link:(NSAppleEventDescriptor *)e with:(NSAppleEventDescriptor *)r {
-    nk_post(NK_OPEN, 1, [e paramDescriptorForKeyword:keyDirectObject].stringValue ?: @"");
+    mac_post(MAC_OPEN, 1, [e paramDescriptorForKeyword:keyDirectObject].stringValue ?: @"");
 }
-- (void)again:(NSAppleEventDescriptor *)e with:(NSAppleEventDescriptor *)r { nk_post(NK_OPEN, 0, @""); }
+- (void)again:(NSAppleEventDescriptor *)e with:(NSAppleEventDescriptor *)r { mac_post(MAC_OPEN, 0, @""); }
 @end
 
-void nk_listen(void) {
+void mac_listen(void) {
     static NacooDelegate *d;
     if (d) return;
     d = [NacooDelegate new];
@@ -678,7 +678,7 @@ static NSString *scan(NSArray<NSString *> *folders) {
     return out;
 }
 
-void nk_scan(const char *folders) {
+void mac_scan(const char *folders) {
     NSArray *f = [@(folders) componentsSeparatedByString:@"\n"];
     static dispatch_queue_t q;
     if (!q) q = dispatch_queue_create("nacoo.scan", dispatch_queue_attr_make_with_qos_class(0, QOS_CLASS_UTILITY, 0));
@@ -701,13 +701,13 @@ void nk_scan(const char *folders) {
             }
             // Which of them run is told before them, so that they come up with it.
             if (also) dispatch_group_wait(also, DISPATCH_TIME_FOREVER);
-            nk_post(NK_APPS, 0, nil);
+            mac_post(MAC_APPS, 0, nil);
         }
     }));
 }
 
-char *nk_apps(void) {
-    @synchronized(NacooDelegate.class) { return nk_give(g_apps ?: @""); }
+char *mac_apps(void) {
+    @synchronized(NacooDelegate.class) { return mac_give(g_apps ?: @""); }
 }
 
 static NSString *g_running;
@@ -727,21 +727,21 @@ static void look_running(void) {
     BOOL other = ![o isEqualToString:g_running];
     g_running = o;
     os_unfair_lock_unlock(&g_running_lock);
-    if (other) nk_post(NK_RUNNING, 0, nil);
+    if (other) mac_post(MAC_RUNNING, 0, nil);
 }
 
-char *nk_running(void) {
+char *mac_running(void) {
     os_unfair_lock_lock(&g_running_lock);
     NSString *o = g_running;
     os_unfair_lock_unlock(&g_running_lock);
-    return nk_give(o ?: @"");
+    return mac_give(o ?: @"");
 }
 
-char *nk_target(void) {
+char *mac_target(void) {
     @autoreleasepool {
-        NSRunningApplication *a = nk_before();
-        if (!a || a.terminated) return nk_give(@"");
-        return nk_give([NSString stringWithFormat:@"%@\t%@", a.localizedName ?: @"", a.bundleURL.path ?: @""]);
+        NSRunningApplication *a = mac_before();
+        if (!a || a.terminated) return mac_give(@"");
+        return mac_give([NSString stringWithFormat:@"%@\t%@", a.localizedName ?: @"", a.bundleURL.path ?: @""]);
     }
 }
 
@@ -753,7 +753,7 @@ static NSArray<NSRunningApplication *> *running_at(const char *path) {
     return o;
 }
 
-int32_t nk_open(const char *what) {
+int32_t mac_open(const char *what) {
     @autoreleasepool {
         NSString *w = @(what);
         NSURL *u = [w hasPrefix:@"/"] ? [NSURL fileURLWithPath:w] : [NSURL URLWithString:w];
@@ -766,27 +766,27 @@ int32_t nk_open(const char *what) {
         }
         if (!u.fileURL) return [NSWorkspace.sharedWorkspace openURL:u];
         [NSWorkspace.sharedWorkspace openURL:u configuration:[NSWorkspaceOpenConfiguration configuration] completionHandler:^(NSRunningApplication *a, NSError *e) {
-            if (e) dispatch_async(dispatch_get_main_queue(), ^{ nk_post(NK_UNOPENED, 0, [NSString stringWithFormat:@"%@\t%@", w, e.localizedDescription]); });
+            if (e) dispatch_async(dispatch_get_main_queue(), ^{ mac_post(MAC_UNOPENED, 0, [NSString stringWithFormat:@"%@\t%@", w, e.localizedDescription]); });
         }];
         return 1;
     }
 }
 
-void nk_toggle(const char *path) {
+void mac_toggle(const char *path) {
     @autoreleasepool {
         NSRunningApplication *a = running_at(path).firstObject;
         if (a.active) [a hide];
-        else nk_open(path);
+        else mac_open(path);
     }
 }
 
-void nk_reveal(const char *path) { [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[ [NSURL fileURLWithPath:@(path)] ]]; }
+void mac_reveal(const char *path) { [NSWorkspace.sharedWorkspace activateFileViewerSelectingURLs:@[ [NSURL fileURLWithPath:@(path)] ]]; }
 
-void nk_quit(const char *path, int32_t force) {
+void mac_quit(const char *path, int32_t force) {
     for (NSRunningApplication *a in running_at(path)) force ? [a forceTerminate] : [a terminate];
 }
 
-void nk_restart(const char *path) {
+void mac_restart(const char *path) {
     NSRunningApplication *a = running_at(path).firstObject;
     if (!a) return;
     NSURL *u = a.bundleURL;
@@ -799,7 +799,7 @@ void nk_restart(const char *path) {
 
 static NSString *g_why;
 
-int32_t nk_trash(const char *path) {
+int32_t mac_trash(const char *path) {
     @autoreleasepool {
         NSError *e;
         BOOL done = [NSFileManager.defaultManager trashItemAtURL:[NSURL fileURLWithPath:@(path)] resultingItemURL:0 error:&e];
@@ -808,12 +808,12 @@ int32_t nk_trash(const char *path) {
     }
 }
 
-char *nk_why(void) { return nk_give(g_why); }
+char *mac_why(void) { return mac_give(g_why); }
 
-char *nk_app_named(const char *bundle) {
+char *mac_app_named(const char *bundle) {
     @autoreleasepool {
         NSURL *u = [NSWorkspace.sharedWorkspace URLForApplicationWithBundleIdentifier:@(bundle)];
-        return nk_give(u ? [NSString stringWithFormat:@"%@\t%@", u.lastPathComponent.stringByDeletingPathExtension, u.path] : @"");
+        return mac_give(u ? [NSString stringWithFormat:@"%@\t%@", u.lastPathComponent.stringByDeletingPathExtension, u.path] : @"");
     }
 }
 
@@ -846,7 +846,7 @@ static BOOL lasts(NSString *p) {
 }
 
 static void clip_look(void) {
-    NSPasteboard *pb = nk_board();
+    NSPasteboard *pb = mac_board();
     if (pb.changeCount == g_seen) return;
     g_seen = pb.changeCount;
     NSArray *types = pb.types;
@@ -857,7 +857,7 @@ static void clip_look(void) {
     NSMutableArray *files = [NSMutableArray array];
     for (NSURL *u in [pb readObjectsForClasses:@[ NSURL.class ] options:@{NSPasteboardURLReadingFileURLsOnlyKey : @YES}] ?: @[])
         if (files.count < 32 && lasts(u.path)) [files insertObject:u.path.stringByStandardizingPath atIndex:0];
-    if (files.count) return nk_post(NK_CLIP, 0, [NSString stringWithFormat:@"F%@\n%@", from, [files componentsJoinedByString:@"\n"]]);
+    if (files.count) return mac_post(MAC_CLIP, 0, [NSString stringWithFormat:@"F%@\n%@", from, [files componentsJoinedByString:@"\n"]]);
     NSString *text = [pb stringForType:NSPasteboardTypeString];
     if (![text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].length) text = nil;
     if (!text) {
@@ -869,7 +869,7 @@ static void clip_look(void) {
                 @autoreleasepool {
                     NSData *p = png ? d : [[NSBitmapImageRep imageRepWithData:d] representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
                     NSString *path = p ? keep_png(p) : nil;
-                    if (path) nk_post(NK_CLIP, 0, [NSString stringWithFormat:@"I%@\n%@", from, path]);
+                    if (path) mac_post(MAC_CLIP, 0, [NSString stringWithFormat:@"I%@\n%@", from, path]);
                 }
             });
             return;
@@ -880,10 +880,10 @@ static void clip_look(void) {
         if (![text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].length) return;
     }
     if (text.length > 1000000) return;
-    nk_post(NK_CLIP, 0, [NSString stringWithFormat:@"T%@\n%@", from, text]);
+    mac_post(MAC_CLIP, 0, [NSString stringWithFormat:@"T%@\n%@", from, text]);
 }
 
-void nk_clip_watch(int32_t on, const char *folder, const char *except) {
+void mac_clip_watch(int32_t on, const char *folder, const char *except) {
     @autoreleasepool {
         [g_clip invalidate];
         g_clip = nil;
@@ -891,7 +891,7 @@ void nk_clip_watch(int32_t on, const char *folder, const char *except) {
         g_clip_folder = @(folder);
         g_clip_except = [NSSet setWithArray:[@(except) componentsSeparatedByString:@"\n"]];
         [NSFileManager.defaultManager createDirectoryAtPath:g_clip_folder withIntermediateDirectories:YES attributes:nil error:0];
-        g_seen = nk_board().changeCount;
+        g_seen = mac_board().changeCount;
         g_clip = [NSTimer timerWithTimeInterval:0.5 repeats:YES block:^(NSTimer *t) { clip_look(); }];
         g_clip.tolerance = 0.1;
         [NSRunLoop.mainRunLoop addTimer:g_clip forMode:NSRunLoopCommonModes];
@@ -900,7 +900,7 @@ void nk_clip_watch(int32_t on, const char *folder, const char *except) {
 
 static void put(NSArray *objects) {
     if (g_clip) clip_look();
-    NSPasteboard *pb = nk_board();
+    NSPasteboard *pb = mac_board();
     [pb clearContents];
     [pb writeObjects:objects];
     [pb addTypes:@[ OURS ] owner:nil];
@@ -908,11 +908,11 @@ static void put(NSArray *objects) {
     g_seen = pb.changeCount;
 }
 
-void nk_clip_text(const char *s, int32_t n) {
+void mac_clip_text(const char *s, int32_t n) {
     @autoreleasepool { put(@[ string(s, n) ]); }
 }
 
-int32_t nk_clip_files(const char *paths) {
+int32_t mac_clip_files(const char *paths) {
     @autoreleasepool {
         NSMutableArray *u = [NSMutableArray array];
         for (NSString *p in [@(paths) componentsSeparatedByString:@"\n"])
@@ -922,7 +922,7 @@ int32_t nk_clip_files(const char *paths) {
     }
 }
 
-int32_t nk_clip_image(const char *path) {
+int32_t mac_clip_image(const char *path) {
     @autoreleasepool {
         NSData *d = [NSData dataWithContentsOfFile:@(path)];
         if (!d) return 0;
@@ -933,15 +933,15 @@ int32_t nk_clip_image(const char *path) {
     }
 }
 
-int32_t nk_paste(int32_t delay) {
+int32_t mac_paste(int32_t delay) {
     if (!AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef) @{(__bridge id)kAXTrustedCheckOptionPrompt : @YES})) return 0;
-    pid_t pid = nk_before().processIdentifier;
+    pid_t pid = mac_before().processIdentifier;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)delay * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
         CGEventSourceRef src = CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);
         for (int down = 1; down >= 0; down--) {
             CGEventRef e = CGEventCreateKeyboardEvent(src, kVK_ANSI_V, down);
             CGEventSetFlags(e, kCGEventFlagMaskCommand);
-            if (pid && nk_panel_visible()) CGEventPostToPid(pid, e);
+            if (pid && mac_panel_visible()) CGEventPostToPid(pid, e);
             else CGEventPost(kCGHIDEventTap, e);
             CFRelease(e);
         }
@@ -957,11 +957,11 @@ static NSMutableDictionary<NSNumber *, NSValue *> *g_hot;
 static OSStatus hot(EventHandlerCallRef next, EventRef e, void *data) {
     EventHotKeyID id_;
     GetEventParameter(e, kEventParamDirectObject, typeEventHotKeyID, 0, sizeof id_, 0, &id_);
-    nk_post(NK_HOTKEY, (int32_t)id_.id, nil);
+    mac_post(MAC_HOTKEY, (int32_t)id_.id, nil);
     return noErr;
 }
 
-int32_t nk_hotkey(int32_t id_, int32_t code, int32_t mods) {
+int32_t mac_hotkey(int32_t id_, int32_t code, int32_t mods) {
     if (!g_hot) {
         g_hot = [NSMutableDictionary dictionary];
         EventTypeSpec t = {kEventClassKeyboard, kEventHotKeyPressed};
@@ -971,7 +971,7 @@ int32_t nk_hotkey(int32_t id_, int32_t code, int32_t mods) {
     if (old) UnregisterEventHotKey(old.pointerValue);
     [g_hot removeObjectForKey:@(id_)];
     if (code < 0) return 1;
-    UInt32 m = (mods & NK_CMD ? cmdKey : 0) | (mods & NK_SHIFT ? shiftKey : 0) | (mods & NK_OPT ? optionKey : 0) | (mods & NK_CTRL ? controlKey : 0);
+    UInt32 m = (mods & MAC_CMD ? cmdKey : 0) | (mods & MAC_SHIFT ? shiftKey : 0) | (mods & MAC_OPT ? optionKey : 0) | (mods & MAC_CTRL ? controlKey : 0);
     EventHotKeyRef ref = 0;
     if (RegisterEventHotKey((UInt32)code, m, (EventHotKeyID){'naco', (UInt32)id_}, GetApplicationEventTarget(), 0, &ref) != noErr || !ref) return 0;
     g_hot[@(id_)] = [NSValue valueWithPointer:ref];
@@ -999,31 +999,31 @@ static NSString *key_name(int code) {
     return n ? [NSString stringWithCharacters:c length:n].uppercaseString : @"?";
 }
 
-char *nk_key_name(int32_t code) {
-    @autoreleasepool { return nk_give(key_name(code)); }
+char *mac_key_name(int32_t code) {
+    @autoreleasepool { return mac_give(key_name(code)); }
 }
 
-BOOL nk_recording;
+BOOL mac_recording;
 
-void nk_record(int32_t on) {
+void mac_record(int32_t on) {
     static id monitor;
-    nk_recording = on != 0;
+    mac_recording = on != 0;
     if (monitor) [NSEvent removeMonitor:monitor];
     monitor = nil;
     if (!on) return;
     monitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown | NSEventMaskFlagsChanged handler:^NSEvent *(NSEvent *e) {
         NSEventModifierFlags f = e.modifierFlags;
-        int m = (f & NSEventModifierFlagCommand ? NK_CMD : 0) | (f & NSEventModifierFlagShift ? NK_SHIFT : 0) | (f & NSEventModifierFlagOption ? NK_OPT : 0) |
-                (f & NSEventModifierFlagControl ? NK_CTRL : 0);
+        int m = (f & NSEventModifierFlagCommand ? MAC_CMD : 0) | (f & NSEventModifierFlagShift ? MAC_SHIFT : 0) | (f & NSEventModifierFlagOption ? MAC_OPT : 0) |
+                (f & NSEventModifierFlagControl ? MAC_CTRL : 0);
         BOOL alone = e.type == NSEventTypeFlagsChanged;
-        nk_post(NK_KEY, (alone ? 0xffff : e.keyCode) | m << 16, alone ? @"" : key_name(e.keyCode));
+        mac_post(MAC_KEY, (alone ? 0xffff : e.keyCode) | m << 16, alone ? @"" : key_name(e.keyCode));
         return nil;
     }];
 }
 
 // --- the system --------------------------------------------------------------------------------------------------------------
 
-int32_t nk_allowed(int32_t what, int32_t ask) {
+int32_t mac_allowed(int32_t what, int32_t ask) {
     if (what == 0) return AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef) @{(__bridge id)kAXTrustedCheckOptionPrompt : @(ask != 0)});
     // macOS 27 has no file of the user's own there, so only the system's can tell.
     NSString *file = @"/Library/Application Support/com.apple.TCC/TCC.db";
@@ -1034,7 +1034,7 @@ int32_t nk_allowed(int32_t what, int32_t ask) {
     return fd >= 0;
 }
 
-int32_t nk_login_item(int32_t set) {
+int32_t mac_login_item(int32_t set) {
     if (@available(macOS 13, *)) {
         SMAppService *s = SMAppService.mainAppService;
         if (set == 1) [s registerAndReturnError:0];
@@ -1071,9 +1071,9 @@ static NSString *ago(NSDate *when, NSDate *now) {
     return [f localizedStringFromDateComponents:o];
 }
 
-char *nk_date(double when, int32_t style) {
+char *mac_date(double when, int32_t style) {
     @autoreleasepool {
-        if (style == 2) return nk_give(ago([NSDate dateWithTimeIntervalSince1970:when], NSDate.date));
+        if (style == 2) return mac_give(ago([NSDate dateWithTimeIntervalSince1970:when], NSDate.date));
         static NSDateFormatter *f[2];
         if (!f[style]) {
             f[style] = [NSDateFormatter new];
@@ -1081,35 +1081,35 @@ char *nk_date(double when, int32_t style) {
             f[style].timeStyle = style ? NSDateFormatterShortStyle : NSDateFormatterMediumStyle;
             f[style].doesRelativeDateFormatting = YES;
         }
-        return nk_give([f[style] stringFromDate:[NSDate dateWithTimeIntervalSince1970:when]]);
+        return mac_give([f[style] stringFromDate:[NSDate dateWithTimeIntervalSince1970:when]]);
     }
 }
 
-char *nk_bytes(int64_t n) {
+char *mac_bytes(int64_t n) {
     @autoreleasepool {
         // As Swift's byteCount style, which the model uses, writes it.
         NSString *s = [NSByteCountFormatter stringFromByteCount:n == 999 ? 1000 : n countStyle:NSByteCountFormatterCountStyleFile];
         s = [s stringByReplacingOccurrencesOfString:@"KB" withString:@"kB"];
-        return nk_give([s stringByReplacingOccurrencesOfString:@" 字节" withString:@"字节"]);
+        return mac_give([s stringByReplacingOccurrencesOfString:@" 字节" withString:@"字节"]);
     }
 }
 
-char *nk_kind(const char *path) {
+char *mac_kind(const char *path) {
     @autoreleasepool {
         UTType *t = nil;
         [[NSURL fileURLWithPath:@(path)] getResourceValue:&t forKey:NSURLContentTypeKey error:0];
         NSString *d = t.localizedDescription ?: @"";
         if (d.length) d = [[d substringToIndex:1].localizedUppercaseString stringByAppendingString:[d substringFromIndex:1]];
-        return nk_give(d);
+        return mac_give(d);
     }
 }
 
-char *nk_folder(int32_t which) {
+char *mac_folder(int32_t which) {
     @autoreleasepool {
-        if (which == 1) return nk_give(NSHomeDirectory());
+        if (which == 1) return mac_give(NSHomeDirectory());
         const char *own = getenv("NACOO_HOME");
         NSString *p = own ? @(own) : [NSHomeDirectory() stringByAppendingPathComponent:@"Library/Application Support/nacoo"];
         [NSFileManager.defaultManager createDirectoryAtPath:p withIntermediateDirectories:YES attributes:nil error:0];
-        return nk_give(p);
+        return mac_give(p);
     }
 }

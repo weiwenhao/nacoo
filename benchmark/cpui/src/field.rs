@@ -6,7 +6,7 @@ use cpui::{Key, KeyCode, Rect, Response, Shortcut};
 use unicode_segmentation::UnicodeSegmentation;
 
 use crate::ink::{self, Ink, Tone, half};
-use crate::nk::{self, Caret, Font};
+use crate::mac::{self, Caret, Font};
 use crate::pen::{Pen, rect};
 
 const MOST_UNDO: usize = 50;
@@ -274,9 +274,9 @@ impl Field {
             },
             KeyCode::Char(c) if mods.cmd && !mods.ctrl && !mods.alt && !mods.shift => match c {
                 'a' => self.select_all(),
-                'c' if !selected.is_empty() => nk::clip_text(&self.text[selected]),
+                'c' if !selected.is_empty() => mac::clip_text(&self.text[selected]),
                 'x' if !selected.is_empty() => {
-                    nk::clip_text(&self.text[selected]);
+                    mac::clip_text(&self.text[selected]);
                     self.insert("");
                 }
                 'z' => {
@@ -355,7 +355,7 @@ impl Field {
             self.carets.clear();
             self.carets.push(0.0);
         } else {
-            nk::text_carets(&text, font, &mut self.carets);
+            mac::text_carets(&text, font, &mut self.carets);
         }
         let place = |at: usize| self.carets[at];
         let (x, wide, room) = (place(caret), place(text.len()), width - WIDE);

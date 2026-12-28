@@ -12,7 +12,7 @@ use cpui::{Color, Rect, Response};
 use crate::ink::{self, Lines, Tint, Tone, half};
 use crate::list::List;
 use crate::motion;
-use crate::nk::Font;
+use crate::mac::Font;
 use crate::parts::ROW;
 use crate::pen::{Pen, rect};
 use crate::words::t;

@@ -7,8 +7,8 @@ import nacoo.src.color
 import nacoo.src.dialog
 import nacoo.src.hud
 import nacoo.src.ink
+import nacoo.src.mac
 import nacoo.src.menu
-import nacoo.src.nk
 import nacoo.src.pal
 import nacoo.src.paths
 import nacoo.src.reader
@@ -184,7 +184,7 @@ pub fn copied(string what) {
 
 // Whether copies are recorded, as the settings say now.
 pub fn watch() {
-    if on() { nk.clip_watch(true, store.path('pictures'), store.lines(store.list('clipboard.except', store.EXCEPT))) } else { nk.clip_watch(false, '', '') }
+    if on() { mac.clip_watch(true, store.path('pictures'), store.lines(store.list('clipboard.except', store.EXCEPT))) } else { mac.clip_watch(false, '', '') }
     if loaded && prune() { write() }
 }
 
@@ -552,7 +552,7 @@ pub fn draw(ptr<core.ui_core_t> ui) {
                 if pal.right { pal.wish = pal.TO_ACTIONS }
                 if pal.pressed && pal.clicks == 2 { perform(pal.RUN) }
             }
-            if c.kind != TEXT && pal.pulled(1000 + n, pal.over_row(8.0, y, 274.0, 38.0)) { nk.drag_out(c.text) }
+            if c.kind != TEXT && pal.pulled(1000 + n, pal.over_row(8.0, y, 274.0, 38.0)) { mac.drag_out(c.text) }
         }
         i += 1
     }
@@ -603,7 +603,7 @@ fn look(ptr<clip_t> c) {
     bytes = 0
     there = true
     str.assign(&sort, '')
-    var app = nk.app_named(c.from)
+    var app = mac.app_named(c.from)
     var tab = str.find(app, '\t', 0)
     if tab < 0 { tab = app.len() }
     str.assign(&source, str.sub(app, 0, tab))
@@ -622,7 +622,7 @@ fn look(ptr<clip_t> c) {
         }
         return
     }
-    var f = str.split(nk.facts(c.text), 9)
+    var f = str.split(mac.facts(c.text), 9)
     if f.len() >= 5 {
         there = f[0] != '-'
         bytes = str.number(f[1])
@@ -631,13 +631,13 @@ fn look(ptr<clip_t> c) {
     f.deinit()
     if c.kind == IMAGE {
         // The size is at the start of a PNG.
-        var m = nk.mapped(c.text)
+        var m = mac.mapped(c.text)
         if m[0] != null {
             if m[1] > 24 {
                 wide = big(m[0] as int + 16)
                 high = big(m[0] as int + 20)
             }
-            nk.unmap(m[0], m[1])
+            mac.unmap(m[0], m[1])
         }
     }
 }
@@ -663,7 +663,7 @@ fn fact(ptr<core.ui_core_t> ui, string label, string value, string icon, bool fi
     var w = ink.text(ui, 303.0, y, label, 12.0, 400, ink.label2())
     f32 room = 435.0 - 22.0 - w
     if icon.len() > 0 { room -= 26.0 }
-    var v = ink.text_pic(value, 12.0, 400, nk.MIDDLE, room, ink.label())
+    var v = ink.text_pic(value, 12.0, 400, mac.MIDDLE, room, ink.label())
     ink.put(ui, v, 738.0 - v.width, y)
     if icon.len() > 0 { ink.put(ui, ink.icon_pic(icon, 20.0), 738.0 - v.width - 26.0, fact_y + 6.0) }
     if !first {
@@ -687,7 +687,7 @@ fn preview(ptr<core.ui_core_t> ui, ptr<clip_t> c) {
     var tint = c.color()
     var sourced = source.len() > 0
     fact_y = pal.BOTTOM
-    fact(ui, words.t('Copied'), nk.date(c.at, 0), '', false)
+    fact(ui, words.t('Copied'), mac.date(c.at, 0), '', false)
     if c.kind == TEXT {
         if !tint.ok {
             fact(ui, words.t('Words'), pal.grouped(word_count), '', false)
@@ -695,11 +695,11 @@ fn preview(ptr<core.ui_core_t> ui, ptr<clip_t> c) {
             fact(ui, words.t('Type'), words.t('Text'), '', !sourced)
         } else { fact(ui, words.t('Type'), words.t('Color'), '', !sourced) }
     } else if c.kind == IMAGE {
-        if there { fact(ui, words.t('Size'), nk.bytes(bytes), '', false) }
+        if there { fact(ui, words.t('Size'), mac.bytes(bytes), '', false) }
         if wide > 0 { fact(ui, words.t('Dimensions'), str.cat3(str.of(wide), '×', str.of(high)), '', false) }
         fact(ui, words.t('Type'), words.t('Image'), '', !sourced)
     } else {
-        if there { fact(ui, words.t('Size'), nk.bytes(bytes), '', false) }
+        if there { fact(ui, words.t('Size'), mac.bytes(bytes), '', false) }
         fact(ui, words.t('Path'), paths.home(c.text), '', false)
         fact(ui, words.t('Type'), sort_name(c), '', !sourced)
     }
@@ -708,12 +708,12 @@ fn preview(ptr<core.ui_core_t> ui, ptr<clip_t> c) {
     var end = fact_y - 32.0
     if tint.ok {
         swatch(ui, tint, 410.5, 66.0, 220.0, 130.0, 10.0)
-        var t = ink.text_pic(c.text, 11.0, 400, nk.MONO | nk.MIDDLE, 435.0, ink.label())
+        var t = ink.text_pic(c.text, 11.0, 400, mac.MONO | mac.MIDDLE, 435.0, ink.label())
         ink.put(ui, t, ink.half(520.5 - t.width / 2.0), 206.0)
     } else if c.kind == TEXT { text(ui, c.text, end) } else if c.kind == IMAGE {
         picture(ui, ink.thumb_pic(c.text, 435.0, end - pal.TOP, true), 'photo', end)
     } else if !there {
-        var p = ink.symbol_pic('doc.badge.exclamationmark', 26.0, 400, nk.LAYERS, 0.0, ink.tertiary())
+        var p = ink.symbol_pic('doc.badge.exclamationmark', 26.0, 400, mac.LAYERS, 0.0, ink.tertiary())
         ink.put(ui, p, ink.half(520.5 - p.width / 2.0), pal.TOP)
         ink.center(ui, 520.5, pal.TOP + p.height + 6.0, words.t('File is no longer available'), 12.0, 400, ink.tertiary())
     } else { picture(ui, ink.thumb_pic(c.text, 435.0, end - pal.TOP, false), paths.symbol(c.text), end) }
@@ -722,7 +722,7 @@ fn preview(ptr<core.ui_core_t> ui, ptr<clip_t> c) {
 // A picture as large as the place above the facts lets it be.
 fn picture(ptr<core.ui_core_t> ui, ink.pic_t p, string symbol, f32 end) {
     if !p.ok {
-        var s = ink.symbol_pic(symbol, 26.0, 400, nk.LAYERS, 0.0, ink.tertiary())
+        var s = ink.symbol_pic(symbol, 26.0, 400, mac.LAYERS, 0.0, ink.tertiary())
         ink.put(ui, s, ink.half(520.5 - s.width / 2.0), pal.TOP)
         return
     }
@@ -737,7 +737,7 @@ fn picture(ptr<core.ui_core_t> ui, ink.pic_t p, string symbol, f32 end) {
 fn text(ptr<core.ui_core_t> ui, string s, f32 end) {
     var view = end - pal.TOP
     if pal.over(291.0, pal.TOP, 459.0, view) && ui.ctx.input.scroll != 0.0 { page.pane.scroll(ui.ctx.input.scroll) }
-    page.show(ui, s, 303.0, pal.TOP, 435.0, view, nk.MONO, 14.0, ink.label())
+    page.show(ui, s, 303.0, pal.TOP, 435.0, view, mac.MONO, 14.0, ink.label())
     page.pane.bar(ui, 71, pal.W, pal.TOP)
 }
 
@@ -843,11 +843,11 @@ pub fn actions() {
 // Puts it on the pasteboard; false when its file is gone.
 fn put(ptr<clip_t> c, bool plain):bool {
     if c.kind == TEXT || plain {
-        nk.clip_text(c.text)
+        mac.clip_text(c.text)
         return true
     }
     var ok = false
-    if c.kind == IMAGE { ok = nk.clip_image(c.text) } else { ok = nk.clip_files(c.text) }
+    if c.kind == IMAGE { ok = mac.clip_image(c.text) } else { ok = mac.clip_files(c.text) }
     if !ok { missing(c) }
     return ok
 }
@@ -876,13 +876,13 @@ fn run(int what, ptr<clip_t> c) {
     var id = c.id
     if what == COPY { pal.leave = 2 } else { pal.leave = 1 }
     if !put(c, what == PASTE_PLAIN) { return }
-    if what != COPY { nk.paste(80) }
+    if what != COPY { mac.paste(80) }
     promote(id)
     follow(id)
 }
 
 fn there_now(ptr<clip_t> c):bool {
-    if str.starts(nk.facts(c.text), '-') {
+    if str.starts(mac.facts(c.text), '-') {
         missing(c)
         return false
     }
@@ -895,7 +895,7 @@ fn delete(ptr<clip_t> c) {
     str.remove<clip_t>(&all, i)
     version += 1
     write()
-    nk.no_quick_look()
+    mac.no_quick_look()
 }
 
 pub fn clear() {
@@ -912,7 +912,7 @@ pub fn clear() {
     str.cut<clip_t>(&all, n)
     version += 1
     write()
-    nk.no_quick_look()
+    mac.no_quick_look()
 }
 
 // Asks first.
@@ -930,7 +930,7 @@ fn save() {
         hud.say(words.tf('Too long to save. Keep it under %@ characters.', pal.grouped(32000)), hud.BAD)
         return
     }
-    nk.clip_text(text)
+    mac.clip_text(text)
     if i < 0 { return }
     str.assign(&all[i].text, text)
     all[i].form = 0
@@ -960,7 +960,7 @@ pub fn perform(int what):bool {
         if act < 0 { return false }
         run(act, c)
     } else if what == pal.KEEP {
-        if put(c, false) { nk.paste(50) }
+        if put(c, false) { mac.paste(50) }
     } else if what == pal.PIN {
         var id = c.id
         if c.pin > 0 {
@@ -986,19 +986,19 @@ pub fn perform(int what):bool {
     } else if c.kind == TEXT { return false } else if what == pal.SHOW {
         if there_now(c) {
             pal.leave = 2
-            nk.reveal(c.text)
+            mac.reveal(c.text)
         }
     } else if what == pal.LOOK {
         if !looks(c) { return false }
-        if nk.quick_looking() { nk.no_quick_look() } else if there_now(c) { nk.quick_look(c.text) }
+        if mac.quick_looking() { mac.no_quick_look() } else if there_now(c) { mac.quick_look(c.text) }
     } else if what == pal.OPEN {
         if there_now(c) {
             pal.leave = 2
-            nk.open(c.text)
+            mac.open(c.text)
         }
     } else if what == pal.COPY_PATH {
         pal.leave = 2
-        nk.clip_text(c.text)
+        mac.clip_text(c.text)
         add(TEXT, '', c.text)
         hud.say(words.t('Copied path'), hud.GOOD)
     } else { return false }
@@ -1015,7 +1015,7 @@ int walk_last = 0
 
 pub fn paste_next() {
     if walk_time > 0.0 && pal.now - walk_time < 0.25 { return }
-    if nk.target().len() == 0 { return }
+    if mac.target().len() == 0 { return }
     load()
     // A new copy, or a long pause, begins again with the newest.
     if walk_time == 0.0 || pal.now - walk_time >= 60.0 || last_id != walk_last {
@@ -1035,7 +1035,7 @@ pub fn paste_next() {
         if i < 0 || !put(&all[i], false) { continue }
         walk_time = pal.now
         if pal.leave == 0 { pal.leave = 1 }
-        if !nk.paste(50) { hud.say(words.t('Couldn’t paste. The item is on the clipboard.'), hud.BAD) }
+        if !mac.paste(50) { hud.say(words.t('Couldn’t paste. The item is on the clipboard.'), hud.BAD) }
         return
     }
     hud.say(words.t('Nothing left to paste'), hud.PLAIN)

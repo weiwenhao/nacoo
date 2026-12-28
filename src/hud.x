@@ -4,8 +4,8 @@ import cpui.core as core
 import cpui.render as render
 import nacoo.src.glass
 import nacoo.src.ink
+import nacoo.src.mac
 import nacoo.src.motion
-import nacoo.src.nk
 import nacoo.src.pal
 import nacoo.src.str
 import nacoo.src.words
@@ -29,8 +29,8 @@ bool muted = false
 bool microphone = false
 
 pub fn start() {
-    note = ac.new(glass.part_t{slot: nk.NOTE, window: true, draw: draw_note})
-    sound = ac.new(glass.part_t{slot: nk.LEVEL, window: true, draw: draw_sound})
+    note = ac.new(glass.part_t{slot: mac.NOTE, window: true, draw: draw_note})
+    sound = ac.new(glass.part_t{slot: mac.LEVEL, window: true, draw: draw_sound})
 }
 
 fn number(bool b):u64 {
@@ -144,7 +144,7 @@ fn draw_sound(ptr<core.ui_core_t> ui) {
             c = ink.danger()
         }
     }
-    var p = ink.symbol_pic(name, 32.0, 400, nk.LAYERS, 0.0, c)
+    var p = ink.symbol_pic(name, 32.0, 400, mac.LAYERS, 0.0, c)
     var y = ink.half((100.0 - p.height - 25.0) / 2.0)
     ink.put(ui, p, ink.half(100.0 - p.width / 2.0), y)
     y += p.height + 10.0
@@ -162,6 +162,6 @@ fn draw_sound(ptr<core.ui_core_t> ui) {
         much = 0.35
     }
     if filled.now > 0.0 { ink.round(ui, 12.0, y + 4.5, 130.0 * filled.now, 6.0, 3.0, ink.fade(ink.primary(), much)) }
-    var t = ink.text_pic(text, 12.0, 400, nk.DIGITS, 0.0, ink.secondary())
+    var t = ink.text_pic(text, 12.0, 400, mac.DIGITS, 0.0, ink.secondary())
     ink.put(ui, t, 188.0 - t.width, y)
 }

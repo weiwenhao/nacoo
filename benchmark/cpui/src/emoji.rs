@@ -9,7 +9,7 @@ use crate::glyphs::Glyphs;
 use crate::ink::{self, Pic, half};
 use crate::menu::{self, Item, Menu};
 use crate::motion;
-use crate::nk::{self, Font};
+use crate::mac::{self, Font};
 use crate::palette::SIZE;
 use crate::parts::{self, SECTION};
 use crate::pen::{Back, Pen, rect};
@@ -391,13 +391,13 @@ impl Screen for Emoji {
         match act {
             Act::Run | Act::Second | Act::Keep => {
                 let glyphs = self.glyphs.as_mut()?;
-                nk::clip_text(&glyphs.all[glyph].shape(tone(core)));
+                mac::clip_text(&glyphs.all[glyph].shape(tone(core)));
                 match act {
                     Act::Run => {
-                        nk::paste(80);
+                        mac::paste(80);
                     }
                     Act::Keep => {
-                        nk::paste(50);
+                        mac::paste(50);
                         self.use_here(browse, glyph)?;
                         self.update(core, browse);
                         self.reveal(browse);
@@ -446,7 +446,7 @@ impl Screen for Emoji {
                 }
                 let wide = pen.text(INSET, title_y, title, SECTION, ink::SECONDARY);
                 let count = grouped(cells.len());
-                let digits = SECTION.with(nk::DIGITS);
+                let digits = SECTION.with(mac::DIGITS);
                 pen.text(INSET + wide + 6.0, title_y, &count, digits, ink::TERTIARY);
                 // A cast of less than nothing is nothing.
                 let first = ((shown.start - top) / pitch) as usize * columns;
@@ -544,7 +544,7 @@ impl Halo {
         const EDGE: f32 = 0.30;
         /// So many pixels of the glyph are taken as one.
         const BLOCK: usize = 4;
-        let image = nk::text(&shape, Font::new(side, 400), 0.0, color);
+        let image = mac::text(&shape, Font::new(side, 400), 0.0, color);
         let (across, down) =
             ((image.w as usize).div_ceil(BLOCK), (image.h as usize).div_ceil(BLOCK));
         // The colors, times how much is covered there.
@@ -560,7 +560,7 @@ impl Halo {
         // What each block along a line gives to each point; `start` is where the first begins.
         let weights = |blocks: usize, start: f32| -> Vec<f32> {
             let sigma = (0.28 * side).max(16.0) * WIDER;
-            let step = BLOCK as f32 / nk::SCALE * LARGER;
+            let step = BLOCK as f32 / mac::SCALE * LARGER;
             let share = step / (sigma * std::f32::consts::TAU.sqrt());
             let weight = |node: usize, block: usize| {
                 let at = start + (block as f32 + 0.5) * step;
@@ -605,7 +605,7 @@ impl Halo {
             let far = |at: f32, size: f32| (at - size / 2.0).abs() - (size / 2.0 - RADIUS);
             let (x, y) = (far(x, size.0), far(y, size.1));
             let past = x.max(0.0).hypot(y.max(0.0)) + x.max(y).min(0.0) - inner;
-            (past * nk::SCALE + 0.5).clamp(0.0, 1.0) * EDGE
+            (past * mac::SCALE + 0.5).clamp(0.0, 1.0) * EDGE
         };
         let wash = spread(&nodes, size, whole);
         let edge = spread(&nodes, size, ring);
@@ -615,7 +615,7 @@ impl Halo {
 
 /// A picture of `size` points with the colors of the nodes, so much of them as `share` says.
 fn spread(nodes: &[[f32; 4]], size: (f32, f32), share: impl Fn(f32, f32) -> f32) -> Pic {
-    let (w, h) = ((size.0 * nk::SCALE) as usize, (size.1 * nk::SCALE) as usize);
+    let (w, h) = ((size.0 * mac::SCALE) as usize, (size.1 * mac::SCALE) as usize);
     let mix = |a: [f32; 4], b: [f32; 4], t: f32| -> [f32; 4] {
         std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t)
     };
@@ -632,7 +632,7 @@ fn spread(nodes: &[[f32; 4]], size: (f32, f32), share: impl Fn(f32, f32) -> f32)
         for x in 0..w {
             let (column, t) = place(x, w);
             let [r, g, b, covers] = mix(line[column], line[column + 1], t);
-            let share = share((x as f32 + 0.5) / nk::SCALE, (y as f32 + 0.5) / nk::SCALE);
+            let share = share((x as f32 + 0.5) / mac::SCALE, (y as f32 + 0.5) / mac::SCALE);
             rgba.extend([r, g, b, covers * share].map(|part| (part * 255.0 + 0.5) as u8));
         }
     }

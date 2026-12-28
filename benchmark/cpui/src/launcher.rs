@@ -11,7 +11,7 @@ use crate::ink::{self, half};
 use crate::items::{Entry, Kind};
 use crate::link::Link;
 use crate::menu::{self, Item, Menu};
-use crate::nk::{self, Font};
+use crate::mac::{self, Font};
 use crate::palette::SIZE;
 use crate::parts::{self, ROW, SECTION, Slot, TRAILING};
 use crate::pen::{Back, Pen, rect};
@@ -197,16 +197,16 @@ impl Launcher {
                 };
                 return Some(run(core, at as usize, if search { &query } else { "" }));
             }
-            Act::Second if files => nk::reveal(&entry.id),
+            Act::Second if files => mac::reveal(&entry.id),
             Act::Copy => {
-                nk::clip_text(&Link::to(entry));
+                mac::clip_text(&Link::to(entry));
                 core.say(t("Deeplink copied"), Mood::Good);
             }
-            Act::Restart if runs => nk::restart(&entry.id),
+            Act::Restart if runs => mac::restart(&entry.id),
             Act::Quit | Act::ForceQuit if runs => {
-                nk::quit(&entry.id, act == Act::ForceQuit);
+                mac::quit(&entry.id, act == Act::ForceQuit);
                 // The app used before is active again, unless it is the one that quits.
-                let before = nk::target().is_some_and(|(_, path)| *path == *entry.id);
+                let before = mac::target().is_some_and(|(_, path)| *path == *entry.id);
                 return Some(Then::Leave { back: !before });
             }
             Act::Reset => {
@@ -298,12 +298,12 @@ fn command(id: &str) -> Then {
 /// Does what the entry stands for. A shortcut or a link hides an app that is in front already.
 pub fn start(entry: &Entry, toggles: bool) -> Then {
     match entry.kind {
-        Kind::App if toggles => nk::toggle(&entry.id),
+        Kind::App if toggles => mac::toggle(&entry.id),
         Kind::App => {
-            nk::open(&entry.id);
+            mac::open(&entry.id);
         }
         Kind::Pane => {
-            nk::open(&format!("x-apple.systempreferences:{}", entry.key));
+            mac::open(&format!("x-apple.systempreferences:{}", entry.key));
         }
         Kind::Action => return actions::named(&entry.id).map_or(Then::Stay, Then::Act),
         Kind::Command => return command(&entry.id),
@@ -539,7 +539,7 @@ impl Screen for Launcher {
 
 /// The small button after the title over the fallbacks.
 fn configure(pen: &mut Pen<'_, '_>, x: f32, y: f32) -> bool {
-    const GEAR: Font = SECTION.with(nk::SMALL);
+    const GEAR: Font = SECTION.with(mac::SMALL);
     let y = y + if y <= ABOVE { 4.0 } else { 12.0 };
     let gear = pen.ink.symbol("gearshape", GEAR, ink::LABEL_2);
     pen.put(&gear, half(x), half(y + 7.0 - gear.height / 2.0));

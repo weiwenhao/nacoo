@@ -6,7 +6,7 @@ use std::cmp::Reverse;
 use super::Page;
 use super::form::Goal;
 use crate::fuzzy::Fit;
-use crate::nk;
+use crate::mac;
 use crate::words::t;
 
 /// The entries of a page: the title of the section, where the entry leads and what it is called,
@@ -109,7 +109,7 @@ pub fn all() -> Vec<Entry> {
             _ => page.title().to_owned(),
         };
         Entry {
-            low: [nk::fold(title), nk::fold(name), nk::fold(&crumb)],
+            low: [mac::fold(title), mac::fold(name), mac::fold(&crumb)],
             page,
             goal,
             title,
@@ -154,7 +154,7 @@ impl Entry {
 /// The places in `all` of what answers the query, the best first.
 pub fn search(all: &[Entry], query: &str) -> Vec<usize> {
     const MOST: usize = 50;
-    let query = nk::fold(query);
+    let query = mac::fold(query);
     let terms: Vec<&str> = query.split_whitespace().collect();
     let scored = all.iter().enumerate().filter_map(|(at, entry)| Some((entry.score(&terms)?, at)));
     let mut found: Vec<(i32, usize)> = scored.collect();

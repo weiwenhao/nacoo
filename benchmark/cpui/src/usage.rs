@@ -6,7 +6,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use crate::nk;
+use crate::mac;
 use crate::store::{PART, joined, write_file};
 
 /// A score halves in ten days: ln 2 over their seconds.
@@ -39,7 +39,7 @@ pub fn now() -> f64 {
 /// As a query is compared: read in latin letters, folded.
 pub fn spoken(query: &str) -> String {
     let query = query.trim();
-    nk::latin(query).unwrap_or_else(|| nk::fold(query))
+    mac::latin(query).unwrap_or_else(|| mac::fold(query))
 }
 
 fn score(anchor: f64, at: f64) -> f64 {

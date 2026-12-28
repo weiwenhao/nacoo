@@ -9,7 +9,7 @@ use crate::glass::{Glass, Pane, View};
 use crate::ink::{self, Lines, Tone, half};
 use crate::items::{self, Items};
 use crate::motion;
-use crate::nk::{self, Font};
+use crate::mac::{self, Font};
 use crate::parts::{ROW, caps_of};
 use crate::pen::{Pen, contains, rect};
 use crate::store::Store;
@@ -19,7 +19,7 @@ use crate::words::t;
 pub const FIELD: (f32, f32) = (120.0, 24.0);
 /// The launcher's own shortcut, which has a usual one: so that none is a value of its own.
 pub const LAUNCHER: &str = "hotkey.launcher";
-const USUAL: (i32, i32) = (49, nk::OPT);
+const USUAL: (i32, i32) = (49, mac::OPT);
 const NONE: &str = "-";
 
 /// Told while somebody else has the shortcut that was typed.
@@ -137,12 +137,12 @@ impl Recorder {
             taken: None,
             field: None,
         });
-        nk::record(true);
+        mac::record(true);
     }
 
     pub fn stop(&mut self) {
         if self.take.take().is_some() {
-            nk::record(false);
+            mac::record(false);
         }
     }
 
@@ -166,8 +166,8 @@ impl Recorder {
             _ => {}
         }
         // A letter alone, or with ⇧, is for typing. That holds for F too: F1 is the shortest name of a function key.
-        let bare = mods & (nk::CMD | nk::OPT | nk::CTRL) == 0;
-        let name = nk::key_name(code);
+        let bare = mods & (mac::CMD | mac::OPT | mac::CTRL) == 0;
+        let name = mac::key_name(code);
         if bare && (name.len() < 2 || !name.starts_with('F')) {
             return;
         }
@@ -246,7 +246,7 @@ impl Recorder {
             return self.bubble.hide();
         };
         let scale = 0.5 + 0.5 * share;
-        nk::glass_pop(SLOT, scale, share, stand.root());
+        mac::glass_pop(SLOT, scale, share, stand.root());
         tip(pen, stand, scale, share);
     }
 }
@@ -346,7 +346,7 @@ impl View for Bubble {
             leading: 13.0,
         };
         let tone = if self.taken { ink::ORANGE } else { ink::SECONDARY };
-        let text = pen.ink.paragraph(&self.text, SMALL.with(nk::CENTER), shape, tone);
+        let text = pen.ink.paragraph(&self.text, SMALL.with(mac::CENTER), shape, tone);
         pen.put(&text, 8.0, half(51.5 + (28.0 - text.height) / 2.0));
         pen.faded(0.7, |pen| {
             let esc = pen.ink.text(t("esc"), ESC, 0.0, ink::SECONDARY);

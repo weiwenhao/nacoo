@@ -9,7 +9,7 @@ use crate::fuzzy::Fit;
 use crate::glass::View;
 use crate::ink::{self, Ink, Pic, Tone};
 use crate::list::TOP;
-use crate::nk::{self, Caret};
+use crate::mac::{self, Caret};
 use crate::palette::SIZE;
 use crate::parts::{self, MENU_SYMBOL, ROW, SECTION};
 use crate::pen::{Back, Pen, contains, rect};
@@ -181,10 +181,10 @@ impl Menu {
 
     /// Sets which items answer the query; gives the place of the best.
     fn find(&mut self) -> usize {
-        let query = nk::fold(self.query.text().trim());
+        let query = mac::fold(self.query.text().trim());
         let scores: Vec<(usize, i32)> = (self.items.iter().enumerate())
             .filter_map(|(at, item)| {
-                let title = nk::fold(&item.title);
+                let title = mac::fold(&item.title);
                 Some((at, Fit::of(&query, &title)?.score(&title)))
             })
             .collect();

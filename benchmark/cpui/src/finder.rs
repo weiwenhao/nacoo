@@ -4,7 +4,7 @@ use std::rc::Rc;
 use std::{fs, path::Path};
 
 use crate::disk::{self, Hit, Index};
-use crate::nk::{self, Leave, Scope};
+use crate::mac::{self, Leave, Scope};
 use crate::paths;
 use crate::store::Store;
 
@@ -95,12 +95,12 @@ pub fn favorites(store: &Store) -> impl Iterator<Item = Hit> {
 impl Finder {
     /// Has the index as the settings are now.
     pub fn apply(&mut self, store: &Store) {
-        self.allowed = store.on("files", false) && nk::allowed(Leave::Files, false);
+        self.allowed = store.on("files", false) && mac::allowed(Leave::Files, false);
         let was = self.scope.take();
         self.scope = scope(store).filter(|_| self.allowed);
         let Some(scope) = &self.scope else {
             if was.is_some() {
-                nk::no_watch();
+                mac::no_watch();
                 self.index = None;
                 self.renew();
             }
@@ -111,7 +111,7 @@ impl Finder {
         if was.as_ref() == Some(scope) {
             return;
         }
-        nk::watch(scope);
+        mac::watch(scope);
         if was.is_none() {
             // The one of last time will do until the palette comes.
             self.index = Index::open(Path::new(&scope.index));
@@ -125,7 +125,7 @@ impl Finder {
 
     /// The palette comes, so what has changed is read now.
     pub fn coming(&mut self, store: &Store) {
-        if store.on("files", false) && nk::allowed(Leave::Files, false) != self.allowed {
+        if store.on("files", false) && mac::allowed(Leave::Files, false) != self.allowed {
             self.apply(store);
         }
         if self.stale {
@@ -152,7 +152,7 @@ impl Finder {
     fn walk(&mut self) {
         (self.stale, self.failed) = (false, false);
         if let Some(scope) = &self.scope {
-            nk::walk(scope);
+            mac::walk(scope);
         }
     }
 
@@ -216,7 +216,7 @@ impl Finder {
         let query = query.trim();
         let terms = disk::terms(query);
         let named = |hit: &Hit| {
-            let name = nk::fold(paths::name(&hit.path));
+            let name = mac::fold(paths::name(&hit.path));
             terms.iter().all(|term| name.contains(term))
         };
         let mut near = Vec::new();

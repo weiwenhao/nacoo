@@ -23,7 +23,7 @@ mod link;
 mod list;
 mod menu;
 mod motion;
-mod nk;
+mod mac;
 mod palette;
 mod parts;
 mod paths;
@@ -41,7 +41,7 @@ use std::env;
 use settings::Page;
 
 fn main() -> Result<(), cpui::Error> {
-    if nk::helper() {
+    if mac::helper() {
         return Ok(());
     }
     let mut args = env::args().skip(1);

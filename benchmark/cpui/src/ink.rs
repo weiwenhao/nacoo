@@ -7,7 +7,7 @@ use std::sync::Arc;
 use cpui::{Bitmap, Color, FontSet, FontSystem};
 
 use crate::items::{Entry, Icon};
-use crate::nk::{self, Font};
+use crate::mac::{self, Font};
 
 // --- colors -----------------------------------------------------------------------------------
 
@@ -132,7 +132,7 @@ pub struct Accents {
 
 impl Accents {
     fn now() -> Accents {
-        let of = |name| Tone::one(nk::color(name));
+        let of = |name| Tone::one(mac::color(name));
         Accents {
             accent: of(c"controlAccentColor"),
             chosen: of(c"selectedContentBackgroundColor"),
@@ -190,15 +190,15 @@ pub struct Pic {
     pub cut: bool,
 }
 
-impl From<nk::Image> for Pic {
-    fn from(image: nk::Image) -> Pic {
-        let nk::Image { w, h, .. } = image;
+impl From<mac::Image> for Pic {
+    fn from(image: mac::Image) -> Pic {
+        let mac::Image { w, h, .. } = image;
         Pic {
             bitmap: image.rgba.and_then(|rgba| Bitmap::from_rgba(w, h, rgba)),
             x: image.x,
             y: image.y,
-            w: w as f32 / nk::SCALE,
-            h: h as f32 / nk::SCALE,
+            w: w as f32 / mac::SCALE,
+            h: h as f32 / mac::SCALE,
             width: image.width,
             height: image.height,
             cut: false,
@@ -218,7 +218,7 @@ impl Pic {
             let inside = (0..w).contains(&x) && (0..h).contains(&y);
             if inside { f32::from(rgba[(y * w + x) as usize * 4 + 3]) } else { 0.0 }
         };
-        let middle = |at: f32, size: f32| (size / 2.0 - at) * nk::SCALE;
+        let middle = |at: f32, size: f32| (size / 2.0 - at) * mac::SCALE;
         let (x, y) = (middle(self.x, self.width), middle(self.y, self.height));
         let side = (w as f32).hypot(h as f32).ceil() as u32 + 2;
         let (sin, cos) = (by * std::f32::consts::TAU).sin_cos();
@@ -236,7 +236,7 @@ impl Pic {
             let covers = from + (to - from) * y.rem_euclid(1.0);
             turned.extend([color[0], color[1], color[2], (covers + 0.5) as u8]);
         }
-        let points = side as f32 / nk::SCALE;
+        let points = side as f32 / mac::SCALE;
         Pic {
             bitmap: Bitmap::from_rgba(side, side, turned),
             x: (self.width - points) / 2.0,
@@ -252,7 +252,7 @@ impl Pic {
         let Some(bitmap) = self.bitmap.as_ref().filter(|_| radius > 0.0) else {
             return self.clone();
         };
-        let sigma = radius * nk::SCALE;
+        let sigma = radius * mac::SCALE;
         let reach = (sigma * 2.5).ceil() as usize;
         let bell = |i| (-(i as f32 - reach as f32).powi(2) / (2.0 * sigma * sigma)).exp();
         let whole: f32 = (0..=2 * reach).map(bell).sum();
@@ -278,13 +278,13 @@ impl Pic {
         let blurred =
             all.iter().flat_map(|&cover| [color[0], color[1], color[2], (cover + 0.5) as u8]);
         let (w, h) = ((w + 2 * reach) as u32, (h + 2 * reach) as u32);
-        let points = reach as f32 / nk::SCALE;
+        let points = reach as f32 / mac::SCALE;
         Pic {
             bitmap: Bitmap::from_rgba(w, h, blurred.collect::<Vec<u8>>()),
             x: self.x - points,
             y: self.y - points,
-            w: w as f32 / nk::SCALE,
-            h: h as f32 / nk::SCALE,
+            w: w as f32 / mac::SCALE,
+            h: h as f32 / mac::SCALE,
             ..*self
         }
     }
@@ -329,7 +329,7 @@ impl Ink {
     /// made again.
     pub fn look(&mut self, moves: bool) {
         self.moves = moves;
-        self.dark = nk::dark();
+        self.dark = mac::dark();
         self.accents = Accents::now();
         self.looks += 1;
         self.pictures.clear();
@@ -390,8 +390,8 @@ impl Ink {
         }
         let color = tone.of(self.dark);
         self.get((0, s, font.key(), max.to_bits(), color), || Pic {
-            cut: max > 0.0 && nk::text_width(s, font) > max,
-            ..nk::text(s, font, max, color).into()
+            cut: max > 0.0 && mac::text_width(s, font) > max,
+            ..mac::text(s, font, max, color).into()
         })
     }
 
@@ -406,12 +406,12 @@ impl Ink {
             leading,
         } = shape;
         let key = (1, s, font.key(), width.to_bits(), most, leading.to_bits(), color);
-        self.get(key, || nk::paragraph(s, font, width, most, leading, color))
+        self.get(key, || mac::paragraph(s, font, width, most, leading, color))
     }
 
     pub fn symbol(&mut self, name: &str, font: Font, tone: Tone) -> Pic {
         let color = tone.of(self.dark);
-        self.get((2, name, font.key(), color), || nk::symbol(name, font, color))
+        self.get((2, name, font.key(), color), || mac::symbol(name, font, color))
     }
 
     /// A symbol on a tile that takes as much of its square as the icons of apps.
@@ -427,18 +427,18 @@ impl Ink {
 
     fn on_tile(&mut self, symbol: &str, tint: Tint, side: f32, extent: f32) -> Pic {
         self.get((3, symbol, tint, side.to_bits(), extent.to_bits()), || {
-            nk::tile(symbol, tint.colors(), side, extent)
+            mac::tile(symbol, tint.colors(), side, extent)
         })
     }
 
     /// The icon of the file at `path`, or of a type after a colon.
     pub fn icon(&mut self, path: &str, side: f32) -> Pic {
-        self.get((4, path, side.to_bits()), || nk::icon(path, side))
+        self.get((4, path, side.to_bits()), || mac::icon(path, side))
     }
 
     /// The same, as large for a sheet of paper, which has less of its square painted, as for others.
     pub fn file_icon(&mut self, path: &str, side: f32) -> Pic {
-        self.get((6, path, side.to_bits()), || nk::file_icon(path, side))
+        self.get((6, path, side.to_bits()), || mac::file_icon(path, side))
     }
 
     /// What the file at `path` looks like, at most so wide and high; empty while it is made, or
@@ -447,12 +447,12 @@ impl Ink {
         let mut ask = false;
         let pic = self.get(thumb_key(path, size), || {
             ask = true;
-            nk::Image::default()
+            mac::Image::default()
         });
         if ask {
             // The library knows them by their paths only, so one of each is made at a time.
             if !self.awaits(path) {
-                nk::thumb(path, size, own);
+                mac::thumb(path, size, own);
             }
             let path = path.into();
             self.asked.push(Asked { path, size, own });
@@ -471,12 +471,12 @@ impl Ink {
             return;
         };
         let size = self.asked.remove(at).size;
-        let pic = Pic::from(nk::thumb_take(path));
+        let pic = Pic::from(mac::thumb_take(path));
         self.bytes += pic.bytes();
         let used = self.frame;
         self.pictures.insert(hashed(thumb_key(path, size)), Slot { pic, used });
         if let Some(next) = self.asked.iter().find(|asked| *asked.path == *path) {
-            nk::thumb(path, next.size, next.own);
+            mac::thumb(path, next.size, next.own);
         }
     }
 
@@ -484,7 +484,7 @@ impl Ink {
     /// without its colors.
     pub fn picture(&mut self, path: &str, size: (f32, f32), colors: bool) -> Pic {
         self.get((7, path, size.0.to_bits(), size.1.to_bits(), colors), || {
-            let mut image = nk::picture(path, size);
+            let mut image = mac::picture(path, size);
             if !colors {
                 image.rgba = image.rgba.map(|rgba| gray(&rgba));
             }

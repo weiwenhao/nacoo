@@ -5,7 +5,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-use crate::nk;
+use crate::mac;
 
 /// Between the parts of a list inside a value.
 pub const PART: char = '\x1f';
@@ -22,7 +22,7 @@ pub struct Store {
 impl Store {
     pub fn open() -> Store {
         let mut store = Store {
-            folder: PathBuf::from(nk::folder(nk::Folder::Own)),
+            folder: PathBuf::from(mac::folder(mac::Folder::Own)),
             values: BTreeMap::new(),
             version: 0,
         };
@@ -74,7 +74,7 @@ impl Store {
         }
         // A disk that is full leaves the old file; the new value holds while the program runs.
         let _ = write_file(&self.path("settings"), text.as_bytes());
-        nk::tell("settings");
+        mac::tell("settings");
     }
 
     pub fn on(&self, key: &str, usual: bool) -> bool {

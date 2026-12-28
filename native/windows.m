@@ -3,8 +3,8 @@
 #import <ColorSync/ColorSync.h>
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
-#import "nk.h"
-#import "nk_in.h"
+#import "mac.h"
+#import "mac_in.h"
 
 #define SCALE 2.0
 #define SLOTS 8
@@ -41,7 +41,7 @@ static int g_look;
 @end
 
 static NSWindow *g_panel; // the launcher or, in the settings' process, their window
-NSWindow *nk_window_of;
+NSWindow *mac_window_of;
 static BOOL g_settings; // it is theirs
 static NSView *g_under, *g_scrim, *g_back, *g_bar;
 static NSRunningApplication *g_before;
@@ -49,7 +49,7 @@ static float g_width, g_height, g_full, g_radius; // g_full: its height when it 
 static struct { NSView *host, *glass; CALayer *picture; } g_slots[SLOTS];
 static NSPanel *g_menu;
 
-NSView *nk_glass_view(NSRect r, CGFloat radius) {
+NSView *mac_glass_view(NSRect r, CGFloat radius) {
     Class k = NSClassFromString(@"NSGlassEffectView");
     if (!k) {
         NSVisualEffectView *v = [[NSVisualEffectView alloc] initWithFrame:r];
@@ -64,18 +64,18 @@ NSView *nk_glass_view(NSRect r, CGFloat radius) {
     return v;
 }
 
-BOOL nk_moves = YES;
+BOOL mac_moves = YES;
 
-void nk_follow_motion(NSWindow *w) { w.animationBehavior = nk_moves ? NSWindowAnimationBehaviorDocumentWindow : NSWindowAnimationBehaviorNone; }
+void mac_follow_motion(NSWindow *w) { w.animationBehavior = mac_moves ? NSWindowAnimationBehaviorDocumentWindow : NSWindowAnimationBehaviorNone; }
 
-void nk_motion(int32_t on) {
-    nk_moves = on != 0;
-    if (!g_settings) nk_follow_motion(g_panel);
-    nk_follow_motion(g_menu);
-    nk_floats_motion();
+void mac_motion(int32_t on) {
+    mac_moves = on != 0;
+    if (!g_settings) mac_follow_motion(g_panel);
+    mac_follow_motion(g_menu);
+    mac_floats_motion();
 }
 
-int32_t nk_dark(void) {
+int32_t mac_dark(void) {
     if (g_look) return g_look == 2;
     @autoreleasepool {
         return [[NSApp.effectiveAppearance bestMatchFromAppearancesWithNames:@[ NSAppearanceNameAqua, NSAppearanceNameDarkAqua ]]
@@ -83,13 +83,13 @@ int32_t nk_dark(void) {
     }
 }
 
-uint32_t nk_color(const char *name) {
+uint32_t mac_color(const char *name) {
     @autoreleasepool {
         SEL s = NSSelectorFromString(@(name));
         if (![NSColor respondsToSelector:s]) return 0;
         NSColor *c = ((NSColor *(*)(id, SEL))[NSColor methodForSelector:s])(NSColor.class, s);
         __block uint32_t v = 0;
-        [[NSAppearance appearanceNamed:nk_dark() ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua] performAsCurrentDrawingAppearance:^{
+        [[NSAppearance appearanceNamed:mac_dark() ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua] performAsCurrentDrawingAppearance:^{
             NSColor *in = [c colorUsingColorSpace:NSColorSpace.sRGBColorSpace];
             uint32_t (^byte)(CGFloat) = ^(CGFloat x) { return (uint32_t)(MIN(MAX(x, 0), 1) * 255 + 0.5); };
             v = byte(in.alphaComponent) << 24 | byte(in.redComponent) << 16 | byte(in.greenComponent) << 8 | byte(in.blueComponent);
@@ -98,25 +98,25 @@ uint32_t nk_color(const char *name) {
     }
 }
 
-CGColorRef nk_scrim(void) {
+CGColorRef mac_scrim(void) {
     static CGColorRef colors[2];
-    int dark = nk_dark();
+    int dark = mac_dark();
     if (!colors[dark]) colors[dark] = CGColorCreateSRGB(!dark, !dark, !dark, dark ? 0.40 : 0.55);
     return colors[dark];
 }
 
-void nk_recolor(void) {
+void mac_recolor(void) {
     [CATransaction begin];
     CATransaction.disableActions = YES;
-    g_scrim.layer.backgroundColor = nk_scrim();
+    g_scrim.layer.backgroundColor = mac_scrim();
     [CATransaction commit];
 }
 
-void nk_look(int32_t look) {
+void mac_look(int32_t look) {
     g_look = look;
     NSApp.appearance = look == 0 ? nil : [NSAppearance appearanceNamed:look == 2 ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua];
-    nk_recolor();
-    nk_early_start();
+    mac_recolor();
+    mac_early_start();
 }
 
 static NSRunningApplication *in_front(void) {
@@ -124,9 +124,9 @@ static NSRunningApplication *in_front(void) {
     return [a isEqual:NSRunningApplication.currentApplication] ? nil : a;
 }
 
-NSRunningApplication *nk_before(void) { return g_panel.isVisible ? g_before : in_front(); }
+NSRunningApplication *mac_before(void) { return g_panel.isVisible ? g_before : in_front(); }
 
-// cpui-x keeps every key for its own view and sends none on. Those for another window, and all while nk_record listens,
+// cpui-x keeps every key for its own view and sends none on. Those for another window, and all while mac_record listens,
 // go their usual way here, before the engine sees them.
 @interface NacooApp : NSApplication
 @end
@@ -134,25 +134,25 @@ NSRunningApplication *nk_before(void) { return g_panel.isVisible ? g_before : in
 - (NSEvent *)nextEventMatchingMask:(NSEventMask)mask untilDate:(NSDate *)until inMode:(NSRunLoopMode)mode dequeue:(BOOL)take {
     for (;;) {
         NSEvent *e = [super nextEventMatchingMask:mask untilDate:until inMode:mode dequeue:take];
-        BOOL key = e.type == NSEventTypeKeyDown || (nk_recording && e.type == NSEventTypeFlagsChanged);
-        if (!take || !key || !e.window || (e.window == nk_window_of && !nk_recording)) return e;
+        BOOL key = e.type == NSEventTypeKeyDown || (mac_recording && e.type == NSEventTypeFlagsChanged);
+        if (!take || !key || !e.window || (e.window == mac_window_of && !mac_recording)) return e;
         [self sendEvent:e];
     }
 }
 @end
 
-void nk_app(int32_t role) {
+void mac_app(int32_t role) {
     [NSApplication sharedApplication];
     // Not NSApp.class: that does not tell of the class the system puts there when it observes the object, which must stay.
     if (object_getClass(NSApp) == NSApplication.class) object_setClass(NSApp, NacooApp.class);
-    nk_listen();
-    [NSApp setActivationPolicy:role == NK_LAUNCHER ? NSApplicationActivationPolicyAccessory : NSApplicationActivationPolicyRegular];
+    mac_listen();
+    [NSApp setActivationPolicy:role == MAC_LAUNCHER ? NSApplicationActivationPolicyAccessory : NSApplicationActivationPolicyRegular];
     // The engine does this with its first window on the screen, which for the launcher comes late.
-    if (role == NK_LAUNCHER) [NSApp finishLaunching];
-    if (role == NK_LAUNCHER) nk_early_read();
+    if (role == MAC_LAUNCHER) [NSApp finishLaunching];
+    if (role == MAC_LAUNCHER) mac_early_read();
     // The settings go with the launcher, also when the system ends it.
-    if (role == NK_LAUNCHER)
-        [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationWillTerminateNotification object:nil queue:nil usingBlock:^(NSNotification *n) { nk_tell("quit"); }];
+    if (role == MAC_LAUNCHER)
+        [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationWillTerminateNotification object:nil queue:nil usingBlock:^(NSNotification *n) { mac_tell("quit"); }];
 }
 
 static void round_off(CALayer *l, CGFloat radius) {
@@ -196,9 +196,9 @@ static NSRect place(float h) {
     return NSMakeRect(at.x, at.y - h, g_width, h);
 }
 
-void nk_panel_follow(int32_t on) { g_follow = on != 0; }
+void mac_panel_follow(int32_t on) { g_follow = on != 0; }
 
-void nk_panel_at(const char *display, float x, float y, int32_t middle) {
+void mac_panel_at(const char *display, float x, float y, int32_t middle) {
     @autoreleasepool {
         if (!g_places) g_places = [NSMutableDictionary dictionary];
         if (display) g_places[@(display)] = @[ @(x), @(y), @(middle) ];
@@ -213,14 +213,14 @@ static void new_shadow(NSWindow *of) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, i * 120 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [of invalidateShadow]; });
 }
 
-int32_t nk_panel(const char *title, float w, float h, float radius) {
+int32_t mac_panel(const char *title, float w, float h, float radius) {
     @autoreleasepool {
         NSWindow *win = nil;
         for (NSWindow *each in NSApp.windows)
             if ([each.title isEqualToString:@(title)]) win = each;
         if (!win) return 0;
         [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
-        nk_window_of = g_panel = win;
+        mac_window_of = g_panel = win;
         g_width = w;
         g_height = g_full = h;
         g_radius = radius;
@@ -246,7 +246,7 @@ int32_t nk_panel(const char *title, float w, float h, float radius) {
         win.opaque = NO;
         win.backgroundColor = NSColor.clearColor;
         win.hasShadow = YES;
-        nk_follow_motion(win);
+        mac_follow_motion(win);
         win.releasedWhenClosed = NO;
         win.movable = NO;
         win.acceptsMouseMovedEvents = YES;
@@ -256,7 +256,7 @@ int32_t nk_panel(const char *title, float w, float h, float radius) {
         g_under = [[NSView alloc] initWithFrame:r];
         g_under.wantsLayer = YES;
         round_off(g_under.layer, radius);
-        g_back = nk_glass_view(r, 0);
+        g_back = mac_glass_view(r, 0);
         g_back.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
         [g_under addSubview:g_back];
         g_scrim = [[NSView alloc] initWithFrame:r];
@@ -267,9 +267,9 @@ int32_t nk_panel(const char *title, float w, float h, float radius) {
         [frame addSubview:g_scrim positioned:NSWindowBelow relativeTo:view];
         view.wantsLayer = YES;
         round_off(view.layer, radius);
-        nk_recolor();
+        mac_recolor();
         [NSNotificationCenter.defaultCenter addObserverForName:NSWindowDidResignKeyNotification object:win queue:nil usingBlock:^(NSNotification *n) {
-            nk_post(NK_RESIGN, 0, nil);
+            mac_post(MAC_RESIGN, 0, nil);
         }];
         // A window over it dims it for a moment, and the shadow would stay that of then.
         [NSNotificationCenter.defaultCenter addObserverForName:NSWindowDidBecomeKeyNotification object:win queue:nil usingBlock:^(NSNotification *n) { new_shadow(g_panel); }];
@@ -277,7 +277,7 @@ int32_t nk_panel(const char *title, float w, float h, float radius) {
     }
 }
 
-void nk_panel_height(float h) {
+void mac_panel_height(float h) {
     if (!g_panel || h == g_height) return;
     NSRect f = g_panel.frame;
     g_height = h;
@@ -285,11 +285,11 @@ void nk_panel_height(float h) {
     new_shadow(g_panel);
 }
 
-int nk_shown;
+int mac_shown;
 
-void nk_panel_show(void) {
+void mac_panel_show(void) {
     if (!g_panel) return;
-    nk_shown++;
+    mac_shown++;
     if (g_settings) { // asked for again
         [g_panel deminiaturize:nil];
         [NSApp activateIgnoringOtherApps:YES];
@@ -304,21 +304,21 @@ void nk_panel_show(void) {
     [g_panel orderFrontRegardless];
     [g_panel makeFirstResponder:g_panel.contentView];
     new_shadow(g_panel);
-    nk_early_end();
+    mac_early_end();
 }
 
-void nk_flush(void) { [CATransaction flush]; }
+void mac_flush(void) { [CATransaction flush]; }
 
 @interface NacooBeat : NSObject
 @end
 @implementation NacooBeat
 - (void)beat:(CADisplayLink *)link {
     link.paused = YES;
-    nk_post(NK_PICTURE, 0, nil);
+    mac_post(MAC_PICTURE, 0, nil);
 }
 @end
 
-void nk_next_picture(void) {
+void mac_next_picture(void) {
     static CADisplayLink *link;
     if (!link) {
         link = [g_panel.contentView displayLinkWithTarget:[NacooBeat new] selector:@selector(beat:)];
@@ -330,7 +330,7 @@ void nk_next_picture(void) {
 
 // Any setter opens the transaction that a flush ends. Those of begin and commit then are parts of it; alone each goes to the screen when it
 // ends. The turn of the run loop would end it too, but in the Rust version a letter came 8 ms later that way.
-void nk_together(int32_t later) {
+void mac_together(int32_t later) {
     CATransaction.disableActions = NO;
     if (later) dispatch_async(dispatch_get_main_queue(), ^{ [CATransaction flush]; });
 }
@@ -341,14 +341,14 @@ static void menu_away(void) {
     [g_menu orderOut:nil];
 }
 
-void nk_panel_hide(int32_t give_back) {
+void mac_panel_hide(int32_t give_back) {
     if (!g_panel.isVisible) return;
     menu_away();
     [g_panel orderOut:nil];
     if (give_back) [g_before activateWithOptions:0];
 }
 
-int32_t nk_panel_visible(void) { return g_panel.isVisible; }
+int32_t mac_panel_visible(void) { return g_panel.isVisible; }
 
 // --- moving the panel (PaletteWindowController.swift, PaletteDropGuide….swift): two lines down the screen beside its place and one
 // over it show where it belongs, and it snaps to them
@@ -362,11 +362,11 @@ static CGFloat nearness(CGFloat d) { return MAX(0, 1 - MAX(0, d - DIM_FROM) / DI
 
 static void guide_color(int which, BOOL armed) {
     [CATransaction begin];
-    CATransaction.animationDuration = nk_moves ? GUIDE : 0;
+    CATransaction.animationDuration = mac_moves ? GUIDE : 0;
     CATransaction.animationTimingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
     __block CGColorRef c;
-    [[NSAppearance appearanceNamed:nk_dark() ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua] performAsCurrentDrawingAppearance:^{
-        c = CGColorRetain(armed ? NSColor.systemBlueColor.CGColor : [NSColor colorWithSRGBRed:nk_dark() green:nk_dark() blue:nk_dark() alpha:0.35].CGColor);
+    [[NSAppearance appearanceNamed:mac_dark() ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua] performAsCurrentDrawingAppearance:^{
+        c = CGColorRetain(armed ? NSColor.systemBlueColor.CGColor : [NSColor colorWithSRGBRed:mac_dark() green:mac_dark() blue:mac_dark() alpha:0.35].CGColor);
     }];
     g_lines[which].strokeColor = c;
     CGColorRelease(c);
@@ -414,7 +414,7 @@ static void guides(NSScreen *s, NSPoint home, NSPoint at) {
     }
     if (g_guides.alphaValue < 1)
         [NSAnimationContext runAnimationGroup:^(NSAnimationContext *c) {
-            c.duration = nk_moves ? GUIDE : 0;
+            c.duration = mac_moves ? GUIDE : 0;
             g_guides.animator.alphaValue = 1;
         }];
     [CATransaction begin];
@@ -447,7 +447,7 @@ static void guides(NSScreen *s, NSPoint home, NSPoint at) {
 static void guides_away(void) {
     g_flash++;
     [NSAnimationContext runAnimationGroup:^(NSAnimationContext *c) {
-        c.duration = nk_moves ? GUIDE : 0;
+        c.duration = mac_moves ? GUIDE : 0;
         g_guides.animator.alphaValue = 0;
     } completionHandler:^{ if (g_guides.alphaValue == 0) [g_guides orderOut:nil]; }];
 }
@@ -463,7 +463,7 @@ static snap_t snapped(NSPoint p, NSPoint home, NSRect v, snap_t was, CGFloat spe
     return (snap_t){NSMakePoint(home.x, height == HOME ? home.y : height == MIDDLE ? middle : p.y), YES, height};
 }
 
-int32_t nk_panel_drag(void) {
+int32_t mac_panel_drag(void) {
     if (!g_panel || NSEvent.pressedMouseButtons != 1) return 0;
     @autoreleasepool {
         NSPoint from = NSEvent.mouseLocation, origin = g_panel.frame.origin;
@@ -523,8 +523,8 @@ int32_t nk_panel_drag(void) {
         float x = snap.at.x - NSMinX(v), y = NSMaxY(v) - snap.at.y;
         int what = !snap.line ? 0 : snap.height == HOME ? 1 : snap.height == MIDDLE ? 2 : 0;
         if (what == 1) [g_places removeObjectForKey:display];
-        else nk_panel_at(display.UTF8String, x, y, what == 2);
-        nk_post(NK_MOVED, what, [NSString stringWithFormat:@"%@ %g %g", display, x, y]);
+        else mac_panel_at(display.UTF8String, x, y, what == 2);
+        mac_post(MAC_MOVED, what, [NSString stringWithFormat:@"%@ %g %g", display, x, y]);
         return 1;
     }
 }
@@ -539,7 +539,7 @@ static void menu(float x, float y, float w, float h, float radius) {
         g_menu.hasShadow = YES;
         g_menu.ignoresMouseEvents = YES;
         g_menu.releasedWhenClosed = NO;
-        nk_follow_motion(g_menu);
+        mac_follow_motion(g_menu);
         NSView *all = g_menu.contentView, *under = [[NSView alloc] initWithFrame:all.bounds], *top = [[NacooGlassHost alloc] initWithFrame:all.bounds];
         for (NSView *v in @[ under, top ]) {
             v.wantsLayer = YES;
@@ -547,18 +547,18 @@ static void menu(float x, float y, float w, float h, float radius) {
             round_off(v.layer, radius);
             [all addSubview:v];
         }
-        NSView *g = nk_glass_view(all.bounds, 0);
+        NSView *g = mac_glass_view(all.bounds, 0);
         g.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
         [under addSubview:g];
-        g_slots[NK_MENU].picture = [CALayer layer];
-        g_slots[NK_MENU].picture.contentsScale = SCALE;
-        [top.layer addSublayer:g_slots[NK_MENU].picture];
+        g_slots[MAC_MENU].picture = [CALayer layer];
+        g_slots[MAC_MENU].picture.contentsScale = SCALE;
+        [top.layer addSublayer:g_slots[MAC_MENU].picture];
     }
     NSRect p = g_panel.frame, r = NSMakeRect(p.origin.x + x, NSMaxY(p) - y - h, w, h);
     int moved = !NSEqualRects(g_menu.frame, r);
     if (moved) [g_menu setFrame:r display:YES];
     // A window is as high as whole points; half a point is left above, as in the model.
-    g_slots[NK_MENU].picture.frame = CGRectMake(0, g_menu.frame.size.height - h, w, h);
+    g_slots[MAC_MENU].picture.frame = CGRectMake(0, g_menu.frame.size.height - h, w, h);
     if (!g_menu.parentWindow) [g_panel addChildWindow:g_menu ordered:NSWindowAbove];
     else if (!moved) return;
     new_shadow(g_menu);
@@ -578,16 +578,16 @@ static NSView *over(void) {
     return all;
 }
 
-void nk_glass(int32_t slot, int32_t shown, float x, float y, float w, float h, float radius) {
+void mac_glass(int32_t slot, int32_t shown, float x, float y, float w, float h, float radius) {
     if (!g_panel || slot < 0 || slot >= SLOTS) return;
-    if (slot == NK_MENU && shown && g_panel.isVisible) {
+    if (slot == MAC_MENU && shown && g_panel.isVisible) {
         [CATransaction begin];
         CATransaction.disableActions = YES;
         menu(x, y, w, h, radius);
         [CATransaction commit];
         return;
     }
-    if (slot == NK_MENU) {
+    if (slot == MAC_MENU) {
         menu_away();
         return;
     }
@@ -601,7 +601,7 @@ void nk_glass(int32_t slot, int32_t shown, float x, float y, float w, float h, f
     if (!g_slots[slot].host) {
         NSView *host = [[NacooGlassHost alloc] initWithFrame:r];
         host.wantsLayer = YES;
-        NSView *g = nk_glass_view(NSMakeRect(0, 0, w, h), radius);
+        NSView *g = mac_glass_view(NSMakeRect(0, 0, w, h), radius);
         [host addSubview:g];
         CALayer *p = [CALayer layer];
         p.contentsScale = SCALE;
@@ -626,7 +626,7 @@ void nk_glass(int32_t slot, int32_t shown, float x, float y, float w, float h, f
     [CATransaction commit];
 }
 
-void nk_glass_pop(int32_t slot, float scale, float opacity, float x, float y) {
+void mac_glass_pop(int32_t slot, float scale, float opacity, float x, float y) {
     if (slot < 0 || slot >= SLOTS || !g_slots[slot].host) return;
     NSView *host = g_slots[slot].host;
     CGPoint at = CGPointMake(x - host.frame.origin.x, y - host.frame.origin.y);
@@ -638,7 +638,7 @@ void nk_glass_pop(int32_t slot, float scale, float opacity, float x, float y) {
     [CATransaction commit];
 }
 
-void nk_layer_pixels(CALayer *to, const uint32_t *px, int32_t w, int32_t h) {
+void mac_layer_pixels(CALayer *to, const uint32_t *px, int32_t w, int32_t h) {
     CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
     CFDataRef data = CFDataCreate(0, (const UInt8 *)px, (CFIndex)w * h * 4);
     CGDataProviderRef from = CGDataProviderCreateWithCFData(data);
@@ -653,8 +653,8 @@ void nk_layer_pixels(CALayer *to, const uint32_t *px, int32_t w, int32_t h) {
     CGColorSpaceRelease(space);
 }
 
-void nk_glass_pixels(int32_t slot, const uint32_t *px, int32_t w, int32_t h) {
-    if (slot >= 0 && slot < SLOTS && g_slots[slot].picture) nk_layer_pixels(g_slots[slot].picture, px, w, h);
+void mac_glass_pixels(int32_t slot, const uint32_t *px, int32_t w, int32_t h) {
+    if (slot >= 0 && slot < SLOTS && g_slots[slot].picture) mac_layer_pixels(g_slots[slot].picture, px, w, h);
 }
 
 // --- the caret ------------------------------------------------------------------------------------------------------------
@@ -700,10 +700,10 @@ static void dissolve(CGColorRef c, float y, float h, float under) {
     g_caret.locations = at;
 }
 
-void nk_caret(int32_t slot, float x, float y, float w, float h, uint32_t color, double since, float under) {
+void mac_caret(int32_t slot, float x, float y, float w, float h, uint32_t color, double since, float under) {
     static struct { int32_t slot; float x, y, w, h; uint32_t color; double since; float under; } was;
     if (slot == was.slot && x == was.x && y == was.y && w == was.w && h == was.h && color == was.color && since == was.since && under == was.under) return;
-    CALayer *on = !g_panel ? nil : slot == NK_MENU ? g_slots[NK_MENU].picture : over().layer;
+    CALayer *on = !g_panel ? nil : slot == MAC_MENU ? g_slots[MAC_MENU].picture : over().layer;
     if (!on) return;
     if (!g_caret) {
         g_caret = [CAGradientLayer layer];
@@ -740,7 +740,7 @@ void nk_caret(int32_t slot, float x, float y, float w, float h, uint32_t color, 
 
 enum { SIDE = 54, GAP = 10, HIGH = 56 }; // of the compact bar and its buttons
 
-static struct { int on; float wide, melt, middle[SLOTS], scale[SLOTS]; } g_shape; // nk_compact_shape's
+static struct { int on; float wide, melt, middle[SLOTS], scale[SLOTS]; } g_shape; // mac_compact_shape's
 
 // The search field (-1) or a button of the compact bar.
 static NSRect bar_part(int i, int buttons) {
@@ -788,7 +788,7 @@ static NSView *bar_glass(int buttons) {
     NSView *pieces = [[NacooGlassHost alloc] initWithFrame:g_bar.bounds];
     for (int i = -1; i < buttons; i++) {
         NSRect r = bar_part(i, buttons);
-        [pieces addSubview:nk_glass_view(r, r.size.height / 2)];
+        [pieces addSubview:mac_glass_view(r, r.size.height / 2)];
     }
     NSView *v = [[NSClassFromString(@"NSGlassEffectContainerView") alloc] initWithFrame:pieces.bounds];
     [v setValue:pieces forKey:@"contentView"];
@@ -822,9 +822,9 @@ static void lay_scrim(BOOL moving) {
     [g_beads.shapes removeFromSuperlayer];
     g_beads.scrim.mask = moving ? g_beads.shapes : nil;
     if (!moving) [g_beads.scrim addSublayer:g_beads.shapes];
-    g_beads.scrim.backgroundColor = moving ? nk_scrim() : NULL;
+    g_beads.scrim.backgroundColor = moving ? mac_scrim() : NULL;
     for (CALayer *l in g_beads.shapes.sublayers)
-        if (![l isKindOfClass:CAShapeLayer.class]) l.backgroundColor = moving ? CGColorGetConstantColor(kCGColorWhite) : nk_scrim();
+        if (![l isKindOfClass:CAShapeLayer.class]) l.backgroundColor = moving ? CGColorGetConstantColor(kCGColorWhite) : mac_scrim();
 }
 
 static void glass_parts(NSView *container, int buttons) {
@@ -839,7 +839,7 @@ static void glass_parts(NSView *container, int buttons) {
     }
 }
 
-void nk_compact_shape(float wide, const float *buttons, int32_t n, float melt) {
+void mac_compact_shape(float wide, const float *buttons, int32_t n, float melt) {
     g_shape.on = buttons != NULL;
     g_shape.wide = wide;
     g_shape.melt = melt;
@@ -868,11 +868,11 @@ void nk_compact_shape(float wide, const float *buttons, int32_t n, float melt) {
     if (!g_shape.on) new_shadow(g_panel); // of the bar at rest
 }
 
-void nk_compact(int32_t shown, int32_t buttons, int32_t chosen) {
+void mac_compact(int32_t shown, int32_t buttons, int32_t chosen) {
     static int dark = -1, now[3] = {-1, -1, -1};
     if (!g_panel) return;
     // Told with every frame, and a new shadow has the window server draw the whole window again.
-    if (now[0] == shown && now[1] == buttons && now[2] == chosen && (!shown || dark == nk_dark())) return;
+    if (now[0] == shown && now[1] == buttons && now[2] == chosen && (!shown || dark == mac_dark())) return;
     now[0] = shown, now[1] = buttons, now[2] = chosen;
     [CATransaction begin];
     CATransaction.disableActions = YES;
@@ -922,8 +922,8 @@ void nk_compact(int32_t shown, int32_t buttons, int32_t chosen) {
         [top.layer addSublayer:g_beads.ring];
         [g_bar addSubview:top];
     }
-    if (shown && (g_beads.had != buttons || g_beads.was != chosen || dark != nk_dark())) {
-        dark = nk_dark();
+    if (shown && (g_beads.had != buttons || g_beads.was != chosen || dark != mac_dark())) {
+        dark = mac_dark();
         g_beads.had = buttons;
         g_beads.was = chosen;
         lay_scrim(g_shape.on);
@@ -953,13 +953,13 @@ void nk_compact(int32_t shown, int32_t buttons, int32_t chosen) {
 
 // --- the settings ---------------------------------------------------------------------------------------------------------
 
-int32_t nk_window(const char *title, float w, float h, float sidebar) {
+int32_t mac_window(const char *title, float w, float h, float sidebar) {
     @autoreleasepool {
         NSWindow *win = nil;
         for (NSWindow *each in NSApp.windows)
             if ([each.title isEqualToString:@(title)]) win = each;
         if (!win) return 0;
-        nk_window_of = g_panel = win;
+        mac_window_of = g_panel = win;
         g_settings = YES;
         win.styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskFullSizeContentView;
         win.titleVisibility = NSWindowTitleHidden;
@@ -979,7 +979,7 @@ int32_t nk_window(const char *title, float w, float h, float sidebar) {
         NSRect r = view.frame;
         g_under = [[NSView alloc] initWithFrame:r];
         g_under.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
-        NSView *side = nk_glass_view(NSMakeRect(8, 8, sidebar, r.size.height - 16), 18);
+        NSView *side = mac_glass_view(NSMakeRect(8, 8, sidebar, r.size.height - 16), 18);
         side.autoresizingMask = NSViewHeightSizable;
         [g_under addSubview:side];
         [frame addSubview:g_under positioned:NSWindowBelow relativeTo:view];
@@ -990,4 +990,4 @@ int32_t nk_window(const char *title, float w, float h, float sidebar) {
     }
 }
 
-void nk_window_name(const char *title) { g_panel.title = @(title); }
+void mac_window_name(const char *title) { g_panel.title = @(title); }

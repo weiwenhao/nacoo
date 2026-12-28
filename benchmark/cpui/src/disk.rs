@@ -1,5 +1,5 @@
-//! The index of the files on the disk, which `nk::walk` writes, and the search in it. How it is
-//! laid out is told in `native/nk.h`.
+//! The index of the files on the disk, which `mac::walk` writes, and the search in it. How it is
+//! laid out is told in `native/mac.h`.
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
@@ -7,7 +7,7 @@ use std::fs;
 use std::path::Path;
 
 use crate::link::decoded;
-use crate::nk::{self, Mapped};
+use crate::mac::{self, Mapped};
 
 /// A file or a folder that was found.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -253,7 +253,7 @@ struct Query {
 pub fn terms(query: &str) -> Vec<String> {
     let query = if query == "~" { "" } else { query.strip_prefix("~/").unwrap_or(query) };
     let words = query.split(|c: char| c == '/' || c.is_whitespace());
-    words.filter(|word| !word.is_empty()).map(nk::fold).collect()
+    words.filter(|word| !word.is_empty()).map(mac::fold).collect()
 }
 
 impl Query {
@@ -275,7 +275,7 @@ pub fn place(query: &str) -> Option<String> {
         return Some(query.to_owned());
     }
     if query == "~" || query.starts_with("~/") {
-        return Some(nk::folder(nk::Folder::Home) + &query[1..]);
+        return Some(mac::folder(mac::Folder::Home) + &query[1..]);
     }
     let link = query.get(..5).filter(|scheme| scheme.eq_ignore_ascii_case("file:"));
     let link = link.map(|scheme| &query[scheme.len()..])?;
@@ -479,7 +479,7 @@ pub fn put_place(path: &str, filter: usize, out: &mut Vec<Hit>) {
         return;
     };
     let path = real.to_string_lossy();
-    let folder = nk::facts(&path).what == Some('d');
+    let folder = mac::facts(&path).what == Some('d');
     let found = out.iter().position(|hit| *hit.path == *path);
     // Of what kind a file is, the index knows.
     let passes = match filter {
@@ -500,7 +500,7 @@ pub fn put_place(path: &str, filter: usize, out: &mut Vec<Hit>) {
 mod tests {
     use super::*;
 
-    /// An index as `nk::walk` writes it, of paths below a root; folders end with a slash.
+    /// An index as `mac::walk` writes it, of paths below a root; folders end with a slash.
     fn file(root: &str, paths: &[&str]) -> Vec<u8> {
         let mut entries = vec![(root.to_owned(), 0_u32, FOLDER)];
         let mut known = vec![String::new()];
@@ -515,7 +515,7 @@ mod tests {
         let mut names: Vec<String> = entries.iter().map(|entry| entry.0.clone()).collect();
         names.sort();
         names.dedup();
-        let folded: Vec<String> = names.iter().map(|name| nk::fold(name)).collect();
+        let folded: Vec<String> = names.iter().map(|name| mac::fold(name)).collect();
         let bytes = |texts: &[String]| texts.iter().map(String::len).sum::<usize>() as u32;
         let head = [u32::from_le_bytes(*b"NKI1"), names.len() as u32, entries.len() as u32];
         let mut out: Vec<u32> = head.into();

@@ -1,4 +1,4 @@
-//! `native/nk.h` for Rust: what nacoo asks of macOS.
+//! `native/mac.h` for Rust: what nacoo asks of macOS.
 //!
 //! Everything here is called from the main thread.
 
@@ -26,9 +26,9 @@ mod ffi {
     }
 
     unsafe extern "C" {
-        pub fn nk_free(p: *mut c_void);
-        pub fn nk_room_free(p: *mut c_void);
-        pub fn nk_text(
+        pub fn mac_free(p: *mut c_void);
+        pub fn mac_room_free(p: *mut c_void);
+        pub fn mac_text(
             s: *const c_char,
             n: i32,
             size: f32,
@@ -38,8 +38,8 @@ mod ffi {
             color: u32,
             out: *mut Img,
         );
-        pub fn nk_text_width(s: *const c_char, n: i32, size: f32, weight: i32, flags: i32) -> f32;
-        pub fn nk_text_carets(
+        pub fn mac_text_width(s: *const c_char, n: i32, size: f32, weight: i32, flags: i32) -> f32;
+        pub fn mac_text_carets(
             s: *const c_char,
             n: i32,
             size: f32,
@@ -47,7 +47,7 @@ mod ffi {
             flags: i32,
             out: *mut f32,
         );
-        pub fn nk_paragraph(
+        pub fn mac_paragraph(
             s: *const c_char,
             n: i32,
             size: f32,
@@ -59,7 +59,7 @@ mod ffi {
             color: u32,
             out: *mut Img,
         );
-        pub fn nk_symbol(
+        pub fn mac_symbol(
             name: *const c_char,
             size: f32,
             weight: i32,
@@ -68,7 +68,7 @@ mod ffi {
             color: u32,
             out: *mut Img,
         );
-        pub fn nk_tile(
+        pub fn mac_tile(
             symbol: *const c_char,
             top: u32,
             bottom: u32,
@@ -76,107 +76,107 @@ mod ffi {
             extent: f32,
             out: *mut Img,
         );
-        pub fn nk_icon(path: *const c_char, side: f32, out: *mut Img);
-        pub fn nk_file_icon(path: *const c_char, side: f32, out: *mut Img);
-        pub fn nk_picture(path: *const c_char, w: f32, h: f32, out: *mut Img);
+        pub fn mac_icon(path: *const c_char, side: f32, out: *mut Img);
+        pub fn mac_file_icon(path: *const c_char, side: f32, out: *mut Img);
+        pub fn mac_picture(path: *const c_char, w: f32, h: f32, out: *mut Img);
 
-        pub fn nk_app(role: i32);
-        pub fn nk_dark() -> i32;
-        pub fn nk_look(look: i32);
-        pub fn nk_color(name: *const c_char) -> u32;
-        pub fn nk_motion(on: i32);
-        pub fn nk_panel(title: *const c_char, w: f32, h: f32, radius: f32) -> i32;
-        pub fn nk_panel_show();
-        pub fn nk_flush();
-        pub fn nk_together(later: i32);
-        pub fn nk_panel_hide(give_back: i32);
-        pub fn nk_panel_height(h: f32);
-        pub fn nk_panel_drag() -> i32;
-        pub fn nk_panel_follow(on: i32);
-        pub fn nk_panel_at(display: *const c_char, x: f32, y: f32, middle: i32);
-        pub fn nk_glass(slot: i32, shown: i32, x: f32, y: f32, w: f32, h: f32, radius: f32);
-        pub fn nk_glass_pixels(slot: i32, px: *const u32, w: i32, h: i32);
-        pub fn nk_glass_pop(slot: i32, scale: f32, opacity: f32, x: f32, y: f32);
-        pub fn nk_caret(slot: i32, x: f32, y: f32, w: f32, h: f32, color: u32, since: f64, under: f32);
-        pub fn nk_compact(shown: i32, buttons: i32, chosen: i32);
-        pub fn nk_compact_shape(wide: f32, buttons: *const f32, n: i32, melt: f32);
-        pub fn nk_float(which: i32, shown: i32, w: f32, h: f32, radius: f32);
-        pub fn nk_float_pixels(which: i32, px: *const u32, w: i32, h: i32);
-        pub fn nk_field(text: *const c_char, x: f32, y: f32, w: f32, h: f32, size: f32);
-        pub fn nk_field_text() -> *mut c_char;
-        pub fn nk_window(title: *const c_char, w: f32, h: f32, sidebar: f32) -> i32;
-        pub fn nk_window_name(title: *const c_char);
-        pub fn nk_popup(items: *const c_char, chosen: i32, x: f32, y: f32) -> i32;
-        pub fn nk_choose(kind: i32) -> *mut c_char;
-        pub fn nk_menu_bar(items: *const c_char);
+        pub fn mac_app(role: i32);
+        pub fn mac_dark() -> i32;
+        pub fn mac_look(look: i32);
+        pub fn mac_color(name: *const c_char) -> u32;
+        pub fn mac_motion(on: i32);
+        pub fn mac_panel(title: *const c_char, w: f32, h: f32, radius: f32) -> i32;
+        pub fn mac_panel_show();
+        pub fn mac_flush();
+        pub fn mac_together(later: i32);
+        pub fn mac_panel_hide(give_back: i32);
+        pub fn mac_panel_height(h: f32);
+        pub fn mac_panel_drag() -> i32;
+        pub fn mac_panel_follow(on: i32);
+        pub fn mac_panel_at(display: *const c_char, x: f32, y: f32, middle: i32);
+        pub fn mac_glass(slot: i32, shown: i32, x: f32, y: f32, w: f32, h: f32, radius: f32);
+        pub fn mac_glass_pixels(slot: i32, px: *const u32, w: i32, h: i32);
+        pub fn mac_glass_pop(slot: i32, scale: f32, opacity: f32, x: f32, y: f32);
+        pub fn mac_caret(slot: i32, x: f32, y: f32, w: f32, h: f32, color: u32, since: f64, under: f32);
+        pub fn mac_compact(shown: i32, buttons: i32, chosen: i32);
+        pub fn mac_compact_shape(wide: f32, buttons: *const f32, n: i32, melt: f32);
+        pub fn mac_float(which: i32, shown: i32, w: f32, h: f32, radius: f32);
+        pub fn mac_float_pixels(which: i32, px: *const u32, w: i32, h: i32);
+        pub fn mac_field(text: *const c_char, x: f32, y: f32, w: f32, h: f32, size: f32);
+        pub fn mac_field_text() -> *mut c_char;
+        pub fn mac_window(title: *const c_char, w: f32, h: f32, sidebar: f32) -> i32;
+        pub fn mac_window_name(title: *const c_char);
+        pub fn mac_popup(items: *const c_char, chosen: i32, x: f32, y: f32) -> i32;
+        pub fn mac_choose(kind: i32) -> *mut c_char;
+        pub fn mac_menu_bar(items: *const c_char);
 
-        pub fn nk_data(which: i32, n: *mut i64) -> *const c_char;
-        pub fn nk_languages() -> *mut c_char;
-        pub fn nk_fold(s: *const c_char, n: i32) -> *mut c_char;
-        pub fn nk_latin(s: *const c_char, n: i32) -> *mut c_char;
-        pub fn nk_compare(a: *const c_char, na: i32, b: *const c_char, nb: i32) -> i32;
-        pub fn nk_compare_plain(a: *const c_char, na: i32, b: *const c_char, nb: i32) -> i32;
+        pub fn mac_data(which: i32, n: *mut i64) -> *const c_char;
+        pub fn mac_languages() -> *mut c_char;
+        pub fn mac_fold(s: *const c_char, n: i32) -> *mut c_char;
+        pub fn mac_latin(s: *const c_char, n: i32) -> *mut c_char;
+        pub fn mac_compare(a: *const c_char, na: i32, b: *const c_char, nb: i32) -> i32;
+        pub fn mac_compare_plain(a: *const c_char, na: i32, b: *const c_char, nb: i32) -> i32;
 
-        pub fn nk_next(value: *mut i32, text: *mut *mut c_char) -> i32;
-        pub fn nk_tell(what: *const c_char);
-        pub fn nk_tick(ms: i32);
+        pub fn mac_next(value: *mut i32, text: *mut *mut c_char) -> i32;
+        pub fn mac_tell(what: *const c_char);
+        pub fn mac_tick(ms: i32);
 
-        pub fn nk_scan(folders: *const c_char);
-        pub fn nk_apps() -> *mut c_char;
-        pub fn nk_running() -> *mut c_char;
-        pub fn nk_target() -> *mut c_char;
-        pub fn nk_quits() -> i32;
-        pub fn nk_open(what: *const c_char) -> i32;
-        pub fn nk_toggle(path: *const c_char);
-        pub fn nk_reveal(path: *const c_char);
-        pub fn nk_quit(path: *const c_char, force: i32);
-        pub fn nk_restart(path: *const c_char);
-        pub fn nk_trash(path: *const c_char) -> i32;
-        pub fn nk_why() -> *mut c_char;
+        pub fn mac_scan(folders: *const c_char);
+        pub fn mac_apps() -> *mut c_char;
+        pub fn mac_running() -> *mut c_char;
+        pub fn mac_target() -> *mut c_char;
+        pub fn mac_quits() -> i32;
+        pub fn mac_open(what: *const c_char) -> i32;
+        pub fn mac_toggle(path: *const c_char);
+        pub fn mac_reveal(path: *const c_char);
+        pub fn mac_quit(path: *const c_char, force: i32);
+        pub fn mac_restart(path: *const c_char);
+        pub fn mac_trash(path: *const c_char) -> i32;
+        pub fn mac_why() -> *mut c_char;
 
-        pub fn nk_helper(argc: i32, argv: *const *const c_char) -> i32;
-        pub fn nk_walk(
+        pub fn mac_helper(argc: i32, argv: *const *const c_char) -> i32;
+        pub fn mac_walk(
             roots: *const c_char,
             ignores: *const c_char,
             hidden: i32,
             out: *const c_char,
         );
-        pub fn nk_watch(
+        pub fn mac_watch(
             roots: *const c_char,
             ignores: *const c_char,
             hidden: i32,
             out: *const c_char,
         );
-        pub fn nk_map(path: *const c_char, n: *mut i64) -> *const u8;
-        pub fn nk_unmap(p: *const u8, n: i64);
-        pub fn nk_facts(path: *const c_char) -> *mut c_char;
-        pub fn nk_thumb(path: *const c_char, w: f32, h: f32, own: i32);
-        pub fn nk_thumb_take(path: *const c_char, out: *mut Img) -> i32;
-        pub fn nk_quick_look(path: *const c_char);
-        pub fn nk_quick_looking() -> i32;
-        pub fn nk_share(path: *const c_char, x: f32, y: f32, w: f32, h: f32);
+        pub fn mac_map(path: *const c_char, n: *mut i64) -> *const u8;
+        pub fn mac_unmap(p: *const u8, n: i64);
+        pub fn mac_facts(path: *const c_char) -> *mut c_char;
+        pub fn mac_thumb(path: *const c_char, w: f32, h: f32, own: i32);
+        pub fn mac_thumb_take(path: *const c_char, out: *mut Img) -> i32;
+        pub fn mac_quick_look(path: *const c_char);
+        pub fn mac_quick_looking() -> i32;
+        pub fn mac_share(path: *const c_char, x: f32, y: f32, w: f32, h: f32);
 
-        pub fn nk_clip_watch(on: i32, folder: *const c_char, except: *const c_char);
-        pub fn nk_clip_text(s: *const c_char, n: i32);
-        pub fn nk_clip_files(paths: *const c_char) -> i32;
-        pub fn nk_clip_image(path: *const c_char) -> i32;
-        pub fn nk_paste(delay: i32) -> i32;
+        pub fn mac_clip_watch(on: i32, folder: *const c_char, except: *const c_char);
+        pub fn mac_clip_text(s: *const c_char, n: i32);
+        pub fn mac_clip_files(paths: *const c_char) -> i32;
+        pub fn mac_clip_image(path: *const c_char) -> i32;
+        pub fn mac_paste(delay: i32) -> i32;
 
-        pub fn nk_hotkey(id: i32, code: i32, mods: i32) -> i32;
-        pub fn nk_key_name(code: i32) -> *mut c_char;
-        pub fn nk_record(on: i32);
+        pub fn mac_hotkey(id: i32, code: i32, mods: i32) -> i32;
+        pub fn mac_key_name(code: i32) -> *mut c_char;
+        pub fn mac_record(on: i32);
 
-        pub fn nk_action(what: *const c_char, value: f32);
-        pub fn nk_volume(level: *mut f32) -> i32;
-        pub fn nk_trash_asks() -> i32;
-        pub fn nk_allowed(what: i32, ask: i32) -> i32;
-        pub fn nk_login_item(set: i32) -> i32;
+        pub fn mac_action(what: *const c_char, value: f32);
+        pub fn mac_volume(level: *mut f32) -> i32;
+        pub fn mac_trash_asks() -> i32;
+        pub fn mac_allowed(what: i32, ask: i32) -> i32;
+        pub fn mac_login_item(set: i32) -> i32;
 
-        pub fn nk_date(when: f64, style: i32) -> *mut c_char;
-        pub fn nk_bytes(n: i64) -> *mut c_char;
-        pub fn nk_kind(path: *const c_char) -> *mut c_char;
-        pub fn nk_app_named(bundle: *const c_char) -> *mut c_char;
-        pub fn nk_folder(which: i32) -> *mut c_char;
+        pub fn mac_date(when: f64, style: i32) -> *mut c_char;
+        pub fn mac_bytes(n: i64) -> *mut c_char;
+        pub fn mac_kind(path: *const c_char) -> *mut c_char;
+        pub fn mac_app_named(bundle: *const c_char) -> *mut c_char;
+        pub fn mac_folder(which: i32) -> *mut c_char;
     }
 
     // Core Foundation, for the turns of the main thread's loop.
@@ -214,7 +214,7 @@ fn owned(s: *mut c_char) -> String {
     // SAFETY: the library gives strings that end with a zero and are the caller's to free.
     unsafe {
         let text = CStr::from_ptr(s).to_string_lossy().into_owned();
-        ffi::nk_free(s.cast());
+        ffi::mac_free(s.cast());
         text
     }
 }
@@ -290,7 +290,7 @@ fn image(make: impl FnOnce(*mut ffi::Img)) -> Image {
         // SAFETY: the library gives w × h pixels of four bytes, the caller's to free.
         unsafe {
             let pixels = Arc::from(slice::from_raw_parts(out.rgba, w as usize * h as usize * 4));
-            ffi::nk_room_free(out.rgba.cast());
+            ffi::mac_room_free(out.rgba.cast());
             pixels
         }
     });
@@ -314,13 +314,13 @@ pub fn text(s: &str, font: Font, max: f32, color: u32) -> Image {
     } = font;
     // SAFETY: the string is given with its length.
     image(|out| unsafe {
-        ffi::nk_text(s.as_ptr().cast(), len(s), size, weight, flags, max, color, out);
+        ffi::mac_text(s.as_ptr().cast(), len(s), size, weight, flags, max, color, out);
     })
 }
 
 pub fn text_width(s: &str, font: Font) -> f32 {
     // SAFETY: the string is given with its length.
-    unsafe { ffi::nk_text_width(s.as_ptr().cast(), len(s), font.size, font.weight, font.flags) }
+    unsafe { ffi::mac_text_width(s.as_ptr().cast(), len(s), font.size, font.weight, font.flags) }
 }
 
 /// Where a caret stands before each byte of `s` and after the last.
@@ -329,7 +329,7 @@ pub fn text_carets(s: &str, font: Font, out: &mut Vec<f32>) {
     out.resize(s.len() + 1, 0.0);
     // SAFETY: `out` has the n + 1 places that are written.
     unsafe {
-        ffi::nk_text_carets(
+        ffi::mac_text_carets(
             s.as_ptr().cast(),
             len(s),
             font.size,
@@ -350,7 +350,7 @@ pub fn paragraph(s: &str, font: Font, width: f32, lines: i32, leading: f32, colo
     let s_ptr = s.as_ptr().cast();
     // SAFETY: the string is given with its length.
     image(|out| unsafe {
-        ffi::nk_paragraph(s_ptr, len(s), size, weight, flags, width, lines, leading, color, out);
+        ffi::mac_paragraph(s_ptr, len(s), size, weight, flags, width, lines, leading, color, out);
     })
 }
 
@@ -364,35 +364,35 @@ pub fn symbol(name: &str, font: Font, color: u32) -> Image {
         flags,
     } = font;
     // SAFETY: the name ends with a zero.
-    image(|out| unsafe { ffi::nk_symbol(name.as_ptr(), size, weight, flags, fit, color, out) })
+    image(|out| unsafe { ffi::mac_symbol(name.as_ptr(), size, weight, flags, fit, color, out) })
 }
 
 /// A symbol on a rounded tile, like the icons of apps.
 pub fn tile(symbol: &str, (top, bottom): (u32, u32), side: f32, extent: f32) -> Image {
     let symbol = c(symbol);
     // SAFETY: the name ends with a zero.
-    image(|out| unsafe { ffi::nk_tile(symbol.as_ptr(), top, bottom, side, extent, out) })
+    image(|out| unsafe { ffi::mac_tile(symbol.as_ptr(), top, bottom, side, extent, out) })
 }
 
 /// The icon of an app or file, or of a type after a colon.
 pub fn icon(path: &str, side: f32) -> Image {
     let path = c(path);
     // SAFETY: the path ends with a zero.
-    image(|out| unsafe { ffi::nk_icon(path.as_ptr(), side, out) })
+    image(|out| unsafe { ffi::mac_icon(path.as_ptr(), side, out) })
 }
 
 /// The icon of a file, as large as others whatever share of it is painted.
 pub fn file_icon(path: &str, side: f32) -> Image {
     let path = c(path);
     // SAFETY: the path ends with a zero.
-    image(|out| unsafe { ffi::nk_file_icon(path.as_ptr(), side, out) })
+    image(|out| unsafe { ffi::mac_file_icon(path.as_ptr(), side, out) })
 }
 
 /// The picture in a file, scaled down to fit.
 pub fn picture(path: &str, (w, h): (f32, f32)) -> Image {
     let path = c(path);
     // SAFETY: the path ends with a zero.
-    image(|out| unsafe { ffi::nk_picture(path.as_ptr(), w, h, out) })
+    image(|out| unsafe { ffi::mac_picture(path.as_ptr(), w, h, out) })
 }
 
 // --- windows ----------------------------------------------------------------------------------
@@ -404,78 +404,78 @@ pub enum Role {
 
 pub fn app(role: Role) {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_app(role as i32) }
+    unsafe { ffi::mac_app(role as i32) }
 }
 
 pub fn dark() -> bool {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_dark() != 0 }
+    unsafe { ffi::mac_dark() != 0 }
 }
 
 /// 0 the system's, 1 light, 2 dark.
 pub fn look(look: i32) {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_look(look) }
+    unsafe { ffi::mac_look(look) }
 }
 
 /// A color of the system by its name in AppKit, in the look of now: 0xAARRGGBB.
 pub fn color(name: &CStr) -> u32 {
     // SAFETY: the name ends with a zero.
-    unsafe { ffi::nk_color(name.as_ptr()) }
+    unsafe { ffi::mac_color(name.as_ptr()) }
 }
 
 /// Whether windows come and go with an animation.
 pub fn motion(on: bool) {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_motion(on.into()) }
+    unsafe { ffi::mac_motion(on.into()) }
 }
 
 /// The engine's window of this title becomes the launcher's panel; false when there is none.
 pub fn panel(title: &str, (w, h): (f32, f32), radius: f32) -> bool {
     let title = c(title);
     // SAFETY: the title ends with a zero.
-    unsafe { ffi::nk_panel(title.as_ptr(), w, h, radius) != 0 }
+    unsafe { ffi::mac_panel(title.as_ptr(), w, h, radius) != 0 }
 }
 
 pub fn panel_show() {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_panel_show() }
+    unsafe { ffi::mac_panel_show() }
 }
 
 /// Before a frame: all it changes, the engine's picture, the glass and what is on it, the caret,
 /// comes on the screen in one piece, once the engine is done with it.
 pub fn together() {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_together(1) }
+    unsafe { ffi::mac_together(1) }
 }
 
 /// Sends it there now: for a window that shows right after.
 pub fn flush() {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_flush() }
+    unsafe { ffi::mac_flush() }
 }
 
 pub fn panel_hide(give_back: bool) {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_panel_hide(give_back.into()) }
+    unsafe { ffi::mac_panel_hide(give_back.into()) }
 }
 
 pub fn panel_height(h: f32) {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_panel_height(h) }
+    unsafe { ffi::mac_panel_height(h) }
 }
 
 /// From a press: the panel follows the pointer until that is released. `Event::Moved` tells where
 /// to.
 pub fn panel_drag() {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_panel_drag() };
+    unsafe { ffi::mac_panel_drag() };
 }
 
 /// Whether the panel comes on the display the pointer is on, or on that of the menu bar.
 pub fn panel_follow(pointer: bool) {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_panel_follow(pointer.into()) }
+    unsafe { ffi::mac_panel_follow(pointer.into()) }
 }
 
 /// Where the panel was put on a display.
@@ -490,11 +490,11 @@ pub struct Place {
 /// The places where the panel comes, of the displays that have one of their own.
 pub fn panel_places<'a>(places: impl IntoIterator<Item = (&'a str, Place)>) {
     // SAFETY: null forgets all.
-    unsafe { ffi::nk_panel_at(ptr::null(), 0.0, 0.0, 0) };
+    unsafe { ffi::mac_panel_at(ptr::null(), 0.0, 0.0, 0) };
     for (display, Place { at, middle }) in places {
         let display = c(display);
         // SAFETY: the name ends with a zero.
-        unsafe { ffi::nk_panel_at(display.as_ptr(), at.0, at.1, middle.into()) };
+        unsafe { ffi::mac_panel_at(display.as_ptr(), at.0, at.1, middle.into()) };
     }
 }
 
@@ -502,7 +502,7 @@ pub fn panel_places<'a>(places: impl IntoIterator<Item = (&'a str, Place)>) {
 pub fn glass(slot: i32, place: Option<cpui::Rect>, radius: f32) {
     let r = place.unwrap_or(cpui::Rect::new(0.0, 0.0, 0.0, 0.0));
     // SAFETY: no pointers.
-    unsafe { ffi::nk_glass(slot, place.is_some().into(), r.x, r.y, r.w, r.h, radius) }
+    unsafe { ffi::mac_glass(slot, place.is_some().into(), r.x, r.y, r.w, r.h, radius) }
 }
 
 /// What lies on a piece of glass: 0xAARRGGBB, premultiplied.
@@ -512,7 +512,7 @@ pub fn glass_pixels(slot: i32, pixels: &[u32], width: usize) {
     }
     // SAFETY: as many pixels as width × height says.
     unsafe {
-        ffi::nk_glass_pixels(slot, pixels.as_ptr(), width as i32, (pixels.len() / width) as i32);
+        ffi::mac_glass_pixels(slot, pixels.as_ptr(), width as i32, (pixels.len() / width) as i32);
     }
 }
 
@@ -520,7 +520,7 @@ pub fn glass_pixels(slot: i32, pixels: &[u32], width: usize) {
 /// `around` is the place of the window that stays.
 pub fn glass_pop(slot: i32, scale: f32, opacity: f32, around: (f32, f32)) {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_glass_pop(slot, scale, opacity, around.0, around.1) }
+    unsafe { ffi::mac_glass_pop(slot, scale, opacity, around.0, around.1) }
 }
 
 /// Where the next letter goes.
@@ -541,9 +541,9 @@ pub fn caret(slot: i32, caret: Option<Caret>, under: f32) {
         match caret {
             Some(Caret { place: r, color, since }) => {
                 let since = since.saturating_duration_since(*START).as_secs_f64();
-                ffi::nk_caret(slot, r.x, r.y, r.w, r.h, color, since, under);
+                ffi::mac_caret(slot, r.x, r.y, r.w, r.h, color, since, under);
             }
-            None => ffi::nk_caret(0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, 0.0),
+            None => ffi::mac_caret(0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, 0.0),
         }
     }
 }
@@ -552,7 +552,7 @@ pub fn caret(slot: i32, caret: Option<Caret>, under: f32) {
 pub fn compact(buttons: Option<usize>, chosen: Option<usize>) {
     let chosen = chosen.map_or(-1, |i| i as i32);
     // SAFETY: no pointers.
-    unsafe { ffi::nk_compact(buttons.is_some().into(), buttons.unwrap_or(0) as i32, chosen) }
+    unsafe { ffi::mac_compact(buttons.is_some().into(), buttons.unwrap_or(0) as i32, chosen) }
 }
 
 /// The same while the buttons come out: how wide the search field is, and of each button the middle
@@ -560,7 +560,7 @@ pub fn compact(buttons: Option<usize>, chosen: Option<usize>) {
 pub fn compact_shape(wide: f32, buttons: Option<&[[f32; 2]]>, melt: f32) {
     let (start, n) = buttons.map_or((ptr::null(), 0), |all| (all.as_ptr(), all.len()));
     // SAFETY: as many pairs of numbers as `n` says.
-    unsafe { ffi::nk_compact_shape(wide, start.cast(), n as i32, melt) }
+    unsafe { ffi::mac_compact_shape(wide, start.cast(), n as i32, melt) }
 }
 
 /// The windows of their own, over all others.
@@ -578,7 +578,7 @@ pub enum Float {
 pub fn float(which: Float, size: Option<(f32, f32)>, radius: f32) {
     let (w, h) = size.unwrap_or_default();
     // SAFETY: no pointers.
-    unsafe { ffi::nk_float(which as i32, size.is_some().into(), w, h, radius) }
+    unsafe { ffi::mac_float(which as i32, size.is_some().into(), w, h, radius) }
 }
 
 /// What lies on it: 0xAARRGGBB, premultiplied.
@@ -589,7 +589,7 @@ pub fn float_pixels(which: Float, pixels: &[u32], width: usize) {
     // SAFETY: as many pixels as width × height says.
     unsafe {
         let height = (pixels.len() / width) as i32;
-        ffi::nk_float_pixels(which as i32, pixels.as_ptr(), width as i32, height);
+        ffi::mac_float_pixels(which as i32, pixels.as_ptr(), width as i32, height);
     }
 }
 
@@ -597,18 +597,18 @@ pub fn float_pixels(which: Float, pixels: &[u32], width: usize) {
 pub fn field(text: &str, r: cpui::Rect, size: f32) {
     let text = c(text);
     // SAFETY: the text ends with a zero.
-    unsafe { ffi::nk_field(text.as_ptr(), r.x, r.y, r.w, r.h, size) }
+    unsafe { ffi::mac_field(text.as_ptr(), r.x, r.y, r.w, r.h, size) }
 }
 
 pub fn no_field() {
     // SAFETY: null takes it away.
-    unsafe { ffi::nk_field(ptr::null(), 0.0, 0.0, 0.0, 0.0, 0.0) }
+    unsafe { ffi::mac_field(ptr::null(), 0.0, 0.0, 0.0, 0.0, 0.0) }
 }
 
 /// What stands in it.
 pub fn field_text() -> String {
     // SAFETY: no pointers.
-    owned(unsafe { ffi::nk_field_text() })
+    owned(unsafe { ffi::mac_field_text() })
 }
 
 /// The engine's window of this title becomes that of the settings, with a sidebar of glass so many
@@ -616,14 +616,14 @@ pub fn field_text() -> String {
 pub fn window(title: &str, (w, h): (f32, f32), sidebar: f32) -> bool {
     let title = c(title);
     // SAFETY: the title ends with a zero.
-    unsafe { ffi::nk_window(title.as_ptr(), w, h, sidebar) != 0 }
+    unsafe { ffi::mac_window(title.as_ptr(), w, h, sidebar) != 0 }
 }
 
 /// What the system calls the window of the settings.
 pub fn window_name(name: &str) {
     let name = c(name);
     // SAFETY: the name ends with a zero.
-    unsafe { ffi::nk_window_name(name.as_ptr()) }
+    unsafe { ffi::mac_window_name(name.as_ptr()) }
 }
 
 /// A menu of the system over the window that has the keyboard: `items` one on a line, `-` for a
@@ -632,7 +632,7 @@ pub fn popup(items: &str, chosen: Option<usize>, (x, y): (f32, f32)) -> Option<u
     let items = c(items);
     let chosen = chosen.map_or(-1, |line| line as i32);
     // SAFETY: the text ends with a zero.
-    usize::try_from(unsafe { ffi::nk_popup(items.as_ptr(), chosen, x, y) }).ok()
+    usize::try_from(unsafe { ffi::mac_popup(items.as_ptr(), chosen, x, y) }).ok()
 }
 
 /// What the system's window to choose files offers.
@@ -645,7 +645,7 @@ pub enum Files {
 /// Lets the user choose; gives the paths, one on a line.
 pub fn choose(what: Files) -> String {
     // SAFETY: no pointers.
-    owned(unsafe { ffi::nk_choose(what as i32) })
+    owned(unsafe { ffi::mac_choose(what as i32) })
 }
 
 /// The program's icon in the menu bar, with a menu of a title, a key and a link on each line; or
@@ -653,7 +653,7 @@ pub fn choose(what: Files) -> String {
 pub fn menu_bar(items: Option<&str>) {
     let items = items.map(c);
     // SAFETY: the text ends with a zero; null takes the icon away.
-    unsafe { ffi::nk_menu_bar(items.as_ref().map_or(ptr::null(), |items| items.as_ptr())) }
+    unsafe { ffi::mac_menu_bar(items.as_ref().map_or(ptr::null(), |items| items.as_ptr())) }
 }
 
 // --- words ------------------------------------------------------------------------------------
@@ -668,7 +668,7 @@ pub fn data(which: Data) -> &'static str {
     let mut n = 0;
     // SAFETY: the library gives n bytes that are always there.
     let bytes = unsafe {
-        let start = ffi::nk_data(which as i32, &raw mut n);
+        let start = ffi::mac_data(which as i32, &raw mut n);
         slice::from_raw_parts(start.cast::<u8>(), n as usize)
     };
     str::from_utf8(bytes).unwrap_or_default()
@@ -677,7 +677,7 @@ pub fn data(which: Data) -> &'static str {
 /// The user's languages, the preferred first, one on a line.
 pub fn languages() -> String {
     // SAFETY: no pointers.
-    owned(unsafe { ffi::nk_languages() })
+    owned(unsafe { ffi::mac_languages() })
 }
 
 /// Without case, accents and width, for comparing.
@@ -686,7 +686,7 @@ pub fn fold(s: &str) -> String {
         return s.to_ascii_lowercase();
     }
     // SAFETY: the string is given with its length.
-    owned(unsafe { ffi::nk_fold(s.as_ptr().cast(), len(s)) })
+    owned(unsafe { ffi::mac_fold(s.as_ptr().cast(), len(s)) })
 }
 
 /// How it reads in latin letters, folded; `None` when it is in them already.
@@ -695,7 +695,7 @@ pub fn latin(s: &str) -> Option<String> {
         return None;
     }
     // SAFETY: the string is given with its length.
-    let read = owned(unsafe { ffi::nk_latin(s.as_ptr().cast(), len(s)) });
+    let read = owned(unsafe { ffi::mac_latin(s.as_ptr().cast(), len(s)) });
     (!read.is_empty()).then_some(read)
 }
 
@@ -703,7 +703,7 @@ pub fn latin(s: &str) -> Option<String> {
 pub fn compare(a: &str, b: &str) -> std::cmp::Ordering {
     // SAFETY: the strings are given with their lengths.
     let order =
-        unsafe { ffi::nk_compare(a.as_ptr().cast(), len(a), b.as_ptr().cast(), len(b)) };
+        unsafe { ffi::mac_compare(a.as_ptr().cast(), len(a), b.as_ptr().cast(), len(b)) };
     order.cmp(&0)
 }
 
@@ -711,7 +711,7 @@ pub fn compare(a: &str, b: &str) -> std::cmp::Ordering {
 pub fn compare_plain(a: &str, b: &str) -> std::cmp::Ordering {
     // SAFETY: the strings are given with their lengths.
     let order =
-        unsafe { ffi::nk_compare_plain(a.as_ptr().cast(), len(a), b.as_ptr().cast(), len(b)) };
+        unsafe { ffi::mac_compare_plain(a.as_ptr().cast(), len(a), b.as_ptr().cast(), len(b)) };
     order.cmp(&0)
 }
 
@@ -798,7 +798,7 @@ pub fn next() -> Option<Event> {
     loop {
         let (mut value, mut text) = (0, ptr::null_mut());
         // SAFETY: both places are there to be written.
-        let kind = unsafe { ffi::nk_next(&raw mut value, &raw mut text) };
+        let kind = unsafe { ffi::mac_next(&raw mut value, &raw mut text) };
         let text = owned(text);
         return Some(match kind {
             0 => return None,
@@ -906,13 +906,13 @@ pub fn before_sleep(f: impl Fn() + 'static) {
 pub fn tell(what: &str) {
     let what = c(what);
     // SAFETY: the string ends with a zero.
-    unsafe { ffi::nk_tell(what.as_ptr()) }
+    unsafe { ffi::mac_tell(what.as_ptr()) }
 }
 
 /// Wakes the main thread's loop once, `ms` from now.
 pub fn tick(ms: i32) {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_tick(ms) }
+    unsafe { ffi::mac_tick(ms) }
 }
 
 // --- apps and files ---------------------------------------------------------------------------
@@ -921,24 +921,24 @@ pub fn tick(ms: i32) {
 pub fn scan(folders: &str) {
     let folders = c(folders);
     // SAFETY: the string ends with a zero.
-    unsafe { ffi::nk_scan(folders.as_ptr()) }
+    unsafe { ffi::mac_scan(folders.as_ptr()) }
 }
 
 pub fn apps() -> String {
     // SAFETY: no pointers.
-    owned(unsafe { ffi::nk_apps() })
+    owned(unsafe { ffi::mac_apps() })
 }
 
 /// The paths of the apps that run, one on a line.
 pub fn running() -> String {
     // SAFETY: no pointers.
-    owned(unsafe { ffi::nk_running() })
+    owned(unsafe { ffi::mac_running() })
 }
 
 /// The app a paste goes to: name and path.
 pub fn target() -> Option<(String, String)> {
     // SAFETY: no pointers.
-    let target = owned(unsafe { ffi::nk_target() });
+    let target = owned(unsafe { ffi::mac_target() });
     let (name, path) = target.split_once('\t')?;
     Some((name.to_owned(), path.to_owned()))
 }
@@ -947,43 +947,43 @@ pub fn target() -> Option<(String, String)> {
 pub fn open(what: &str) {
     let what = c(what);
     // SAFETY: the string ends with a zero.
-    unsafe { ffi::nk_open(what.as_ptr()) };
+    unsafe { ffi::mac_open(what.as_ptr()) };
 }
 
 /// Opens an app, or hides it when it is in front.
 pub fn toggle(path: &str) {
     let path = c(path);
     // SAFETY: the string ends with a zero.
-    unsafe { ffi::nk_toggle(path.as_ptr()) }
+    unsafe { ffi::mac_toggle(path.as_ptr()) }
 }
 
 pub fn reveal(path: &str) {
     let path = c(path);
     // SAFETY: the string ends with a zero.
-    unsafe { ffi::nk_reveal(path.as_ptr()) }
+    unsafe { ffi::mac_reveal(path.as_ptr()) }
 }
 
 pub fn quit(path: &str, force: bool) {
     let path = c(path);
     // SAFETY: the string ends with a zero.
-    unsafe { ffi::nk_quit(path.as_ptr(), force.into()) }
+    unsafe { ffi::mac_quit(path.as_ptr(), force.into()) }
 }
 
 /// Moves a file to the trash; gives the system's words for why it did not go.
 pub fn trash(path: &str) -> Result<(), String> {
     let path = c(path);
     // SAFETY: the string ends with a zero.
-    if unsafe { ffi::nk_trash(path.as_ptr()) } != 0 {
+    if unsafe { ffi::mac_trash(path.as_ptr()) } != 0 {
         return Ok(());
     }
     // SAFETY: no pointers.
-    Err(owned(unsafe { ffi::nk_why() }))
+    Err(owned(unsafe { ffi::mac_why() }))
 }
 
 pub fn restart(path: &str) {
     let path = c(path);
     // SAFETY: the string ends with a zero.
-    unsafe { ffi::nk_restart(path.as_ptr()) }
+    unsafe { ffi::mac_restart(path.as_ptr()) }
 }
 
 /// First thing in main: true when this process was started to read the disk, and has done it.
@@ -992,7 +992,7 @@ pub fn helper() -> bool {
     let mut argv: Vec<*const c_char> = args.iter().map(|arg| arg.as_ptr()).collect();
     argv.push(ptr::null());
     // SAFETY: as main gets them.
-    unsafe { ffi::nk_helper(args.len() as i32, argv.as_ptr()) != 0 }
+    unsafe { ffi::mac_helper(args.len() as i32, argv.as_ptr()) != 0 }
 }
 
 /// Which files the index is to have, and where it goes.
@@ -1013,7 +1013,7 @@ pub fn walk(scope: &Scope) {
     let (roots, ignores, index) = (c(&scope.roots), c(&scope.ignores), c(&scope.index));
     let hidden = scope.hidden.into();
     // SAFETY: the strings end with a zero.
-    unsafe { ffi::nk_walk(roots.as_ptr(), ignores.as_ptr(), hidden, index.as_ptr()) }
+    unsafe { ffi::mac_walk(roots.as_ptr(), ignores.as_ptr(), hidden, index.as_ptr()) }
 }
 
 /// `Event::Changed` tells when files came or went there; once until the next walk.
@@ -1021,12 +1021,12 @@ pub fn watch(scope: &Scope) {
     let (roots, ignores, index) = (c(&scope.roots), c(&scope.ignores), c(&scope.index));
     let hidden = scope.hidden.into();
     // SAFETY: the strings end with a zero.
-    unsafe { ffi::nk_watch(roots.as_ptr(), ignores.as_ptr(), hidden, index.as_ptr()) }
+    unsafe { ffi::mac_watch(roots.as_ptr(), ignores.as_ptr(), hidden, index.as_ptr()) }
 }
 
 pub fn no_watch() {
     // SAFETY: null ends it.
-    unsafe { ffi::nk_watch(ptr::null(), ptr::null(), 0, ptr::null()) }
+    unsafe { ffi::mac_watch(ptr::null(), ptr::null(), 0, ptr::null()) }
 }
 
 /// The bytes of a file, which are read only where they are looked at.
@@ -1041,7 +1041,7 @@ impl Mapped {
         let path = CString::new(path.as_os_str().as_bytes()).ok()?;
         let mut n = 0;
         // SAFETY: the path ends with a zero, and the place is there to be written.
-        let start = unsafe { ffi::nk_map(path.as_ptr(), &raw mut n) };
+        let start = unsafe { ffi::mac_map(path.as_ptr(), &raw mut n) };
         (!start.is_null()).then_some(Mapped { start, n })
     }
 }
@@ -1059,7 +1059,7 @@ impl Deref for Mapped {
 impl Drop for Mapped {
     fn drop(&mut self) {
         // SAFETY: mapped by `open`, and nobody has the bytes any more.
-        unsafe { ffi::nk_unmap(self.start, self.n) }
+        unsafe { ffi::mac_unmap(self.start, self.n) }
     }
 }
 
@@ -1079,7 +1079,7 @@ pub struct Facts {
 pub fn facts(path: &str) -> Facts {
     let path = c(path);
     // SAFETY: the path ends with a zero.
-    let facts = owned(unsafe { ffi::nk_facts(path.as_ptr()) });
+    let facts = owned(unsafe { ffi::mac_facts(path.as_ptr()) });
     let mut fields = facts.split('\t');
     let mut next = || fields.next().unwrap_or_default();
     Facts {
@@ -1095,7 +1095,7 @@ pub fn facts(path: &str) -> Facts {
 pub fn kind(path: &str) -> String {
     let path = c(path);
     // SAFETY: the path ends with a zero.
-    owned(unsafe { ffi::nk_kind(path.as_ptr()) })
+    owned(unsafe { ffi::mac_kind(path.as_ptr()) })
 }
 
 /// Asks for the picture of a file, at most so large, or with `own` for the one that the file is;
@@ -1103,14 +1103,14 @@ pub fn kind(path: &str) -> String {
 pub fn thumb(path: &str, (w, h): (f32, f32), own: bool) {
     let path = c(path);
     // SAFETY: the path ends with a zero.
-    unsafe { ffi::nk_thumb(path.as_ptr(), w, h, own.into()) }
+    unsafe { ffi::mac_thumb(path.as_ptr(), w, h, own.into()) }
 }
 
 pub fn thumb_take(path: &str) -> Image {
     let path = c(path);
     // SAFETY: the path ends with a zero.
     image(|out| unsafe {
-        ffi::nk_thumb_take(path.as_ptr(), out);
+        ffi::mac_thumb_take(path.as_ptr(), out);
     })
 }
 
@@ -1118,20 +1118,20 @@ pub fn thumb_take(path: &str) -> Image {
 pub fn quick_look(path: Option<&str>) {
     let path = path.map(c);
     // SAFETY: the path ends with a zero; null closes it.
-    unsafe { ffi::nk_quick_look(path.as_ref().map_or(ptr::null(), |path| path.as_ptr())) }
+    unsafe { ffi::mac_quick_look(path.as_ref().map_or(ptr::null(), |path| path.as_ptr())) }
 }
 
 /// Whether the system's preview is open, which takes the keyboard from the panel.
 pub fn quick_looking() -> bool {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_quick_looking() != 0 }
+    unsafe { ffi::mac_quick_looking() != 0 }
 }
 
 /// The system's menu to share a file, beside a place of the panel.
 pub fn share(path: &str, (x, y): (f32, f32)) {
     let path = c(path);
     // SAFETY: the path ends with a zero.
-    unsafe { ffi::nk_share(path.as_ptr(), x, y, 0.0, 0.0) }
+    unsafe { ffi::mac_share(path.as_ptr(), x, y, 0.0, 0.0) }
 }
 
 // --- the system -------------------------------------------------------------------------------
@@ -1147,46 +1147,46 @@ pub enum Leave {
 /// Whether the system lets us; `ask` opens the place where the user can allow it.
 pub fn allowed(what: Leave, ask: bool) -> bool {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_allowed(what as i32, ask.into()) != 0 }
+    unsafe { ffi::mac_allowed(what as i32, ask.into()) != 0 }
 }
 
 /// Whether the program is opened when the user logs in.
 pub fn login_item() -> bool {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_login_item(-1) != 0 }
+    unsafe { ffi::mac_login_item(-1) != 0 }
 }
 
 /// Changes that; gives how it is then.
 pub fn set_login_item(on: bool) -> bool {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_login_item(on.into()) != 0 }
+    unsafe { ffi::mac_login_item(on.into()) != 0 }
 }
 
 /// Does one of the system actions; `Event::Acted` tells how it ended.
 pub fn action(what: &str, value: f32) {
     let what = c(what);
     // SAFETY: the string ends with a zero.
-    unsafe { ffi::nk_action(what.as_ptr(), value) }
+    unsafe { ffi::mac_action(what.as_ptr(), value) }
 }
 
 /// The volume, from 0 to 1.
 pub fn volume() -> f32 {
     let mut level = 0.0;
     // SAFETY: the place is there to be written.
-    unsafe { ffi::nk_volume(&raw mut level) };
+    unsafe { ffi::mac_volume(&raw mut level) };
     level
 }
 
 /// Whether Finder asks before it empties the trash.
 pub fn trash_asks() -> bool {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_trash_asks() != 0 }
+    unsafe { ffi::mac_trash_asks() != 0 }
 }
 
 /// How many apps the action "quit-all-apps" would quit.
 pub fn quits() -> usize {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_quits() }.max(0) as usize
+    unsafe { ffi::mac_quits() }.max(0) as usize
 }
 
 pub enum Folder {
@@ -1208,27 +1208,27 @@ pub enum Dated {
 
 pub fn date(when: f64, how: Dated) -> String {
     // SAFETY: no pointers.
-    owned(unsafe { ffi::nk_date(when, how as i32) })
+    owned(unsafe { ffi::mac_date(when, how as i32) })
 }
 
 /// So many bytes as the system writes them.
 pub fn bytes(n: i64) -> String {
     // SAFETY: no pointers.
-    owned(unsafe { ffi::nk_bytes(n) })
+    owned(unsafe { ffi::mac_bytes(n) })
 }
 
 /// The name and the path of the app with this bundle id.
 pub fn app_named(bundle: &str) -> Option<(String, String)> {
     let bundle = c(bundle);
     // SAFETY: the string ends with a zero.
-    let app = owned(unsafe { ffi::nk_app_named(bundle.as_ptr()) });
+    let app = owned(unsafe { ffi::mac_app_named(bundle.as_ptr()) });
     let (name, path) = app.split_once('\t')?;
     Some((name.to_owned(), path.to_owned()))
 }
 
 pub fn folder(which: Folder) -> String {
     // SAFETY: no pointers.
-    owned(unsafe { ffi::nk_folder(which as i32) })
+    owned(unsafe { ffi::mac_folder(which as i32) })
 }
 
 // --- the pasteboard and keys ------------------------------------------------------------------
@@ -1238,32 +1238,32 @@ pub fn clip_watch(watch: Option<(&str, &str)>) {
     let (folder, except) = watch.unwrap_or_default();
     let (folder, except) = (c(folder), c(except));
     // SAFETY: the strings end with a zero.
-    unsafe { ffi::nk_clip_watch(watch.is_some().into(), folder.as_ptr(), except.as_ptr()) }
+    unsafe { ffi::mac_clip_watch(watch.is_some().into(), folder.as_ptr(), except.as_ptr()) }
 }
 
 /// False when there is no such file.
 pub fn clip_file(path: &str) -> bool {
     let path = c(path);
     // SAFETY: the path ends with a zero.
-    unsafe { ffi::nk_clip_files(path.as_ptr()) != 0 }
+    unsafe { ffi::mac_clip_files(path.as_ptr()) != 0 }
 }
 
 /// False when there is no such picture.
 pub fn clip_image(path: &str) -> bool {
     let path = c(path);
     // SAFETY: the path ends with a zero.
-    unsafe { ffi::nk_clip_image(path.as_ptr()) != 0 }
+    unsafe { ffi::mac_clip_image(path.as_ptr()) != 0 }
 }
 
 /// Pastes in the app `target` names; false when the system does not let us.
 pub fn paste(delay_ms: i32) -> bool {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_paste(delay_ms) != 0 }
+    unsafe { ffi::mac_paste(delay_ms) != 0 }
 }
 
 pub fn clip_text(s: &str) {
     // SAFETY: the string is given with its length.
-    unsafe { ffi::nk_clip_text(s.as_ptr().cast(), len(s)) }
+    unsafe { ffi::mac_clip_text(s.as_ptr().cast(), len(s)) }
 }
 
 pub const CMD: i32 = 1;
@@ -1275,16 +1275,16 @@ pub const CTRL: i32 = 8;
 pub fn hotkey(id: i32, keys: Option<(i32, i32)>) -> bool {
     let (code, mods) = keys.unwrap_or((-1, 0));
     // SAFETY: no pointers.
-    unsafe { ffi::nk_hotkey(id, code, mods) != 0 }
+    unsafe { ffi::mac_hotkey(id, code, mods) != 0 }
 }
 
 pub fn key_name(code: i32) -> String {
     // SAFETY: no pointers.
-    owned(unsafe { ffi::nk_key_name(code) })
+    owned(unsafe { ffi::mac_key_name(code) })
 }
 
 /// While it is on, the keys come as `Event::Key` and go nowhere else.
 pub fn record(on: bool) {
     // SAFETY: no pointers.
-    unsafe { ffi::nk_record(on.into()) }
+    unsafe { ffi::mac_record(on.into()) }
 }

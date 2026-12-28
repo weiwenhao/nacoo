@@ -4,9 +4,9 @@ import cpui.core as core
 import libc
 import nacoo.src.fuzzy
 import nacoo.src.ink
+import nacoo.src.mac
 import nacoo.src.menu
 import nacoo.src.motion
-import nacoo.src.nk
 import nacoo.src.pal
 import nacoo.src.store
 import nacoo.src.str
@@ -68,11 +68,11 @@ fn stop(int base, int from):int {
 
 fn load() {
     if glyphs.len() > 0 { return }
-    var t = nk.data(1)
+    var t = mac.data(1)
     table = t[0] as int
-    folded = str.keep(nk.fold(str.at(t[0], t[1])))
+    folded = str.keep(mac.fold(str.at(t[0], t[1])))
     var other = folded.ref() as int
-    var chinese = str.has(str.cat('\n', nk.languages()), '\nzh')
+    var chinese = str.has(str.cat('\n', mac.languages()), '\nzh')
     var a = 0
     var b = 0
     for a < t[1] {
@@ -454,7 +454,7 @@ fn answer(string q, vec<string> terms, ptr<glyph_t> g):int {
 }
 
 fn search() {
-    var q = str.trim(nk.fold(asked))
+    var q = str.trim(mac.fold(asked))
     if q.len() > 2 && q[0] == 58 && q[q.len() - 1] == 58 { q = str.sub(q, 1, q.len() - 1) }
     var terms = str.words(q)
     var o = str.buf()
@@ -590,7 +590,7 @@ pub fn draw(ptr<core.ui_core_t> ui) {
         if top > pal.H { break }
         if top > -40.0 {
             var w = ink.text(ui, INSET, y - 22.0, title(parts[p].title), 11.0, 500, ink.secondary())
-            ink.put(ui, ink.text_pic(pal.grouped(parts[p].n), 11.0, 500, nk.DIGITS, 0.0, ink.tertiary()), INSET + w + 6.0, y - 22.0)
+            ink.put(ui, ink.text_pic(pal.grouped(parts[p].n), 11.0, 500, mac.DIGITS, 0.0, ink.tertiary()), INSET + w + 6.0, y - 22.0)
         }
         var row = 0
         if y < 0.0 { row = ((0.0 - y) / pitch) as int }
@@ -799,12 +799,12 @@ pub fn perform(int what):bool {
     var at = cells[pal.selection]
     if what == pal.RUN || what == pal.SECOND {
         if what == pal.RUN { pal.leave = 1 } else { pal.leave = 2 }
-        nk.clip_text(toned(at))
-        if what == pal.RUN { nk.paste(80) }
+        mac.clip_text(toned(at))
+        if what == pal.RUN { mac.paste(80) }
         count_use(at)
     } else if what == pal.KEEP {
-        nk.clip_text(toned(at))
-        nk.paste(50)
+        mac.clip_text(toned(at))
+        mac.paste(50)
         use_here(at)
     } else if what == pal.PIN { toggle(at) } else if what == pal.UP { shift(at, -1) } else if what == pal.DOWN { shift(at, 1) } else if what == pal.ACTUAL { return zoom(usual()) } else if what == pal.BIGGER { return zoom(columns() - 1) } else if what == pal.SMALLER { return zoom(columns() + 1) } else { return false }
     return true

@@ -1,4 +1,4 @@
-// nk.x: the system layer (../native/nk.h) as nax sees it
+// mac.x: the system layer (../native/mac.h) as nax sees it
 import libc
 import nacoo.src.str
 
@@ -29,137 +29,137 @@ pub fn pool():anyptr
 #linkid objc_autoreleasePoolPop
 pub fn drain(anyptr p)
 
-#linkid nk_free
+#linkid mac_free
 pub fn free(anyptr p)
 
-#linkid nk_room
+#linkid mac_room
 pub fn room(u64 n):anyptr
 
-#linkid nk_room_free
+#linkid mac_room_free
 pub fn room_free(anyptr p)
 
-#linkid nk_text
+#linkid mac_text
 fn c_text(anyptr s, i32 n, f32 size, i32 weight, i32 flags, f32 max, u32 color, ptr<img_t> out)
 
-#linkid nk_text_width
+#linkid mac_text_width
 fn c_text_width(anyptr s, i32 n, f32 size, i32 weight, i32 flags):f32
 
-#linkid nk_text_carets
+#linkid mac_text_carets
 fn c_text_carets(anyptr s, i32 n, f32 size, i32 weight, i32 flags, anyptr out)
 
-#linkid nk_paragraph
+#linkid mac_paragraph
 fn c_paragraph(anyptr s, i32 n, f32 size, i32 weight, i32 flags, f32 width, i32 lines, f32 leading, u32 color, ptr<img_t> out)
 
-#linkid nk_symbol
+#linkid mac_symbol
 fn c_symbol(anyptr name, f32 size, i32 weight, i32 flags, f32 fit, u32 color, ptr<img_t> out)
 
-#linkid nk_tile
+#linkid mac_tile
 fn c_tile(anyptr symbol, u32 top, u32 bottom, f32 side, f32 extent, ptr<img_t> out)
 
-#linkid nk_icon
+#linkid mac_icon
 fn c_icon(anyptr path, f32 side, ptr<img_t> out)
 
-#linkid nk_file_icon
+#linkid mac_file_icon
 fn c_file_icon(anyptr path, f32 side, ptr<img_t> out)
 
-#linkid nk_picture
+#linkid mac_picture
 fn c_picture(anyptr path, f32 w, f32 h, ptr<img_t> out)
 
-#linkid nk_app
+#linkid mac_app
 pub fn app(i32 role)
 
-#linkid nk_dark
+#linkid mac_dark
 fn c_dark():i32
 
-#linkid nk_look
+#linkid mac_look
 pub fn look(i32 look)
 
-#linkid nk_panel
+#linkid mac_panel
 fn c_panel(anyptr title, f32 w, f32 h, f32 radius):i32
 
-#linkid nk_panel_show
+#linkid mac_panel_show
 pub fn panel_show()
 
-#linkid nk_flush
+#linkid mac_flush
 pub fn flush()
 
-#linkid nk_together
+#linkid mac_together
 pub fn together(i32 later)
 
-#linkid nk_panel_hide
+#linkid mac_panel_hide
 pub fn panel_hide(i32 give_back)
 
-#linkid nk_panel_visible
+#linkid mac_panel_visible
 fn c_panel_visible():i32
 
-#linkid nk_panel_height
+#linkid mac_panel_height
 pub fn panel_height(f32 h)
 
-#linkid nk_panel_drag
+#linkid mac_panel_drag
 fn c_panel_drag():i32
 
-#linkid nk_panel_follow
+#linkid mac_panel_follow
 fn c_panel_follow(i32 on)
 
-#linkid nk_panel_at
+#linkid mac_panel_at
 fn c_panel_at(anyptr display, f32 x, f32 y, i32 middle)
 
-#linkid nk_glass
+#linkid mac_glass
 pub fn glass(i32 slot, i32 shown, f32 x, f32 y, f32 w, f32 h, f32 radius)
 
-#linkid nk_glass_pixels
+#linkid mac_glass_pixels
 pub fn glass_pixels(i32 slot, anyptr px, i32 w, i32 h)
 
-#linkid nk_glass_pop
+#linkid mac_glass_pop
 pub fn glass_pop(i32 slot, f32 scale, f32 opacity, f32 x, f32 y)
 
-#linkid nk_caret
+#linkid mac_caret
 pub fn caret(i32 slot, f32 x, f32 y, f32 w, f32 h, u32 color, f64 since, f32 under)
 
-#linkid nk_compact
+#linkid mac_compact
 pub fn compact(i32 shown, i32 buttons, i32 chosen)
 
-#linkid nk_next_picture
+#linkid mac_next_picture
 pub fn next_picture()
 
-#linkid nk_compact_shape
+#linkid mac_compact_shape
 pub fn compact_shape(f32 wide, anyptr buttons, i32 n, f32 melt)
 
-#linkid nk_window
+#linkid mac_window
 fn c_window(anyptr title, f32 w, f32 h, f32 sidebar):i32
 
-#linkid nk_window_name
+#linkid mac_window_name
 fn c_window_name(anyptr title)
 
 pub const DIALOG = 0
 pub const NOTE = 1
 pub const LEVEL = 2
 
-#linkid nk_float
+#linkid mac_float
 pub fn floater(i32 which, i32 shown, f32 w, f32 h, f32 radius)
 
-#linkid nk_float_pixels
+#linkid mac_float_pixels
 pub fn float_pixels(i32 which, anyptr px, i32 w, i32 h)
 
-#linkid nk_field
+#linkid mac_field
 fn c_field(anyptr text, f32 x, f32 y, f32 w, f32 h, f32 size)
 
-#linkid nk_field_text
+#linkid mac_field_text
 fn c_field_text():anyptr
 
-#linkid nk_popup
+#linkid mac_popup
 fn c_popup(anyptr items, i32 chosen, f32 x, f32 y):i32
 
-#linkid nk_choose
+#linkid mac_choose
 fn c_choose(i32 kind):anyptr
 
-#linkid nk_menu_bar
+#linkid mac_menu_bar
 fn c_menu_bar(anyptr items)
 
-#linkid nk_color
+#linkid mac_color
 fn c_color(anyptr name):u32
 
-#linkid nk_motion
+#linkid mac_motion
 fn c_motion(i32 on)
 
 pub fn dark():bool { return c_dark() != 0 }
@@ -254,22 +254,22 @@ pub fn no_menu_bar() { c_menu_bar(null) }
 
 // --- words ------------------------------------------------------------------------------------------------------------------
 
-#linkid nk_data
+#linkid mac_data
 fn c_data(i32 which, ptr<i64> n):anyptr
 
-#linkid nk_languages
+#linkid mac_languages
 fn c_languages():anyptr
 
-#linkid nk_fold
+#linkid mac_fold
 fn c_fold(anyptr s, i32 n):anyptr
 
-#linkid nk_latin
+#linkid mac_latin
 fn c_latin(anyptr s, i32 n):anyptr
 
-#linkid nk_compare
+#linkid mac_compare
 fn c_compare(anyptr a, i32 na, anyptr b, i32 nb):i32
 
-#linkid nk_compare_plain
+#linkid mac_compare_plain
 fn c_compare_plain(anyptr a, i32 na, anyptr b, i32 nb):i32
 
 // What came from C, for the frame.
@@ -314,13 +314,13 @@ pub const POINT = 15
 pub const UNOPENED = 16
 pub const MOVED = 17
 
-#linkid nk_next
+#linkid mac_next
 fn c_next(ptr<i32> value, ptr<anyptr> text):i32
 
-#linkid nk_tell
+#linkid mac_tell
 fn c_tell(anyptr what)
 
-#linkid nk_tick
+#linkid mac_tick
 pub fn tick(i32 ms)
 
 pub fn next():(int, int, string) {
@@ -335,40 +335,40 @@ pub fn tell(string what) { c_tell(z(what)) }
 
 // --- apps -------------------------------------------------------------------------------------------------------------------
 
-#linkid nk_scan
+#linkid mac_scan
 fn c_scan(anyptr folders)
 
-#linkid nk_apps
+#linkid mac_apps
 fn c_apps():anyptr
 
-#linkid nk_running
+#linkid mac_running
 fn c_running():anyptr
 
-#linkid nk_target
+#linkid mac_target
 fn c_target():anyptr
 
-#linkid nk_open
+#linkid mac_open
 fn c_open(anyptr what):i32
 
-#linkid nk_toggle
+#linkid mac_toggle
 fn c_toggle(anyptr path)
 
-#linkid nk_quits
+#linkid mac_quits
 fn c_quits():i32
 
-#linkid nk_reveal
+#linkid mac_reveal
 fn c_reveal(anyptr path)
 
-#linkid nk_quit
+#linkid mac_quit
 fn c_quit(anyptr path, i32 force)
 
-#linkid nk_restart
+#linkid mac_restart
 fn c_restart(anyptr path)
 
-#linkid nk_trash
+#linkid mac_trash
 fn c_trash(anyptr path):i32
 
-#linkid nk_why
+#linkid mac_why
 fn c_why():anyptr
 
 pub fn scan(string folders) { c_scan(z(folders)) }
@@ -388,7 +388,7 @@ pub fn why():string { return took(c_why()) }
 
 // --- files ------------------------------------------------------------------------------------------------------------------
 
-#linkid nk_helper
+#linkid mac_helper
 fn c_helper(i32 argc, anyptr argv):i32
 
 #linkid _NSGetArgc
@@ -406,37 +406,37 @@ pub fn argument(int i):string {
     return str.at(p, libc.strlen(p as libc.cstr) as int)
 }
 
-#linkid nk_walk
+#linkid mac_walk
 fn c_walk(anyptr roots, anyptr ignores, i32 hidden, anyptr out)
 
-#linkid nk_watch
+#linkid mac_watch
 fn c_watch(anyptr roots, anyptr ignores, i32 hidden, anyptr out)
 
-#linkid nk_map
+#linkid mac_map
 fn c_map(anyptr path, ptr<i64> n):anyptr
 
-#linkid nk_unmap
+#linkid mac_unmap
 fn c_unmap(anyptr p, i64 n)
 
-#linkid nk_facts
+#linkid mac_facts
 fn c_facts(anyptr path):anyptr
 
-#linkid nk_thumb
+#linkid mac_thumb
 fn c_thumb(anyptr path, f32 w, f32 h, i32 own)
 
-#linkid nk_thumb_take
+#linkid mac_thumb_take
 fn c_thumb_take(anyptr path, ptr<img_t> out):i32
 
-#linkid nk_quick_look
+#linkid mac_quick_look
 fn c_quick_look(anyptr path)
 
-#linkid nk_quick_looking
+#linkid mac_quick_looking
 fn c_quick_looking():i32
 
-#linkid nk_share
+#linkid mac_share
 fn c_share(anyptr path, f32 x, f32 y, f32 w, f32 h)
 
-#linkid nk_drag_out
+#linkid mac_drag_out
 fn c_drag_out(anyptr paths)
 
 pub fn walk(string roots, string ignores, bool hidden, string out) {
@@ -467,19 +467,19 @@ pub fn drag_out(string paths) { c_drag_out(z(paths)) }
 
 // --- the pasteboard ---------------------------------------------------------------------------------------------------------
 
-#linkid nk_clip_watch
+#linkid mac_clip_watch
 fn c_clip_watch(i32 on, anyptr folder, anyptr except)
 
-#linkid nk_clip_text
+#linkid mac_clip_text
 fn c_clip_text(anyptr s, i32 n)
 
-#linkid nk_clip_files
+#linkid mac_clip_files
 fn c_clip_files(anyptr paths):i32
 
-#linkid nk_clip_image
+#linkid mac_clip_image
 fn c_clip_image(anyptr path):i32
 
-#linkid nk_paste
+#linkid mac_paste
 fn c_paste(i32 delay):i32
 
 pub fn clip_watch(bool on, string folder, string except) {
@@ -499,13 +499,13 @@ pub const SHIFT = 2
 pub const OPT = 4
 pub const CTRL = 8
 
-#linkid nk_hotkey
+#linkid mac_hotkey
 fn c_hotkey(i32 id, i32 code, i32 mods):i32
 
-#linkid nk_key_name
+#linkid mac_key_name
 fn c_key_name(i32 code):anyptr
 
-#linkid nk_record
+#linkid mac_record
 pub fn record(i32 on)
 
 pub fn hotkey(int id, int code, int mods):bool { return c_hotkey(id as i32, code as i32, mods as i32) != 0 }
@@ -513,34 +513,34 @@ pub fn key_name(int code):string { return took(c_key_name(code as i32)) }
 
 // --- the system -------------------------------------------------------------------------------------------------------------
 
-#linkid nk_action
+#linkid mac_action
 fn c_action(anyptr id, f32 value)
 
-#linkid nk_volume
+#linkid mac_volume
 fn c_volume(ptr<f32> level):i32
 
-#linkid nk_trash_asks
+#linkid mac_trash_asks
 fn c_trash_asks():i32
 
-#linkid nk_allowed
+#linkid mac_allowed
 fn c_allowed(i32 what, i32 ask):i32
 
-#linkid nk_login_item
+#linkid mac_login_item
 fn c_login_item(i32 on):i32
 
-#linkid nk_date
+#linkid mac_date
 fn c_date(f64 when, i32 style):anyptr
 
-#linkid nk_bytes
+#linkid mac_bytes
 fn c_bytes(i64 n):anyptr
 
-#linkid nk_kind
+#linkid mac_kind
 fn c_kind(anyptr path):anyptr
 
-#linkid nk_app_named
+#linkid mac_app_named
 fn c_app_named(anyptr bundle):anyptr
 
-#linkid nk_folder
+#linkid mac_folder
 fn c_folder(i32 which):anyptr
 
 pub fn action(string id, f32 value) { c_action(z(id), value) }

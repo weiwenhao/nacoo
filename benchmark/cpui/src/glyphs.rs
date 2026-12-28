@@ -10,7 +10,7 @@ use std::ops::Range;
 use std::path::PathBuf;
 
 use crate::fuzzy::{self, Fit};
-use crate::nk;
+use crate::mac;
 use crate::store::write_file;
 use crate::usage::now;
 
@@ -87,12 +87,12 @@ pub struct Glyphs {
 
 impl Glyphs {
     pub fn open(path: PathBuf) -> Glyphs {
-        let folded = nk::fold(nk::data(nk::Data::Emoji));
+        let folded = mac::fold(mac::data(mac::Data::Emoji));
         // The English keywords and, for who reads it, the Chinese ones.
-        let chinese = nk::languages().lines().any(|language| language.starts_with("zh"));
+        let chinese = mac::languages().lines().any(|language| language.starts_with("zh"));
         let mut all = Vec::with_capacity(2200);
         let mut start = 0;
-        for (line, low) in nk::data(nk::Data::Emoji).lines().zip(folded.lines()) {
+        for (line, low) in mac::data(mac::Data::Emoji).lines().zip(folded.lines()) {
             let mut fields = line.split('\t');
             let mut field = || fields.next().unwrap_or_default();
             let (shape, code, tones, name) = (field(), field(), field(), field());
@@ -222,7 +222,7 @@ impl Glyphs {
 
     /// Those that answer `query`, the best first.
     pub fn search(&self, query: &str) -> Vec<usize> {
-        let folded = nk::fold(query);
+        let folded = mac::fold(query);
         let mut query = folded.trim();
         // `:smile:` as it is written elsewhere.
         if query.chars().count() > 2

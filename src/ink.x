@@ -4,7 +4,7 @@ import allocator.types.{allocatable}
 import cpui.core as core
 import cpui.render as render
 import libc
-import nacoo.src.nk
+import nacoo.src.mac
 import nacoo.src.str
 import reflect.{vec_t}
 
@@ -58,11 +58,11 @@ u32 marked = 0
 
 // Asks the system for its look and its colors, at the start and when they change.
 pub fn look() {
-    dark = nk.dark()
-    tint = nk.color('controlAccentColor')
-    chosen_line = nk.color('selectedContentBackgroundColor')
-    ring = nk.color('keyboardFocusIndicatorColor')
-    marked = nk.color('selectedTextBackgroundColor')
+    dark = mac.dark()
+    tint = mac.color('controlAccentColor')
+    chosen_line = mac.color('selectedContentBackgroundColor')
+    ring = mac.color('keyboardFocusIndicatorColor')
+    marked = mac.color('selectedTextBackgroundColor')
     forget()
 }
 
@@ -189,7 +189,7 @@ fn found(u64 key):int {
     return i
 }
 
-fn add(u64 key, nk.img_t m):pic_t {
+fn add(u64 key, mac.img_t m):pic_t {
     var p = pic_of(m)
     index.insert(key, slots.len())
     slots.push(slot_t{key: key, used: frame, pic: p})
@@ -201,9 +201,9 @@ type given_t:allocatable = int
 
 given_t given = 0
 
-fn given_t.alloc(*self, int size):anyptr { return nk.room(size as u64) }
-fn given_t.alloc_zeroed(*self, int size):anyptr { return nk.room(size as u64) }
-fn given_t.dealloc(*self, anyptr p) { nk.room_free(p) }
+fn given_t.alloc(*self, int size):anyptr { return mac.room(size as u64) }
+fn given_t.alloc_zeroed(*self, int size):anyptr { return mac.room(size as u64) }
+fn given_t.dealloc(*self, anyptr p) { mac.room_free(p) }
 
 // A bitmap of pixels the system layer gave, which are the bitmap's from here on.
 fn bitmap_over(u32 w, u32 h, anyptr rgba):core.bitmap_t {
@@ -219,7 +219,7 @@ fn bitmap_over(u32 w, u32 h, anyptr rgba):core.bitmap_t {
     return made
 }
 
-fn pic_of(nk.img_t m):pic_t {
+fn pic_of(mac.img_t m):pic_t {
     var p = pic_t{x: m.x, y: m.y, width: m.width, height: m.height}
     if m.rgba != null {
         p.ok = true
@@ -236,7 +236,7 @@ pub fn text_pic(string s, f32 size, int weight, int flags, f32 max, u32 color):p
     var key = mix(mix(mix(str.hash(s), (size * 16.0) as u64), ((weight << 8) | flags) as u64), ((max * 2.0) as u64) << 32 | (color as u64))
     var i = found(key)
     if i >= 0 { return slots[i].pic }
-    return add(key, nk.text(s, size, weight, flags, max, color))
+    return add(key, mac.text(s, size, weight, flags, max, color))
 }
 
 // How wide text_pic is without `max`; measured once, as the system shapes the text for it each time.
@@ -245,7 +245,7 @@ pub fn width(string s, f32 size, int weight):f32 {
     var key = mix(mix(str.hash(s), (size * 16.0) as u64), weight as u64) ^ 9
     var i = found(key)
     if i >= 0 { return slots[i].pic.width }
-    return add(key, nk.img_t{width: nk.text_width(s, size, weight, 0)}).width
+    return add(key, mac.img_t{width: mac.text_width(s, size, weight, 0)}).width
 }
 
 pub fn para_pic(string s, f32 size, int weight, int flags, f32 width, int lines, f32 leading, u32 color):pic_t {
@@ -253,14 +253,14 @@ pub fn para_pic(string s, f32 size, int weight, int flags, f32 width, int lines,
     var key = mix(mix(mix(str.hash(s), (size * 16.0 + leading * 65536.0) as u64), ((weight << 8) | flags) as u64), ((width * 2.0) as u64) << 40 | (lines as u64) << 32 | (color as u64)) ^ 1
     var i = found(key)
     if i >= 0 { return slots[i].pic }
-    return add(key, nk.paragraph(s, size, weight, flags, width, lines, leading, color))
+    return add(key, mac.paragraph(s, size, weight, flags, width, lines, leading, color))
 }
 
 pub fn symbol_pic(string name, f32 size, int weight, int flags, f32 fit, u32 color):pic_t {
     var key = mix(mix(mix(str.hash(name), (size * 16.0) as u64), ((weight << 8) | flags) as u64 << 32 | ((fit * 4.0) as u64)), color as u64) ^ 2
     var i = found(key)
     if i >= 0 { return slots[i].pic }
-    return add(key, nk.symbol(name, size, weight, flags, fit, color))
+    return add(key, mac.symbol(name, size, weight, flags, fit, color))
 }
 
 // The same turned around its middle, by `angle` clockwise. It is made anew for each angle on the way.
@@ -269,7 +269,7 @@ pub fn turned_pic(string name, f32 size, int weight, u32 color, f32 angle):pic_t
     var key = mix(mix(mix(str.hash(name), (size * 16.0) as u64), weight as u64), ((angle * 4096.0) as u64) << 32 | (color as u64)) ^ 11
     var i = found(key)
     if i >= 0 { return slots[i].pic }
-    var m = nk.symbol(name, size, weight, 0, 0.0, color)
+    var m = mac.symbol(name, size, weight, 0, 0.0, color)
     if m.rgba == null { return add(key, m) }
     var w = m.w as int
     var h = m.h as int
@@ -284,7 +284,7 @@ pub fn turned_pic(string name, f32 size, int weight, u32 color, f32 angle):pic_t
     var top = libc.floorf(y) - (n / 2) as f32
     var a = cos(angle as f64) as f32
     var b = sin(angle as f64) as f32
-    var out = nk.room((n * n * 4) as u64)
+    var out = mac.room((n * n * 4) as u64)
     i = 0
     for i < n * n {
         var u = left + (i % n) as f32 + 0.5 - x
@@ -294,12 +294,12 @@ pub fn turned_pic(string name, f32 size, int weight, u32 color, f32 angle):pic_t
         *((p + 3) as anyptr as ptr<u8>) = cover(m, x + u * a + v * b - 0.5, y + v * a - u * b - 0.5)
         i += 1
     }
-    nk.room_free(m.rgba)
-    return add(key, nk.img_t{rgba: out, w: n as i32, h: n as i32, x: m.x + left / 2.0, y: m.y + top / 2.0, width: m.width, height: m.height})
+    mac.room_free(m.rgba)
+    return add(key, mac.img_t{rgba: out, w: n as i32, h: n as i32, x: m.x + left / 2.0, y: m.y + top / 2.0, width: m.width, height: m.height})
 }
 
 // How much is covered between the pixels of `m`.
-fn cover(nk.img_t m, f32 x, f32 y):u8 {
+fn cover(mac.img_t m, f32 x, f32 y):u8 {
     f32 sum = 0.0
     var i = 0
     for i < 4 {
@@ -317,14 +317,14 @@ pub fn tile_pic(string name, int tint, f32 side, f32 extent):pic_t {
     var key = mix(mix(str.hash(name), tint as u64), ((side * 4.0) as u64) << 32 | ((extent * 1024.0) as u64)) ^ 3
     var i = found(key)
     if i >= 0 { return slots[i].pic }
-    return add(key, nk.tile(name, tint_top(tint), tint_bottom(tint), side, extent))
+    return add(key, mac.tile(name, tint_top(tint), tint_bottom(tint), side, extent))
 }
 
 pub fn icon_pic(string path, f32 side):pic_t {
     var key = mix(str.hash(path), (side * 4.0) as u64) ^ 4
     var i = found(key)
     if i >= 0 { return slots[i].pic }
-    return add(key, nk.icon(path, side))
+    return add(key, mac.icon(path, side))
 }
 
 // A file's icon at the size at which what is painted of it is as large as an app's.
@@ -332,7 +332,7 @@ pub fn fitted_pic(string path, f32 side):pic_t {
     var key = mix(str.hash(path), (side * 4.0) as u64) ^ 8
     var i = found(key)
     if i >= 0 { return slots[i].pic }
-    return add(key, nk.file_icon(path, side))
+    return add(key, mac.file_icon(path, side))
 }
 
 // The picture in a file, fitted in w × h.
@@ -340,7 +340,7 @@ pub fn file_pic(string path, f32 w, f32 h):pic_t {
     var key = mix(str.hash(path), ((w * 2.0) as u64) << 32 | ((h * 2.0) as u64)) ^ 5
     var i = found(key)
     if i >= 0 { return slots[i].pic }
-    return add(key, nk.picture(path, w, h))
+    return add(key, mac.picture(path, w, h))
 }
 
 // The same without its colors.
@@ -348,7 +348,7 @@ pub fn gray_pic(string path, f32 w, f32 h):pic_t {
     var key = mix(str.hash(path), ((w * 2.0) as u64) << 32 | ((h * 2.0) as u64)) ^ 10
     var i = found(key)
     if i >= 0 { return slots[i].pic }
-    var m = nk.picture(path, w, h)
+    var m = mac.picture(path, w, h)
     i = 0
     for i < (m.w as int) * (m.h as int) && m.rgba != null {
         var p = m.rgba as int + i * 4
@@ -391,9 +391,9 @@ pub fn thumb_pic(string path, f32 w, f32 h, bool own):pic_t {
     var i = found(key)
     if i >= 0 { return slots[i].pic }
     // The system layer knows them by their paths only, so one of each file is made at a time.
-    if awaited(of) < 0 { nk.thumb(path, w, h, own) }
+    if awaited(of) < 0 { mac.thumb(path, w, h, own) }
     asked.push(asked_t{path: of, key: key, w: w, h: h, own: own})
-    return add(key, nk.img_t{})
+    return add(key, mac.img_t{})
 }
 
 // Takes over the picture of the file, which is there now unless it has none. One nobody waits for any more goes at once.
@@ -404,13 +404,13 @@ pub fn ready(string path, bool has) {
     if at < 0 { return }
     var key = asked[at].key
     str.remove<asked_t>(&asked, at)
-    var got = nk.thumb_take(path)
+    var got = mac.thumb_take(path)
     var i = index.find(key)
     if got[0] {
-        if i >= 0 && !slots[i].pic.ok { slots[i].pic = pic_of(got[1]) } else { nk.room_free(got[1].rgba) }
+        if i >= 0 && !slots[i].pic.ok { slots[i].pic = pic_of(got[1]) } else { mac.room_free(got[1].rgba) }
     }
     at = awaited(of)
-    if at >= 0 { nk.thumb(path, asked[at].w, asked[at].h, asked[at].own) }
+    if at >= 0 { mac.thumb(path, asked[at].w, asked[at].h, asked[at].own) }
 }
 
 // The files Quick Look has no picture of.
@@ -711,7 +711,7 @@ pub fn symbol(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, string name, f
 
 // The same with its parts in several tones, as the system has symbols of one color.
 pub fn layers(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, string name, f32 size, int weight, u32 color) {
-    middle(ui, x, y, w, h, symbol_pic(name, size, weight, nk.LAYERS, 0.0, color))
+    middle(ui, x, y, w, h, symbol_pic(name, size, weight, mac.LAYERS, 0.0, color))
 }
 
 // A symbol on a plain tile, as large as an app's icon in a row.

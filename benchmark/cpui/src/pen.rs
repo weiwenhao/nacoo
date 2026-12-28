@@ -6,7 +6,7 @@ use std::hash::Hash;
 use cpui::{Color, FillRule, Painter, Path, Rect, Response, StrokeStyle, Ui};
 
 use crate::ink::{self, Ink, Pic, Tone, half};
-use crate::nk::Font;
+use crate::mac::Font;
 
 pub struct Pen<'p, 'a> {
     pub ui: &'p mut Ui<'a>,

@@ -13,9 +13,9 @@ import nacoo.src.ink
 import nacoo.src.items
 import nacoo.src.launcher
 import nacoo.src.link
+import nacoo.src.mac
 import nacoo.src.menu
 import nacoo.src.motion
-import nacoo.src.nk
 import nacoo.src.pal
 import nacoo.src.palette
 import nacoo.src.panes
@@ -44,13 +44,13 @@ string made = ''
 
 fn hotkey(int id, string s) {
     var bar = str.find(s, '|', 0)
-    if bar > 0 { nk.hotkey(id, str.number(s), str.number(str.sub(s, bar + 1, s.len()))) } else { nk.hotkey(id, -1, 0) }
+    if bar > 0 { mac.hotkey(id, str.number(s), str.number(str.sub(s, bar + 1, s.len()))) } else { mac.hotkey(id, -1, 0) }
 }
 
 fn hotkeys() {
     var i = 0
     for i < bound.len() {
-        nk.hotkey(i + 1, -1, 0)
+        mac.hotkey(i + 1, -1, 0)
         str.drop(&bound[i])
         i += 1
     }
@@ -72,7 +72,7 @@ fn hotkeys() {
 
 fn menu_bar() {
     if !store.on('menubar', true) {
-        nk.no_menu_bar()
+        mac.no_menu_bar()
         return
     }
     var o = str.buf()
@@ -87,18 +87,18 @@ fn menu_bar() {
     o.add('\t,\tnacoo://command/settings\n-\n')
     o.add(words.tf('Quit %@', 'nacoo'))
     o.add('\t\tnacoo://command/quit\n')
-    nk.menu_bar(o.done())
+    mac.menu_bar(o.done())
 }
 
 // Where the user dragged the panel to, on each display: `x,y`, or `x,y,middle`.
 fn places() {
-    nk.panel_follow(store.on('cursor.screen', true))
-    nk.panel_nowhere()
+    mac.panel_follow(store.on('cursor.screen', true))
+    mac.panel_nowhere()
     var keys = store.keys('place.')
     var i = 0
     for i < keys.len() {
         var parts = str.split(store.get(keys[i]), 44)
-        if parts.len() > 1 { nk.panel_at(str.sub(keys[i], 6, keys[i].len()), str.real(parts[0]), str.real(parts[1]), parts.len() > 2) }
+        if parts.len() > 1 { mac.panel_at(str.sub(keys[i], 6, keys[i].len()), str.real(parts[0]), str.real(parts[1]), parts.len() > 2) }
         parts.deinit()
         i += 1
     }
@@ -115,7 +115,7 @@ fn moved(int how, string s) {
 }
 
 fn look() {
-    nk.look(store.num('look', 0) as i32)
+    mac.look(store.num('look', 0) as i32)
     ink.look()
     pal.again = true
 }
@@ -123,7 +123,7 @@ fn look() {
 fn apply() {
     words.choose(store.get('language'))
     motion.on = store.on('motion', true)
-    nk.motion(motion.on)
+    mac.motion(motion.on)
     look()
     hotkeys()
     menu_bar()
@@ -155,7 +155,7 @@ fn run(string key) {
     if e.kind == items.COMMAND { command(str.sub(e.id, 8, e.id.len()), false) } else if e.kind == items.ACTION {
         palette.hide(0)
         actions.run(str.sub(e.id, 14, e.id.len()))
-    } else if e.kind == items.APP { nk.toggle(e.id) } else { nk.open(str.cat('x-apple.systempreferences:', e.key)) }
+    } else if e.kind == items.APP { mac.toggle(e.id) } else { mac.open(str.cat('x-apple.systempreferences:', e.key)) }
 }
 
 // The entry a link from outside names, until the user says yes.
@@ -220,10 +220,10 @@ i32 other = 0
 fn open_settings(string page) {
     // It is there already: it turns to the page and comes to the front.
     if other > 0 && wait(other, null, 1) == 0 {
-        nk.tell(str.cat('page:', page))
+        mac.tell(str.cat('page:', page))
         return
     }
-    var path = nk.argument(0)
+    var path = mac.argument(0)
     [anyptr; 4] args = [path.to_cstr() as anyptr, '--settings'.to_cstr() as anyptr, page.to_cstr() as anyptr, null]
     if spawn(&other, path.to_cstr(), null, null, &args[0] as anyptr, *environment()) != 0 { other = 0 }
 }
@@ -234,52 +234,52 @@ fn open_settings(string page) {
 fn events():bool {
     var some = false
     for true {
-        var e = nk.next()
-        if e[0] == nk.NONE { return some }
+        var e = mac.next()
+        if e[0] == mac.NONE { return some }
         some = true
         pal.again = true
-        if e[0] == nk.HOTKEY {
+        if e[0] == mac.HOTKEY {
             if e[1] == 0 { palette.toggle(pal.LAUNCHER) } else if e[1] <= bound.len() { run(bound[e[1] - 1]) }
-        } else if e[0] == nk.CLIP {
+        } else if e[0] == mac.CLIP {
             clips.copied(e[2])
-        } else if e[0] == nk.APPS {
+        } else if e[0] == mac.APPS {
             items.build()
             if early.len() > 0 {
                 open(early, true)
                 str.assign(&early, '')
             }
-        } else if e[0] == nk.RUNNING {
+        } else if e[0] == mac.RUNNING {
             launcher.look_running()
-        } else if e[0] == nk.RESIGN {
+        } else if e[0] == mac.RESIGN {
             // A dialog and the system's preview take the keyboard while they are open.
-            if !nk.quick_looking() && !dialog.open { palette.hide(0) }
-        } else if e[0] == nk.LOOK {
+            if !mac.quick_looking() && !dialog.open { palette.hide(0) }
+        } else if e[0] == mac.LOOK {
             look()
-        } else if e[0] == nk.TOLD {
+        } else if e[0] == mac.TOLD {
             if e[2] == 'settings' {
                 store.read()
                 apply()
             } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() }
-        } else if e[0] == nk.OPEN {
+        } else if e[0] == mac.OPEN {
             open(e[2], e[1] == 1)
-        } else if e[0] == nk.ACTED {
+        } else if e[0] == mac.ACTED {
             actions.ended(e[1], e[2])
-        } else if e[0] == nk.INDEXED {
+        } else if e[0] == mac.INDEXED {
             files.indexed(e[1], palette.shown)
-            if e[1] < 0 { nk.tell('unindexed') } else { nk.tell('indexed') }
-        } else if e[0] == nk.CHANGED {
+            if e[1] < 0 { mac.tell('unindexed') } else { mac.tell('indexed') }
+        } else if e[0] == mac.CHANGED {
             files.changed(palette.shown)
-        } else if e[0] == nk.READY {
+        } else if e[0] == mac.READY {
             ink.ready(e[2], e[1] != 0)
             // One that was asked for before the panel went.
             if !palette.shown { ink.drop_large() }
-        } else if e[0] == nk.UNOPENED {
+        } else if e[0] == mac.UNOPENED {
             files.unopened(e[2])
-        } else if e[0] == nk.MOVED {
+        } else if e[0] == mac.MOVED {
             moved(e[1], e[2])
-        } else if e[0] == nk.PRESS {
+        } else if e[0] == mac.PRESS {
             dialog.press(e[1])
-        } else if e[0] == nk.POINT {
+        } else if e[0] == mac.POINT {
             var gap = str.find(e[2], ' ', 0)
             dialog.point(e[1], str.number(e[2]) as f32, str.number(str.sub(e[2], gap + 1, e[2].len())) as f32)
         }
@@ -288,7 +288,7 @@ fn events():bool {
 }
 
 fn main() {
-    if nk.helper() { return }
+    if mac.helper() { return }
     str.start()
     ink.start()
     store.start()
@@ -298,8 +298,8 @@ fn main() {
     pal.start()
     dialog.start()
     panes.start()
-    if nk.argument(1) == '--settings' {
-        settings.run(nk.argument(2))
+    if mac.argument(1) == '--settings' {
+        settings.run(mac.argument(2))
         return
     }
     menu.start()
@@ -312,24 +312,24 @@ fn main() {
     bound = vec<string>.alloc(&ac.heap, '', 0)
     words.choose(store.get('language'))
     // It looks for the apps by itself while the window is made.
-    nk.scan(store.lines(store.list('scopes', store.SCOPES)))
-    nk.app(0)
+    mac.scan(store.lines(store.list('scopes', store.SCOPES)))
+    mac.app(0)
     var s = nacoo_t{}
     var theme = core.theme_light(true)
     theme.background = render.color_hex(0xffffff).alpha(0.0)
     theme.ring = theme.background
     var options = core.options_new('nacoo').size(pal.W, pal.H).with_decorations(false).with_transparent(true).with_resizable(false).with_visible(false).theme(theme)
     var nat = core.app_runner_native_new_options(core.app_runner_app_for(&s), options, false)
-    if !nat.has_window || !nk.panel('nacoo', pal.W, pal.H, 26.0) {
+    if !nat.has_window || !mac.panel('nacoo', pal.W, pal.H, 26.0) {
         println('nacoo needs the window server')
         return
     }
     apply()
     nat.runner.start()
-    if nk.argument(1) == '--show' { str.assign(&early, SHOW) }
+    if mac.argument(1) == '--show' { str.assign(&early, SHOW) }
     f64 wake = 0.0
     for true {
-        var p = nk.pool()
+        var p = mac.pool()
         pal.now = pal.seconds()
         var due = pal.again || (wake > 0.0 && pal.now >= wake)
         if nat.pump_events() > 0 { due = true }
@@ -337,29 +337,29 @@ fn main() {
         if !palette.shown { nat.runner.ui.ctx.input.end_frame() }
         var told = events()
         due = due || pal.again
-        if palette.shown && !nk.panel_visible() {
+        if palette.shown && !mac.panel_visible() {
             // An app that came or went since the last time shows up in a moment.
-            nk.scan(store.lines(store.list('scopes', store.SCOPES)))
+            mac.scan(store.lines(store.list('scopes', store.SCOPES)))
             nat.view_unhide()
             nat.window_visible = true
         }
         if palette.shown && due {
-            nk.together(0)
+            mac.together(0)
             nat.runner.ui.ctx.repaint = true
             var out = nat.frame_step(pal.now)
             nat.apply_frame_output(&out)
-            nk.flush()
+            mac.flush()
             wake = pal.next_due
             if wake == 0.0 || (out.has_wake && out.wake < wake) { wake = out.wake }
             if out.repaint { pal.again = true }
-            if pal.moving { nk.next_picture() }
+            if pal.moving { mac.next_picture() }
             if palette.settings.len() > 0 {
                 open_settings(palette.settings)
                 str.assign(&palette.settings, '')
             }
-            if palette.shown && !nk.panel_visible() {
-                nk.panel_show()
-                nk.flush()
+            if palette.shown && !mac.panel_visible() {
+                mac.panel_show()
+                mac.flush()
             }
         } else if told { str.next_frame() }
         if !palette.shown && nat.window_visible {
@@ -386,7 +386,7 @@ fn main() {
         var ms = (until - pal.seconds()) * 1000.0 + 1.0
         if ms < 0.0 || until <= pal.now { ms = 0.0 }
         nat.wait_native_events(ms as i32)
-        nk.drain(p)
+        mac.drain(p)
     }
-    nk.tell('quit')
+    mac.tell('quit')
 }

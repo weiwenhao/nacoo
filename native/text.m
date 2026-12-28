@@ -4,15 +4,15 @@
 #import <mach/mach.h>
 #import <sys/mman.h>
 #include <pthread.h>
-#import "nk.h"
-#import "nk_in.h"
+#import "mac.h"
+#import "mac_in.h"
 
 #define SCALE 2.0
 
-void nk_free(void *p) { free(p); }
+void mac_free(void *p) { free(p); }
 
 // Before the pixels stands how much was mapped for them, 0 for memory of malloc.
-void *nk_room(size_t n) {
+void *mac_room(size_t n) {
     size_t mapped = n + 16 > vm_page_size ? round_page(n + 16) : 0;
     size_t *p = mapped ? mmap(0, mapped, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0) : calloc(1, n + 16);
     if (!p || p == MAP_FAILED) return 0;
@@ -20,7 +20,7 @@ void *nk_room(size_t n) {
     return p + 2;
 }
 
-void nk_room_free(void *p) {
+void mac_room_free(void *p) {
     if (!p) return;
     size_t *start = (size_t *)p - 2;
     if (*start) munmap(start, *start);
@@ -43,20 +43,20 @@ static CGFloat weight_of(int32_t w) {
 #define ALONE(lock) __attribute__((cleanup(let_go), unused)) pthread_mutex_t *held = &lock; pthread_mutex_lock(held)
 static void let_go(pthread_mutex_t **lock) { pthread_mutex_unlock(*lock); }
 
-NSFont *nk_font(float size, int32_t weight, int32_t flags) {
+NSFont *mac_font(float size, int32_t weight, int32_t flags) {
     static NSMutableDictionary<NSNumber *, NSFont *> *kept;
     static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
     ALONE(lock);
     if (!kept) kept = [NSMutableDictionary new];
-    NSNumber *key = @(((int64_t)(size * 16) << 32) | ((int64_t)weight << 8) | (flags & (NK_MONO | NK_ROUNDED | NK_DIGITS | NK_SERIF | NK_FIXED)));
+    NSNumber *key = @(((int64_t)(size * 16) << 32) | ((int64_t)weight << 8) | (flags & (MAC_MONO | MAC_ROUNDED | MAC_DIGITS | MAC_SERIF | MAC_FIXED)));
     NSFont *f = kept[key];
     if (f) return f;
     CGFloat w = weight_of(weight);
-    if (flags & NK_MONO) f = [NSFont monospacedSystemFontOfSize:size weight:w];
-    else if (flags & NK_FIXED) f = [NSFont userFixedPitchFontOfSize:size];
-    else if (flags & NK_DIGITS) f = [NSFont monospacedDigitSystemFontOfSize:size weight:w];
+    if (flags & MAC_MONO) f = [NSFont monospacedSystemFontOfSize:size weight:w];
+    else if (flags & MAC_FIXED) f = [NSFont userFixedPitchFontOfSize:size];
+    else if (flags & MAC_DIGITS) f = [NSFont monospacedDigitSystemFontOfSize:size weight:w];
     else f = [NSFont systemFontOfSize:size weight:w];
-    if (flags & NK_ROUNDED) f = [NSFont fontWithDescriptor:[f.fontDescriptor fontDescriptorWithDesign:NSFontDescriptorSystemDesignRounded] size:size] ?: f;
+    if (flags & MAC_ROUNDED) f = [NSFont fontWithDescriptor:[f.fontDescriptor fontDescriptorWithDesign:NSFontDescriptorSystemDesignRounded] size:size] ?: f;
     kept[key] = f;
     return f;
 }
@@ -102,7 +102,7 @@ static CGContextRef canvas(int32_t w, int32_t h, uint32_t color) {
 
 // What is painted of the w × h pixels of the text, and a clear one around it, their alpha times that of `color`; text is of one
 // color but for emoji. Ends the use of the canvas.
-static void take(CGContextRef c, int32_t w, int32_t h, uint32_t color, BOOL emoji, nk_img *out) {
+static void take(CGContextRef c, int32_t w, int32_t h, uint32_t color, BOOL emoji, mac_img *out) {
     if (!c) return;
     CGContextRestoreGState(c);
     int32_t wide = (int32_t)CGBitmapContextGetWidth(c), tall = (int32_t)CGBitmapContextGetHeight(c);
@@ -125,7 +125,7 @@ static void take(CGContextRef c, int32_t w, int32_t h, uint32_t color, BOOL emoj
         out->h = MIN(h, bottom + 2) - top;
         out->x += left / SCALE;
         out->y += top / SCALE;
-        out->rgba = nk_room((size_t)out->w * out->h * 4);
+        out->rgba = mac_room((size_t)out->w * out->h * 4);
     }
     uint32_t a = color >> 24, r = (color >> 16) & 255, g = (color >> 8) & 255, b = color & 255;
     for (int32_t y = 0; y < out->h && out->rgba; y++) {
@@ -165,7 +165,7 @@ static CTLineRef line_of(NSString *s, NSFont *f) CF_RETURNS_RETAINED {
 
 static CTLineRef cut(CTLineRef line, NSFont *f, float max, int32_t flags) CF_RETURNS_RETAINED {
     CTLineRef dots = line_of(@"\u2026", f);
-    CTLineRef made = CTLineCreateTruncatedLine(line, max, flags & NK_MIDDLE ? kCTLineTruncationMiddle : kCTLineTruncationEnd, dots);
+    CTLineRef made = CTLineCreateTruncatedLine(line, max, flags & MAC_MIDDLE ? kCTLineTruncationMiddle : kCTLineTruncationEnd, dots);
     CFRelease(dots);
     return made ?: (CTLineRef)CFRetain(line);
 }
@@ -196,13 +196,13 @@ static CTLineRef measured_line(NSString *t, NSFont *f) {
     return line_of(t, f);
 }
 
-void nk_text(const char *s, int32_t n, float size, int32_t weight, int32_t flags, float max, uint32_t color, nk_img *out) {
-    nk_ask ask = {NK_ASK_TEXT, weight, flags, size, max, color};
+void mac_text(const char *s, int32_t n, float size, int32_t weight, int32_t flags, float max, uint32_t color, mac_img *out) {
+    mac_ask ask = {MAC_ASK_TEXT, weight, flags, size, max, color};
     BOOL alone = n > 1 && n <= 40 && (uint8_t)s[0] >= 0xe2; // it may be an emoji on its own
-    if (nk_early(&ask, s, n, out) || (alone && nk_kept(&ask, s, n, 0, out))) return;
+    if (mac_early(&ask, s, n, out) || (alone && mac_kept(&ask, s, n, 0, out))) return;
     @autoreleasepool {
         memset(out, 0, sizeof *out);
-        NSFont *f = nk_font(size, weight, flags);
+        NSFont *f = mac_font(size, weight, flags);
         CTLineRef line = measured_line(string_of(s, n), f);
         double wide = CTLineGetTypographicBounds(line, 0, 0, 0);
         if (max > 0 && up(wide) > max) {
@@ -223,15 +223,15 @@ void nk_text(const char *s, int32_t n, float size, int32_t weight, int32_t flags
         CTLineDraw(line, c);
         BOOL emoji = has_emoji(line);
         take(c, w, tall, color, emoji, out);
-        if (alone && emoji && CTLineGetGlyphCount(line) == 1) nk_keep(&ask, s, n, 0, out);
+        if (alone && emoji && CTLineGetGlyphCount(line) == 1) mac_keep(&ask, s, n, 0, out);
         CFRelease(line);
     }
 }
 
-float nk_text_width(const char *s, int32_t n, float size, int32_t weight, int32_t flags) {
+float mac_text_width(const char *s, int32_t n, float size, int32_t weight, int32_t flags) {
     @autoreleasepool {
         NSString *t = string_of(s, n);
-        NSFont *f = nk_font(size, weight, flags);
+        NSFont *f = mac_font(size, weight, flags);
         CTLineRef line = line_of(t, f);
         double wide = CTLineGetTypographicBounds(line, 0, 0, 0);
         keep_line(t, f, line);
@@ -239,10 +239,10 @@ float nk_text_width(const char *s, int32_t n, float size, int32_t weight, int32_
     }
 }
 
-void nk_text_carets(const char *s, int32_t n, float size, int32_t weight, int32_t flags, float *out) {
+void mac_text_carets(const char *s, int32_t n, float size, int32_t weight, int32_t flags, float *out) {
     @autoreleasepool {
         NSString *t = string_of(s, n);
-        CTLineRef line = line_of(t, nk_font(size, weight, flags));
+        CTLineRef line = line_of(t, mac_font(size, weight, flags));
         CFIndex at = 0;
         int32_t i = 0;
         float x = 0;
@@ -258,11 +258,11 @@ void nk_text_carets(const char *s, int32_t n, float size, int32_t weight, int32_
     }
 }
 
-void nk_paragraph(const char *s, int32_t n, float size, int32_t weight, int32_t flags, float width, int32_t lines, float leading,
-                  uint32_t color, nk_img *out) {
+void mac_paragraph(const char *s, int32_t n, float size, int32_t weight, int32_t flags, float width, int32_t lines, float leading,
+                  uint32_t color, mac_img *out) {
     @autoreleasepool {
         memset(out, 0, sizeof *out);
-        NSFont *f = nk_font(size, weight, flags);
+        NSFont *f = mac_font(size, weight, flags);
         NSDictionary *a = @{NSFontAttributeName : f, (id)kCTForegroundColorFromContextAttributeName : @YES};
         NSAttributedString *t = [[NSAttributedString alloc] initWithString:string_of(s, n) attributes:a];
         CTTypesetterRef setter = CTTypesetterCreateWithAttributedString((__bridge CFAttributedStringRef)t);
@@ -271,7 +271,7 @@ void nk_paragraph(const char *s, int32_t n, float size, int32_t weight, int32_t 
         BOOL emoji = NO;
         double widest = 0;
         while (at < end && (lines <= 0 || (int32_t)made.count < lines)) {
-            CFIndex got = flags & NK_PLAIN_BREAK ? CTTypesetterSuggestClusterBreak(setter, at, width) : CTTypesetterSuggestLineBreak(setter, at, width);
+            CFIndex got = flags & MAC_PLAIN_BREAK ? CTTypesetterSuggestClusterBreak(setter, at, width) : CTTypesetterSuggestLineBreak(setter, at, width);
             if (got <= 0) break;
             BOOL last = lines > 0 && (int32_t)made.count == lines - 1 && at + got < end;
             CTLineRef line = CTTypesetterCreateLine(setter, CFRangeMake(at, last ? end - at : got));
@@ -298,14 +298,14 @@ void nk_paragraph(const char *s, int32_t n, float size, int32_t weight, int32_t 
         out->y = -PAD;
         out->width = up(widest);
         out->height = h;
-        float full = flags & NK_CENTER ? width : out->width;
+        float full = flags & MAC_CENTER ? width : out->width;
         int32_t w = (int32_t)ceil((full + PAD * 2) * SCALE), tall = (int32_t)ceil((h + PAD * 2) * SCALE);
         ALONE(g_canvas);
         CGContextRef c = canvas(w, tall, color);
         for (NSUInteger i = 0; i < made.count; i++) {
             CTLineRef line = (__bridge CTLineRef)made[i];
             double wide = CTLineGetTypographicBounds(line, 0, 0, 0) - CTLineGetTrailingWhitespaceWidth(line);
-            double x = flags & NK_CENTER ? round((width - wide) / 2 * SCALE) / SCALE : 0;
+            double x = flags & MAC_CENTER ? round((width - wide) / 2 * SCALE) / SCALE : 0;
             CGContextSetTextPosition(c, PAD + x, h + PAD - (leading * i + asc));
             CTLineDraw(line, c);
         }

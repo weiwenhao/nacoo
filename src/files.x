@@ -6,8 +6,8 @@ import nacoo.src.dialog
 import nacoo.src.disk
 import nacoo.src.hud
 import nacoo.src.ink
+import nacoo.src.mac
 import nacoo.src.menu
-import nacoo.src.nk
 import nacoo.src.pal
 import nacoo.src.paths
 import nacoo.src.reader
@@ -54,13 +54,13 @@ fn walk(bool only_changes) {
     walking = true
     stale = false
     failed = false
-    nk.walk(store.lines(scopes()), store.lines(ignored()), store.on('files.hidden', false), index())
+    mac.walk(store.lines(scopes()), store.lines(ignored()), store.on('files.hidden', false), index())
 }
 
 fn drop_index() {
     if made.len() == 0 { return }
     str.assign(&made, '')
-    nk.no_watch()
+    mac.no_watch()
     disk.close()
     libc.remove(index().to_cstr())
     again()
@@ -68,7 +68,7 @@ fn drop_index() {
 
 // Has the index made as the settings say now.
 pub fn apply() {
-    allowed = nk.allowed(1, false)
+    allowed = mac.allowed(1, false)
     if !store.on('files', false) || !allowed || scopes().len() == 0 {
         drop_index()
         return
@@ -77,7 +77,7 @@ pub fn apply() {
     if now == made { return }
     var first = made.len() == 0
     str.assign(&made, now)
-    nk.watch(store.lines(scopes()), store.lines(ignored()), store.on('files.hidden', false), index())
+    mac.watch(store.lines(scopes()), store.lines(ignored()), store.on('files.hidden', false), index())
     // The one of last time will do; what happened since is told.
     if first && disk.open(index()) { again() } else { walk(false) }
 }
@@ -85,7 +85,7 @@ pub fn apply() {
 // The palette comes: now is the time to read what has changed.
 pub fn coming() {
     if !store.on('files', false) { return }
-    if nk.allowed(1, false) != allowed { apply() }
+    if mac.allowed(1, false) != allowed { apply() }
     refresh()
 }
 
@@ -178,7 +178,7 @@ pub fn look_near(string query) {
     var terms = disk.terms(q)
     var i = 0
     for i < favored.len() && terms.len() > 0 && near.len() < 5 {
-        var name = nk.fold(paths.name(favored[i].path))
+        var name = mac.fold(paths.name(favored[i].path))
         var k = 0
         for k < terms.len() && str.has(name, terms[k]) {
             k += 1
@@ -235,10 +235,10 @@ pub fn row(ptr<core.ui_core_t> ui, int at, f32 x, f32 y, f32 w, bool launcher) {
         var what = words.t('File')
         if h.folder { what = words.t('Folder') }
         var end = ink.right(ui, x + w - 8.0, y + 11.5, what, 12.0, 400, ink.label2()) - 20.0
-        var t = ink.text_pic(name, 13.0, 400, nk.MIDDLE, end - 44.0 - x, ink.label())
+        var t = ink.text_pic(name, 13.0, 400, mac.MIDDLE, end - 44.0 - x, ink.label())
         ink.put(ui, t, x + 44.0, y + 11.0)
         var from = x + 54.0 + t.width
-        if end - from > 20.0 { ink.put(ui, ink.text_pic(paths.home(paths.folder(h.path)), 12.0, 400, nk.MIDDLE, end - from, ink.label2()), from, y + 11.5) }
+        if end - from > 20.0 { ink.put(ui, ink.text_pic(paths.home(paths.folder(h.path)), 12.0, 400, mac.MIDDLE, end - from, ink.label2()), from, y + 11.5) }
         return
     }
     f32 room = w - 72.0
@@ -246,15 +246,15 @@ pub fn row(ptr<core.ui_core_t> ui, int at, f32 x, f32 y, f32 w, bool launcher) {
     // Half the folders found are some `src`: they are named with what they are in.
     var up = paths.folder(h.path)
     if h.folder && up != '/' {
-        var p = ink.text_pic(str.cat(paths.name(up), '/'), 13.0, 400, nk.MIDDLE, room - 40.0, ink.label2())
+        var p = ink.text_pic(str.cat(paths.name(up), '/'), 13.0, 400, mac.MIDDLE, room - 40.0, ink.label2())
         ink.put(ui, p, left, y + 11.0)
         left += p.width
         room -= p.width
     }
-    ink.put(ui, ink.text_pic(name, 13.0, 400, nk.MIDDLE, room, ink.label()), left, y + 11.0)
+    ink.put(ui, ink.text_pic(name, 13.0, 400, mac.MIDDLE, room, ink.label()), left, y + 11.0)
 }
 
-pub fn pull(int at) { nk.drag_out(hit(at).path) }
+pub fn pull(int at) { mac.drag_out(hit(at).path) }
 
 fn empty(ptr<core.ui_core_t> ui, string symbol, string text, string more) { pal.nothing(ui, 0.0, pal.W, pal.TOP, pal.BOTTOM, symbol, text, more) }
 
@@ -319,18 +319,18 @@ fn look(ptr<disk.hit_t> h) {
     about.at = 0.0
     page.begin()
     str.assign(&size, '')
-    var f = str.split(nk.facts(h.path), 9)
+    var f = str.split(mac.facts(h.path), 9)
     if f.len() >= 5 {
-        if f[0] == 'f' || f[0] == 'p' { str.assign(&size, nk.bytes(str.number(f[1]))) }
-        str.assign(&created, nk.date(str.number(f[2]) as f64, 1))
-        str.assign(&modified, nk.date(str.number(f[3]) as f64, 1))
-        str.assign(&sort, str.capital(nk.kind(h.path)))
+        if f[0] == 'f' || f[0] == 'p' { str.assign(&size, mac.bytes(str.number(f[1]))) }
+        str.assign(&created, mac.date(str.number(f[2]) as f64, 1))
+        str.assign(&modified, mac.date(str.number(f[3]) as f64, 1))
+        str.assign(&sort, str.capital(mac.kind(h.path)))
     }
     f.deinit()
     str.assign(&head, '')
     is_text = false
     if folder || !paths.may_be_text(h.path) { return }
-    var m = nk.mapped(h.path)
+    var m = mac.mapped(h.path)
     if m[0] == null { return }
     var n = m[1]
     if n > HEAD { n = HEAD }
@@ -340,7 +340,7 @@ fn look(ptr<disk.hit_t> h) {
         is_text = true
         str.assign(&head, str.at(m[0], good))
     }
-    nk.unmap(m[0], m[1])
+    mac.unmap(m[0], m[1])
 }
 
 const STAGE = 244.6875 // 435 wide, 16 to 9
@@ -355,7 +355,7 @@ fn fact(ptr<core.ui_core_t> ui, string label, string value) {
     }
     var y = ink.half(fact_y + 4.0)
     var w = ink.text(ui, 0.0, y, label, 10.0, 400, ink.label2())
-    var v = ink.text_pic(value, 10.0, 400, nk.MIDDLE, 413.0 - w, ink.label())
+    var v = ink.text_pic(value, 10.0, 400, mac.MIDDLE, 413.0 - w, ink.label())
     ink.put(ui, v, 435.0 - v.width, y)
     fact_y += 21.0
 }
@@ -370,7 +370,7 @@ fn stage(ptr<core.ui_core_t> ui, string path) {
     if is_text {
         ink.round(ui, 303.0, y, 435.0, h, 10.0, ink.paper())
         if pal.over(303.0, y, 435.0, h) && ui.ctx.input.scroll != 0.0 { page.pane.scroll(ui.ctx.input.scroll) }
-        page.show(ui, head, 311.0, y + 2.5, 419.0, h - 2.5, nk.FIXED, 13.0, ink.primary())
+        page.show(ui, head, 311.0, y + 2.5, 419.0, h - 2.5, mac.FIXED, 13.0, ink.primary())
         page.pane.bar(ui, 71, 738.0, y)
     } else {
         var p = ink.thumb_pic(path, 435.0, h, false)
@@ -482,7 +482,7 @@ pub fn menu_for(int at, bool up, bool down) {
 pub fn perform(int what):bool {
     if !allowed && what == pal.RUN {
         pal.leave = 2
-        nk.allowed(1, true)
+        mac.allowed(1, true)
         return true
     }
     if found.len() == 0 { return false }
@@ -491,8 +491,8 @@ pub fn perform(int what):bool {
 
 fn trash(ptr<disk.hit_t> h) {
     var name = paths.name(h.path)
-    if !nk.trash(h.path) {
-        dialog.ask(dialog.NO_MORE, 'trash', words.tf('Couldn’t Move %@ to Trash', name), nk.why(), words.t('OK'), '', dialog.FAILED, dialog.nothing)
+    if !mac.trash(h.path) {
+        dialog.ask(dialog.NO_MORE, 'trash', words.tf('Couldn’t Move %@ to Trash', name), mac.why(), words.t('OK'), '', dialog.FAILED, dialog.nothing)
         return
     }
     hud.say(words.t('Moved to Trash'), hud.GOOD)
@@ -521,28 +521,28 @@ pub fn act(int at, int what):bool {
     var h = hit(at)
     if what == pal.RUN {
         pal.leave = 2
-        nk.open(h.path)
+        mac.open(h.path)
     } else if what == pal.SECOND {
         pal.leave = 2
-        nk.reveal(h.path)
+        mac.reveal(h.path)
     } else if what == pal.LOOK {
         if h.folder || !paths.previews(h.path) { return false }
-        if nk.quick_looking() { nk.no_quick_look() } else { nk.quick_look(h.path) }
+        if mac.quick_looking() { mac.no_quick_look() } else { mac.quick_look(h.path) }
     } else if what == pal.SHARE {
-        nk.share(h.path, pal.W, pal.H / 2.0, 0.0, 0.0)
+        mac.share(h.path, pal.W, pal.H / 2.0, 0.0, 0.0)
     } else if what == pal.FAVORITE {
         store.list_set('favorites', key(h), !is_favorite(h))
     } else if what == pal.COPY_ONE {
-        nk.clip_files(h.path)
+        mac.clip_files(h.path)
         hud.say(words.t('Copied file'), hud.GOOD)
     } else if what == pal.PASTE_FILE {
         pal.leave = 1
-        if nk.clip_files(h.path) { nk.paste(80) }
+        if mac.clip_files(h.path) { mac.paste(80) }
     } else if what == pal.COPY_NAME {
-        nk.clip_text(paths.name(h.path))
+        mac.clip_text(paths.name(h.path))
         hud.say(words.t('Copied name'), hud.GOOD)
     } else if what == pal.COPY_PATH {
-        nk.clip_text(h.path)
+        mac.clip_text(h.path)
         hud.say(words.t('Copied path'), hud.GOOD)
     } else if what == pal.DELETE { trash(h) } else { return false }
     return true

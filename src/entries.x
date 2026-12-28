@@ -6,8 +6,8 @@ import nacoo.src.form
 import nacoo.src.glass
 import nacoo.src.ink
 import nacoo.src.items
+import nacoo.src.mac
 import nacoo.src.motion
-import nacoo.src.nk
 import nacoo.src.pal
 import nacoo.src.rank
 import nacoo.src.store
@@ -171,7 +171,7 @@ fn record(string key) {
     form.left()
     stop()
     str.assign(&recording, key)
-    nk.record(1)
+    mac.record(1)
     pal.again = true
 }
 
@@ -180,7 +180,7 @@ pub fn stop() {
     str.assign(&recording, '')
     held = 0
     taken = -1
-    nk.record(0)
+    mac.record(0)
     pal.again = true
 }
 
@@ -227,8 +227,8 @@ pub fn pressed(int value) {
     }
     // A letter alone, or with ⇧, is for typing.
     // F too: F1 is the shortest name of a function key
-    var name = nk.key_name(code)
-    if (mods & (nk.CMD | nk.OPT | nk.CTRL)) == 0 && (name.len() < 2 || !str.starts(name, 'F')) { return }
+    var name = mac.key_name(code)
+    if (mods & (mac.CMD | mac.OPT | mac.CTRL)) == 0 && (name.len() < 2 || !str.starts(name, 'F')) { return }
     var s = str.cat3(str.of(code), '|', str.of(mods))
     var by = owner(s)
     if by.len() > 0 {
@@ -344,7 +344,7 @@ pub fn show(ptr<core.ui_core_t> ui) {
     if above { end = bubble_y + BUBBLE_H + TIP }
     tip(ui, end, much)
     bubble.show(str.hash(taken_by) ^ ((taken as u64) << 8 | (held as u64) << 1), bubble_x, bubble_y, BUBBLE_W, BUBBLE_H, 16.0)
-    nk.glass_pop(bubble.slot as i32, 0.5 + 0.5 * much, much, bubble_x + BUBBLE_W / 2.0, end)
+    mac.glass_pop(bubble.slot as i32, 0.5 + 0.5 * much, much, bubble_x + BUBBLE_W / 2.0, end)
 }
 
 // The glass has round corners only, so its pointer is drawn below it, in its color: 15 wide, 7 high, its end round by 2.5.
@@ -386,7 +386,7 @@ fn draw_bubble(ptr<core.ui_core_t> ui) {
         text = words.t('Press another key')
     } else { much = 0.5 }
     ui.stack().absolute().left(0.0).top(0.0).w_px(BUBBLE_W).h_px(BUBBLE_H).opacity(much).children(fn(ptr<core.ui_core_t> ui) { heroes(ui, keys) })
-    var p = ink.para_pic(text, 10.0, 500, nk.CENTER, BUBBLE_W - 16.0, 2, 13.0, c)
+    var p = ink.para_pic(text, 10.0, 500, mac.CENTER, BUBBLE_W - 16.0, 2, 13.0, c)
     ink.put(ui, p, 8.0, ink.half(51.5 + (28.0 - p.height) / 2.0))
     ui.stack().absolute().left(0.0).top(0.0).w_px(BUBBLE_W).h_px(BUBBLE_H).opacity(0.7).children(fn(ptr<core.ui_core_t> ui) {
         var w = ink.width(words.t('esc'), 10.0, 500) + 8.0

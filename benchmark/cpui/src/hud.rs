@@ -7,7 +7,7 @@ use cpui::{ColorStop, FillRule, GradientShape, Path};
 use crate::glass::{Glass, Pane, View};
 use crate::ink::{self, Ink, Tone, half};
 use crate::motion;
-use crate::nk::{self, Float, Font};
+use crate::mac::{self, Float, Font};
 use crate::parts::{BAR, TRAILING};
 use crate::pen::{Pen, rect};
 use crate::words::t;
@@ -176,7 +176,7 @@ impl Level {
 
 impl View for Level {
     fn draw(&self, pen: &mut Pen<'_, '_>) {
-        const SYMBOL: Font = Font::new(32.0, 400).with(nk::LAYERS);
+        const SYMBOL: Font = Font::new(32.0, 400).with(mac::LAYERS);
         const RAIL: f32 = 130.0;
         let (w, h) = Level::SIZE;
         let (symbol, tone) = match *self {
@@ -210,7 +210,7 @@ impl View for Level {
                     pen.fill(rect(rail.x, rail.y, RAIL * filled, rail.h), 3.0, FILLED);
                 }
                 let text = if muted { t("Muted").to_owned() } else { percent(level) };
-                pen.right(w - 12.0, y, &text, TRAILING.with(nk::DIGITS), ink::SECONDARY);
+                pen.right(w - 12.0, y, &text, TRAILING.with(mac::DIGITS), ink::SECONDARY);
             }
         }
     }

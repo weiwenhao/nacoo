@@ -1,8 +1,8 @@
-// disk.x: the index of the files on disk, which nk_walk writes (its form is in ../native/nk.h), and the search in it
+// disk.x: the index of the files on disk, which mac_walk writes (its form is in ../native/mac.h), and the search in it
 import allocator as ac
 import libc
 import nacoo.src.fuzzy
-import nacoo.src.nk
+import nacoo.src.mac
 import nacoo.src.str
 
 pub type hit_t = struct {
@@ -48,7 +48,7 @@ pub fn there():bool { return data != null }
 
 pub fn close() {
     if data == null { return }
-    nk.unmap(data, size)
+    mac.unmap(data, size)
     data = null
     entries = 0
 }
@@ -56,7 +56,7 @@ pub fn close() {
 // The file as it is now; false when there is none that can be used.
 pub fn open(string path):bool {
     close()
-    var got = nk.mapped(path)
+    var got = mac.mapped(path)
     if got[0] == null { return false }
     var at = got[0] as int
     if got[1] >= HEAD && word(at, 0) == 0x31494b4e {
@@ -79,7 +79,7 @@ pub fn open(string path):bool {
             return true
         }
     }
-    nk.unmap(got[0], got[1])
+    mac.unmap(got[0], got[1])
     return false
 }
 
@@ -139,7 +139,7 @@ pub fn terms(string query):vec<string> {
         if q[i] == 47 { o.byte(32) } else { o.byte(q[i] as int) }
         i += 1
     }
-    return str.words(nk.fold(o.done()))
+    return str.words(mac.fold(o.done()))
 }
 
 fn prepare(string query):query_t {
@@ -400,11 +400,11 @@ fn by_folder(ptr<query_t> q, int filter, ptr<vec<hit_t>> out) {
 // What the query names itself, if it is there, before all others.
 fn place(string query, int filter, ptr<vec<hit_t>> out) {
     var path = query
-    if query[0] == 126 { path = str.cat(nk.folder(1), str.sub(query, 1, query.len())) }
+    if query[0] == 126 { path = str.cat(mac.folder(1), str.sub(query, 1, query.len())) }
     for path.len() > 1 && path[path.len() - 1] == 47 {
         path = str.sub(path, 0, path.len() - 1)
     }
-    var facts = nk.facts(path)
+    var facts = mac.facts(path)
     if facts[0] == 45 { return }
     var folder = facts[0] == 100
     if (filter == 1 && !folder) || filter > 1 || (!folder && str.ends(query, '/')) { return }

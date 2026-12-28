@@ -12,8 +12,8 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/sysctl.h>
-#import "nk.h"
-#import "nk_in.h"
+#import "mac.h"
+#import "mac_in.h"
 
 enum { MARK = 0x316b706e, MOST = 24 << 20, NAME = 1024, APART = 10 }; // APART: seconds
 
@@ -25,7 +25,7 @@ typedef struct {
 // Before each picture; its name and its packed pixels follow. The last one of a name is the one that counts.
 typedef struct {
     uint32_t mark, sum; // of all that follows
-    nk_ask ask;
+    mac_ask ask;
     int32_t n, packed;
     uint64_t of;       // the file it is the icon of, as it was then
     uint32_t when, sure; // when it was drawn, and whether it came out the same later on
@@ -49,7 +49,7 @@ static uint64_t mix(uint64_t h, const void *p, size_t n) {
     return h ^ h >> 29;
 }
 
-static uint64_t hash_of(const nk_ask *a, const char *s, int32_t n) { return mix(mix(0xcbf29ce484222325, a, sizeof *a), s, n) | 1; }
+static uint64_t hash_of(const mac_ask *a, const char *s, int32_t n) { return mix(mix(0xcbf29ce484222325, a, sizeof *a), s, n) | 1; }
 
 static uint32_t sum_of(const rec_t *r, size_t size) {
     uint64_t h = 0x9e3779b97f4a7c15;
@@ -93,9 +93,9 @@ static void put(uint64_t hash, uint32_t at, uint32_t size) {
 // Opens the file and finds what is in it. Only one process writes; the settings read what the launcher has written.
 static void open_file(void) {
     g_opened = 1;
-    char *folder = nk_folder(0), path[1024];
+    char *folder = mac_folder(0), path[1024];
     snprintf(path, sizeof path, "%s/drawn", folder);
-    nk_free(folder);
+    mac_free(folder);
     head_t now = {"nkpic 1"}, was = {0};
     size_t len = sizeof now.system - 1;
     char program[PROC_PIDPATHINFO_MAXSIZE];
@@ -130,7 +130,7 @@ static void open_file(void) {
 }
 
 // The record of that name, to be freed, or null.
-static rec_t *read_rec(const nk_ask *a, const char *s, int32_t n) {
+static rec_t *read_rec(const mac_ask *a, const char *s, int32_t n) {
     uint64_t hash = hash_of(a, s, n);
     pthread_mutex_lock(&g_lock);
     if (!g_opened) open_file();
@@ -147,22 +147,22 @@ static rec_t *read_rec(const nk_ask *a, const char *s, int32_t n) {
 
 static uint8_t *unpacked(const rec_t *r) {
     size_t n = (size_t)r->w * r->h * 4;
-    uint8_t *px = nk_room(n);
+    uint8_t *px = mac_room(n);
     if (px && compression_decode_buffer(px, n, (const uint8_t *)(r + 1) + r->n, r->packed, 0, COMPRESSION_LZ4) == n) return px;
-    nk_room_free(px);
+    mac_room_free(px);
     return 0;
 }
 
-int nk_kept(const nk_ask *a, const char *s, int32_t n, uint64_t of, nk_img *out) {
+int mac_kept(const mac_ask *a, const char *s, int32_t n, uint64_t of, mac_img *out) {
     if (n > NAME) return 0;
     rec_t *r = read_rec(a, s, n);
     uint8_t *px = r && r->sure && r->of == of ? unpacked(r) : 0;
-    if (px) *out = (nk_img){px, r->w, r->h, r->x, r->y, r->width, r->height};
+    if (px) *out = (mac_img){px, r->w, r->h, r->x, r->y, r->width, r->height};
     free(r);
     return px != 0;
 }
 
-static void write_rec(const nk_ask *a, const char *s, int32_t n, uint64_t of, const nk_img *i) {
+static void write_rec(const mac_ask *a, const char *s, int32_t n, uint64_t of, const mac_img *i) {
     uint32_t now = (uint32_t)time(0);
     size_t bytes = (size_t)i->w * i->h * 4;
     BOOL sure = !of;
@@ -170,7 +170,7 @@ static void write_rec(const nk_ask *a, const char *s, int32_t n, uint64_t of, co
         rec_t *was = read_rec(a, s, n);
         uint8_t *px = was && was->of == of && was->w == i->w && was->h == i->h ? unpacked(was) : 0;
         BOOL same = px && !memcmp(px, i->rgba, bytes), done = same && (was->sure || now - was->when < APART);
-        nk_room_free(px);
+        mac_room_free(px);
         free(was);
         if (done) return;
         sure = same;
@@ -195,31 +195,31 @@ static void write_rec(const nk_ask *a, const char *s, int32_t n, uint64_t of, co
     free(r);
 }
 
-void nk_keep(const nk_ask *a, const char *s, int32_t n, uint64_t of, const nk_img *made) {
+void mac_keep(const mac_ask *a, const char *s, int32_t n, uint64_t of, const mac_img *made) {
     if (!g_writes || g_file < 0 || n > NAME || !made->rgba || made->w <= 0 || made->h <= 0) return;
     static dispatch_queue_t queue;
     static dispatch_once_t once;
     dispatch_once(&once, ^{ queue = dispatch_queue_create("kept", dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0)); });
     size_t bytes = (size_t)made->w * made->h * 4;
-    nk_ask ask = *a;
-    nk_img i = *made;
+    mac_ask ask = *a;
+    mac_img i = *made;
     char *name = malloc(n + 1);
-    i.rgba = nk_room(bytes);
+    i.rgba = mac_room(bytes);
     if (name && i.rgba) {
         memcpy(name, s, n);
         memcpy(i.rgba, made->rgba, bytes);
         dispatch_async(queue, ^{
             write_rec(&ask, name, n, of, &i);
-            nk_room_free(i.rgba);
+            mac_room_free(i.rgba);
             free(name);
         });
         return;
     }
-    nk_room_free(i.rgba);
+    mac_room_free(i.rgba);
     free(name);
 }
 
-uint64_t nk_app_as_it_is(const char *path) {
+uint64_t mac_app_as_it_is(const char *path) {
     size_t len = strlen(path);
     if (len < 5 || len > 900 || strcmp(path + len - 4, ".app")) return 0;
     uint64_t h = 0xcbf29ce484222325;
@@ -243,6 +243,6 @@ uint64_t nk_app_as_it_is(const char *path) {
             h = mix(h, t, strlen(t) + 1);
         }
     }
-    int32_t dark = nk_dark();
+    int32_t dark = mac_dark();
     return mix(h, &dark, sizeof dark) | 1;
 }

@@ -2,7 +2,7 @@
 
 use std::sync::LazyLock;
 
-use crate::nk;
+use crate::mac;
 use crate::words::t;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -26,7 +26,7 @@ pub fn folder(path: &str) -> &str {
 }
 
 fn home() -> &'static str {
-    static HOME: LazyLock<String> = LazyLock::new(|| nk::folder(nk::Folder::Home));
+    static HOME: LazyLock<String> = LazyLock::new(|| mac::folder(mac::Folder::Home));
     &HOME
 }
 

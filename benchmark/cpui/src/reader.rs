@@ -4,7 +4,7 @@ use cpui::Rect;
 
 use crate::ink::{Lines, Pic, Tone};
 use crate::list::List;
-use crate::nk::Font;
+use crate::mac::Font;
 use crate::pen::Pen;
 
 /// How the text is set in its box.

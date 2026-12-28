@@ -9,8 +9,8 @@ import nacoo.src.form
 import nacoo.src.glass
 import nacoo.src.ink
 import nacoo.src.items
+import nacoo.src.mac
 import nacoo.src.motion
-import nacoo.src.nk
 import nacoo.src.pal
 import nacoo.src.panes
 import nacoo.src.rank
@@ -35,7 +35,7 @@ fn turn(int to) {
     entries.stop()
     form.filter.write('')
     panes.look(panes.pages[page].id)
-    nk.window_name(words.t(panes.pages[page].title))
+    mac.window_name(words.t(panes.pages[page].title))
     pal.again = true
 }
 
@@ -191,7 +191,7 @@ fn line(ptr<core.ui_core_t> ui, f32 y, f32 h, bool on, ptr<panes.page_t> of, str
     ink.put(ui, ink.tile_pic(of.symbol, of.tint, 20.0, 1.0), 24.0, ink.half(y + h / 2.0 - 10.0))
     if more.len() > 0 {
         ink.cut(ui, 52.0, y + 4.0, 172.0, name, 13.0, 400, c)
-        ink.put(ui, ink.text_pic(more, 10.0, 400, nk.MIDDLE, 172.0, c2), 52.0, y + 22.0)
+        ink.put(ui, ink.text_pic(more, 10.0, 400, mac.MIDDLE, 172.0, c2), 52.0, y + 22.0)
     } else { ink.cut(ui, 52.0, y + 7.5, 172.0, name, 13.0, 400, c) }
     return pal.pressed && pal.py >= 93.0 && pal.over(18.0, y, 212.0, h)
 }
@@ -242,7 +242,7 @@ fn nothing(ptr<core.ui_core_t> ui) {
     f32 mid = 8.0 + SIDE / 2.0
     var y = ink.half((LIST + form.high - 8.0) / 2.0 - 44.0)
     ink.symbol(ui, mid - 24.0, y - 8.0, 48.0, 40.0, 'magnifyingglass', 34.0, 400, ink.label3())
-    var p = ink.para_pic(words.tf('No matches for “%@”.', str.trim(query.text)), 13.0, 600, nk.CENTER, SIDE - 32.0, 3, 16.0, ink.label())
+    var p = ink.para_pic(words.tf('No matches for “%@”.', str.trim(query.text)), 13.0, 600, mac.CENTER, SIDE - 32.0, 3, 16.0, ink.label())
     ink.put(ui, p, 24.0, y + 44.0)
 }
 
@@ -306,7 +306,7 @@ int applied = 0
 string language = ''
 
 fn look() {
-    nk.look(store.num('look', 0) as i32)
+    mac.look(store.num('look', 0) as i32)
     ink.look()
     pal.again = true
 }
@@ -315,7 +315,7 @@ fn look() {
 fn apply() {
     applied = store.version
     motion.on = store.on('motion', true)
-    nk.motion(motion.on)
+    mac.motion(motion.on)
     var now = store.get('language')
     look()
     if applied > 1 && now == language && items.all.len() > 0 { return }
@@ -324,22 +324,22 @@ fn apply() {
     catalog.forget()
     str.assign(&asked, '')
     items.build()
-    nk.window_name(words.t(panes.pages[page].title))
+    mac.window_name(words.t(panes.pages[page].title))
 }
 
 fn happened(int what, int value, string text) {
     pal.again = true
-    if what == nk.APPS { items.build() } else if what == nk.LOOK { look() } else if what == nk.KEY { entries.pressed(value) } else if what == nk.PRESS { dialog.press(value) } else if what == nk.POINT {
+    if what == mac.APPS { items.build() } else if what == mac.LOOK { look() } else if what == mac.KEY { entries.pressed(value) } else if what == mac.PRESS { dialog.press(value) } else if what == mac.POINT {
         var gap = str.find(text, ' ', 0)
         dialog.point(value, str.number(text) as f32, str.number(str.sub(text, gap + 1, text.len())) as f32)
-    } else if what == nk.TOLD { told(text) }
+    } else if what == mac.TOLD { told(text) }
 }
 
 // What the launcher says.
 fn told(string text) {
     if text == 'settings' { store.read() } else if text == 'indexed' { panes.walked(true) } else if text == 'unindexed' { panes.walked(false) } else if text == 'quit' { over = true } else if str.starts(text, 'page:') {
         visit(panes.find(str.sub(text, 5, text.len())))
-        nk.panel_show()
+        mac.panel_show()
     }
 }
 
@@ -354,15 +354,15 @@ pub fn run(string first) {
     items.everything = true
     words.choose(store.get('language'))
     // It looks for the apps by itself while the window is made.
-    nk.scan(store.lines(store.list('scopes', store.SCOPES)))
-    nk.app(1)
+    mac.scan(store.lines(store.list('scopes', store.SCOPES)))
+    mac.app(1)
     var s = settings_t{}
     var theme = core.theme_light(true)
     theme.background = render.color_hex(0xffffff).alpha(0.0)
     theme.ring = theme.background
     var options = core.options_new('nacoo').size(WIDE, HIGH).with_transparent(true).with_visible(false).theme(theme)
     var nat = core.app_runner_native_new_options(core.app_runner_app_for(&s), options, false)
-    if !nat.has_window || !nk.window('nacoo', WIDE, HIGH, SIDE) {
+    if !nat.has_window || !mac.window('nacoo', WIDE, HIGH, SIDE) {
         println('nacoo needs the window server')
         return
     }
@@ -374,31 +374,31 @@ pub fn run(string first) {
     nat.runner.start()
     f64 wake = 0.0
     for nat.runner.running && nat.runner.window_open {
-        var p = nk.pool()
+        var p = mac.pool()
         pal.now = pal.seconds()
         var due = pal.again || (wake > 0.0 && pal.now >= wake)
         if nat.pump_events() > 0 { due = true }
-        var e = nk.next()
-        for e[0] != nk.NONE {
+        var e = mac.next()
+        for e[0] != mac.NONE {
             happened(e[0], e[1], e[2])
-            e = nk.next()
+            e = mac.next()
         }
         if store.version != applied { apply() }
-        if panes.watches(panes.pages[page].id) && panes.ask() { nk.tell('allowed') }
+        if panes.watches(panes.pages[page].id) && panes.ask() { mac.tell('allowed') }
         if !nat.runner.window_focused { entries.stop() }
         if due || pal.again {
             form.wide = nat.runner.width
             form.high = nat.runner.height
             form.end = form.wide - 30.0
-            nk.together(0)
+            mac.together(0)
             nat.runner.ui.ctx.repaint = true
             var out = nat.frame_step(pal.now)
             nat.apply_frame_output(&out)
-            nk.flush()
+            mac.flush()
             wake = pal.next_due
             if wake == 0.0 || (out.has_wake && out.wake < wake) { wake = out.wake }
             if out.repaint { pal.again = true }
-            if pal.moving { nk.next_picture() }
+            if pal.moving { mac.next_picture() }
             // The release of the button that opened a menu went to the menu.
             if form.settle() { nat.runner.ui.ctx.input.down = false }
         }
@@ -412,6 +412,6 @@ pub fn run(string first) {
         var ms = (until - pal.seconds()) * 1000.0 + 1.0
         if ms < 0.0 || until <= pal.now { ms = 0.0 }
         nat.wait_native_events(ms as i32)
-        nk.drain(p)
+        mac.drain(p)
     }
 }

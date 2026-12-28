@@ -12,9 +12,9 @@ import nacoo.src.glass
 import nacoo.src.ink
 import nacoo.src.items
 import nacoo.src.launcher
+import nacoo.src.mac
 import nacoo.src.menu
 import nacoo.src.motion
-import nacoo.src.nk
 import nacoo.src.pal
 import nacoo.src.store
 import nacoo.src.str
@@ -121,7 +121,7 @@ pub fn hide(int give_back) {
     hidden_at = pal.now
     menu.close()
     pal.held = false
-    nk.panel_hide(give_back as i32)
+    mac.panel_hide(give_back as i32)
 }
 
 // The panel comes: with what was there if that was a moment ago, else anew.
@@ -136,7 +136,7 @@ pub fn show(int mode) {
     if pal.now - hidden_at > 0.3 { folded_before = false }
     pal.rest()
     files.coming()
-    str.assign(&pal.target, nk.target())
+    str.assign(&pal.target, mac.target())
     shown = true
     pal.again = true
 }
@@ -556,10 +556,10 @@ fn draw_buttons(ptr<core.ui_core_t> ui):f32 {
     all.deinit()
     if beads.len() > 0 {
         pal.moving = true
-        nk.compact_shape(pal.W + (wide - pal.W) * motion.sprung(t, 0.38, 0.62), &beads[0] as anyptr, n as i32, libc.fmaxf(72.0 - 156.0 * t, 8.0))
-    } else if beading { nk.compact_shape(wide, null, 0, 0.0) }
+        mac.compact_shape(pal.W + (wide - pal.W) * motion.sprung(t, 0.38, 0.62), &beads[0] as anyptr, n as i32, libc.fmaxf(72.0 - 156.0 * t, 8.0))
+    } else if beading { mac.compact_shape(wide, null, 0, 0.0) }
     beading = beads.len() > 0
-    nk.compact(1, n as i32, button as i32)
+    mac.compact(1, n as i32, button as i32)
     return wide
 }
 
@@ -712,7 +712,7 @@ fn header(ptr<core.ui_core_t> ui, f32 wide, bool folded) {
         var free = pal.over(0.0, 0.0, wide, 10.0) || pal.over(0.0, 10.0, 16.0, 36.0) || pal.over(38.0, 10.0, 12.0, 36.0)
         if pal.mode == pal.LAUNCHER { free = free || pal.over(16.0, 10.0, 22.0, 36.0) }
         if pal.query.text.len() == 0 && pal.query.part.len() == 0 { free = free || pal.over(50.0, 10.0, end - 50.0, 36.0) }
-        if pal.pressed && free && nk.panel_drag() { pal.rest() }
+        if pal.pressed && free && mac.panel_drag() { pal.rest() }
     }
     // A caret stands only where the keyboard is.
     var there = menu.open == menu.NONE
@@ -795,11 +795,11 @@ pub fn ui(ptr<core.ui_core_t> ui) {
     folded_before = folded
     f32 high = pal.H
     if folded { high = pal.COMPACT }
-    nk.panel_height(high)
+    mac.panel_height(high)
     ui.stack().absolute().left(0.0).top(0.0).w_px(pal.W).h_px(high).children(fn(ptr<core.ui_core_t> ui) {
         f32 wide = pal.W
         if folded { wide = draw_buttons(ui) } else {
-            nk.compact(0, 0, -1)
+            mac.compact(0, 0, -1)
             body(ui)
         }
         header(ui, wide, folded)

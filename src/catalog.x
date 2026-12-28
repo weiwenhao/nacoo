@@ -1,7 +1,7 @@
 // catalog.x: what the search in the settings finds: every row and list, by its name, where it is, and other words for it
 import allocator as ac
 import nacoo.src.fuzzy
-import nacoo.src.nk
+import nacoo.src.mac
 import nacoo.src.panes
 import nacoo.src.str
 import nacoo.src.words
@@ -36,9 +36,9 @@ fn put(string section, string key, int leads, string more) {
     e.title = str.keep(words.t(key))
     var place = words.t(section)
     if leads == PAGE || place == name { e.crumb = str.keep(name) } else { e.crumb = str.keep(str.cat3(name, ' › ', place)) }
-    e.more = str.keep(str.cat3(more, '\n', nk.fold(key)))
-    e.low = str.keep(nk.fold(e.title))
-    e.low_crumb = str.keep(nk.fold(e.crumb))
+    e.more = str.keep(str.cat3(more, '\n', mac.fold(key)))
+    e.low = str.keep(mac.fold(e.title))
+    e.low_crumb = str.keep(mac.fold(e.crumb))
     all.push(e)
 }
 
@@ -158,7 +158,7 @@ pub fn search(string query) {
     }
     if all.len() == 0 { fill() }
     str.clear<int>(&found)
-    var terms = str.words(nk.fold(query))
+    var terms = str.words(mac.fold(query))
     var i = 0
     for i < all.len() && terms.len() > 0 {
         var s = score(&all[i], terms)

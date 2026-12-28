@@ -8,7 +8,7 @@ import nacoo.src.entries
 import nacoo.src.form
 import nacoo.src.ink
 import nacoo.src.items
-import nacoo.src.nk
+import nacoo.src.mac
 import nacoo.src.pal
 import nacoo.src.paths
 import nacoo.src.rank
@@ -71,7 +71,7 @@ bool login = false
 
 pub fn look(string id) {
     if id == 'general' {
-        login = nk.login_item(-1)
+        login = mac.login_item(-1)
         rank.read()
     }
     if id == 'file-search' { read_index() }
@@ -85,7 +85,7 @@ pub fn ask():bool {
     var changed = false
     var i = 0
     for i < 2 {
-        var now = nk.allowed(i, false)
+        var now = mac.allowed(i, false)
         if now != allowed[i] { changed = true }
         allowed[i] = now
         i += 1
@@ -112,7 +112,7 @@ fn general(ptr<core.ui_core_t> ui) {
     if form.row(36.5) {
         form.name(ui, form.IN, 'Launch at login', '')
         if form.toggle(ui, login, form.y + 10.5) {
-            if login { login = nk.login_item(0) } else { login = nk.login_item(1) }
+            if login { login = mac.login_item(0) } else { login = mac.login_item(1) }
         }
     }
     form.turn(ui, 'menubar', true, 'Show in menu bar', 'Shortcuts still work when the menu bar icon is hidden.')
@@ -142,7 +142,7 @@ fn general(ptr<core.ui_core_t> ui) {
 
 fn forget() {
     rank.forget_all()
-    nk.tell('forget')
+    mac.tell('forget')
 }
 
 fn delays():string {
@@ -235,7 +235,7 @@ fn choose_button() {
         o.byte(10)
         i += 1
     }
-    var to = nk.popup(o.done(), own, slot_x, slot_y)
+    var to = mac.popup(o.done(), own, slot_x, slot_y)
     i = 0
     for i < all.len() && to > i {
         if works(all[i]) && i + 1 < all.len() && !works(all[i + 1]) { to -= 1 }
@@ -346,7 +346,7 @@ fn access(ptr<core.ui_core_t> ui, int what, string symbol, int tint, string key,
     var p = ink.symbol_pic(sign, 13.0, 400, 0, 0.0, c)
     ink.put(ui, p, left - 4.0 - p.width, ink.half(form.y + 18.5 - p.height / 2.0))
     if last_button(ui, button, 6.5, true) {
-        if what == 0 { nk.open('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility') } else { nk.open('x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles') }
+        if what == 0 { mac.open('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility') } else { mac.open('x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles') }
     }
 }
 
@@ -408,7 +408,7 @@ fn folder(ptr<core.ui_core_t> ui, string key, string all, string path, int i) {
 string adding = ''
 string adding_to = ''
 
-fn add_folders() { add_all(nk.choose(1)) }
+fn add_folders() { add_all(mac.choose(1)) }
 
 // `chosen`: paths, one on a line.
 fn add_all(string chosen) {
@@ -464,7 +464,7 @@ fn clipboard(ptr<core.ui_core_t> ui) {
     }
 }
 
-fn clear() { nk.tell('clear') }
+fn clear() { mac.tell('clear') }
 
 fn clipboard_rows(ptr<core.ui_core_t> ui) {
     entries.of_feature(ui, 'clipboard')
@@ -501,7 +501,7 @@ fn excluded(ptr<core.ui_core_t> ui, string all, string bundle, int i) {
         icon = items.all[app].icon
     } else {
         // One outside the folders that are searched has the name of its file.
-        var there = nk.app_named(bundle)
+        var there = mac.app_named(bundle)
         var tab = str.find(there, '\t', 0)
         if tab > 0 {
             name = str.sub(there, 0, tab)
@@ -514,7 +514,7 @@ fn excluded(ptr<core.ui_core_t> ui, string all, string bundle, int i) {
 }
 
 fn add_app() {
-    var path = str.trim(nk.choose(0))
+    var path = str.trim(mac.choose(0))
     if path.len() == 0 { return }
     var i = 0
     for i < items.all.len() {
@@ -539,14 +539,14 @@ bool walking = false
 bool failed = false
 
 fn read_index() {
-    var m = nk.mapped(store.path('index'))
+    var m = mac.mapped(store.path('index'))
     indexed = 0
     if m[0] == null { return }
     if m[1] >= 32 {
         indexed = *((m[0] as int + 8) as anyptr as ptr<u32>) as int
         indexed_at = *((m[0] as int + 24) as anyptr as ptr<f64>)
     }
-    nk.unmap(m[0], m[1])
+    mac.unmap(m[0], m[1])
 }
 
 // The launcher is through with the disk.
@@ -565,7 +565,7 @@ fn index_state():string {
         var s = words.t('Indexing… %@ items')
         return str.sub(s, 0, str.find(s, '…', 0) + 3)
     }
-    return str.trim(words.fill2(words.t('%@ items · Built %@'), pal.grouped(indexed), nk.date(indexed_at, 2)))
+    return str.trim(words.fill2(words.t('%@ items · Built %@'), pal.grouped(indexed), mac.date(indexed_at, 2)))
 }
 
 // What is typed for the list of what to leave out.
@@ -588,10 +588,10 @@ fn file_rows(ptr<core.ui_core_t> ui) {
     form.section(ui, 'Index')
     if form.row(54.0) {
         form.titled(ui, form.IN, 'Indexed Items', 400, form.y + 10.0)
-        ink.put(ui, ink.text_pic(index_state(), 13.0, 400, nk.DIGITS, form.end - form.IN - 60.0, ink.label2()), form.IN, form.y + 28.0)
+        ink.put(ui, ink.text_pic(index_state(), 13.0, 400, mac.DIGITS, form.end - form.IN - 60.0, ink.label2()), form.IN, form.y + 28.0)
         if last_button(ui, words.t('Rebuild Index'), 6.0, !form.off && allowed[1] && !walking && (failed || indexed > 0)) {
             walking = true
-            nk.tell('rebuild')
+            mac.tell('rebuild')
         }
     }
     form.footer(ui, words.t('Built once, then kept current as files change. Indexing uses extra memory only while it runs.'))
@@ -746,7 +746,7 @@ fn about(ptr<core.ui_core_t> ui) {
         ui.stack().absolute().left(mid - 35.5).top(form.y + 28.5).w_px(71.0).h_px(71.0).rounded(16.0).box_shadow(core.box_shadow_new(24.0, ink.color(0x59000000)).with_offset(0.0, 6.0)).show()
         ink.put(ui, app, mid - 44.0, form.y + 20.0)
         ink.center(ui, mid, form.y + 120.0, 'nacoo', 22.0, 700, ink.label())
-        var v = ink.text_pic(words.fill2(words.t('Version %@ (%@)'), VERSION, BUILD), 12.0, 400, nk.DIGITS, 0.0, ink.label2())
+        var v = ink.text_pic(words.fill2(words.t('Version %@ (%@)'), VERSION, BUILD), 12.0, 400, mac.DIGITS, 0.0, ink.label2())
         var w = v.width + 20.0
         var x = ink.half(mid - w / 2.0)
         ink.round(ui, x, form.y + 152.5, w, 22.5, 11.25, ink.box())
@@ -762,7 +762,7 @@ fn about(ptr<core.ui_core_t> ui) {
         if form.over(form.IN, form.y, form.end - form.IN, form.h) { c = ink.label2() }
         ink.symbol(ui, form.end - 10.0, form.y + 11.0, 10.0, 16.0, 'arrow.up.right', 10.0, 600, c)
         ink.right(ui, form.end - 16.5, form.y + 11.5, SOURCE, 13.0, 400, ink.label3())
-        if form.tapped(1, form.IN, form.y, form.end - form.IN, form.h) { nk.open(str.cat('https://', SOURCE)) }
+        if form.tapped(1, form.IN, form.y, form.end - form.IN, form.h) { mac.open(str.cat('https://', SOURCE)) }
     }
     if form.drawing() { ink.center(ui, (form.IN + form.end) / 2.0, form.high - 33.0, words.t('© 2026 weiwenhao · Released under Apache-2.0'), 10.0, 500, ink.label3()) }
 }

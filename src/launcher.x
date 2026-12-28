@@ -6,8 +6,8 @@ import nacoo.src.hud
 import nacoo.src.ink
 import nacoo.src.items
 import nacoo.src.link
+import nacoo.src.mac
 import nacoo.src.menu
-import nacoo.src.nk
 import nacoo.src.pal
 import nacoo.src.rank
 import nacoo.src.store
@@ -42,7 +42,7 @@ pub fn start() {
     picks = vec<int>.alloc(&ac.heap, 0, 0)
 }
 
-pub fn look_running() { str.assign(&running, nk.running()) }
+pub fn look_running() { str.assign(&running, mac.running()) }
 
 fn runs(string path):bool {
     var i = str.find(running, path, 0)
@@ -354,7 +354,7 @@ pub fn run(ptr<items.entry_t> e, string query) {
         str.assign(&pal.action, str.sub(id, 14, id.len()))
     } else {
         pal.leave = 2
-        if kind == items.APP { nk.open(id) } else { nk.open(str.cat('x-apple.systempreferences:', key)) }
+        if kind == items.APP { mac.open(id) } else { mac.open(str.cat('x-apple.systempreferences:', key)) }
     }
     rank.visit(key, term)
 }
@@ -412,12 +412,12 @@ pub fn perform(int what):bool {
     if what == pal.SECOND {
         if e.kind != items.APP && e.kind != items.PANE { return false }
         pal.leave = 2
-        nk.reveal(e.id)
+        mac.reveal(e.id)
         return true
     }
     if what == pal.COPY_ONE {
         pal.leave = 2
-        nk.clip_text(link.to(e))
+        mac.clip_text(link.to(e))
         hud.say(words.t('Deeplink copied'), hud.GOOD)
         return true
     }
@@ -434,14 +434,14 @@ pub fn perform(int what):bool {
     if e.kind != items.APP || !runs(e.id) { return false }
     if what == pal.RESTART {
         pal.leave = 2
-        nk.restart(e.id)
+        mac.restart(e.id)
         return true
     }
     if what == pal.QUIT || what == pal.FORCE {
-        var before = nk.target()
+        var before = mac.target()
         pal.leave = 1
         if str.ends(before, str.cat('\t', e.id)) { pal.leave = 2 }
-        nk.quit(e.id, what == pal.FORCE)
+        mac.quit(e.id, what == pal.FORCE)
         return true
     }
     return false

@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use crate::ink;
 use crate::motion::Spring;
-use crate::nk::{self, Font};
+use crate::mac::{self, Font};
 use crate::palette::SIZE;
 use crate::pen::{Pen, rect};
 
@@ -54,14 +54,14 @@ impl Compact {
     pub fn hide(&mut self) {
         if self.made.take().is_some() {
             self.settle(0);
-            nk::compact(None, None);
+            mac::compact(None, None);
         }
         self.out = false;
     }
 
     fn settle(&mut self, buttons: usize) {
         if self.since.take().is_some() {
-            nk::compact_shape(width(buttons), None, 0.0);
+            mac::compact_shape(width(buttons), None, 0.0);
         }
     }
 
@@ -109,7 +109,7 @@ impl Compact {
         }
         if let Some(t) = since {
             let melt = (72.0 - 156.0 * t).max(8.0);
-            nk::compact_shape(SIZE.0 - (SIZE.0 - wide) * FIELD.at(t), Some(&shape), melt);
+            mac::compact_shape(SIZE.0 - (SIZE.0 - wide) * FIELD.at(t), Some(&shape), melt);
             pen.ui.request_repaint();
         } else {
             self.settle(symbols.len());
@@ -117,7 +117,7 @@ impl Compact {
         let made = Some((symbols.len(), chosen));
         if self.made != made {
             self.made = made;
-            nk::compact(Some(symbols.len()), chosen);
+            mac::compact(Some(symbols.len()), chosen);
         }
         (wide, clicked)
     }

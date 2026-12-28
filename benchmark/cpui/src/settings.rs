@@ -23,7 +23,7 @@ use crate::ink::{self, Ink, Lines, Tint, Tone, half};
 use crate::items::{self, Items};
 use crate::list::List;
 use crate::motion;
-use crate::nk::{self, Event, Font};
+use crate::mac::{self, Event, Font};
 use crate::parts::ROW;
 use crate::pen::{Pen, rect};
 use crate::store::Store;
@@ -265,8 +265,8 @@ fn question(ask: Ask) -> Question {
 
 impl Settings {
     fn start(&mut self, waker: Waker) {
-        nk::app(nk::Role::Settings);
-        assert!(nk::window(TITLE, SIZE, SIDE - LIST.0), "the engine has opened its window");
+        mac::app(mac::Role::Settings);
+        assert!(mac::window(TITLE, SIZE, SIDE - LIST.0), "the engine has opened its window");
         words::set_language(&self.applied.1);
         self.look();
         self.turn();
@@ -275,9 +275,9 @@ impl Settings {
 
     fn look(&mut self) {
         let store = &self.desk.store;
-        nk::look(store.num("look", 0));
+        mac::look(store.num("look", 0));
         let moves = store.on("motion", true);
-        nk::motion(moves);
+        mac::motion(moves);
         self.ink.look(moves);
     }
 
@@ -294,7 +294,7 @@ impl Settings {
             words::set_language(language);
             self.items.build(store);
             self.search = None;
-            nk::window_name(self.page.title());
+            mac::window_name(self.page.title());
         }
         self.items.settle(&self.desk.store);
         self.look();
@@ -327,7 +327,7 @@ impl Settings {
                 what => {
                     if let Some(page) = what.strip_prefix(CALL).and_then(Page::find) {
                         self.visit(page);
-                        nk::panel_show();
+                        mac::panel_show();
                     }
                 }
             },
@@ -344,9 +344,9 @@ impl Settings {
         match (self.asking.take(), answer) {
             (Some(Ask::Ranking), Answer::Yes(_)) => {
                 self.desk.usage.forget_all();
-                nk::tell("forget");
+                mac::tell("forget");
             }
-            (Some(Ask::History), Answer::Yes(_)) => nk::tell("clear"),
+            (Some(Ask::History), Answer::Yes(_)) => mac::tell("clear"),
             _ => {}
         }
     }
@@ -360,7 +360,7 @@ impl Settings {
         self.desk.recorder.stop();
         self.desk.filter.set("");
         self.desk.arrive(self.page);
-        nk::window_name(self.page.title());
+        mac::window_name(self.page.title());
     }
 
     fn visit(&mut self, page: Page) {
@@ -683,7 +683,7 @@ struct Line {
 impl Line {
     /// Draws it with its name, over `more` if there is any; gives whether it was pressed.
     fn draw(&self, pen: &mut Pen<'_, '_>, name: &str, more: &str) -> bool {
-        const CRUMB: Font = Font::new(10.0, 400).with(nk::MIDDLE);
+        const CRUMB: Font = Font::new(10.0, 400).with(mac::MIDDLE);
         const TILE: f32 = 20.0;
         const WIDE: f32 = 172.0;
         let Line { y, h, chosen, keys, tile } = *self;
@@ -720,7 +720,7 @@ const NOTHING: [(&str, &str); 2] = [
 /// `ContentUnavailableView.search`, whose places and sizes are the system's.
 fn draw_nothing(pen: &mut Pen<'_, '_>, h: f32, query: &str) {
     const LENS: Font = Font::new(36.0, 400);
-    const TITLE: Font = Font::new(26.0, 700).with(nk::CENTER);
+    const TITLE: Font = Font::new(26.0, 700).with(mac::CENTER);
     const LEFT: f32 = LIST.0 + 32.0;
     let [title, more] = NOTHING.map(|(en, zh)| if words::chinese() { zh } else { en });
     let shape = |leading| Lines {
@@ -730,7 +730,7 @@ fn draw_nothing(pen: &mut Pen<'_, '_>, h: f32, query: &str) {
     };
     let title = words::fill(title, &[query]);
     let title = pen.ink.paragraph(&title, TITLE, shape(32.0), ink::LABEL_2);
-    let more = pen.ink.paragraph(more, ROW.with(nk::CENTER), shape(16.0), ink::LABEL_2);
+    let more = pen.ink.paragraph(more, ROW.with(mac::CENTER), shape(16.0), ink::LABEL_2);
     let y = half((h + 2.0 - title.height - more.height) / 2.0);
     pen.symbol(rect(LEFT, y, shape(0.0).width, 43.0), "magnifyingglass", LENS, ink::LABEL_3);
     pen.put(&title, LEFT, y + 63.5);
@@ -772,13 +772,13 @@ impl App for Settings {
     }
 
     fn shows(&mut self, _: Window) -> bool {
-        nk::flush();
+        mac::flush();
         false
     }
 
     fn ui(&mut self, ui: &mut Ui<'_>) {
         const LOOKS_EVERY: Duration = Duration::from_secs(1);
-        nk::together();
+        mac::together();
         self.ink.next_frame();
         self.ink.share_fonts(ui.font_system());
         if self.looks != self.ink.looks {
@@ -792,7 +792,7 @@ impl App for Settings {
         }
         if self.page.watches() {
             if self.desk.look() {
-                nk::tell("allowed");
+                mac::tell("allowed");
             }
             ui.request_repaint_after(LOOKS_EVERY);
         }
@@ -826,9 +826,9 @@ impl App for Settings {
             let (w, h) = ui.window_size();
             let ink = &mut self.ink;
             Pen { ui, ink }.cover("dialog", rect(0.0, 0.0, w, h));
-            nk::caret(0, None, 0.0);
+            mac::caret(0, None, 0.0);
         } else {
-            nk::caret(0, self.desk.bar(&self.ink), DISSOLVED);
+            mac::caret(0, self.desk.bar(&self.ink), DISSOLVED);
         }
         if self.applied.0 != self.desk.store.version {
             self.apply();

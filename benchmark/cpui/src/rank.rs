@@ -3,7 +3,7 @@
 use std::cmp::Ordering;
 
 use crate::items::{Entry, Items, Kind, Text};
-use crate::nk;
+use crate::mac;
 use crate::store::Store;
 use crate::usage::{self, Usage};
 
@@ -360,14 +360,14 @@ pub enum Named {
 
 /// Whether `query` names the kind, in the user's language or in English.
 pub fn names_kind(kind: Kind, query: &str) -> Named {
-    let query = nk::fold(query);
+    let query = mac::fold(query);
     if query.is_empty() {
         return Named::No;
     }
     let (one, many) = kind.names();
     let mut named = Named::No;
     for name in [kind.section(), kind.label(), many, one] {
-        let name = nk::fold(name);
+        let name = mac::fold(name);
         if name == query {
             return Named::Exactly;
         }
@@ -518,7 +518,7 @@ impl Asked<'_> {
         let term = usage::spoken(query);
         let search = Search {
             latin: Text::folded(&term),
-            typed: Text::folded(&nk::fold(query)),
+            typed: Text::folded(&mac::fold(query)),
             term,
             sensitivity: Sensitivity::of(self.store),
         };

@@ -25,7 +25,7 @@ use crate::link::{self, Link};
 use crate::list::TOP;
 use crate::menu::{self, Item, Kind, Menu, MenuView, Pick};
 use crate::motion;
-use crate::nk::{self, Acted, Caret, Event, Font, Place};
+use crate::mac::{self, Acted, Caret, Event, Font, Place};
 use crate::parts::{self, BAR};
 use crate::pen::{Back, Pen, rect};
 use crate::screen::{Act, Ask, Browse, Core, Mode, Screen, Then};
@@ -191,7 +191,7 @@ pub fn run(show: bool) -> Result<(), cpui::Error> {
     };
     let ended = cpui::run(options.theme(motion::theme(true)), palette);
     // However it ended, the settings go with it.
-    nk::tell("quit");
+    mac::tell("quit");
     ended
 }
 
@@ -199,8 +199,8 @@ pub fn run(show: bool) -> Result<(), cpui::Error> {
 
 impl Palette {
     fn start(&mut self, waker: Waker) {
-        nk::app(nk::Role::Launcher);
-        assert!(nk::panel(TITLE, SIZE, RADIUS), "the engine has opened its window");
+        mac::app(mac::Role::Launcher);
+        assert!(mac::panel(TITLE, SIZE, RADIUS), "the engine has opened its window");
         self.look();
         self.places();
         self.hotkeys();
@@ -212,9 +212,9 @@ impl Palette {
 
     fn look(&mut self) {
         let store = &self.core.store;
-        nk::look(store.num("look", 0));
+        mac::look(store.num("look", 0));
         let moves = store.on("motion", true);
-        nk::motion(moves);
+        mac::motion(moves);
         self.ink.look(moves);
         // The folded bar's glass has the look's colors.
         self.compact.renew();
@@ -223,8 +223,8 @@ impl Palette {
     /// Where the panel comes: on which display, and where it was dragged to there.
     fn places(&self) {
         let store = &self.core.store;
-        nk::panel_follow(store.on("cursor.screen", true));
-        nk::panel_places(store.below(PLACE).filter_map(|(display, place)| {
+        mac::panel_follow(store.on("cursor.screen", true));
+        mac::panel_places(store.below(PLACE).filter_map(|(display, place)| {
             let mut fields = place.split(',');
             let mut number = || fields.next()?.parse().ok();
             let at = (number()?, number()?);
@@ -245,17 +245,17 @@ impl Palette {
         const LAUNCHER: &str = "launcher";
         let store = &self.core.store;
         let keys = match store.get("hotkey.launcher") {
-            "" => Some((49, nk::OPT)),
+            "" => Some((49, mac::OPT)),
             keys => items::keys_of(keys),
         };
-        nk::hotkey(LAUNCHER_KEY, keys);
+        mac::hotkey(LAUNCHER_KEY, keys);
         let number = |i: usize| LAUNCHER_KEY + 1 + i as i32;
         for i in 0..self.keys.len() {
-            nk::hotkey(number(i), None);
+            mac::hotkey(number(i), None);
         }
         self.keys.clear();
         for (key, keys) in store.below("hotkey.").filter(|&(key, _)| key != LAUNCHER) {
-            nk::hotkey(number(self.keys.len()), items::keys_of(keys));
+            mac::hotkey(number(self.keys.len()), items::keys_of(keys));
             self.keys.push(key.to_owned());
         }
     }
@@ -264,7 +264,7 @@ impl Palette {
     fn menu_bar(&self) {
         let store = &self.core.store;
         if !store.on("menubar", true) {
-            return nk::menu_bar(None);
+            return mac::menu_bar(None);
         }
         let mut lines = format!("{}\t\tnacoo://command/launcher\n", t("Open nacoo"));
         if store.on("clipboard", true) {
@@ -273,7 +273,7 @@ impl Palette {
         }
         lines += &format!("-\n{}\t,\tnacoo://command/settings\n", t("Settings…"));
         lines += &format!("-\n{}\t\tnacoo://command/quit\n", t("Quit nacoo"));
-        nk::menu_bar(Some(&lines));
+        mac::menu_bar(Some(&lines));
     }
 
     /// Runs the entry that has this shortcut.
@@ -359,13 +359,13 @@ impl Palette {
             }
             Event::Running => self.core.look_running(),
             // The system's preview and a dialog take the keyboard while they are open.
-            Event::Resign if nk::quick_looking() || self.dialog.is_open() => {}
+            Event::Resign if mac::quick_looking() || self.dialog.is_open() => {}
             Event::Resign => self.hide(app, false),
             Event::Look => self.look(),
             Event::Told(what) => self.told(&what),
             Event::Indexed(well) => {
                 self.core.files.indexed(well);
-                nk::tell(if well { "indexed" } else { "unindexed" });
+                mac::tell(if well { "indexed" } else { "unindexed" });
             }
             Event::Changed => self.core.files.changed(self.shown),
             // The program was opened again.
@@ -501,7 +501,7 @@ impl Palette {
             self.root(mode);
         }
         self.core.files.coming(&self.core.store);
-        self.core.target = nk::target();
+        self.core.target = mac::target();
         self.browse.hover.disarm(None);
         self.command = Held::No;
         self.shown = true;
@@ -513,8 +513,8 @@ impl Palette {
         self.hidden_at = Some(Instant::now());
         self.menu = None;
         self.ink.drop_large();
-        nk::quick_look(None);
-        nk::panel_hide(back);
+        mac::quick_look(None);
+        mac::panel_hide(back);
     }
 
     fn hide(&mut self, host: &mut dyn Host, back: bool) {
@@ -684,7 +684,7 @@ impl Palette {
     /// The settings are a process of its own, so that this one stays as small as it is.
     fn open_settings(&mut self, page: Page) {
         if self.settings.as_mut().is_some_and(|other| matches!(other.try_wait(), Ok(None))) {
-            nk::tell(&page.call());
+            mac::tell(&page.call());
         } else if let Ok(own) = std::env::current_exe() {
             self.settings = Command::new(own).args(["--settings", page.id()]).spawn().ok();
         }
@@ -1218,7 +1218,7 @@ impl Palette {
         let button = filter.map_or(wide - 16.0, |(x, _)| x);
         if pressed.is_some_and(|at| self.holds(at, end..button, wide)) {
             self.inbox.after(|| {
-                nk::panel_drag();
+                mac::panel_drag();
                 Event::Dropped
             });
         }
@@ -1320,14 +1320,14 @@ impl Palette {
     fn show_caret(&self, asks: bool, dim: f32) {
         let ink = &self.ink;
         match &self.menu {
-            _ if asks => nk::caret(0, None, 0.0),
-            Some(menu) => nk::caret(SHEET, menu.bar(ink), 0.0),
+            _ if asks => mac::caret(0, None, 0.0),
+            Some(menu) => mac::caret(SHEET, menu.bar(ink), 0.0),
             None => {
                 let mut caret = self.browse.query.bar(ink, FIELD, FIELD_HIGH);
                 if let Some(Caret { color, .. }) = &mut caret {
                     *color = ink::dimmed(*color, dim);
                 }
-                nk::caret(0, caret, 0.0);
+                mac::caret(0, caret, 0.0);
             }
         }
     }
@@ -1349,8 +1349,8 @@ impl App for Palette {
     }
 
     fn shows(&mut self, _: Window) -> bool {
-        nk::flush();
-        nk::panel_show();
+        mac::flush();
+        mac::panel_show();
         // An app that is new since the last time tells of itself in a moment.
         if self.mode == Mode::Launcher {
             items::scan(&self.core.store);
@@ -1359,7 +1359,7 @@ impl App for Palette {
     }
 
     fn ui(&mut self, ui: &mut Ui<'_>) {
-        nk::together();
+        mac::together();
         self.ink.next_frame();
         self.ink.share_fonts(ui.font_system());
         self.browse.hover.moved(ui.pointer());
@@ -1376,7 +1376,7 @@ impl App for Palette {
         let height = if folded { compact::HIGH } else { SIZE.1 };
         if self.height != height {
             self.height = height;
-            nk::panel_height(height);
+            mac::panel_height(height);
         }
         if folded {
             self.circle.hide();

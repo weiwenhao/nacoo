@@ -5,7 +5,7 @@ use cpui::{App, Context, Offscreen, Rect, Ui};
 
 use crate::ink::Ink;
 use crate::motion;
-use crate::nk::{self, Float};
+use crate::mac::{self, Float};
 use crate::pen::Pen;
 
 /// What a part shows. Two that are equal look the same.
@@ -50,9 +50,9 @@ impl<V: View> Drawn<V> {
         std::mem::swap(ink, &mut self.sheet.ink);
         let picture = self.target.snapshot();
         match pane {
-            Pane::Slot(slot) => nk::glass_pixels(slot, &picture.pixels, picture.width as usize),
+            Pane::Slot(slot) => mac::glass_pixels(slot, &picture.pixels, picture.width as usize),
             Pane::Window(which) => {
-                nk::float_pixels(which, &picture.pixels, picture.width as usize);
+                mac::float_pixels(which, &picture.pixels, picture.width as usize);
             }
         }
     }
@@ -86,8 +86,8 @@ impl<V: View> Glass<V> {
     pub fn hide(&mut self) {
         if self.place.take().is_some() {
             match self.pane {
-                Pane::Slot(slot) => nk::glass(slot, None, 0.0),
-                Pane::Window(which) => nk::float(which, None, 0.0),
+                Pane::Slot(slot) => mac::glass(slot, None, 0.0),
+                Pane::Window(which) => mac::float(which, None, 0.0),
             }
             if let Some(drawn) = &mut self.drawn {
                 drawn.sheet.turn += 1;
@@ -112,12 +112,12 @@ impl<V: View> Glass<V> {
         if self.place != Some(place) {
             self.place = Some(place);
             match self.pane {
-                Pane::Slot(slot) => nk::glass(slot, Some(place), radius),
-                Pane::Window(which) => nk::float(which, Some((place.w, place.h)), radius),
+                Pane::Slot(slot) => mac::glass(slot, Some(place), radius),
+                Pane::Window(which) => mac::float(which, Some((place.w, place.h)), radius),
             }
         }
         let size = (place.w, place.h);
-        let mut target = || Offscreen::sharing_fonts(size.0, size.1, nk::SCALE, ink.fonts());
+        let mut target = || Offscreen::sharing_fonts(size.0, size.1, mac::SCALE, ink.fonts());
         let drawn = match &mut self.drawn {
             Some(drawn) => {
                 if drawn.size != size {

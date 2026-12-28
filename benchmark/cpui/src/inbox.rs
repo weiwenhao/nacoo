@@ -7,7 +7,7 @@ use std::time::Instant;
 
 use cpui::Waker;
 
-use crate::nk::{self, Event};
+use crate::mac::{self, Event};
 
 type Modal = Box<dyn FnOnce() -> Event>;
 
@@ -24,12 +24,12 @@ impl Inbox {
     /// app is woken for them.
     pub fn listen(self: &Rc<Inbox>, waker: Waker) {
         let inbox = Rc::clone(self);
-        nk::before_sleep(move || {
+        mac::before_sleep(move || {
             let told = inbox.modal.take().map(|modal| modal());
             let mut events = inbox.events.borrow_mut();
             let had = events.len();
             events.extend(told);
-            events.extend(std::iter::from_fn(nk::next));
+            events.extend(std::iter::from_fn(mac::next));
             if inbox.due.get().is_some_and(|due| due <= Instant::now()) {
                 inbox.due.set(None);
                 events.push_back(Event::Tick);
@@ -48,7 +48,7 @@ impl Inbox {
     pub fn tick(&self, due: Instant) {
         if self.due.replace(Some(due)) != Some(due) {
             let left = due.saturating_duration_since(Instant::now());
-            nk::tick(left.as_millis() as i32 + 1);
+            mac::tick(left.as_millis() as i32 + 1);
         }
     }
 

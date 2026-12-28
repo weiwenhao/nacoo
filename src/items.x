@@ -2,7 +2,7 @@
 import allocator as ac
 import libc
 import nacoo.src.ink
-import nacoo.src.nk
+import nacoo.src.mac
 import nacoo.src.store
 import nacoo.src.str
 import nacoo.src.words
@@ -170,10 +170,10 @@ fn unit(ptr<text_t> t, int c) {
 // `latin`: read as it is typed, 微信 as wei xin.
 pub fn text(string s, bool latin):text_t {
     if latin {
-        var l = nk.latin(s)
+        var l = mac.latin(s)
         if l.len() > 0 { return units(l, 0) }
     }
-    return units(nk.fold(s), humps(s))
+    return units(mac.fold(s), humps(s))
 }
 
 fn joined(text_t a, text_t b):text_t {
@@ -201,8 +201,8 @@ fn placeholder(string s):bool {
 }
 
 fn bare(string s):string {
-    if str.ends(s, '.app') { return nk.fold(str.sub(s, 0, s.len() - 4)) }
-    return nk.fold(s)
+    if str.ends(s, '.app') { return mac.fold(str.sub(s, 0, s.len() - 4)) }
+    return mac.fold(s)
 }
 
 // The names of `list` that are none of `seen` yet, as texts.
@@ -263,7 +263,7 @@ fn sort_tail(int from) {
     for i < all.len() {
         var e = all[i]
         var k = i
-        for k > from && nk.compare_plain(e.name, all[k - 1].name) < 0 {
+        for k > from && mac.compare_plain(e.name, all[k - 1].name) < 0 {
             all[k] = all[k - 1]
             k -= 1
         }
@@ -318,7 +318,7 @@ pub fn build() {
     str.clear<entry_t>(&all)
     str.clear<text_t>(&texts)
     version += 1
-    var lines = str.split(nk.apps(), 10)
+    var lines = str.split(mac.apps(), 10)
     i = 0
     for i < lines.len() {
         var p = str.split(lines[i], 9)

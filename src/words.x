@@ -1,7 +1,7 @@
 // words.x: the interface's words in the user's language
 import allocator as ac
 import cpui.core as core
-import nacoo.src.nk
+import nacoo.src.mac
 import nacoo.src.str
 
 type word_t = struct {
@@ -33,7 +33,7 @@ pub fn plain(string s):string {
 pub fn start() {
     all = vec<word_t>.alloc(&ac.heap, word_t{}, 0)
     index = core.id_index_new()
-    var table = nk.data(0)
+    var table = mac.data(0)
     var lines = str.split(str.at(table[0], table[1]), 10)
     var i = 0
     for i < lines.len() {
@@ -54,7 +54,7 @@ pub fn start() {
 // The language the user chose, or the system's.
 pub fn choose(string language) {
     var first = language
-    if first.len() == 0 || first == 'system' { first = nk.languages() }
+    if first.len() == 0 || first == 'system' { first = mac.languages() }
     chinese = str.starts(first, 'zh')
 }
 

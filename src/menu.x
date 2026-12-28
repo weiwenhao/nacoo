@@ -3,7 +3,7 @@ import allocator as ac
 import cpui.core as core
 import nacoo.src.fuzzy
 import nacoo.src.ink
-import nacoo.src.nk
+import nacoo.src.mac
 import nacoo.src.pal
 import nacoo.src.str
 import nacoo.src.words
@@ -100,7 +100,7 @@ pub fn close() {
 // The items for the query.
 pub fn refine() {
     str.clear<int>(&shown)
-    var q = nk.fold(str.trim(pal.menu_query.text))
+    var q = mac.fold(str.trim(pal.menu_query.text))
     var i = 0
     if q.len() == 0 {
         for i < all.len() {
@@ -112,7 +112,7 @@ pub fn refine() {
     var best = 0
     chosen = 0
     for i < all.len() {
-        var s = fuzzy.of(q, nk.fold(all[i].title))
+        var s = fuzzy.of(q, mac.fold(all[i].title))
         if s > 0 {
             if s > best {
                 best = s

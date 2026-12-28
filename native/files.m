@@ -14,8 +14,8 @@
 #include <sys/stat.h>
 #include <sys/vnode.h>
 #include <unistd.h>
-#import "nk.h"
-#import "nk_in.h"
+#import "mac.h"
+#import "mac_in.h"
 
 // --- what is listed -------------------------------------------------------------------------------------------------------
 
@@ -384,7 +384,7 @@ static uint64_t mask_of(const char *s, size_t n) {
     return m;
 }
 
-// Folded as nk_fold does it, which is slow and only needed for what is not plain.
+// Folded as mac_fold does it, which is slow and only needed for what is not plain.
 static char *folded(const char *s, size_t n, char *small, size_t room) {
     if (n < room) {
         size_t i = 0;
@@ -392,7 +392,7 @@ static char *folded(const char *s, size_t n, char *small, size_t room) {
         small[i] = 0;
         if (i == n) return small;
     }
-    return nk_fold(s, (int32_t)n);
+    return mac_fold(s, (int32_t)n);
 }
 
 static int save(const char *out, uint32_t own, uint64_t event) {
@@ -456,17 +456,17 @@ static int save(const char *out, uint32_t own, uint64_t event) {
 
 static uint64_t event_of(const char *out, uint32_t own) {
     int64_t n;
-    const uint8_t *m = nk_map(out, &n);
+    const uint8_t *m = mac_map(out, &n);
     uint64_t e = 0;
     if (m && n > (int64_t)sizeof(head_t) + 8 && !memcmp(m, "NKI1", 4) && ((head_t *)m)->own == own) memcpy(&e, m + n - 8, 8);
-    nk_unmap(m, n);
+    mac_unmap(m, n);
     return e;
 }
 
 // The index that is there, to change it.
 static int load(const char *out, uint32_t own) {
     int64_t n;
-    const uint8_t *m = nk_map(out, &n);
+    const uint8_t *m = mac_map(out, &n);
     const head_t *h = (const head_t *)m;
     if (!m || n < (int64_t)sizeof *h || memcmp(h->magic, "NKI1", 4) || h->own != own) return 0;
     const uint32_t *name_at = (const uint32_t *)(h + 1), *fold_at = name_at + h->names + 1;
@@ -476,7 +476,7 @@ static int load(const char *out, uint32_t own) {
     if (text + h->name_bytes + h->fold_bytes + 8 != (const char *)m + n) return 0;
     for (uint32_t i = 0; i < h->names; i++) name_of(text + name_at[i], name_at[i + 1] - name_at[i]);
     for (uint32_t i = 0; i < h->entries; i++) entry(name[i], parent[i] == i ? NOBODY : parent[i], mtime[i], flags[i]);
-    nk_unmap(m, n);
+    mac_unmap(m, n);
     return 1;
 }
 
@@ -543,9 +543,9 @@ static void read_changed(const rules_t *p, char **changed, int count) {
     if (g_todo_n) read_all(p);
 }
 
-// nacoo --nk-walk out hidden roots ignores [changed]; `changed`: a file with the last event's number and folders, one on a line
-int32_t nk_helper(int32_t argc, char **argv) {
-    if (argc < 6 || strcmp(argv[1], "--nk-walk")) return 0;
+// nacoo --mac-walk out hidden roots ignores [changed]; `changed`: a file with the last event's number and folders, one on a line
+int32_t mac_helper(int32_t argc, char **argv) {
+    if (argc < 6 || strcmp(argv[1], "--mac-walk")) return 0;
     @autoreleasepool {
         setpriority(PRIO_PROCESS, 0, 5);
         const char *out = argv[2];
@@ -630,11 +630,11 @@ static void changed(ConstFSEventStreamRef s, void *x, size_t n, void *paths, con
     if (g_changed.count > 4000) g_lost = 1;
     if ((int)g_changed.count + g_lost > before && !g_told) {
         g_told = 1;
-        nk_post(NK_CHANGED, 0, nil);
+        mac_post(MAC_CHANGED, 0, nil);
     }
 }
 
-void nk_watch(const char *roots, const char *ignores, int32_t hidden, const char *out) {
+void mac_watch(const char *roots, const char *ignores, int32_t hidden, const char *out) {
     NSString *r = roots ? @(roots) : nil, *i = @(ignores ?: ""), *o = @(out ?: "");
     dispatch_async(files_queue(), ^{
         if (g_stream) {
@@ -657,7 +657,7 @@ void nk_watch(const char *roots, const char *ignores, int32_t hidden, const char
     });
 }
 
-void nk_walk(const char *roots, const char *ignores, int32_t hidden, const char *out) {
+void mac_walk(const char *roots, const char *ignores, int32_t hidden, const char *out) {
     NSString *r = @(roots), *i = @(ignores ?: ""), *o = @(out);
     dispatch_async(files_queue(), ^{
         rules_t p = rules_for(r.UTF8String, i.UTF8String, hidden);
@@ -672,7 +672,7 @@ void nk_walk(const char *roots, const char *ignores, int32_t hidden, const char 
         char me[PATH_MAX];
         uint32_t size = sizeof me;
         _NSGetExecutablePath(me, &size);
-        NSMutableArray *args = [@[ @"--nk-walk", o, hidden ? @"1" : @"0", r, i ] mutableCopy];
+        NSMutableArray *args = [@[ @"--mac-walk", o, hidden ? @"1" : @"0", r, i ] mutableCopy];
         if (same && !g_lost && event_of(o.UTF8String, p.hash)) {
             NSString *list = [o stringByAppendingString:@".changed"];
             NSString *text = [NSString stringWithFormat:@"%llu\n%@\n", g_event, [g_changed.allObjects componentsJoinedByString:@"\n"]];
@@ -687,18 +687,18 @@ void nk_walk(const char *roots, const char *ignores, int32_t hidden, const char 
         t.qualityOfService = NSQualityOfServiceUtility;
         t.terminationHandler = ^(NSTask *done) {
             int64_t n;
-            const uint8_t *m = done.terminationStatus ? 0 : nk_map(o.UTF8String, &n);
+            const uint8_t *m = done.terminationStatus ? 0 : mac_map(o.UTF8String, &n);
             int count = m ? (int)((const head_t *)m)->entries : -1;
-            if (m) nk_unmap(m, n);
+            if (m) mac_unmap(m, n);
             if (count < 0) dispatch_async(files_queue(), ^{ g_lost = 1; });
-            nk_post(NK_INDEXED, count, nil);
+            mac_post(MAC_INDEXED, count, nil);
         };
         g_task = [t launchAndReturnError:nil] ? t : nil;
-        if (!g_task) nk_post(NK_INDEXED, -1, nil);
+        if (!g_task) mac_post(MAC_INDEXED, -1, nil);
     });
 }
 
-const uint8_t *nk_map(const char *path, int64_t *n) {
+const uint8_t *mac_map(const char *path, int64_t *n) {
     *n = 0;
     int fd = open(path, O_RDONLY | O_CLOEXEC);
     struct stat st;
@@ -710,20 +710,20 @@ const uint8_t *nk_map(const char *path, int64_t *n) {
     return m;
 }
 
-void nk_unmap(const uint8_t *p, int64_t n) {
+void mac_unmap(const uint8_t *p, int64_t n) {
     if (p) munmap((void *)p, n);
 }
 
 // --- one file -------------------------------------------------------------------------------------------------------------
 
-char *nk_facts(const char *path) {
+char *mac_facts(const char *path) {
     @autoreleasepool {
         NSURL *u = [NSURL fileURLWithPath:@(path)];
         NSDictionary *v = [u resourceValuesForKeys:@[ NSURLIsDirectoryKey, NSURLIsPackageKey, NSURLFileSizeKey, NSURLCreationDateKey,
             NSURLContentModificationDateKey, NSURLLocalizedTypeDescriptionKey ] error:nil];
-        if (!v) return nk_give(@"-");
+        if (!v) return mac_give(@"-");
         BOOL folder = [v[NSURLIsDirectoryKey] boolValue], package = [v[NSURLIsPackageKey] boolValue];
-        return nk_give([NSString stringWithFormat:@"%@\t%lld\t%lld\t%lld\t%@", package ? @"p" : folder ? @"d" : @"f", [v[NSURLFileSizeKey] longLongValue],
+        return mac_give([NSString stringWithFormat:@"%@\t%lld\t%lld\t%lld\t%@", package ? @"p" : folder ? @"d" : @"f", [v[NSURLFileSizeKey] longLongValue],
             (long long)[v[NSURLCreationDateKey] timeIntervalSince1970], (long long)[v[NSURLContentModificationDateKey] timeIntervalSince1970],
             v[NSURLLocalizedTypeDescriptionKey] ?: @""]);
     }
@@ -736,11 +736,11 @@ static void thumb(NSString *p, id i) {
     dispatch_async(dispatch_get_main_queue(), ^{
         if (!g_thumbs) g_thumbs = [NSMutableDictionary dictionary];
         if (i) g_thumbs[p] = i;
-        nk_post(NK_READY, i != nil, p);
+        mac_post(MAC_READY, i != nil, p);
     });
 }
 
-void nk_thumb(const char *path, float w, float h, int32_t own) {
+void mac_thumb(const char *path, float w, float h, int32_t own) {
     @autoreleasepool {
         NSString *p = @(path);
         if (own) {
@@ -751,7 +751,7 @@ void nk_thumb(const char *path, float w, float h, int32_t own) {
                 queue.maxConcurrentOperationCount = 3;
                 queue.qualityOfService = NSQualityOfServiceUserInitiated;
             }
-            NSOperation *o = [NSBlockOperation blockOperationWithBlock:^{ thumb(p, CFBridgingRelease(nk_decoded(p.UTF8String, w, h))); }];
+            NSOperation *o = [NSBlockOperation blockOperationWithBlock:^{ thumb(p, CFBridgingRelease(mac_decoded(p.UTF8String, w, h))); }];
             o.queuePriority = w > 100 ? NSOperationQueuePriorityHigh : NSOperationQueuePriorityNormal;
             [queue addOperation:o];
             return;
@@ -764,12 +764,12 @@ void nk_thumb(const char *path, float w, float h, int32_t own) {
     }
 }
 
-int32_t nk_thumb_take(const char *path, nk_img *out) {
+int32_t mac_thumb_take(const char *path, mac_img *out) {
     memset(out, 0, sizeof *out);
     NSString *p = @(path);
     id i = g_thumbs[p];
     if (!i) return 0;
-    nk_pixels((__bridge CGImageRef)i, out);
+    mac_pixels((__bridge CGImageRef)i, out);
     [g_thumbs removeObjectForKey:p];
     return 1;
 }
@@ -793,10 +793,10 @@ static NacooLook *look(void) {
     return l ?: (l = [NacooLook new]);
 }
 
-void nk_quick_look(const char *path) {
+void mac_quick_look(const char *path) {
     @autoreleasepool {
         if (!path) {
-            if (nk_quick_looking()) [QLPreviewPanel.sharedPreviewPanel close];
+            if (mac_quick_looking()) [QLPreviewPanel.sharedPreviewPanel close];
             return;
         }
         look().file = [NSURL fileURLWithPath:@(path)];
@@ -809,9 +809,9 @@ void nk_quick_look(const char *path) {
     }
 }
 
-int32_t nk_quick_looking(void) { return QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible; }
+int32_t mac_quick_looking(void) { return QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible; }
 
-void nk_share(const char *path, float x, float y, float w, float h) {
+void mac_share(const char *path, float x, float y, float w, float h) {
     @autoreleasepool {
         NSView *v = NSApp.keyWindow.contentView;
         if (!v) return;
@@ -822,7 +822,7 @@ void nk_share(const char *path, float x, float y, float w, float h) {
     }
 }
 
-void nk_drag_out(const char *paths) {
+void mac_drag_out(const char *paths) {
     @autoreleasepool {
         NSEvent *e = NSApp.currentEvent;
         NSView *v = e.window.contentView;

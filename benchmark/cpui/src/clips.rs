@@ -7,7 +7,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use crate::color::Color;
-use crate::nk;
+use crate::mac;
 use crate::store::{Store, escaped, unescaped, write_file};
 use crate::usage::now;
 
@@ -188,9 +188,9 @@ impl History {
     pub fn watch(&mut self, store: &Store) {
         if store.on("clipboard", true) {
             let except = store.list_or("clipboard.except", &EXCEPT);
-            nk::clip_watch(Some((&self.pictures.to_string_lossy(), &except.join("\n"))));
+            mac::clip_watch(Some((&self.pictures.to_string_lossy(), &except.join("\n"))));
         } else {
-            nk::clip_watch(None);
+            mac::clip_watch(None);
         }
         if self.loaded && self.prune(store) {
             self.save();
@@ -358,10 +358,10 @@ impl History {
 /// Puts a copy back on the pasteboard, or only its text or path; false when its file is gone.
 pub fn put(clip: &Clip, plain: bool) -> bool {
     match clip.kind {
-        Kind::File if !plain => nk::clip_file(&clip.text),
-        Kind::Image => nk::clip_image(&clip.text),
+        Kind::File if !plain => mac::clip_file(&clip.text),
+        Kind::Image => mac::clip_image(&clip.text),
         _ => {
-            nk::clip_text(&clip.text);
+            mac::clip_text(&clip.text);
             true
         }
     }

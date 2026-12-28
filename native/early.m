@@ -4,17 +4,17 @@
 // makes these pictures before they are asked for. What does not fit any more is made when it is asked for, as always.
 #import <AppKit/AppKit.h>
 #include <pthread.h>
-#import "nk.h"
-#import "nk_in.h"
+#import "mac.h"
+#import "mac_in.h"
 
-enum { MOST = 400, FORM = 0x6e6b3031 }; // the form changes with nk_ask
+enum { MOST = 400, FORM = 0x6e6b3031 }; // the form changes with mac_ask
 enum { WAITING, MAKING, MADE, GONE };
 
 typedef struct {
-    nk_ask ask;
+    mac_ask ask;
     const char *s;
     int32_t n, state;
-    nk_img img;
+    mac_img img;
 } early_t;
 
 static early_t *g_all;
@@ -25,13 +25,13 @@ static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t g_made = PTHREAD_COND_INITIALIZER;
 
 static NSString *file(void) {
-    char *folder = nk_folder(0);
+    char *folder = mac_folder(0);
     NSString *p = [@(folder) stringByAppendingPathComponent:@"early"];
-    nk_free(folder);
+    mac_free(folder);
     return p;
 }
 
-void nk_early_read(void) {
+void mac_early_read(void) {
     int32_t form = FORM;
     g_now = [NSMutableData dataWithBytes:&form length:sizeof form];
     g_read = [NSData dataWithContentsOfFile:file()];
@@ -39,7 +39,7 @@ void nk_early_read(void) {
     if (g_read.length < sizeof form || memcmp(p, &form, sizeof form)) return;
     p += sizeof form;
     g_all = calloc(MOST, sizeof *g_all);
-    while (g_n < MOST && end - p >= (ptrdiff_t)(sizeof(nk_ask) + 4)) {
+    while (g_n < MOST && end - p >= (ptrdiff_t)(sizeof(mac_ask) + 4)) {
         early_t *e = g_all + g_n;
         memcpy(&e->ask, p, sizeof e->ask);
         memcpy(&e->n, p + sizeof e->ask, 4);
@@ -52,11 +52,11 @@ void nk_early_read(void) {
 }
 
 static void make(early_t *e) {
-    const nk_ask *a = &e->ask;
-    if (a->kind == NK_ASK_TEXT) nk_text(e->s, e->n, a->size, a->weight, a->flags, a->more, a->color, &e->img);
-    else if (a->kind == NK_ASK_SYMBOL) nk_symbol(e->s, a->size, a->weight, a->flags, a->more, a->color, &e->img);
-    else if (a->kind == NK_ASK_TILE) nk_tile(e->s, a->color, a->other, a->size, a->more, &e->img);
-    else if (a->kind == NK_ASK_ICON) nk_icon(e->s, a->size, &e->img);
+    const mac_ask *a = &e->ask;
+    if (a->kind == MAC_ASK_TEXT) mac_text(e->s, e->n, a->size, a->weight, a->flags, a->more, a->color, &e->img);
+    else if (a->kind == MAC_ASK_SYMBOL) mac_symbol(e->s, a->size, a->weight, a->flags, a->more, a->color, &e->img);
+    else if (a->kind == MAC_ASK_TILE) mac_tile(e->s, a->color, a->other, a->size, a->more, &e->img);
+    else if (a->kind == MAC_ASK_ICON) mac_icon(e->s, a->size, &e->img);
 }
 
 static void make_all(void) {
@@ -69,20 +69,20 @@ static void make_all(void) {
         make(e);
         pthread_mutex_lock(&g_lock);
         e->state = g_now ? MADE : GONE;
-        if (!g_now) nk_room_free(e->img.rgba);
+        if (!g_now) mac_room_free(e->img.rgba);
         pthread_cond_broadcast(&g_made);
     }
     pthread_mutex_unlock(&g_lock);
 }
 
-void nk_early_start(void) {
+void mac_early_start(void) {
     static BOOL started;
     if (started || !g_n) return;
     started = YES;
     for (int i = 0; i < 3; i++) dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0), ^{ make_all(); });
 }
 
-int nk_early(const nk_ask *a, const char *s, int32_t n, nk_img *out) {
+int mac_early(const mac_ask *a, const char *s, int32_t n, mac_img *out) {
     if (!pthread_main_np() || !g_now) return 0;
     if (g_now.length < 65536) { // it may be days until the panel comes, and there is the HUD
         [g_now appendBytes:a length:sizeof *a];
@@ -105,14 +105,14 @@ int nk_early(const nk_ask *a, const char *s, int32_t n, nk_img *out) {
     return got;
 }
 
-void nk_early_end(void) {
+void mac_early_end(void) {
     if (!g_now) return;
     NSData *now = g_now, *before = g_read;
     pthread_mutex_lock(&g_lock);
     g_now = nil;
     g_next = g_n;
     for (int i = 0; i < g_n; i++)
-        if (g_all[i].state == MADE) nk_room_free(g_all[i].img.rgba);
+        if (g_all[i].state == MADE) mac_room_free(g_all[i].img.rgba);
     pthread_mutex_unlock(&g_lock);
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
         if (![now isEqualToData:before]) [now writeToFile:file() atomically:YES];

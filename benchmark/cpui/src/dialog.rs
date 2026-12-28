@@ -8,7 +8,7 @@ use crate::glass::{Glass, Pane, View};
 use crate::hud::{percent, speaker};
 use crate::ink::{self, Ink, Lines, Tone, half};
 use crate::motion;
-use crate::nk::{self, Float, Font, Point, Press};
+use crate::mac::{self, Float, Font, Point, Press};
 use crate::parts::{ROW, TRAILING};
 use crate::pen::{Pen, contains, rect};
 use crate::words;
@@ -192,7 +192,7 @@ impl Dialog {
         let open = Open::new(ink, question);
         self.show(ink, &open);
         if let More::Text(text) = &open.question.more {
-            nk::field(text, rect(PAD, open.middle, open.width() - 2.0 * PAD, FIELD), ROW.size);
+            mac::field(text, rect(PAD, open.middle, open.width() - 2.0 * PAD, FIELD), ROW.size);
         }
         self.open = Some(open);
     }
@@ -214,7 +214,7 @@ impl Dialog {
     pub fn close(&mut self) {
         if let Some(open) = self.open.take() {
             if matches!(open.question.more, More::Text(_)) {
-                nk::no_field();
+                mac::no_field();
             }
             self.glass.hide();
         }
@@ -225,7 +225,7 @@ impl Dialog {
         let answer = match &open.question.more {
             _ if !yes => Answer::No,
             More::Nothing => Answer::Yes(More::Nothing),
-            More::Text(_) => Answer::Yes(More::Text(nk::field_text())),
+            More::Text(_) => Answer::Yes(More::Text(mac::field_text())),
             More::Level(_) => Answer::Yes(More::Level(open.level)),
         };
         self.close();
@@ -323,7 +323,7 @@ impl Sheet {
     }
 
     fn draw_level(&self, pen: &mut Pen<'_, '_>, level: f32) {
-        const SYMBOL: Font = Font::new(13.0, 400).with(nk::LAYERS);
+        const SYMBOL: Font = Font::new(13.0, 400).with(mac::LAYERS);
         const THICK: f32 = 6.0;
         let y = self.middle - 2.0;
         pen.symbol(rect(PAD, y, 20.0, 20.0), speaker(level, false), SYMBOL, ink::SECONDARY);
@@ -332,7 +332,7 @@ impl Sheet {
         pen.fill(rail, THICK / 2.0, ink::SURFACE);
         pen.fill(Rect { w: at + THUMB / 2.0, ..rail }, THICK / 2.0, ink::PRIMARY);
         pen.thumb(rect(rail.x + at, y + 2.0, THUMB, 16.0));
-        let digits = TRAILING.with(nk::DIGITS);
+        let digits = TRAILING.with(mac::DIGITS);
         pen.right(self.width - PAD, y + 2.5, &percent(level), digits, ink::SECONDARY);
     }
 }

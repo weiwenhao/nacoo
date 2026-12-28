@@ -4,8 +4,8 @@ import cpui.core as core
 import cpui.render as render
 import libc
 import nacoo.src.ink
+import nacoo.src.mac
 import nacoo.src.motion
-import nacoo.src.nk
 import nacoo.src.str
 import nacoo.src.words
 
@@ -318,11 +318,11 @@ pub fn field_t.key(*self, core.shortcut_t s):bool {
             return true
         }
         if s.key.ch == 99 && !m.shift && self.anchor != self.caret {
-            nk.clip_text(str.sub(self.text, self.from(), self.to()))
+            mac.clip_text(str.sub(self.text, self.from(), self.to()))
             return true
         }
         if s.key.ch == 120 && !m.shift && self.anchor != self.caret {
-            nk.clip_text(str.sub(self.text, self.from(), self.to()))
+            mac.clip_text(str.sub(self.text, self.from(), self.to()))
             self.put('')
             return true
         }
@@ -418,7 +418,7 @@ fn caret_at(string s, int at, f32 size):f32 {
     if s.len() == 0 { return 0.0 }
     if carets.cap() == 0 { carets = vec<f32>.alloc(&ac.heap, 0.0, 0) }
     if s != caret_text || size != caret_size {
-        nk.text_carets(s, size, 400, 0, &carets)
+        mac.text_carets(s, size, 400, 0, &carets)
         str.assign(&caret_text, s)
         caret_size = size
     }
@@ -510,12 +510,12 @@ pub fn field_t.show(*self, ptr<core.ui_core_t> ui, int id, f32 x, f32 y, f32 w, 
 // for it. `under`: it dissolves above that; `dark`: how much black lies over it all.
 pub fn lead(ptr<field_t> f, int slot, f32 under, f32 dark) {
     if f == null || f.bar.w == 0.0 {
-        nk.caret(0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, 0.0)
+        mac.caret(0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, 0.0)
         return
     }
     var c = ink.primary()
     if f.kind >= IN_FORM { c = ink.accent() }
-    nk.caret(slot as i32, f.bar.x, f.bar.y, f.bar.w, f.bar.h, ink.darker(c, dark), f.touched, under)
+    mac.caret(slot as i32, f.bar.x, f.bar.y, f.bar.w, f.bar.h, ink.darker(c, dark), f.touched, under)
 }
 
 // --- a list that scrolls ----------------------------------------------------------------------------------------------------
@@ -705,12 +705,12 @@ pub fn border(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, f32 radius, f3
 
 // "Nothing here", in the middle of what the list would take.
 pub fn nothing(ptr<core.ui_core_t> ui, f32 x, f32 w, f32 top, f32 bottom, string symbol, string text, string more) {
-    var p = ink.symbol_pic(symbol, 26.0, 400, nk.LAYERS, 0.0, ink.tertiary())
+    var p = ink.symbol_pic(symbol, 26.0, 400, mac.LAYERS, 0.0, ink.tertiary())
     var a = ink.text_pic(text, 13.0, 400, 0, 0.0, ink.secondary())
     var tall = p.height + 8.0 + 16.0
     var b = ink.pic_t{}
     if more.len() > 0 {
-        b = ink.para_pic(more, 12.0, 400, nk.CENTER, 360.0, 0, 15.0, ink.tertiary())
+        b = ink.para_pic(more, 12.0, 400, mac.CENTER, 360.0, 0, 15.0, ink.tertiary())
         tall += 8.0 + b.height
     }
     var y = ink.half(top + (bottom - top - tall) / 2.0)
@@ -784,10 +784,10 @@ pub bool held = false
 // A shortcut as it is written on keys.
 pub fn key_words(int code, int mods):string {
     var o = str.buf()
-    if (mods & nk.CTRL) != 0 { o.add('⌃') }
-    if (mods & nk.OPT) != 0 { o.add('⌥') }
-    if (mods & nk.SHIFT) != 0 { o.add('⇧') }
-    if (mods & nk.CMD) != 0 { o.add('⌘') }
-    o.add(nk.key_name(code))
+    if (mods & mac.CTRL) != 0 { o.add('⌃') }
+    if (mods & mac.OPT) != 0 { o.add('⌥') }
+    if (mods & mac.SHIFT) != 0 { o.add('⇧') }
+    if (mods & mac.CMD) != 0 { o.add('⌘') }
+    o.add(mac.key_name(code))
     return o.done()
 }

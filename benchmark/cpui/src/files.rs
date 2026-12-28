@@ -17,7 +17,7 @@ use crate::ink::{self, half};
 use crate::launcher::{back, section};
 use crate::list::{BOTTOM, List, TOP};
 use crate::menu::{self, Item, Menu};
-use crate::nk::{self, Dated, Font, Leave};
+use crate::mac::{self, Dated, Font, Leave};
 use crate::palette::SIZE;
 use crate::parts::{self, LEFT, LIST, RIGHT, ROW, SECTION, Slot, TRAILING, WIDE};
 use crate::paths;
@@ -101,19 +101,19 @@ pub fn perform(core: &mut Core, hit: &Hit, act: Act) -> Option<Then> {
     let name = paths::name(path);
     match act {
         Act::Run => {
-            nk::open(path);
+            mac::open(path);
             return Some(Then::Leave { back: false });
         }
         Act::Second => {
-            nk::reveal(path);
+            mac::reveal(path);
             return Some(Then::Leave { back: false });
         }
         Act::Look if can_look(hit) => {
-            nk::quick_look((!nk::quick_looking()).then_some(path));
+            mac::quick_look((!mac::quick_looking()).then_some(path));
         }
         Act::Share => {
             // At the middle of the panel's right edge, so that the row stays beside it.
-            nk::share(path, (SIZE.0, SIZE.1 / 2.0));
+            mac::share(path, (SIZE.0, SIZE.1 / 2.0));
         }
         Act::Favorite => {
             let key = hit.key();
@@ -121,26 +121,26 @@ pub fn perform(core: &mut Core, hit: &Hit, act: Act) -> Option<Then> {
             core.store.list_set("favorites", &key, on);
         }
         Act::Copy => {
-            nk::clip_file(path);
+            mac::clip_file(path);
             core.say(t("Copied file"), Mood::Good);
         }
         Act::PasteFile => {
-            if nk::clip_file(path) {
-                nk::paste(80);
+            if mac::clip_file(path) {
+                mac::paste(80);
             }
             return Some(Then::Leave { back: true });
         }
         Act::CopyName => {
-            nk::clip_text(name);
+            mac::clip_text(name);
             core.say(t("Copied name"), Mood::Good);
         }
         Act::CopyPath => {
-            nk::clip_text(path);
+            mac::clip_text(path);
             core.say(t("Copied path"), Mood::Good);
         }
         Act::Delete => {
-            nk::quick_look(None);
-            match nk::trash(path) {
+            mac::quick_look(None);
+            match mac::trash(path) {
                 Ok(()) => {
                     core.say(t("Moved to Trash"), Mood::Good);
                     core.files.trashed(hit.clone());
@@ -203,7 +203,7 @@ fn put_cut(
     font: Font,
     tone: ink::Tone,
 ) -> f32 {
-    let pic = pen.ink.text(s, font.with(nk::MIDDLE), max, tone);
+    let pic = pen.ink.text(s, font.with(mac::MIDDLE), max, tone);
     pen.put(&pic, x, y + if pic.cut { words::sinks() } else { 0.0 });
     pic.width
 }
@@ -268,7 +268,7 @@ impl Screen for Files {
         let Some(hit) = self.hits.get(browse.selection).cloned() else {
             let asks = act == Act::Run && self.acts(core);
             return asks.then(|| {
-                nk::allowed(Leave::Files, true);
+                mac::allowed(Leave::Files, true);
                 Then::Leave { back: false }
             });
         };
@@ -368,14 +368,14 @@ fn draw_row(pen: &mut Pen<'_, '_>, hit: &Hit) {
         return;
     }
     // One line in two tones: it is set twice, and each shows on its side.
-    let font = ROW.with(nk::MIDDLE);
+    let font = ROW.with(mac::MIDDLE);
     let above = format!("{above}/");
     let whole = format!("{above}{name}");
     let pale = pen.ink.text(&whole, font, ROOM, ink::LABEL_2);
     let dark = pen.ink.text(&whole, font, ROOM, ink::LABEL);
-    let mut side = nk::text_width(&above, ROW);
+    let mut side = mac::text_width(&above, ROW);
     if pale.cut && side > ROOM / 2.0 {
-        side = (pale.width - nk::text_width(name, ROW)).max(ROOM / 2.0);
+        side = (pale.width - mac::text_width(name, ROW)).max(ROOM / 2.0);
     }
     let y = 11.0 + if pale.cut { words::sinks() } else { 0.0 };
     // What a letter has beyond its place still shows at the ends.
@@ -409,7 +409,7 @@ impl Default for Preview {
             facts: Vec::new(),
             text: None,
             reader: Reader::new(Style {
-                font: Font::new(11.0, 400).with(nk::FIXED),
+                font: Font::new(11.0, 400).with(mac::FIXED),
                 tone: ink::PRIMARY,
                 width: WIDE - 16.0,
                 leading: 13.0,
@@ -427,8 +427,8 @@ impl Preview {
             return;
         }
         let path = &*hit.path;
-        let known = nk::facts(path);
-        let kind = match nk::kind(path) {
+        let known = mac::facts(path);
+        let kind = match mac::kind(path) {
             kind if kind.is_empty() => t(if hit.folder { "Folder" } else { "File" }).to_owned(),
             kind => kind,
         };
@@ -438,11 +438,11 @@ impl Preview {
             (t("Type"), kind),
         ];
         if known.what == Some('f') {
-            facts.push((t("Size"), nk::bytes(known.bytes)));
+            facts.push((t("Size"), mac::bytes(known.bytes)));
         }
         if known.what.is_some() {
-            facts.push((t("Created"), nk::date(known.made, Dated::Minutes)));
-            facts.push((t("Modified"), nk::date(known.changed, Dated::Minutes)));
+            facts.push((t("Created"), mac::date(known.made, Dated::Minutes)));
+            facts.push((t("Modified"), mac::date(known.changed, Dated::Minutes)));
         }
         let reads = known.what == Some('f') && paths::may_be_text(path);
         *self = Preview {
@@ -455,7 +455,7 @@ impl Preview {
 
     fn draw(&mut self, pen: &mut Pen<'_, '_>, hit: &Hit, live: bool) {
         if hit.folder {
-            const SYMBOL: Font = Font::new(26.0, 400).with(nk::LAYERS);
+            const SYMBOL: Font = Font::new(26.0, 400).with(mac::LAYERS);
             pen.symbol(rect(STAGE.x, STAGE.y, STAGE.w, STAGE.h - 1.0), "folder", SYMBOL, ink::LABEL_3);
         } else {
             if let Some(text) = &self.text {
@@ -487,7 +487,7 @@ impl Preview {
                 }
                 let wide = pen.text(left, y + 4.0, label, FONT, ink::LABEL_2);
                 let room = WIDE - 22.0 - wide;
-                let value = pen.ink.text(value, FONT.with(nk::MIDDLE), room, ink::LABEL);
+                let value = pen.ink.text(value, FONT.with(mac::MIDDLE), room, ink::LABEL);
                 pen.put(&value, right - value.width, y + 4.0);
             }
         });

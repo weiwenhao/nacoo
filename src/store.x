@@ -2,7 +2,7 @@
 import allocator as ac
 import cpui.core as core
 import libc
-import nacoo.src.nk
+import nacoo.src.mac
 import nacoo.src.str
 
 type pair_t = struct {
@@ -19,7 +19,7 @@ pub int version = 1
 pub fn start() {
     pairs = vec<pair_t>.alloc(&ac.heap, pair_t{}, 0)
     index = core.id_index_new()
-    folder = str.keep(nk.folder(0))
+    folder = str.keep(mac.folder(0))
     read()
 }
 
@@ -98,7 +98,7 @@ pub fn put(string key, string value) {
     hold(key, value)
     version += 1
     write()
-    nk.tell('settings')
+    mac.tell('settings')
 }
 
 pub fn on(string key, bool usual):bool {

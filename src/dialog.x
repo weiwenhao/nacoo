@@ -5,8 +5,8 @@ import libc
 import nacoo.src.glass
 import nacoo.src.hud
 import nacoo.src.ink
+import nacoo.src.mac
 import nacoo.src.motion
-import nacoo.src.nk
 import nacoo.src.pal
 import nacoo.src.str
 import nacoo.src.words
@@ -55,7 +55,7 @@ bool stacked = false
 [motion.value_t; 2] light = [motion.value_t{}, motion.value_t{}]
 
 pub fn start() {
-    part = ac.new(glass.part_t{slot: nk.DIALOG, window: true, draw: draw})
+    part = ac.new(glass.part_t{slot: mac.DIALOG, window: true, draw: draw})
     done = vec<done_t>.alloc(&ac.heap, nothing, 1)
 }
 
@@ -76,13 +76,13 @@ pub fn ask(int with, string about, string head, string body, string confirm, str
     open = true
     pal.again = true
     refresh()
-    if with == TEXT { nk.field(text, 22.0, field_top(), width() - 44.0, 180.0, 13.0) }
+    if with == TEXT { mac.field(text, 22.0, field_top(), width() - 44.0, 180.0, 13.0) }
 }
 
 pub fn close() {
     if !open { return }
     open = false
-    if more == TEXT { nk.no_field() }
+    if more == TEXT { mac.no_field() }
     part.hide()
     pal.again = true
 }
@@ -195,7 +195,7 @@ fn draw(ptr<core.ui_core_t> ui) {
         var near = core.box_shadow_new(4.0, ink.color(0x17000000)).with_offset(0.0, 1.0) // drawn by the system: the knob's
         ui.stack().absolute().left(knob).top(y).w_px(KNOB).h_px(16.0).rounded(8.0).bg(ink.color(0xffffffff)).box_shadow(wide).show()
         ui.stack().absolute().left(knob).top(y).w_px(KNOB).h_px(16.0).rounded(8.0).bg(ink.color(0xffffffff)).box_shadow(near).show()
-        var t = ink.text_pic(hud.percent(level), 12.0, 400, nk.DIGITS, 0.0, ink.secondary())
+        var t = ink.text_pic(hud.percent(level), 12.0, 400, mac.DIGITS, 0.0, ink.secondary())
         ink.put(ui, t, width() - 22.0 - t.width, y + 0.5)
     }
     if no.len() > 0 { button(ui, 0, no) }
@@ -204,7 +204,7 @@ fn draw(ptr<core.ui_core_t> ui) {
 
 fn answer(bool ok) {
     var run = done[0]
-    if ok && more == TEXT { str.assign(&text, nk.field_text()) }
+    if ok && more == TEXT { str.assign(&text, mac.field_text()) }
     // It may ask the next question itself.
     close()
     if ok { run() }

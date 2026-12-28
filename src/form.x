@@ -7,8 +7,8 @@ import cpui.core as core
 import cpui.render as render
 import nacoo.src.dialog
 import nacoo.src.ink
+import nacoo.src.mac
 import nacoo.src.motion
-import nacoo.src.nk
 import nacoo.src.pal
 import nacoo.src.store
 import nacoo.src.str
@@ -324,7 +324,7 @@ f32 menu_x = 0.0
 f32 menu_y = 0.0
 
 fn choose() {
-    var i = nk.popup(menu_items, menu_chosen, menu_x, menu_y)
+    var i = mac.popup(menu_items, menu_chosen, menu_x, menu_y)
     if i < 0 { return }
     var all = str.split(menu_values, 10)
     store.put(menu_key, all[i])

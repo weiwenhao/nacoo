@@ -4,8 +4,8 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #include <sys/stat.h>
 #include <sys/xattr.h>
-#import "nk.h"
-#import "nk_in.h"
+#import "mac.h"
+#import "mac_in.h"
 
 #define SCALE 2.0
 
@@ -14,21 +14,21 @@
     __asm__(".section __TEXT,__const\n.globl _" #name "\n_" #name ":\n.incbin \"../data/pictures/" file "\"\n.globl _" #name  \
             "_end\n_" #name "_end:\n.byte 0\n");                                                                              \
     extern const char name[], name##_end[];
-DATA(nk_logo, "logo.svg")
-DATA(nk_github, "github.svg")
-DATA(nk_compact_jpg, "compact.jpg")
-DATA(nk_expanded_jpg, "expanded.jpg")
+DATA(mac_logo, "logo.svg")
+DATA(mac_github, "github.svg")
+DATA(mac_compact_jpg, "compact.jpg")
+DATA(mac_expanded_jpg, "expanded.jpg")
 __asm__(".text");
 
 static NSData *own(const char *name) {
     static const struct { const char *name, *from, *to; } all[] = {
-        {"logo", nk_logo, nk_logo_end}, {"github", nk_github, nk_github_end}, {"compact", nk_compact_jpg, nk_compact_jpg_end}, {"expanded", nk_expanded_jpg, nk_expanded_jpg_end}};
+        {"logo", mac_logo, mac_logo_end}, {"github", mac_github, mac_github_end}, {"compact", mac_compact_jpg, mac_compact_jpg_end}, {"expanded", mac_expanded_jpg, mac_expanded_jpg_end}};
     for (size_t n = 0; n < sizeof all / sizeof *all; n++)
         if (!strcmp(name, all[n].name)) return [NSData dataWithBytesNoCopy:(void *)all[n].from length:(NSUInteger)(all[n].to - all[n].from) freeWhenDone:NO];
     return nil;
 }
 
-NSImage *nk_mark(const char *name) {
+NSImage *mac_mark(const char *name) {
     NSData *d = own(name);
     return d ? [[NSImage alloc] initWithData:d] : nil;
 }
@@ -46,9 +46,9 @@ static void in_look(int dark, void (^draw)(void)) {
     [[NSAppearance appearanceNamed:dark ? NSAppearanceNameDarkAqua : NSAppearanceNameAqua] performAsCurrentDrawingAppearance:draw];
 }
 
-static void *clear(int32_t w, int32_t h) { return nk_room((size_t)w * h * 4); }
+static void *clear(int32_t w, int32_t h) { return mac_room((size_t)w * h * 4); }
 
-static void take(CGContextRef c, nk_img *out) {
+static void take(CGContextRef c, mac_img *out) {
     int32_t w = (int32_t)CGBitmapContextGetWidth(c), h = (int32_t)CGBitmapContextGetHeight(c);
     uint8_t *px = CGBitmapContextGetData(c);
     for (size_t i = 0; i < (size_t)w * h; i++) {
@@ -62,7 +62,7 @@ static void take(CGContextRef c, nk_img *out) {
     out->h = h;
 }
 
-void nk_pixels(CGImageRef i, nk_img *out) {
+void mac_pixels(CGImageRef i, mac_img *out) {
     int32_t w = (int32_t)CGImageGetWidth(i), h = (int32_t)CGImageGetHeight(i);
     CGContextRef c = canvas(w, h, clear(w, h));
     CGContextDrawImage(c, CGRectMake(0, 0, CGImageGetWidth(i), CGImageGetHeight(i)), i);
@@ -142,10 +142,10 @@ static id glyph(NSImage *i) {
 static uint8_t *fitted(const char *name, int32_t weight, int32_t flags, CGRect square, int side) {
     enum { BIG = 260 }; // the closest to SwiftUI of the sizes from 52 to 400; the system keeps every picture it makes
     int mark = name[0] == ':';
-    NSImage *i = mark ? nk_mark(name + 1) : symbol(name, BIG, weight, 0);
+    NSImage *i = mark ? mac_mark(name + 1) : symbol(name, BIG, weight, 0);
     if (!i) return nil;
     if (mark) i.size = NSMakeSize(BIG * i.size.width / i.size.height, BIG);
-    if (flags & NK_LAYERS) i = [i imageWithSymbolConfiguration:[i.symbolConfiguration configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:NSColor.blackColor]]];
+    if (flags & MAC_LAYERS) i = [i imageWithSymbolConfiguration:[i.symbolConfiguration configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:NSColor.blackColor]]];
     int w = (int)ceil(i.size.width), h = (int)ceil(i.size.height);
     CGContextRef c = canvas(w, h, 0);
     NSGraphicsContext *g = [NSGraphicsContext graphicsContextWithCGContext:c flipped:NO];
@@ -193,7 +193,7 @@ static void fill_mask(CGContextRef c, uint8_t *mask, int side, CGFloat points, u
     CFRelease(data);
 }
 
-static void draw_symbol(const char *name, float size, int32_t weight, int32_t flags, float fit, uint32_t color, nk_img *out) {
+static void draw_symbol(const char *name, float size, int32_t weight, int32_t flags, float fit, uint32_t color, mac_img *out) {
     @autoreleasepool {
         memset(out, 0, sizeof *out);
         out->x = out->y = -2;
@@ -218,7 +218,7 @@ static void draw_symbol(const char *name, float size, int32_t weight, int32_t fl
         CGContextScaleCTM(c, SCALE, SCALE);
         // The top left at a whole pixel.
         CGRect r = CGRectMake(2, CGBitmapContextGetHeight(c) / SCALE - 2 - i.size.height, i.size.width, i.size.height);
-        if (flags & NK_LAYERS) {
+        if (flags & MAC_LAYERS) {
             NSColor *ink = [NSColor colorWithSRGBRed:((color >> 16) & 255) / 255.0 green:((color >> 8) & 255) / 255.0 blue:(color & 255) / 255.0 alpha:(color >> 24) / 255.0];
             i = [i imageWithSymbolConfiguration:[i.symbolConfiguration configurationByApplyingConfiguration:[NSImageSymbolConfiguration configurationWithHierarchicalColor:ink]]];
             [NSGraphicsContext saveGraphicsState];
@@ -231,16 +231,16 @@ static void draw_symbol(const char *name, float size, int32_t weight, int32_t fl
     }
 }
 
-void nk_symbol(const char *name, float size, int32_t weight, int32_t flags, float fit, uint32_t color, nk_img *out) {
-    nk_ask a = {NK_ASK_SYMBOL, weight, flags, size, fit, color};
+void mac_symbol(const char *name, float size, int32_t weight, int32_t flags, float fit, uint32_t color, mac_img *out) {
+    mac_ask a = {MAC_ASK_SYMBOL, weight, flags, size, fit, color};
     int32_t n = (int32_t)strlen(name);
-    if (nk_early(&a, name, n, out) || nk_kept(&a, name, n, 0, out)) return;
+    if (mac_early(&a, name, n, out) || mac_kept(&a, name, n, 0, out)) return;
     in_look(0, ^{ draw_symbol(name, size, weight, flags, fit, color, out); });
-    nk_keep(&a, name, n, 0, out);
+    mac_keep(&a, name, n, 0, out);
 }
 
 // The system's rounded rectangle, whose corners start to bend before the arc does.
-CGPathRef nk_smooth(CGRect r, CGFloat radius) CF_RETURNS_RETAINED {
+CGPathRef mac_smooth(CGRect r, CGFloat radius) CF_RETURNS_RETAINED {
     CGFloat w = r.size.width, h = r.size.height, most = MIN(w, h) / 2;
     radius = MIN(radius, most);
     // The bend takes 1.528665 radii of each side; where there is less, it tightens toward a plain arc.
@@ -288,7 +288,7 @@ static void shade(CGContextRef c, CGRect r, const CGFloat *rgba, const CGFloat *
     CGColorSpaceRelease(space);
 }
 
-static void draw_tile(const char *name, uint32_t top, uint32_t bottom, float side, float extent, nk_img *out) {
+static void draw_tile(const char *name, uint32_t top, uint32_t bottom, float side, float extent, mac_img *out) {
     @autoreleasepool {
         memset(out, 0, sizeof *out);
         out->width = out->height = side;
@@ -297,7 +297,7 @@ static void draw_tile(const char *name, uint32_t top, uint32_t bottom, float sid
         CGContextScaleCTM(c, SCALE, SCALE);
         CGFloat t = side * extent, in = (side - t) / 2;
         CGRect r = CGRectMake(in, in, t, t);
-        CGPathRef shape = nk_smooth(r, t * 0.26);
+        CGPathRef shape = mac_smooth(r, t * 0.26);
         CGContextSaveGState(c);
         CGContextAddPath(c, shape);
         CGContextClip(c);
@@ -322,7 +322,7 @@ static void draw_tile(const char *name, uint32_t top, uint32_t bottom, float sid
         }
         // The light on its edge, inside it.
         CGFloat line = t * 0.02;
-        CGPathRef inner = nk_smooth(CGRectInset(r, line, line), t * 0.26 - line);
+        CGPathRef inner = mac_smooth(CGRectInset(r, line, line), t * 0.26 - line);
         CGContextAddPath(c, shape);
         CGContextAddPath(c, inner);
         CGContextEOClip(c);
@@ -335,12 +335,12 @@ static void draw_tile(const char *name, uint32_t top, uint32_t bottom, float sid
     }
 }
 
-void nk_tile(const char *name, uint32_t top, uint32_t bottom, float side, float extent, nk_img *out) {
-    nk_ask a = {NK_ASK_TILE, 0, 0, side, extent, top, bottom};
+void mac_tile(const char *name, uint32_t top, uint32_t bottom, float side, float extent, mac_img *out) {
+    mac_ask a = {MAC_ASK_TILE, 0, 0, side, extent, top, bottom};
     int32_t n = (int32_t)strlen(name);
-    if (nk_early(&a, name, n, out) || nk_kept(&a, name, n, 0, out)) return;
+    if (mac_early(&a, name, n, out) || mac_kept(&a, name, n, 0, out)) return;
     in_look(0, ^{ draw_tile(name, top, bottom, side, extent, out); });
-    nk_keep(&a, name, n, 0, out);
+    mac_keep(&a, name, n, 0, out);
 }
 
 static CGImageRef raster(NSImage *from, CGImageRef image, int px, CGFloat points) CF_RETURNS_RETAINED {
@@ -381,7 +381,7 @@ static CGFloat painted(NSImage *i) {
     return r < 0 ? 0 : MAX(r - l + 1, b - t + 1) / (CGFloat)PX;
 }
 
-static void draw_icon(const char *path, float side, BOOL fit, nk_img *out) {
+static void draw_icon(const char *path, float side, BOOL fit, mac_img *out) {
     @autoreleasepool {
         memset(out, 0, sizeof *out);
         NSImage *i = path[0] == ':' ? [NSWorkspace.sharedWorkspace iconForContentType:[UTType typeWithIdentifier:@(path + 1)] ?: UTTypeItem]
@@ -408,18 +408,18 @@ static void draw_icon(const char *path, float side, BOOL fit, nk_img *out) {
     }
 }
 
-static void icon(const char *path, float side, BOOL fit, nk_img *out) {
-    in_look(nk_dark(), ^{ draw_icon(path, side, fit, out); });
+static void icon(const char *path, float side, BOOL fit, mac_img *out) {
+    in_look(mac_dark(), ^{ draw_icon(path, side, fit, out); });
 }
 
-void nk_icon(const char *path, float side, nk_img *out) {
-    nk_ask a = {NK_ASK_ICON, 0, 0, side};
+void mac_icon(const char *path, float side, mac_img *out) {
+    mac_ask a = {MAC_ASK_ICON, 0, 0, side};
     int32_t n = (int32_t)strlen(path);
-    if (nk_early(&a, path, n, out)) return;
-    uint64_t app = nk_app_as_it_is(path);
-    if (app && nk_kept(&a, path, n, app, out)) return;
+    if (mac_early(&a, path, n, out)) return;
+    uint64_t app = mac_app_as_it_is(path);
+    if (app && mac_kept(&a, path, n, app, out)) return;
     icon(path, side, NO, out);
-    if (app) nk_keep(&a, path, n, app, out);
+    if (app) mac_keep(&a, path, n, app, out);
 }
 
 // The kind of a file or folder that looks like all others of its kind: "/" for a folder, or the ending of a file. Null when there
@@ -444,12 +444,12 @@ static const char *plain(const char *path) {
     return n == 0 || (n == sizeof "com.apple.provenance" && !strcmp(about, "com.apple.provenance")) ? "/" : 0;
 }
 
-void nk_file_icon(const char *path, float side, nk_img *out) {
+void mac_file_icon(const char *path, float side, mac_img *out) {
     // The last ones of files that look like others of their kind, until the panel comes again: another app may open them then.
     enum { KEPT = 24 };
     static struct {
         char kind[24];
-        nk_img img;
+        mac_img img;
         int settled; // the same twice: the first of a kind the system has not drawn yet may be a stand-in
     } kept[KEPT];
     static int next;
@@ -459,33 +459,33 @@ void nk_file_icon(const char *path, float side, nk_img *out) {
         icon(path, side, YES, out);
         return;
     }
-    snprintf(kind, sizeof kind, "%d%d %s", nk_dark(), nk_shown & 1023, like);
+    snprintf(kind, sizeof kind, "%d%d %s", mac_dark(), mac_shown & 1023, like);
     int i = 0;
     while (i < KEPT && (strcmp(kept[i].kind, kind) || kept[i].img.width != side)) i++;
     if (i == KEPT) {
         i = next++ % KEPT;
-        nk_room_free(kept[i].img.rgba);
+        mac_room_free(kept[i].img.rgba);
         memset(kept + i, 0, sizeof *kept);
         kept[i].img.width = side;
         strlcpy(kept[i].kind, kind, sizeof kept[i].kind);
     }
-    nk_img *k = &kept[i].img;
+    mac_img *k = &kept[i].img;
     if (!kept[i].settled) icon(path, side, YES, out);
     else *out = *k;
     if (!out->rgba) return;
     size_t n = (size_t)out->w * out->h * 4;
     if (kept[i].settled) {
-        out->rgba = memcpy(nk_room(n), k->rgba, n);
+        out->rgba = memcpy(mac_room(n), k->rgba, n);
         return;
     }
     kept[i].settled = k->rgba && k->w == out->w && !memcmp(k->rgba, out->rgba, n);
-    nk_room_free(k->rgba);
+    mac_room_free(k->rgba);
     *k = *out;
-    k->rgba = memcpy(nk_room(n), out->rgba, n);
+    k->rgba = memcpy(mac_room(n), out->rgba, n);
 }
 
 // Any thread may call it.
-CGImageRef nk_decoded(const char *path, float w, float h) {
+CGImageRef mac_decoded(const char *path, float w, float h) {
     CGImageRef i = 0;
     @autoreleasepool {
         CGImageSourceRef s = path[0] == ':' ? CGImageSourceCreateWithData((__bridge CFDataRef)own(path + 1), 0)
@@ -506,10 +506,10 @@ CGImageRef nk_decoded(const char *path, float w, float h) {
     return i;
 }
 
-void nk_picture(const char *path, float w, float h, nk_img *out) {
+void mac_picture(const char *path, float w, float h, mac_img *out) {
     memset(out, 0, sizeof *out);
-    CGImageRef i = nk_decoded(path, w, h);
+    CGImageRef i = mac_decoded(path, w, h);
     if (!i) return;
-    nk_pixels(i, out);
+    mac_pixels(i, out);
     CGImageRelease(i);
 }

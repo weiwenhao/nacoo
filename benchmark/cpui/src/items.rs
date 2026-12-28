@@ -2,7 +2,7 @@
 //! commands.
 
 use crate::ink::Tint;
-use crate::nk;
+use crate::mac;
 use crate::store::{PART, Store};
 use crate::words::t;
 
@@ -75,13 +75,13 @@ impl Text {
     pub fn typed(s: &str) -> Text {
         Text {
             humps: humps(s),
-            ..Text::folded(&nk::fold(s))
+            ..Text::folded(&mac::fold(s))
         }
     }
 
     /// As it is read in latin letters, 微信 as wei xin.
     pub fn read(s: &str) -> Text {
-        nk::latin(s).map_or_else(|| Text::typed(s), |latin| Text::folded(&latin))
+        mac::latin(s).map_or_else(|| Text::typed(s), |latin| Text::folded(&latin))
     }
 
     fn joined(a: &Text, b: &Text) -> Text {
@@ -158,7 +158,7 @@ fn placeholder(s: &str) -> bool {
 }
 
 fn bare(s: &str) -> String {
-    nk::fold(s.strip_suffix(".app").unwrap_or(s))
+    mac::fold(s.strip_suffix(".app").unwrap_or(s))
 }
 
 impl Entry {
@@ -215,7 +215,7 @@ impl Entry {
         self
     }
 
-    /// What `nk::apps` has in a line.
+    /// What `mac::apps` has in a line.
     fn found(line: &str) -> Option<Entry> {
         let mut fields = line.split('\t');
         let mut field = || fields.next();
@@ -262,9 +262,9 @@ impl Items {
 
     /// Everything again, from what the system layer has found and what is switched on.
     pub fn build(&mut self, store: &Store) {
-        self.all = nk::apps().lines().filter_map(Entry::found).collect();
+        self.all = mac::apps().lines().filter_map(Entry::found).collect();
 
-        let by_name = |a: &Entry, b: &Entry| nk::compare_plain(&a.name, &b.name);
+        let by_name = |a: &Entry, b: &Entry| mac::compare_plain(&a.name, &b.name);
         let mut actions: Vec<Entry> = ACTIONS
             .iter()
             .map(|&(id, name, symbol, tint)| {
@@ -284,7 +284,7 @@ impl Items {
 
         // Those that a search finds equally good are in another order.
         let mut order: Vec<u32> = (0..self.all.len() as u32).collect();
-        order.sort_by(|&a, &b| nk::compare(&self.all[a as usize].name, &self.all[b as usize].name));
+        order.sort_by(|&a, &b| mac::compare(&self.all[a as usize].name, &self.all[b as usize].name));
         for (place, &at) in order.iter().enumerate() {
             self.all[at as usize].place = place as u32;
         }
@@ -333,7 +333,7 @@ impl Items {
     }
 }
 
-/// A shortcut of the settings: a key's code and `nk::CMD` and the like.
+/// A shortcut of the settings: a key's code and `mac::CMD` and the like.
 pub fn keys_of(value: &str) -> Option<(i32, i32)> {
     let (code, mods) = value.split_once('|')?;
     Some((code.parse().ok()?, mods.parse().ok()?))
@@ -341,13 +341,13 @@ pub fn keys_of(value: &str) -> Option<(i32, i32)> {
 
 /// Modifiers as they are written on keys.
 pub fn mod_words(mods: i32) -> String {
-    let marks = [(nk::CTRL, '⌃'), (nk::OPT, '⌥'), (nk::SHIFT, '⇧'), (nk::CMD, '⌘')];
+    let marks = [(mac::CTRL, '⌃'), (mac::OPT, '⌥'), (mac::SHIFT, '⇧'), (mac::CMD, '⌘')];
     marks.iter().filter(|(m, _)| mods & m != 0).map(|(_, c)| c).collect()
 }
 
 /// The same of a shortcut.
 pub fn key_words(code: i32, mods: i32) -> String {
-    mod_words(mods) + &nk::key_name(code)
+    mod_words(mods) + &mac::key_name(code)
 }
 
 /// One of the program's own entries: its id, name, symbol and color.
@@ -382,7 +382,7 @@ pub const SCOPES: [&str; 8] = [
 
 /// Has the apps looked for where the settings say.
 pub fn scan(store: &Store) {
-    nk::scan(&store.list_or("scopes", &SCOPES).join("\n"));
+    mac::scan(&store.list_or("scopes", &SCOPES).join("\n"));
 }
 
 /// The buttons of the folded launcher, if the settings do not say.

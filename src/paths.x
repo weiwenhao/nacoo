@@ -1,6 +1,6 @@
 // paths.x: what a file's path says of it
 import libc
-import nacoo.src.nk
+import nacoo.src.mac
 import nacoo.src.str
 
 pub fn name(string path):string {
@@ -19,7 +19,7 @@ pub fn folder(string path):string {
 
 // With ~ for the user's folder.
 pub fn home(string path):string {
-    var h = nk.folder(1)
+    var h = mac.folder(1)
     if str.starts(path, h) { return str.cat('~', str.sub(path, h.len(), path.len())) }
     return path
 }
@@ -27,7 +27,7 @@ pub fn home(string path):string {
 // The other way round.
 pub fn real(string path):string {
     if !str.starts(path, '~') { return path }
-    return str.cat(nk.folder(1), str.sub(path, 1, path.len()))
+    return str.cat(mac.folder(1), str.sub(path, 1, path.len()))
 }
 
 #linkid access
@@ -37,7 +37,7 @@ pub fn there(string path):bool { return access(path.to_cstr(), 0) == 0 }
 
 // The app this program is in, or the program itself.
 pub fn bundle():string {
-    var own = nk.argument(0)
+    var own = mac.argument(0)
     var at = str.find(own, '/Contents/MacOS/', 0)
     if at < 0 { return own }
     return str.sub(own, 0, at)

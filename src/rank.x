@@ -4,7 +4,7 @@ import cpui.core as core
 import libc
 import nacoo.src.fuzzy
 import nacoo.src.items
-import nacoo.src.nk
+import nacoo.src.mac
 import nacoo.src.store
 import nacoo.src.str
 import nacoo.src.words
@@ -169,9 +169,9 @@ pub fn used():bool { return visits.len() > 0 }
 // As a query is compared: read in latin letters, folded.
 pub fn spoken(string query):string {
     var q = str.trim(query)
-    var l = nk.latin(q)
+    var l = mac.latin(q)
     if l.len() > 0 { return l }
-    return nk.fold(q)
+    return mac.fold(q)
 }
 
 // --- a query over a text ----------------------------------------------------------------------------------------------------
@@ -442,7 +442,7 @@ fn oftener(ptr<fact_t> a, ptr<fact_t> b):int {
     return 1
 }
 
-fn collate(ptr<fact_t> a, ptr<fact_t> b):int { return nk.compare(items.all[a.entry].name, items.all[b.entry].name) }
+fn collate(ptr<fact_t> a, ptr<fact_t> b):int { return mac.compare(items.all[a.entry].name, items.all[b.entry].name) }
 
 fn tie(ptr<fact_t> a, ptr<fact_t> b):int {
     var o = oftener(a, b)
@@ -596,7 +596,7 @@ fn take(int n) {
 
 // Whether `query` names the kind: 2 exactly, 1 its beginning.
 pub fn names_kind(int kind, string query):int {
-    var q = nk.fold(query)
+    var q = mac.fold(query)
     if q.len() == 0 { return 0 }
     var best = 0
     var n = 0
@@ -606,7 +606,7 @@ pub fn names_kind(int kind, string query):int {
         if n == 2 { s = english(kind, true) }
         if n == 3 { s = english(kind, false) }
         n += 1
-        var f = nk.fold(s)
+        var f = mac.fold(s)
         if f == q { return 2 }
         var at = str.find(f, q, 0)
         if (at == 0 || (at > 0 && f[at - 1] == 32)) && letters(q) >= 3 { best = 1 }
@@ -681,7 +681,7 @@ fn suggest() {
 fn collect(string q, int kind) {
     var term = spoken(q)
     var latin = items.units(term, 0)
-    var typed = items.units(nk.fold(q), 0)
+    var typed = items.units(mac.fold(q), 0)
     str.clear<fact_t>(&facts)
     var i = 0
     for i < items.all.len() {

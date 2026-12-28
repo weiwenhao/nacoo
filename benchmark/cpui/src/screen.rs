@@ -13,7 +13,7 @@ use crate::hud::{Message, Mood};
 use crate::items::{Items, Own};
 use crate::list::List;
 use crate::menu::Menu;
-use crate::nk;
+use crate::mac;
 use crate::pen::{Pen, contains};
 use crate::settings::Page;
 use crate::store::Store;
@@ -173,7 +173,7 @@ impl Core {
     }
 
     pub fn look_running(&mut self) {
-        self.running = nk::running();
+        self.running = mac::running();
     }
 
     pub fn runs(&self, path: &str) -> bool {

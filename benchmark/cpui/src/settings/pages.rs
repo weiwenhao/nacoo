@@ -17,7 +17,7 @@ use crate::finder;
 use crate::inbox::Inbox;
 use crate::ink::{self, Ink, Tint, Tone, half};
 use crate::items::{self, Icon, Items, Kind};
-use crate::nk::{self, Caret, Dated, Event, Files, Font, Leave};
+use crate::mac::{self, Caret, Dated, Event, Files, Font, Leave};
 use crate::parts::ROW;
 use crate::paths;
 use crate::pen::{Pen, rect};
@@ -383,12 +383,12 @@ impl Desk {
 
     fn menu(&mut self, items: String, chosen: Option<usize>, at: (f32, f32), wanted: Wanted) {
         self.wanted = Some(wanted);
-        self.inbox.after(move || Event::Chosen(nk::popup(&items, chosen, at)));
+        self.inbox.after(move || Event::Chosen(mac::popup(&items, chosen, at)));
     }
 
     fn choose(&mut self, what: Files, wanted: Wanted) {
         self.wanted = Some(wanted);
-        self.inbox.after(move || Event::Files(nk::choose(what)));
+        self.inbox.after(move || Event::Files(mac::choose(what)));
     }
 
     /// A line of the menu was chosen, or none.
@@ -502,7 +502,7 @@ impl Desk {
     pub fn arrive(&mut self, page: Page) {
         match page {
             Page::General => {
-                self.login = nk::login_item();
+                self.login = mac::login_item();
                 self.usage.read();
             }
             Page::FileSearch => self.read_index(),
@@ -515,7 +515,7 @@ impl Desk {
 
     /// Whether the system allows something now that it did not, or the other way round.
     pub fn look(&mut self) -> bool {
-        let now = [Leave::Paste, Leave::Files].map(|what| nk::allowed(what, false));
+        let now = [Leave::Paste, Leave::Files].map(|what| mac::allowed(what, false));
         std::mem::replace(&mut self.allowed, now) != now
     }
 
@@ -531,7 +531,7 @@ impl Desk {
         form.section("General");
         self.pick(form, &LANGUAGE, "Language", "");
         if form.toggle("Launch at login", "", self.login) {
-            self.login = nk::set_login_item(!self.login);
+            self.login = mac::set_login_item(!self.login);
         }
         let more = t("Shortcuts still work when the menu bar icon is hidden.");
         self.turn(form, ("menubar", true), "Show in menu bar", more);
@@ -692,7 +692,7 @@ impl Desk {
         let pic = form.pen.ink.symbol(sign, ROW, tone);
         form.pen.put(&pic, left - 4.0 - pic.width, half(row.y + 18.5 - pic.height / 2.0));
         if form.last_button(row, 6.5, way, true) {
-            nk::open(&format!("{PRIVACY}{}", match what {
+            mac::open(&format!("{PRIVACY}{}", match what {
                 Leave::Paste => "Privacy_Accessibility",
                 Leave::Files => "Privacy_AllFiles",
             }));
@@ -827,7 +827,7 @@ impl Desk {
             _ if !reads => t("Waiting for Full Disk Access").into(),
             _ if self.failed => t("The last build failed").into(),
             Some((count, made)) if !self.walking => {
-                let made = nk::date(made, Dated::Ago);
+                let made = mac::date(made, Dated::Ago);
                 let state = tf("%@ items · Built %@", &[&grouped(count), &made]);
                 state.trim().to_owned().into()
             }
@@ -870,7 +870,7 @@ impl Desk {
                 let live = reads && !self.walking && (self.failed || self.index.is_some());
                 if form.last_button(row, 6.0, t("Rebuild Index"), live) {
                     self.walking = true;
-                    nk::tell("rebuild");
+                    mac::tell("rebuild");
                 }
             }
             form.footer(t("Built once, then kept current as files change. Indexing uses extra memory only while it runs."));
@@ -1108,7 +1108,7 @@ fn draw_grid(pen: &mut Pen<'_, '_>, r: Rect, n: u8, tone: Tone) {
 
 fn about(form: &mut Form<'_, '_, '_>) {
     const NAME: Font = Font::new(22.0, 700);
-    const NUMBER: Font = Font::new(12.0, 400).with(nk::DIGITS);
+    const NUMBER: Font = Font::new(12.0, 400).with(mac::DIGITS);
     const SMALL: Font = Font::new(10.0, 500);
     const MARK: Font = Font::new(14.0, 400);
     const ARROW: Font = Font::new(10.0, 600);
@@ -1143,7 +1143,7 @@ fn about(form: &mut Form<'_, '_, '_>) {
         form.pen.symbol(arrow, "arrow.up.right", ARROW, ink::LABEL_3);
         form.pen.right(form.end - 16.5, row.y + 11.5, SOURCE, ROW, ink::LABEL_3);
         if form.tapped(row, 1, rect(IN, row.y, form.end - IN, row.h)) {
-            nk::open(&format!("https://{SOURCE}"));
+            mac::open(&format!("https://{SOURCE}"));
         }
     }
     let line = t("© 2026 weiwenhao · Released under Apache-2.0");

@@ -3,7 +3,7 @@
 use crate::dialog::{More, Question, Style};
 use crate::hud::Level;
 use crate::items::{ACTIONS, Own};
-use crate::nk;
+use crate::mac;
 use crate::screen::{Ask, Then};
 use crate::words::{t, tf};
 
@@ -17,15 +17,15 @@ pub fn named(id: &str) -> Option<&'static Own> {
 pub fn run(action: &'static Own) -> Then {
     let asks = match action.0 {
         "restart" | "shut-down" | "log-out" | "set-volume" => true,
-        "empty-trash" => nk::trash_asks(),
-        "quit-all-apps" if nk::quits() == 0 => return Then::Stay,
+        "empty-trash" => mac::trash_asks(),
+        "quit-all-apps" if mac::quits() == 0 => return Then::Stay,
         "quit-all-apps" => true,
         _ => false,
     };
     if asks {
         return Then::Ask(Ask::Action(action));
     }
-    nk::action(action.0, 0.0);
+    mac::action(action.0, 0.0);
     Then::Stay
 }
 
@@ -41,11 +41,11 @@ pub fn question(&(id, name, symbol, _): &Own) -> Question {
                 no: t("Cancel"),
                 style: Style::Plain,
                 // From where it is, so that opening it by mistake changes nothing.
-                more: More::Level(nk::volume()),
+                more: More::Level(mac::volume()),
             };
         }
         "quit-all-apps" => (
-            tf("Quit %lld applications?", &[&nk::quits().to_string()]),
+            tf("Quit %lld applications?", &[&mac::quits().to_string()]),
             "Applications with unsaved changes will ask you to save.",
         ),
         "restart" => (t("Restart your Mac?").into(), saves),
@@ -67,7 +67,7 @@ pub fn question(&(id, name, symbol, _): &Own) -> Question {
 /// Takes the answer yes.
 pub fn answered(action: &Own, more: &More) {
     let value = if let More::Level(level) = *more { level } else { 0.0 };
-    nk::action(action.0, value);
+    mac::action(action.0, value);
 }
 
 /// What the volume is now, as an event has it: percent, a tab, and 1 when it is muted.
@@ -109,5 +109,5 @@ pub fn failure(told: &str) -> Option<(Question, Option<Ask>)> {
 
 /// Opens a pane of the privacy settings.
 pub fn open_privacy(pane: &str) {
-    nk::open(&format!("x-apple.systempreferences:com.apple.preference.security?{pane}"));
+    mac::open(&format!("x-apple.systempreferences:com.apple.preference.security?{pane}"));
 }

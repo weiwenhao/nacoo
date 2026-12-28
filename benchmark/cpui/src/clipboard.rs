@@ -14,7 +14,7 @@ use crate::ink::{self, Tone, half};
 use crate::launcher::{back, section, section_height};
 use crate::list::{BOTTOM, TOP};
 use crate::menu::{self, Item, Menu};
-use crate::nk::{self, Dated, Facts, Font};
+use crate::mac::{self, Dated, Facts, Font};
 use crate::palette::SIZE;
 use crate::parts::{self, LEFT, LIST, RIGHT, ROW, SECTION, Slot, TRAILING, WIDE};
 use crate::paths;
@@ -35,7 +35,7 @@ const MIDDLE: f32 = LEFT + WIDE / 2.0;
 /// Up to where the facts go.
 const END: f32 = SIZE.1 - BOTTOM;
 
-const EMPTY: Font = Font::new(26.0, 400).with(nk::LAYERS);
+const EMPTY: Font = Font::new(26.0, 400).with(mac::LAYERS);
 
 const FILTERS: [(&str, &str); 7] = [
     ("All Types", "list.bullet"),
@@ -213,7 +213,7 @@ impl Clipboard {
         let clip = core.clips.get(id)?;
         if clips::put(clip, usual == Usual::Plain) {
             if usual != Usual::Copy {
-                nk::paste(80);
+                mac::paste(80);
             }
             core.clips.promote(id);
         } else {
@@ -336,7 +336,7 @@ impl Walk {
         /// After so long it begins again.
         const LASTS: Duration = Duration::from_secs(60);
         let past = self.at.map(|at| at.elapsed());
-        if past.is_some_and(|past| past < SETTLES) || nk::target().is_none() {
+        if past.is_some_and(|past| past < SETTLES) || mac::target().is_none() {
             return;
         }
         core.clips.load(&core.store);
@@ -347,7 +347,7 @@ impl Walk {
         while let Some(id) = self.left.pop() {
             if core.clips.get(id).is_some_and(|clip| clips::put(clip, false)) {
                 self.at = Some(Instant::now());
-                if !nk::paste(50) {
+                if !mac::paste(50) {
                     core.say(t("Couldn’t paste. The item is on the clipboard."), Mood::Bad);
                 }
                 return;
@@ -387,7 +387,7 @@ pub fn question(core: &Core, ask: &Ask) -> Option<Question> {
 impl Clipboard {
     /// Takes the answer yes to a question.
     pub fn answered(&mut self, core: &mut Core, browse: &mut Browse, ask: Ask, more: More) {
-        nk::quick_look(None);
+        mac::quick_look(None);
         match (ask, more) {
             (Ask::ClearClips, _) => {
                 core.clips.load(&core.store);
@@ -400,7 +400,7 @@ impl Clipboard {
                     core.say(told, Mood::Bad);
                     return;
                 }
-                nk::clip_text(&text);
+                mac::clip_text(&text);
                 core.clips.edit(id, &text);
                 // It is shown even when what it is now would be filtered out.
                 if let Some(clip) = core.clips.get(id) {
@@ -545,7 +545,7 @@ impl Screen for Clipboard {
         let (id, kind) = (clip.id, clip.kind);
         // A file that is not there any more is told of in place of what was asked.
         let there = |core: &mut Core| {
-            let there = core.clips.get(id).is_some_and(|clip| nk::facts(&clip.text).what.is_some());
+            let there = core.clips.get(id).is_some_and(|clip| mac::facts(&clip.text).what.is_some());
             if !there {
                 core.say(missing(kind), Mood::Bad);
             }
@@ -558,7 +558,7 @@ impl Screen for Clipboard {
             }
             Act::Keep => {
                 if clips::put(clip, false) {
-                    nk::paste(50);
+                    mac::paste(50);
                 } else {
                     core.say(missing(kind), Mood::Bad);
                 }
@@ -568,7 +568,7 @@ impl Screen for Clipboard {
                 self.follow(id);
             }
             Act::Delete => {
-                nk::quick_look(None);
+                mac::quick_look(None);
                 core.clips.delete(id);
             }
             Act::Edit if kind == Kind::Text => return Some(Then::Ask(Ask::EditClip(id))),
@@ -578,22 +578,22 @@ impl Screen for Clipboard {
                 }
                 let path = &core.clips.get(id)?.text;
                 if act == Act::Show {
-                    nk::reveal(path);
+                    mac::reveal(path);
                 } else {
-                    nk::open(path);
+                    mac::open(path);
                 }
                 return Some(Then::Leave { back: false });
             }
             Act::Look if can_look(clip) => {
-                if nk::quick_looking() {
-                    nk::quick_look(None);
+                if mac::quick_looking() {
+                    mac::quick_look(None);
                 } else if there(core) {
-                    nk::quick_look(Some(&core.clips.get(id)?.text));
+                    mac::quick_look(Some(&core.clips.get(id)?.text));
                 }
             }
             Act::CopyPath if kind == Kind::File => {
                 let path = clip.text.clone();
-                nk::clip_text(&path);
+                mac::clip_text(&path);
                 core.clips.add(&core.store, Kind::Text, "", &path);
                 core.say(t("Copied path"), Mood::Good);
                 return Some(Then::Leave { back: false });
@@ -670,7 +670,7 @@ impl Clipboard {
 fn dragged(clip: &Clip) -> DragOut {
     match clip.kind {
         Kind::Text => DragOut::text(&*clip.text),
-        _ if nk::facts(&clip.text).what.is_some() => DragOut::files([&*clip.text]),
+        _ if mac::facts(&clip.text).what.is_some() => DragOut::files([&*clip.text]),
         _ => DragOut::default(),
     }
 }
@@ -772,7 +772,7 @@ impl Default for Preview {
     }
 }
 
-const MONO: Font = Font::new(11.0, 400).with(nk::MONO);
+const MONO: Font = Font::new(11.0, 400).with(mac::MONO);
 
 impl Preview {
     /// Finds out what is to be told of a copy when it is another one.
@@ -782,7 +782,7 @@ impl Preview {
         }
         *self = Preview {
             of: Some((clip.id, version)),
-            source: nk::app_named(&clip.from),
+            source: mac::app_named(&clip.from),
             ..Preview::default()
         };
         if clip.kind == Kind::Text {
@@ -790,7 +790,7 @@ impl Preview {
             self.words = clip.text.split_whitespace().count();
             return;
         }
-        self.facts = nk::facts(&clip.text);
+        self.facts = mac::facts(&clip.text);
         if clip.kind == Kind::Image {
             self.size = png_size(&clip.text);
         }
@@ -802,7 +802,7 @@ impl Preview {
             const SWATCH: (f32, f32) = (220.0, 130.0);
             let r = rect(MIDDLE - SWATCH.0 / 2.0, TOP + 20.0, SWATCH.0, SWATCH.1);
             swatch(pen, r, 10.0, color);
-            let text = pen.ink.text(&clip.text, MONO.with(nk::MONO | nk::MIDDLE), WIDE, ink::LABEL);
+            let text = pen.ink.text(&clip.text, MONO.with(mac::MONO | mac::MIDDLE), WIDE, ink::LABEL);
             pen.put(&text, half(MIDDLE - text.width / 2.0), r.bottom() + 10.0);
         } else if clip.kind == Kind::Text {
             let place = rect(LIST + 1.0, TOP, SIZE.0 - LIST - 1.0, end - TOP);
@@ -827,7 +827,7 @@ impl Preview {
     fn draw_facts(&self, pen: &mut Pen<'_, '_>, clip: &Clip) -> f32 {
         let mut rows: Vec<(&str, Cow<'_, str>)> = Vec::with_capacity(4);
         let kind = |title| (t("Type"), Cow::Borrowed(title));
-        let bytes = || (t("Size"), nk::bytes(self.facts.bytes).into());
+        let bytes = || (t("Size"), mac::bytes(self.facts.bytes).into());
         match clip.kind {
             Kind::Text if clip.color().is_some() => rows.push(kind(t("Color"))),
             Kind::Text => rows.extend([
@@ -853,7 +853,7 @@ impl Preview {
         if clip.kind != Kind::Text && self.facts.what.is_some() {
             rows.push(bytes());
         }
-        rows.push((t("Copied"), nk::date(clip.at, Dated::Seconds).into()));
+        rows.push((t("Copied"), mac::date(clip.at, Dated::Seconds).into()));
 
         let mut y = END;
         for (i, (label, value)) in rows.iter().enumerate().rev() {
@@ -885,7 +885,7 @@ pub fn fact(pen: &mut Pen<'_, '_>, y: f32, high: f32, label: &str, value: &str, 
     let wide = pen.text(LEFT, text, label, TRAILING, ink::LABEL_2);
     let icon = icon.map(|path| pen.ink.icon(path, ICON));
     let taken = wide + 22.0 + if icon.is_some() { ICON + GAP } else { 0.0 };
-    let value = pen.ink.text(value, TRAILING.with(nk::MIDDLE), WIDE - taken, ink::LABEL);
+    let value = pen.ink.text(value, TRAILING.with(mac::MIDDLE), WIDE - taken, ink::LABEL);
     pen.put(&value, RIGHT - value.width, text);
     if let Some(icon) = icon {
         pen.put(&icon, RIGHT - value.width - GAP - ICON, y + (high - ICON) / 2.0);

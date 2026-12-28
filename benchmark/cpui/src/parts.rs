@@ -1,7 +1,7 @@
 //! Parts that look the same wherever they are.
 
 use crate::ink::{self, Lines, Tone, half};
-use crate::nk::{self, Font};
+use crate::mac::{self, Font};
 use crate::palette::SIZE;
 use crate::pen::{Pen, rect};
 
@@ -114,14 +114,14 @@ pub fn plate(pen: &mut Pen<'_, '_>, x: f32, y: f32, symbol: &str) {
 pub fn nothing(pen: &mut Pen<'_, '_>, (x, w): (f32, f32), symbol: &str, line: &str, more: &str) {
     use crate::list::{BOTTOM, TOP};
     const WIDTH: f32 = 360.0;
-    const SYMBOL: Font = Font::new(26.0, 400).with(nk::LAYERS);
+    const SYMBOL: Font = Font::new(26.0, 400).with(mac::LAYERS);
     let icon = pen.ink.symbol(symbol, SYMBOL, ink::TERTIARY);
     let shape = Lines {
         width: WIDTH,
         most: 0,
         leading: 15.0,
     };
-    let more = pen.ink.paragraph(more, TRAILING.with(nk::CENTER), shape, ink::TERTIARY);
+    let more = pen.ink.paragraph(more, TRAILING.with(mac::CENTER), shape, ink::TERTIARY);
     let below = if more.bitmap.is_some() { 8.0 + more.height } else { 0.0 };
     let tall = icon.height + 8.0 + 16.0 + below;
     let room = SIZE.1 - TOP - BOTTOM;

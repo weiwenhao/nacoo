@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use crate::nk;
+use crate::mac;
 use crate::store::unescaped;
 
 struct Word {
@@ -23,7 +23,7 @@ fn plain(field: &'static str) -> &'static str {
 fn all() -> &'static HashMap<&'static str, Word> {
     WORDS.get_or_init(|| {
         let mut words = HashMap::new();
-        for line in nk::data(nk::Data::Words).lines() {
+        for line in mac::data(mac::Data::Words).lines() {
             let mut fields = line.split('\t').map(plain);
             if let (Some(key), Some(zh)) = (fields.next(), fields.next()) {
                 let en = fields.next().unwrap_or(key);
@@ -39,7 +39,7 @@ pub fn set_language(setting: &str) {
     let chinese = match setting {
         "en" => false,
         "zh-Hans" => true,
-        _ => nk::languages().starts_with("zh"),
+        _ => mac::languages().starts_with("zh"),
     };
     CHINESE.store(chinese, Ordering::Relaxed);
 }

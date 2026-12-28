@@ -4,8 +4,8 @@
 #import <CoreAudio/CoreAudio.h>
 #import <IOKit/hidsystem/ev_keymap.h>
 #import <dlfcn.h>
-#import "nk.h"
-#import "nk_in.h"
+#import "mac.h"
+#import "mac_in.h"
 
 // Ends an action badly: a line of the interface's words, then what goes in it.
 @interface NacooFailure : NSException
@@ -124,7 +124,7 @@ static void set_volume(float v) {
     if (to > 0 && muted(d, kAudioDevicePropertyScopeOutput) == 1) mute(d, kAudioDevicePropertyScopeOutput, 0);
 }
 
-int32_t nk_volume(float *level) {
+int32_t mac_volume(float *level) {
     *level = 0;
     @try {
         AudioDeviceID d = device(NO);
@@ -158,7 +158,7 @@ static float step(float v, BOOL up) {
 // --- others ----------------------------------------------------------------------------------------------------------------
 
 static void media(int key) {
-    if (!nk_allowed(0, 1)) fail(@"Allow nacoo in Accessibility settings, then try again.", nil);
+    if (!mac_allowed(0, 1)) fail(@"Allow nacoo in Accessibility settings, then try again.", nil);
     for (int state = 0xA; state <= 0xB; state++) {
         NSEvent *e = [NSEvent otherEventWithType:NSEventTypeSystemDefined location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:0 context:nil subtype:8
                                            data1:(key << 16) | (state << 8) data2:-1];
@@ -203,7 +203,7 @@ static AXUIElementRef notification(AXUIElementRef e, int depth) {
 static int dismiss(void) {
     NSRunningApplication *a = [NSRunningApplication runningApplicationsWithBundleIdentifier:@"com.apple.notificationcenterui"].firstObject;
     if (!a) return 0;
-    if (!nk_allowed(0, 1)) fail(@"Allow nacoo in Accessibility settings, then try again.", nil);
+    if (!mac_allowed(0, 1)) fail(@"Allow nacoo in Accessibility settings, then try again.", nil);
     AXUIElementRef root = AXUIElementCreateApplication(a.processIdentifier);
     int n = 0;
     for (; n < 100; n++) {
@@ -257,7 +257,7 @@ static NSArray<NSRunningApplication *> *quits(void) {
     return [regular() filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"bundleIdentifier != 'com.apple.finder'"]];
 }
 
-int32_t nk_quits(void) {
+int32_t mac_quits(void) {
     @autoreleasepool { return (int32_t)quits().count; }
 }
 
@@ -285,7 +285,7 @@ static NSString *perform(NSString *what, float value, NSRunningApplication *befo
         if (m < 0) fail(@"The current microphone does not support software mute.", nil);
         OSStatus s = mute(d, kAudioDevicePropertyScopeInput, !m);
         if (s) fail(@"macOS could not change microphone mute (error %@).", @(s).stringValue);
-        nk_post(NK_ACTED, 4, @(!m).stringValue);
+        mac_post(MAC_ACTED, 4, @(!m).stringValue);
         return @"";
     } else if ([what isEqualToString:@"volume-up"]) set_volume(step(volume(device(NO)), YES)), sound = YES;
     else if ([what isEqualToString:@"volume-down"]) set_volume(step(volume(device(NO)), NO)), sound = YES;
@@ -325,30 +325,30 @@ static NSString *perform(NSString *what, float value, NSRunningApplication *befo
     else if ([what isEqualToString:@"toggle-bluetooth"]) return bluetooth() ? @"Bluetooth On" : @"Bluetooth Off";
     if (sound) {
         float level = 0;
-        int m = nk_volume(&level);
-        nk_post(NK_ACTED, 3, [NSString stringWithFormat:@"%d\t%d", (int)lroundf(level * 100), m]);
+        int m = mac_volume(&level);
+        mac_post(MAC_ACTED, 3, [NSString stringWithFormat:@"%d\t%d", (int)lroundf(level * 100), m]);
         return @"";
     }
     return nil;
 }
 
-void nk_action(const char *what, float value) {
+void mac_action(const char *what, float value) {
     NSString *w = @(what);
-    NSRunningApplication *before = nk_before();
+    NSRunningApplication *before = mac_before();
     static dispatch_queue_t q;
     if (!q) q = dispatch_queue_create("nacoo.action", 0);
     dispatch_async(q, ^{
         @autoreleasepool {
             @try {
                 NSString *s = perform(w, value, before);
-                if ([s hasPrefix:@"~"]) nk_post(NK_ACTED, 1, [s substringFromIndex:1]);
-                else if (s.length) nk_post(NK_ACTED, 0, s);
-            } @catch (NacooFailure *e) { nk_post(NK_ACTED, 2, [NSString stringWithFormat:@"%@\t%@", w, e.reason]); }
+                if ([s hasPrefix:@"~"]) mac_post(MAC_ACTED, 1, [s substringFromIndex:1]);
+                else if (s.length) mac_post(MAC_ACTED, 0, s);
+            } @catch (NacooFailure *e) { mac_post(MAC_ACTED, 2, [NSString stringWithFormat:@"%@\t%@", w, e.reason]); }
         }
     });
 }
 
-int32_t nk_trash_asks(void) {
+int32_t mac_trash_asks(void) {
     Boolean there = 0;
     Boolean v = CFPreferencesGetAppBooleanValue(CFSTR("WarnOnEmptyTrash"), CFSTR("com.apple.finder"), &there);
     return !there || v;
