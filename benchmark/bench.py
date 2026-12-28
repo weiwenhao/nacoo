@@ -8,12 +8,12 @@ run at a time.
 
 CPU is that of the program with every process it started; that of the system's window server is a row of its own. Times on the
 screen are from the input to the first changed pixel, taken from pictures of the screen, so a step of the display (16.7 ms) is in them."""
-import ctypes, json, os, re, shutil, sqlite3, statistics, subprocess, sys, time
+import ctypes, json, os, plistlib, random, re, shutil, sqlite3, statistics, struct, subprocess, sys, time, zlib
 
 here = os.path.dirname(os.path.abspath(__file__))
 PROBE = os.path.join(here, "../tools/probe/probe.sh")
 WORK = "/private/tmp/nacoo_bench"
-CLIPS, FILES = 1000, 20000
+CLIPS, FILES, TIMES, SHOTS = 1000, 20000, 20, 20
 WORDS = "report invoice draft holiday budget meeting photo summary design letter recipe backup".split()
 PAGES = "clipboard file-search emoji applications system-settings system-actions commands fallbacks permissions about general".split()
 LIST, HEAD, ALL = "0,46,750,377", "0,0,750,46", "-"
@@ -68,6 +68,43 @@ def files():
     return top
 
 
+def shots():
+    """Pictures as large as those of a 4K screen, each another: a window's worth of lines of text on white."""
+    top = WORK + "/shots"
+    paths = [f"{top}/{i}.png" for i in range(SHOTS)]
+    if os.path.exists(top + "/done"):
+        return paths
+    os.makedirs(top, exist_ok=True)
+
+    def part(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    for path in paths:
+        chance = random.Random(path)
+        white, rows = b"\0" + b"\xff" * 3840 * 3, []
+        while len(rows) < 2160:
+            ink = [bytes([chance.choice((40, 90, 255, 255))]) * 3 * chance.randint(2, 9) for _ in range(chance.randint(60, 600))]
+            line = b"\0" + b"\xff" * 360 + b"".join(ink)
+            rows += [line[:len(white)].ljust(len(white), b"\xff")] * 22 + [white] * 18
+        with open(path, "wb") as f:
+            f.write(b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", 3840, 2160, 8, 2, 0, 0, 0))
+                    + part(b"IDAT", zlib.compress(b"".join(rows[:2160]), 6)) + part(b"IEND", b""))
+    open(top + "/done", "w").close()
+    return paths
+
+
+# Puts pictures on a pasteboard one after the other, as another program: what it needs for that is not the measured one's.
+COPY = """ObjC.import('AppKit')
+function run(a) {
+    const board = $.NSPasteboard.pasteboardWithName(a[0])
+    for (const path of a.slice(1)) {
+        board.clearContents
+        board.setDataForType($.NSData.dataWithContentsOfFile(path), 'public.png')
+        delay(1)
+    }
+}"""
+
+
 def clip(i):
     return f"{WORDS[i % 12]} {WORDS[i * 5 % 11]} number {i}, 剪贴板里的一行字"
 
@@ -93,6 +130,9 @@ class App:
         now = int(time.time())
         rows = [(i + 1, now - 80000 + i * 60, clip(i)) for i in range(CLIPS)]
         self.env = dict(os.environ, CFFIXED_USER_HOME=home, HOME=home, NACOO_HOME=home + "/data", NACOO_BOARD=f"nacoo_bench_{self.name}", PROBE_FIRST=self.show)
+        # What macOS gives the app when it opens it.
+        with open(os.path.join(os.path.dirname(self.program), "../Info.plist"), "rb") as f:
+            self.env.update(plistlib.load(f).get("LSEnvironment", {}))
         if self.theirs:
             data = home + "/Library/Application Support/com.abueammar.tinycast"
             os.makedirs(data)
@@ -232,6 +272,49 @@ def first(app, out):
             time.sleep(11)
 
 
+def long(app, out):
+    """The same use again and again in one program that is not started anew: what it takes and costs then, against the first times."""
+    app.stop()
+    time.sleep(0.5)
+    app.open()
+    app.probe("wait 1200")
+    app.hide()
+    app.rest()
+    out["long use: memory hidden, before it (MB)"] = app.memory()[0]
+    screens = [(app.show, "safari")] + [(f"open {app.scheme}://command/{s}", w) for s, w in
+                                        (("clipboard-history", "budget"), ("search-emoji", "heart"), ("search-files", "report"))]
+    # The next screen comes over the one before. All of it is one message, as each takes the probe a moment.
+    once = "\n".join(f"{go}\nwait 150\n{typing(word)}\nburst 40 8 key 125\nwait 50" for go, word in screens)
+    costs = []
+    for i in range(TIMES):
+        a = app.cpu()
+        app.probe(once)
+        if not i:
+            app.front("all screens")
+        app.hide()
+        costs.append(app.cpu() - a)
+        if i in (0, TIMES - 1):
+            app.rest()
+            out[f"long use: memory hidden, after {i + 1} times all screens (MB)"] = app.memory()[0]
+    out["long use: CPU of all screens once, the 2nd to 4th time (ms)"] = statistics.mean(costs[1:4])
+    out[f"long use: CPU of all screens once, the last 3 of {TIMES} times (ms)"] = statistics.mean(costs[-3:])
+    a = app.cpu()
+    subprocess.run(["osascript", "-l", "JavaScript", "-e", COPY, app.env["NACOO_BOARD"]] + shots(), check=True)
+    app.rest()
+    out[f"long use: CPU to keep {SHOTS} screenshots of 3840 × 2160 (ms)"] = app.cpu() - a
+    out[f"long use: memory hidden, after {SHOTS} screenshots (MB)"] = app.memory()[0]
+    app.go("clipboard-history")
+    out[f"long use: CPU to look through the {SHOTS} screenshots (ms)"] = app.cost(f"burst {SHOTS} 100 key 125")
+    out[f"long use: memory with the {SHOTS} screenshots looked through (MB)"] = app.memory()[0]
+    app.hide()
+    app.rest()
+    time.sleep(5)
+    out["long use: memory hidden, after all of it (MB)"], out["long use: memory, most (MB)"] = app.memory()
+    a = app.cpu()
+    time.sleep(8)
+    out["long use: CPU of 10 s hidden, after all of it (ms)"] = (app.cpu() - a) * 10 / 8
+
+
 def run(app, only):
     out, wants = {}, lambda s: not only or s in only
     app.window = 0
@@ -304,6 +387,8 @@ def run(app, only):
             time.sleep(8)
             out["idle: CPU of 10 s hidden (ms)"] = (app.cpu() - a) * 10 / 8
         out["the window server while keys were pressed (ms)"] = app.window
+        if wants("long"):
+            long(app, out)
     finally:
         app.stop()
     out["size: the program file (MB)"] = os.path.getsize(app.program) / 1048576
