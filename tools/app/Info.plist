@@ -36,6 +36,13 @@
 			</array>
 		</dict>
 	</array>
+	<key>LSEnvironment</key>
+	<dict>
+		<!-- What was freed goes back to the system: a third to a half less memory after use. It is not in the manual of malloc; a
+		     macOS that does not know it takes no notice. -->
+		<key>MallocSpaceEfficient</key>
+		<string>1</string>
+	</dict>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>LSUIElement</key>
