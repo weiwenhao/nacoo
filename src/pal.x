@@ -1,7 +1,7 @@
 // pal.x: what the palette's screens share: which one is up, the query, the selected row, the pointer, the parts drawn alike
 import allocator as ac
-import cpui.core as core
-import cpui.render as render
+import cpui.src.core
+import cpui.src.render
 import libc
 import nacoo.src.ink
 import nacoo.src.mac

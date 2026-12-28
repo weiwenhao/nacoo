@@ -1,6 +1,6 @@
 // launcher.x: the first screen: apps, panes, system actions and commands, found by what is typed
 import allocator as ac
-import cpui.core as core
+import cpui.src.core
 import nacoo.src.files
 import nacoo.src.hud
 import nacoo.src.ink

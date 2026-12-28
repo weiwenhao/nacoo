@@ -1,7 +1,7 @@
 // main.x: nacoo, a launcher for macOS: the loop between the system's events and the palette
 import allocator as ac
-import cpui.core as core
-import cpui.render as render
+import cpui.src.core
+import cpui.src.render
 import libc
 import nacoo.src.actions
 import nacoo.src.clips

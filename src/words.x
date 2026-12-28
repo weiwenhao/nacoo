@@ -1,6 +1,6 @@
 // words.x: the interface's words in the user's language
 import allocator as ac
-import cpui.core as core
+import cpui.src.core
 import nacoo.src.mac
 import nacoo.src.str
 

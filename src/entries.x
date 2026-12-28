@@ -1,7 +1,7 @@
 // entries.x: the settings' lists of what the launcher finds, each with its alias, its shortcut and whether it shows
 import allocator as ac
-import cpui.core as core
-import cpui.render as render
+import cpui.src.core
+import cpui.src.render
 import nacoo.src.form
 import nacoo.src.glass
 import nacoo.src.ink

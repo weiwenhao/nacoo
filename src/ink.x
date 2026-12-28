@@ -1,8 +1,8 @@
 // ink.x: pictures of texts, symbols and icons, kept while they are shown, and what puts them and shapes at a place
 import allocator as ac
 import allocator.types.{allocatable}
-import cpui.core as core
-import cpui.render as render
+import cpui.src.core
+import cpui.src.render
 import libc
 import nacoo.src.mac
 import nacoo.src.str

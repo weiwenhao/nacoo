@@ -1,7 +1,7 @@
 // clips.x: the clipboard history: what was copied, what a copy looks like, and what can be done with it
 import allocator as ac
-import cpui.core as core
-import cpui.render as render
+import cpui.src.core
+import cpui.src.render
 import libc
 import nacoo.src.color
 import nacoo.src.dialog

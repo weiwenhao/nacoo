@@ -1,6 +1,6 @@
 // dialog.x: a question in a window of its own: what it is about, and two buttons at most
 import allocator as ac
-import cpui.core as core
+import cpui.src.core
 import libc
 import nacoo.src.glass
 import nacoo.src.hud

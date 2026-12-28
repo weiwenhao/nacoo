@@ -1,7 +1,7 @@
 // panes.x: the pages of the settings and what stands on them
 import allocator as ac
-import cpui.core as core
-import cpui.render as render
+import cpui.src.core
+import cpui.src.render
 import libc
 import nacoo.src.dialog
 import nacoo.src.entries

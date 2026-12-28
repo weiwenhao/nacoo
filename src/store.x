@@ -1,6 +1,6 @@
 // store.x: the settings, a line `key=value` each, and what the launcher and the settings window tell each other
 import allocator as ac
-import cpui.core as core
+import cpui.src.core
 import libc
 import nacoo.src.mac
 import nacoo.src.str

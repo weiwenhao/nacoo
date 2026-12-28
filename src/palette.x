@@ -1,7 +1,7 @@
 // palette.x: the launcher's window: which screen is up, its search field and buttons, and what the keys do
 import allocator as ac
-import cpui.core as core
-import cpui.render as render
+import cpui.src.core
+import cpui.src.render
 import libc
 import nacoo.src.actions
 import nacoo.src.clips

@@ -1,7 +1,7 @@
 // settings.x: the settings' window, a process of its own: the sidebar and its search, the way back and forward, a page, the loop
 import allocator as ac
-import cpui.core as core
-import cpui.render as render
+import cpui.src.core
+import cpui.src.render
 import nacoo.src.catalog
 import nacoo.src.dialog
 import nacoo.src.entries

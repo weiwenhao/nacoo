@@ -1,7 +1,7 @@
 // glass.x: what lies on glass over the palette or in a window of its own: it has a picture, drawn when what it shows changes
 import allocator as ac
-import cpui.core as core
-import cpui.render as render
+import cpui.src.core
+import cpui.src.render
 import nacoo.src.mac
 import nacoo.src.pal
 

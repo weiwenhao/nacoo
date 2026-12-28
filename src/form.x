@@ -3,8 +3,8 @@
 // What the model puts in a row comes with its sizes and gaps from the model's source. The form around it, its margins, heights, lines
 // and titles, the switches, boxes, menus and buttons are SwiftUI's: those numbers were measured in pictures of the model.
 import allocator as ac
-import cpui.core as core
-import cpui.render as render
+import cpui.src.core
+import cpui.src.render
 import nacoo.src.dialog
 import nacoo.src.ink
 import nacoo.src.mac

@@ -1,7 +1,7 @@
 // hud.x: the windows that only tell something and go by themselves: a line of text, and the volume
 import allocator as ac
-import cpui.core as core
-import cpui.render as render
+import cpui.src.core
+import cpui.src.render
 import nacoo.src.glass
 import nacoo.src.ink
 import nacoo.src.mac

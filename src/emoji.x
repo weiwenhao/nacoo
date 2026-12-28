@@ -1,6 +1,6 @@
 // emoji.x: emoji and symbols: a grid in sections, what was used last and pinned, and the search over names and keywords
 import allocator as ac
-import cpui.core as core
+import cpui.src.core
 import libc
 import nacoo.src.fuzzy
 import nacoo.src.ink

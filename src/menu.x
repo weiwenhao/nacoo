@@ -1,6 +1,6 @@
 // menu.x: the menus that open over the palette, on glass of their own
 import allocator as ac
-import cpui.core as core
+import cpui.src.core
 import nacoo.src.fuzzy
 import nacoo.src.ink
 import nacoo.src.mac

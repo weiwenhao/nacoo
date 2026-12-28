@@ -1,6 +1,6 @@
 // files.x: files by name, from the index on disk: the screen, and the hits among the launcher's rows
 import allocator as ac
-import cpui.core as core
+import cpui.src.core
 import libc
 import nacoo.src.dialog
 import nacoo.src.disk

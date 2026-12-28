@@ -1,6 +1,6 @@
 // rank.x: how well an entry answers a query, and in which order the answers come
 import allocator as ac
-import cpui.core as core
+import cpui.src.core
 import libc
 import nacoo.src.fuzzy
 import nacoo.src.items

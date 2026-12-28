@@ -1,6 +1,6 @@
 // reader.x: a long text in a box: laid out in pieces, only as far as it shows
 import allocator as ac
-import cpui.core as core
+import cpui.src.core
 import nacoo.src.ink
 import nacoo.src.pal
 import nacoo.src.str
