@@ -43,7 +43,7 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 2026 Abue Ammar · AGPL-3.0</string>
+	<string>© 2026 weiwenhao · Apache-2.0</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>nacoo uses automation for system actions you run.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>

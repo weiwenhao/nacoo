@@ -764,5 +764,5 @@ fn about(ptr<core.ui_core_t> ui) {
         ink.right(ui, form.end - 16.5, form.y + 11.5, SOURCE, 13.0, 400, ink.label3())
         if form.tapped(1, form.IN, form.y, form.end - form.IN, form.h) { nk.open(str.cat('https://', SOURCE)) }
     }
-    if form.drawing() { ink.center(ui, (form.IN + form.end) / 2.0, form.high - 33.0, words.t('© 2026 Abue Ammar · Released under AGPL-3.0'), 10.0, 500, ink.label3()) }
+    if form.drawing() { ink.center(ui, (form.IN + form.end) / 2.0, form.high - 33.0, words.t('© 2026 weiwenhao · Released under Apache-2.0'), 10.0, 500, ink.label3()) }
 }

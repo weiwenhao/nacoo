@@ -30,4 +30,4 @@ sh ../tools/app/bundle.sh ../build_nacoo nax             # nax/nacoo.app beside 
 
 `python3 tools/theme.py <folder of Tinycast's sources>` holds colors, icons and measures against the model.
 
-Licensed under the GNU Affero General Public License v3.0, like Tinycast. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

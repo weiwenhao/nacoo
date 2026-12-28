@@ -1146,6 +1146,6 @@ fn about(form: &mut Form<'_, '_, '_>) {
             nk::open(&format!("https://{SOURCE}"));
         }
     }
-    let line = t("© 2026 Abue Ammar · Released under AGPL-3.0");
+    let line = t("© 2026 weiwenhao · Released under Apache-2.0");
     form.foot(33.0, line, SMALL, ink::LABEL_3);
 }

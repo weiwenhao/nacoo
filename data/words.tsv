@@ -394,7 +394,7 @@ macOS could not change mute state (error %@).	macOS 无法更改静音状态（�
 macOS could not change the output volume (error %@).	macOS 无法更改输出音量（错误 %@）。
 macOS did not save the requested setting.	macOS 未保存请求的设置。
 node_modules, *.tmp or ~/Movies	node_modules、*.tmp 或 ~/Movies
-© 2026 Abue Ammar · Released under AGPL-3.0	© 2026 Abue Ammar · 基于 AGPL-3.0 发布
+© 2026 weiwenhao · Released under Apache-2.0	© 2026 weiwenhao · 基于 Apache-2.0 发布
 “%@” Failed	“%@”失败
 “%@” is turned off	“%@”已关闭
 ↵ does this, and Paste takes its shortcut.	↵ 将执行此操作，粘贴则使用此操作的快捷键。
