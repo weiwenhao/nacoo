@@ -1,7 +1,7 @@
 # Three versions compared
 
-2026-12-28, a Mac mini M4 with macOS 26.5.2 and Simplified Chinese as its language. One round; a second one of most rows
-before it was within a few percent. Less is better in every row.
+2026-12-28, a Mac mini M4 with macOS 26.5.2 and Simplified Chinese as its language. One round. Most rows of nax and Rust
+were within a tenth of earlier rounds; those of Swift go up and down by a quarter and more. Less is better in every row.
 
 - **nax**: `nax/`, cpui-x e6a1479, compiler of nax PR #437 at b3832c49.
 - **rust**: `benchmark/cpui`, the same program on the same system layer, cpui 0.4.3, release build.
