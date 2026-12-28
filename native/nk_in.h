@@ -9,6 +9,7 @@ void nk_listen(void);
 NSRunningApplication *nk_before(void); // the app used before the panel came
 NSImage *nk_mark(const char *name); // "logo", "github"
 void nk_pixels(CGImageRef i, nk_img *out);
+CGImageRef nk_decoded(const char *path, float w, float h) CF_RETURNS_RETAINED; // the picture in a file, at most w × h points; 0: none
 extern BOOL nk_recording; // nk_record is on
 extern NSWindow *nk_window_of; // the engine's window
 @class CALayer;

@@ -150,7 +150,7 @@ mod ffi {
         pub fn nk_map(path: *const c_char, n: *mut i64) -> *const u8;
         pub fn nk_unmap(p: *const u8, n: i64);
         pub fn nk_facts(path: *const c_char) -> *mut c_char;
-        pub fn nk_thumb(path: *const c_char, w: f32, h: f32);
+        pub fn nk_thumb(path: *const c_char, w: f32, h: f32, own: i32);
         pub fn nk_thumb_take(path: *const c_char, out: *mut Img) -> i32;
         pub fn nk_quick_look(path: *const c_char);
         pub fn nk_quick_looking() -> i32;
@@ -1098,11 +1098,12 @@ pub fn kind(path: &str) -> String {
     owned(unsafe { ffi::nk_kind(path.as_ptr()) })
 }
 
-/// Asks for the picture of a file, at most so large; `Event::Ready` tells when it is there.
-pub fn thumb(path: &str, (w, h): (f32, f32)) {
+/// Asks for the picture of a file, at most so large, or with `own` for the one that the file is;
+/// `Event::Ready` tells when it is there.
+pub fn thumb(path: &str, (w, h): (f32, f32), own: bool) {
     let path = c(path);
     // SAFETY: the path ends with a zero.
-    unsafe { ffi::nk_thumb(path.as_ptr(), w, h) }
+    unsafe { ffi::nk_thumb(path.as_ptr(), w, h, own.into()) }
 }
 
 pub fn thumb_take(path: &str) -> Image {

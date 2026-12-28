@@ -306,6 +306,7 @@ const KEPT: usize = 4 << 20;
 struct Asked {
     path: Box<str>,
     size: (f32, f32),
+    own: bool,
 }
 
 #[derive(Default)]
@@ -441,8 +442,8 @@ impl Ink {
     }
 
     /// What the file at `path` looks like, at most so wide and high; empty while it is made, or
-    /// when there is no such picture.
-    pub fn thumb(&mut self, path: &str, size: (f32, f32)) -> Pic {
+    /// when there is no such picture. A file of `own` is a picture that nacoo wrote.
+    pub fn thumb(&mut self, path: &str, size: (f32, f32), own: bool) -> Pic {
         let mut ask = false;
         let pic = self.get(thumb_key(path, size), || {
             ask = true;
@@ -451,10 +452,10 @@ impl Ink {
         if ask {
             // The library knows them by their paths only, so one of each is made at a time.
             if !self.awaits(path) {
-                nk::thumb(path, size);
+                nk::thumb(path, size, own);
             }
             let path = path.into();
-            self.asked.push(Asked { path, size });
+            self.asked.push(Asked { path, size, own });
         }
         pic
     }
@@ -475,7 +476,7 @@ impl Ink {
         let used = self.frame;
         self.pictures.insert(hashed(thumb_key(path, size)), Slot { pic, used });
         if let Some(next) = self.asked.iter().find(|asked| *asked.path == *path) {
-            nk::thumb(path, next.size);
+            nk::thumb(path, next.size, next.own);
         }
     }
 

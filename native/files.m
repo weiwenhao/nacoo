@@ -731,18 +731,35 @@ char *nk_facts(const char *path) {
 
 static NSMutableDictionary<NSString *, id> *g_thumbs;
 
-void nk_thumb(const char *path, float w, float h) {
+// Each is taken when the program hears of it, so there are never more than it asked for.
+static void thumb(NSString *p, id i) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (!g_thumbs) g_thumbs = [NSMutableDictionary dictionary];
+        if (i) g_thumbs[p] = i;
+        nk_post(NK_READY, i != nil, p);
+    });
+}
+
+void nk_thumb(const char *path, float w, float h, int32_t own) {
     @autoreleasepool {
         NSString *p = @(path);
+        if (own) {
+            // A few at a time, as each may be a whole screen; what is looked at first.
+            static NSOperationQueue *queue;
+            if (!queue) {
+                queue = [NSOperationQueue new];
+                queue.maxConcurrentOperationCount = 3;
+                queue.qualityOfService = NSQualityOfServiceUserInitiated;
+            }
+            NSOperation *o = [NSBlockOperation blockOperationWithBlock:^{ thumb(p, CFBridgingRelease(nk_decoded(p.UTF8String, w, h))); }];
+            o.queuePriority = w > 100 ? NSOperationQueuePriorityHigh : NSOperationQueuePriorityNormal;
+            [queue addOperation:o];
+            return;
+        }
         QLThumbnailGenerationRequest *r = [[QLThumbnailGenerationRequest alloc] initWithFileAtURL:[NSURL fileURLWithPath:p] size:CGSizeMake(w, h) scale:2
                                                                             representationTypes:QLThumbnailGenerationRequestRepresentationTypeThumbnail];
         [QLThumbnailGenerator.sharedGenerator generateBestRepresentationForRequest:r completionHandler:^(QLThumbnailRepresentation *t, NSError *e) {
-            id i = t ? (__bridge id)t.CGImage : nil;
-            dispatch_async(dispatch_get_main_queue(), ^{
-                if (!g_thumbs || g_thumbs.count > 8) g_thumbs = [NSMutableDictionary dictionary];
-                if (i) g_thumbs[p] = i;
-                nk_post(NK_READY, i != nil, p);
-            });
+            thumb(p, t ? (__bridge id)t.CGImage : nil);
         }];
     }
 }

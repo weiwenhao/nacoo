@@ -484,31 +484,32 @@ void nk_file_icon(const char *path, float side, nk_img *out) {
     k->rgba = memcpy(nk_room(n), out->rgba, n);
 }
 
-void nk_picture(const char *path, float w, float h, nk_img *out) {
+// Any thread may call it.
+CGImageRef nk_decoded(const char *path, float w, float h) {
+    CGImageRef i = 0;
     @autoreleasepool {
-        memset(out, 0, sizeof *out);
         CGImageSourceRef s = path[0] == ':' ? CGImageSourceCreateWithData((__bridge CFDataRef)own(path + 1), 0)
                                             : CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:@(path)], 0);
-        if (!s) return;
+        if (!s) return 0;
         NSDictionary *about = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(s, 0, 0));
         CGFloat pw = [about[(id)kCGImagePropertyPixelWidth] doubleValue], ph = [about[(id)kCGImagePropertyPixelHeight] doubleValue];
         if ([about[(id)kCGImagePropertyOrientation] intValue] >= 5) { CGFloat t = pw; pw = ph; ph = t; }
         if (pw > 0 && ph > 0) {
             CGFloat k = MIN(1, MIN(w * SCALE / pw, h * SCALE / ph));
             NSDictionary *how = @{(id)kCGImageSourceCreateThumbnailFromImageAlways : @YES, (id)kCGImageSourceCreateThumbnailWithTransform : @YES,
+                                  (id)kCGImageSourceShouldCacheImmediately : @YES,
                                   (id)kCGImageSourceThumbnailMaxPixelSize : @(ceil(MAX(pw, ph) * k))};
-            CGImageRef i = CGImageSourceCreateThumbnailAtIndex(s, 0, (__bridge CFDictionaryRef)how);
-            if (i) {
-                int32_t iw = (int32_t)CGImageGetWidth(i), ih = (int32_t)CGImageGetHeight(i);
-                CGContextRef c = canvas(iw, ih, clear(iw, ih));
-                CGContextDrawImage(c, CGRectMake(0, 0, iw, ih), i);
-                CGImageRelease(i);
-                take(c, out);
-                CGContextRelease(c);
-                out->width = iw / SCALE;
-                out->height = ih / SCALE;
-            }
+            i = CGImageSourceCreateThumbnailAtIndex(s, 0, (__bridge CFDictionaryRef)how);
         }
         CFRelease(s);
     }
+    return i;
+}
+
+void nk_picture(const char *path, float w, float h, nk_img *out) {
+    memset(out, 0, sizeof *out);
+    CGImageRef i = nk_decoded(path, w, h);
+    if (!i) return;
+    nk_pixels(i, out);
+    CGImageRelease(i);
 }

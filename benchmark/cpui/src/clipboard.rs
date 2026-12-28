@@ -704,7 +704,7 @@ fn draw_icon(pen: &mut Pen<'_, '_>, clip: &Clip, side: f32) {
         Kind::File => paths::sort(&clip.text).symbol(),
     };
     if clip.kind != Kind::Text {
-        let thumb = pen.ink.thumb(&clip.text, (side, side));
+        let thumb = pen.ink.thumb(&clip.text, (side, side), clip.kind == Kind::Image);
         if thumb.bitmap.is_some() {
             pen.framed(&thumb, rect(INSET + 2.5, 8.5, 21.0, 21.0), RADIUS);
             return;
@@ -818,7 +818,8 @@ impl Preview {
                 _ if self.facts.what == Some('d') => "folder",
                 _ => paths::sort(&clip.text).symbol(),
             };
-            picture(pen, &clip.text, symbol, rect(LEFT, TOP, WIDE, end - TOP));
+            let room = rect(LEFT, TOP, WIDE, end - TOP);
+            picture(pen, &clip.text, symbol, room, clip.kind == Kind::Image);
         }
     }
 
@@ -892,11 +893,11 @@ pub fn fact(pen: &mut Pen<'_, '_>, y: f32, high: f32, label: &str, value: &str, 
 }
 
 /// The picture of a file, as large as it fits at the top of `room`, or a symbol until it is made.
-pub fn picture(pen: &mut Pen<'_, '_>, path: &str, symbol: &str, room: Rect) {
+pub fn picture(pen: &mut Pen<'_, '_>, path: &str, symbol: &str, room: Rect, own: bool) {
     const SIDE: f32 = 450.0;
     const RADIUS: f32 = 10.0;
     let middle = room.x + room.w / 2.0;
-    let pic = pen.ink.thumb(path, (SIDE, SIDE));
+    let pic = pen.ink.thumb(path, (SIDE, SIDE), own);
     if pic.bitmap.is_none() {
         let icon = pen.ink.symbol(symbol, EMPTY, ink::TERTIARY);
         pen.put(&icon, half(middle - icon.width / 2.0), room.y);

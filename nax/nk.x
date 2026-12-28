@@ -419,7 +419,7 @@ fn c_unmap(anyptr p, i64 n)
 fn c_facts(anyptr path):anyptr
 
 #linkid nk_thumb
-fn c_thumb(anyptr path, f32 w, f32 h)
+fn c_thumb(anyptr path, f32 w, f32 h, i32 own)
 
 #linkid nk_thumb_take
 fn c_thumb_take(anyptr path, ptr<img_t> out):i32
@@ -450,7 +450,7 @@ pub fn mapped(string path):(anyptr, int) {
 }
 pub fn unmap(anyptr p, int n) { c_unmap(p, n as i64) }
 pub fn facts(string path):string { return took(c_facts(z(path))) }
-pub fn thumb(string path, f32 w, f32 h) { c_thumb(z(path), w, h) }
+pub fn thumb(string path, f32 w, f32 h, bool own) { c_thumb(z(path), w, h, one(own)) }
 pub fn thumb_take(string path):(bool, img_t) {
     var o = img_t{}
     var ok = c_thumb_take(z(path), &o) != 0

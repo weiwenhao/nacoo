@@ -363,12 +363,13 @@ pub fn gray_pic(string path, f32 w, f32 h):pic_t {
 
 fn byte(int at):u8 { return *(at as anyptr as ptr<u8>) }
 
-// A picture of a file that Quick Look makes: of which file, and which picture it is to be.
+// A picture of a file that is made away from the frame: of which file, and which picture it is to be.
 type asked_t = struct {
     u64 path
     u64 key
     f32 w
     f32 h
+    bool own
 }
 
 vec<asked_t> asked = []
@@ -383,15 +384,15 @@ fn awaited(u64 path):int {
     return -1
 }
 
-// Quick Look's picture of a file, made meanwhile: until it is there the picture is not ok.
-pub fn thumb_pic(string path, f32 w, f32 h):pic_t {
+// Quick Look's picture of a file, or the one that a file of `own` is, made meanwhile: until it is there the picture is not ok.
+pub fn thumb_pic(string path, f32 w, f32 h, bool own):pic_t {
     var of = str.hash(path)
     var key = mix(of, ((w * 2.0) as u64) << 32 | ((h * 2.0) as u64)) ^ 6
     var i = found(key)
     if i >= 0 { return slots[i].pic }
     // The system layer knows them by their paths only, so one of each file is made at a time.
-    if awaited(of) < 0 { nk.thumb(path, w, h) }
-    asked.push(asked_t{path: of, key: key, w: w, h: h})
+    if awaited(of) < 0 { nk.thumb(path, w, h, own) }
+    asked.push(asked_t{path: of, key: key, w: w, h: h, own: own})
     return add(key, nk.img_t{})
 }
 
@@ -409,7 +410,7 @@ pub fn ready(string path, bool has) {
         if i >= 0 && !slots[i].pic.ok { slots[i].pic = pic_of(got[1]) } else { nk.room_free(got[1].rgba) }
     }
     at = awaited(of)
-    if at >= 0 { nk.thumb(path, asked[at].w, asked[at].h) }
+    if at >= 0 { nk.thumb(path, asked[at].w, asked[at].h, asked[at].own) }
 }
 
 // The files Quick Look has no picture of.

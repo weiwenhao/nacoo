@@ -370,7 +370,7 @@ fn stage(ptr<core.ui_core_t> ui, string path) {
         page.show(ui, head, 311.0, y + 2.5, 419.0, h - 2.5, nk.FIXED, 13.0, ink.primary())
         page.pane.bar(ui, 71, 738.0, y)
     } else {
-        var p = ink.thumb_pic(path, 435.0, h)
+        var p = ink.thumb_pic(path, 435.0, h, false)
         f32 up = 0.0
         if !p.ok && ink.is_bare(path) {
             p = ink.icon_pic(path, h - 28.0)

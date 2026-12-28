@@ -510,7 +510,7 @@ fn row(ptr<core.ui_core_t> ui, ptr<clip_t> c, int slot, f32 y) {
     var tint = c.color()
     if tint.ok { swatch(ui, tint, 18.0, y + 8.0, 22.0, 22.0, 6.0) } else {
         var p = ink.pic_t{}
-        if c.kind == IMAGE { p = ink.file_pic(c.text, 32.0, 32.0) } else if c.kind == FILES { p = ink.thumb_pic(c.text, 32.0, 32.0) }
+        if c.kind != TEXT { p = ink.thumb_pic(c.text, 32.0, 32.0, c.kind == IMAGE) }
         if p.ok { ink.fill(ui, p, 18.0, y + 8.0, 22.0, 22.0, 6.0) } else {
             var symbol = 'doc.text'
             if c.kind == IMAGE { symbol = 'photo' } else if c.kind == FILES { symbol = paths.symbol(c.text) }
@@ -708,12 +708,12 @@ fn preview(ptr<core.ui_core_t> ui, ptr<clip_t> c) {
         var t = ink.text_pic(c.text, 11.0, 400, nk.MONO | nk.MIDDLE, 435.0, ink.label())
         ink.put(ui, t, ink.half(520.5 - t.width / 2.0), 206.0)
     } else if c.kind == TEXT { text(ui, c.text, end) } else if c.kind == IMAGE {
-        picture(ui, ink.file_pic(c.text, 435.0, end - pal.TOP), 'photo', end)
+        picture(ui, ink.thumb_pic(c.text, 435.0, end - pal.TOP, true), 'photo', end)
     } else if !there {
         var p = ink.symbol_pic('doc.badge.exclamationmark', 26.0, 400, nk.LAYERS, 0.0, ink.tertiary())
         ink.put(ui, p, ink.half(520.5 - p.width / 2.0), pal.TOP)
         ink.center(ui, 520.5, pal.TOP + p.height + 6.0, words.t('File is no longer available'), 12.0, 400, ink.tertiary())
-    } else { picture(ui, ink.thumb_pic(c.text, 435.0, end - pal.TOP), paths.symbol(c.text), end) }
+    } else { picture(ui, ink.thumb_pic(c.text, 435.0, end - pal.TOP, false), paths.symbol(c.text), end) }
 }
 
 // A picture as large as the place above the facts lets it be.

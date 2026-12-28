@@ -519,7 +519,7 @@ fn head(path: &str) -> Option<String> {
 
 /// The picture the system has of the file, or else its icon.
 fn draw_picture(pen: &mut Pen<'_, '_>, path: &str) {
-    let mut pic = pen.ink.thumb(path, (STAGE.w, STAGE.h));
+    let mut pic = pen.ink.thumb(path, (STAGE.w, STAGE.h), false);
     let mut up = 0.0;
     if pic.bitmap.is_none() && !pen.ink.awaits(path) {
         pic = pen.ink.icon(path, STAGE.h - 28.0);

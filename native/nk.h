@@ -219,8 +219,9 @@ void nk_unmap(const uint8_t *p, int64_t n);
 // What is known of a file: d (folder), f (file), p (package) or - (nothing there), tab, bytes, tab, when made, tab, when changed
 // (seconds since 1970), tab, what kind in the user's language.
 char *nk_facts(const char *path);
-// The picture Quick Look has of a file, at most w × h points; it is made away from the main thread. NK_READY tells when.
-void nk_thumb(const char *path, float w, float h);
+// The picture Quick Look has of a file, at most w × h points, or with `own` the picture that the file is, one that nacoo wrote; it is
+// made away from the main thread. NK_READY tells when.
+void nk_thumb(const char *path, float w, float h, int32_t own);
 int32_t nk_thumb_take(const char *path, nk_img *out); // 0: none
 void nk_quick_look(const char *path); // the system's preview; null closes it
 int32_t nk_quick_looking(void);
