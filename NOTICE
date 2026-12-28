@@ -4,7 +4,7 @@ Copyright 2026 weiwenhao and the nacoo contributors
 Parts of nacoo come from Tinycast, https://github.com/abue-ammar/tinycast, Copyright (C) 2026 Abue Ammar. nacoo is not Tinycast and is
 not made or endorsed by its author. The GitHub mark is a trademark of GitHub, Inc.
 
-The nax version is drawn by cpui-x, Apache License 2.0, a port of cpui to nax. The Rust version is drawn by cpui, https://github.com/DEEIX-AI/cpui, Apache License 2.0; a changed copy is in rs/vendor with its license.
+The nax version is drawn by cpui-x, Apache License 2.0, a port of cpui to nax. The Rust version is drawn by cpui, https://github.com/DEEIX-AI/cpui, Apache License 2.0; a changed copy is in benchmark/cpui/vendor with its license.
 
 The index of files follows, by way of Tinycast, the design of fsearch, https://github.com/noahdunnagan/fsearch:
 

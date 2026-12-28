@@ -45,7 +45,7 @@ for f in sorted(x for x in os.listdir(f'{HERE}/nax') if x.endswith('.x')):
         if f not in ('ink.x', 'disk.x'):
             for m in re.finditer(r'\b0x([0-9a-f]{8})\b', l): ours['nax'].append((f'{f}:{i}', int(m[1], 16), int(m[1], 16)))
 n = lambda t: int(t.replace('_', ''), 16)
-src = f'{HERE}/rs/src'
+src = f'{HERE}/benchmark/cpui/src'
 for f in sorted(os.path.relpath(os.path.join(d, x), src) for d, _, xs in os.walk(src) for x in xs if x.endswith('.rs')):
     s = read(f'{src}/{f}')
     for i, l in enumerate(s.splitlines(), 1):
@@ -72,7 +72,7 @@ for v, name in dict.fromkeys(seen): print(v, name, 'drawn by the system, measure
 # --- gradients of the tiles
 fill = theme[theme.index('static func fill(_ tint'):]
 grad = {m[1]: (int(m[2], 16), int(m[3], 16)) for m in re.finditer(r'case \.(\w+): ramp\(0x(\w+), 0x(\w+)\)', fill[:fill.index('darkInk')])}
-rs = read(f'{HERE}/rs/src/ink.rs')
+rs = read(f'{HERE}/benchmark/cpui/src/ink.rs')
 for m in re.finditer(r'Tint::(\w+) => \((0x\w+), (0x\w+)\)', rs):
     g = tuple(n(m[k]) & 0xffffff for k in (2, 3))
     if grad.get(m[1].lower()) != g: say('rs gradient', m[1], g, 'is', grad.get(m[1].lower()))
@@ -107,7 +107,7 @@ sy, ti = cases(part(tab, 'var systemImage', 'var tint')), cases(part(tab, 'var t
 for c in sy: tabs[re.sub(r'([A-Z])', lambda m: '-' + m[1].lower(), c)] = (sy[c], ti[c])
 got = {'nax': {}, 'rs': {}}
 for m in re.finditer(r"(?:act|command)\('[^']+', '([^']+)', '([^']+)', ink\.(\w+)\)", read(f'{HERE}/nax/items.x')): got['nax'][m[1]] = (m[2], m[3].lower())
-for m in re.finditer(r'"([^"]+)",\s*"([^"]+)",\s*Tint::(\w+)', read(f'{HERE}/rs/src/items.rs')): got['rs'][m[1]] = (m[2], m[3].lower())
+for m in re.finditer(r'"([^"]+)",\s*"([^"]+)",\s*Tint::(\w+)', read(f'{HERE}/benchmark/cpui/src/items.rs')): got['rs'][m[1]] = (m[2], m[3].lower())
 for v, g in got.items():
     ok = 0
     for name, x in g.items():

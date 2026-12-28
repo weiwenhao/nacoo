@@ -11,7 +11,7 @@ screen are from the input to the first changed pixel, taken from pictures of the
 import ctypes, json, os, re, shutil, sqlite3, statistics, subprocess, sys, time
 
 here = os.path.dirname(os.path.abspath(__file__))
-PROBE = os.path.join(here, "../probe/probe.sh")
+PROBE = os.path.join(here, "../tools/probe/probe.sh")
 WORK = "/private/tmp/nacoo_bench"
 CLIPS, FILES = 1000, 20000
 WORDS = "report invoice draft holiday budget meeting photo summary design letter recipe backup".split()

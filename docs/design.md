@@ -1,7 +1,7 @@
 # nacoo
 
 A launcher for macOS: the interface and behavior of [Tinycast](https://github.com/abue-ammar/tinycast), written twice, to the
-same pixels: `nax/` in nax with cpui-x, `rs/` in Rust with cpui. Both use the same system layer (`native/`), words and emoji
+same pixels: `nax/` in nax with cpui-x, `benchmark/cpui/` in Rust with cpui. Both use the same system layer (`native/`), words and emoji
 (`data/`), files on disk and rules below, so that they can be compared.
 
 ## What it does
@@ -114,4 +114,4 @@ called when the launcher comes up; it reads only the folders that changed.
 
 ## Words
 
-`data/words.tsv`: the English text as it stands in Tinycast's sources is the key; `tools/words.py` takes the keys that stand as literals in `nax/*.x`, `rs/src/*.rs` and `native/*.m` from Tinycast's catalog. English and Simplified Chinese.
+`data/words.tsv`: the English text as it stands in Tinycast's sources is the key; `tools/words.py` takes the keys that stand as literals in `nax/*.x`, `benchmark/cpui/src/*.rs` and `native/*.m` from Tinycast's catalog. English and Simplified Chinese.

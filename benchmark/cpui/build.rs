@@ -1,4 +1,4 @@
-//! Compiles the system layer, `../native`, and links it with what it needs of macOS.
+//! Compiles the system layer, `../../native`, and links it with what it needs of macOS.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -29,10 +29,10 @@ const FLAGS: [&str; 6] = [
 ];
 
 fn main() {
-    let native = Path::new(env!("CARGO_MANIFEST_DIR")).join("../native");
+    let native = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../native");
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("cargo sets OUT_DIR"));
     let mut sources: Vec<PathBuf> = fs::read_dir(&native)
-        .expect("native/ is beside rs/")
+        .expect("native/ is at the top of the repository")
         .filter_map(|entry| Some(entry.ok()?.path()))
         .filter(|path| path.extension().is_some_and(|e| e == "m"))
         .collect();

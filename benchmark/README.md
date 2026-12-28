@@ -3,8 +3,8 @@
 2026-12-28, a Mac mini M4 with macOS 26.5.2 and Simplified Chinese as its language. Medians of three rounds, the programs taking
 turns; less is better in every row.
 
-- **nax**: this repository, cpui-x ee80938, compiler of nax PR #437 at b3832c49.
-- **rust**: this repository, cpui 0.4.3, release build.
+- **nax**: `nax/`, cpui-x ee80938, compiler of nax PR #437 at b3832c49.
+- **rust**: `benchmark/cpui`, the same program on the same system layer, cpui 0.4.3, release build.
 - **swift**: Tinycast, release build. What it has and nacoo has not is switched off, but still in the program, so its size, memory
   and start are not only those of the language or the toolkit.
 
@@ -57,4 +57,4 @@ turns; less is better in every row.
 - The rows of the window server are its work for the whole screen, whatever else is there. An idle launcher that costs it 1 s in
   10 is its caret fading in and out, as the system's own does.
 - The idle rows are few milliseconds in 10 s and go up and down: 8 to 15 ms for nax and 9 to 14 for Rust with the launcher open.
-- `tools/mac/bench.py 3 swift=<Tinycast> nax=<nacoo> rust=<nacoo>` runs it again.
+- `benchmark/bench.py 3 swift=<Tinycast> nax=<nacoo> rust=<nacoo>` runs it again; any of the three may be left out.
