@@ -10,7 +10,6 @@ exec(src[:src.index("rounds, apps, only, raw =")].replace("os.path.abspath(__fil
 for a in sys.argv[2:]:
     k, v = a.split("=", 1)
     app = App(k, os.path.abspath(v))
-    app.window = 0
     first = subprocess.Popen(["sample", os.path.basename(app.program), "4", "1", "-wait", "-mayDie", "-file", f"/tmp/nacoo_prof_{k}_start.txt"],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) if sys.argv[1] != "idle" else None
     if first:
