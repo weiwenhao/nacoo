@@ -26,6 +26,9 @@ sh ../../tools/mac/stamp.sh target/release/nacoo
 sh ../../tools/app/bundle.sh target/release/nacoo rs     # target/release/rs/nacoo.app
 ```
 
+macOS takes each build for another program unless a certificate signs it, and asks for Accessibility again; with
+`NACOO_SIGN=<certificate>` before `bundle.sh` it holds. `security find-identity -v -p codesigning` lists yours.
+
 `python3 tools/theme.py <folder of Tinycast's sources>` holds colors, icons and measures against the model.
 
 Licensed under the Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
