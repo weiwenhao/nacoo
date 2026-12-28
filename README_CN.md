@@ -20,7 +20,7 @@
 <td><img src="docs/images/clipboard.jpg" alt="剪贴板历史"></td>
 </tr>
 <tr>
-<td width="36%"><b>文件搜索</b><br>边打字边按文件名查找，右侧直接预览。</td>
+<td width="36%"><b>文件搜索</b><br>边打字边按文件名查找，右侧直接预览。默认关闭，在设置里打开。</td>
 <td><img src="docs/images/files.jpg" alt="文件搜索"></td>
 </tr>
 <tr>

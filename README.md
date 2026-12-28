@@ -20,7 +20,7 @@ Press <kbd>⌥</kbd> <kbd>Space</kbd> and start typing: apps, files, clipboard h
 <td><img src="docs/images/clipboard.jpg" alt="Clipboard history"></td>
 </tr>
 <tr>
-<td width="36%"><b>File search</b><br>Finds files by name as you type and previews them.</td>
+<td width="36%"><b>File search</b><br>Finds files by name as you type and previews them. Off until you turn it on in Settings.</td>
 <td><img src="docs/images/files.jpg" alt="File search"></td>
 </tr>
 <tr>
