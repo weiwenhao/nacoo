@@ -99,7 +99,7 @@ mod ffi {
         pub fn nk_glass_pop(slot: i32, scale: f32, opacity: f32, x: f32, y: f32);
         pub fn nk_caret(slot: i32, x: f32, y: f32, w: f32, h: f32, color: u32, since: f64, under: f32);
         pub fn nk_compact(shown: i32, buttons: i32, chosen: i32);
-        pub fn nk_compact_shape(wide: f32, buttons: *const f32, n: i32);
+        pub fn nk_compact_shape(wide: f32, buttons: *const f32, n: i32, melt: f32);
         pub fn nk_float(which: i32, shown: i32, w: f32, h: f32, radius: f32);
         pub fn nk_float_pixels(which: i32, px: *const u32, w: i32, h: i32);
         pub fn nk_field(text: *const c_char, x: f32, y: f32, w: f32, h: f32, size: f32);
@@ -556,11 +556,11 @@ pub fn compact(buttons: Option<usize>, chosen: Option<usize>) {
 }
 
 /// The same while the buttons come out: how wide the search field is, and of each button the middle
-/// and the scale. `None` is how they rest.
-pub fn compact_shape(wide: f32, buttons: Option<&[[f32; 2]]>) {
+/// and the scale; neighbors nearer than half of `melt` are one drop. `None` is how they rest.
+pub fn compact_shape(wide: f32, buttons: Option<&[[f32; 2]]>, melt: f32) {
     let (start, n) = buttons.map_or((ptr::null(), 0), |all| (all.as_ptr(), all.len()));
     // SAFETY: as many pairs of numbers as `n` says.
-    unsafe { ffi::nk_compact_shape(wide, start.cast(), n as i32) }
+    unsafe { ffi::nk_compact_shape(wide, start.cast(), n as i32, melt) }
 }
 
 /// The windows of their own, over all others.

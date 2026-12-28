@@ -259,6 +259,7 @@ pub fn settings_t.ui(*self, ptr<core.ui_core_t> ui) {
     str.next_frame()
     ink.next_frame()
     pal.next_due = 0.0
+    pal.moving = false
     pal.again = false
     var in_ = &ui.ctx.input
     pal.point(in_)
@@ -397,6 +398,7 @@ pub fn run(string first) {
             wake = pal.next_due
             if wake == 0.0 || (out.has_wake && out.wake < wake) { wake = out.wake }
             if out.repaint { pal.again = true }
+            if pal.moving { nk.next_picture() }
             // The release of the button that opened a menu went to the menu.
             if form.settle() { nat.runner.ui.ctx.input.down = false }
         }

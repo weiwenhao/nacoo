@@ -500,9 +500,20 @@ fn run_button(int i) {
     all.deinit()
 }
 
-// When the bar came: its buttons come out of the search field, one after the other.
+// The line symbols that Spotlight has on its buttons for the same things.
+fn line_symbol(string id):string {
+    if id == 'command:clipboard-history' { return 'doc.on.doc' }
+    if id == 'command:search-emoji' { return 'face.smiling' }
+    return 'folder'
+}
+
+// When the bar came. Its buttons come out of the search field as Spotlight's do, measured in a film of it: all start at once inside its end
+// and are one drop with it, those further right slower, and what holds them together gets thinner until it breaks.
 f64 came = 0.0
 bool folded_before = false
+const COMING = 1.0
+// The window takes so long to be on the screen.
+const UNSEEN = 0.05
 // What the buttons show while they do, and where their glass is: of each the middle and the size.
 vec<ink.pic_t> soft = []
 vec<f32> beads = []
@@ -513,61 +524,58 @@ fn draw_buttons(ptr<core.ui_core_t> ui):f32 {
     var all = buttons()
     var n = all.len()
     var wide = pal.W - 64.0 * n as f32
-    var t = (pal.now - came) as f32 - 0.12
-    var out = motion.on && t < 0.055 * n as f32 + 0.9
-    if out { pal.due(motion.FRAME) }
+    var t = (pal.now - came) as f32 - UNSEEN
+    var out = motion.on && t < COMING && button < 0
     str.clear<f32>(&beads)
     var i = 0
     for i < n {
         var x = wide + 10.0 + 64.0 * i as f32
-        var e = &items.all[all[i]]
-        var flags = nk.LAYERS
+        var id = items.all[all[i]].id
         var c = ink.secondary()
-        if i == button {
-            flags = 0
-            c = 0xffffffff
-        }
+        if i == button { c = 0xffffffff }
+        var p = ink.symbol_pic(line_symbol(id), 22.0, 400, 0, 0.0, c)
         if out {
-            var from = t - 0.055 * i as f32
-            var way = motion.sprung(from, 0.44, 0.86)
-            var by = 0.36 + 0.64 * way
-            // It comes from just inside the end of the search field.
-            beads.push(wide - 27.0 + (x + 54.0 - wide) * way)
-            beads.push(by)
-            emerge(ui, i, x, e.icon, flags, c, by, from)
-        } else { ink.middle(ui, x, 1.0, 54.0, 54.0, ink.symbol_pic(e.icon, 18.0, 400, flags, 0.0, c)) }
-        if pal.tapped(40 + i, x, 1.0, 54.0, 54.0) { launcher.command(e.id) }
+            // The last one rests at the window's edge, which would cut it if it went further, and they are as high as the window at most.
+            f32 slow = 1.0
+            f32 calm = 0.65
+            if i == n - 1 {
+                slow = 0.88
+                calm = 0.92
+            }
+            var mid = wide - 6.0 + (x + 33.0 - wide) * motion.sprung(t, (0.36 + 0.09 * i as f32) * slow, calm)
+            var size = libc.fminf(8.0 + 46.0 * motion.sprung(t, (0.42 + 0.13 * i as f32) * slow, calm), 56.0)
+            beads.push(mid)
+            beads.push(size / 54.0)
+            // Beside that by what puts its pixels on the screen's where it rests.
+            var aside = ink.half(x + 27.0 - p.width / 2.0) + p.width / 2.0 - x - 27.0
+            emerge(ui, i, mid + aside, p, c, size / 54.0, t)
+        } else { ink.middle(ui, x, 1.0, 54.0, 54.0, p) }
+        if pal.tapped(40 + i, x, 1.0, 54.0, 54.0) { launcher.command(id) }
         i += 1
     }
     all.deinit()
-    nk.compact(1, n as i32, button as i32)
-    if beads.len() > 0 { nk.compact_shape(pal.W - 64.0 * n as f32 * motion.sprung(t, 0.44, 0.62), &beads[0] as anyptr, n as i32) } else if beading { nk.compact_shape(wide, null, 0) }
+    if beads.len() > 0 {
+        pal.moving = true
+        nk.compact_shape(pal.W + (wide - pal.W) * motion.sprung(t, 0.38, 0.62), &beads[0] as anyptr, n as i32, libc.fmaxf(72.0 - 156.0 * t, 8.0))
+    } else if beading { nk.compact_shape(wide, null, 0, 0.0) }
     beading = beads.len() > 0
+    nk.compact(1, n as i32, button as i32)
     return wide
 }
 
-// The symbol of button `i`, `t` seconds after that has started: it grows with the button, and gets clear and sharp a little later.
-fn emerge(ptr<core.ui_core_t> ui, int i, f32 x, string name, int flags, u32 c, f32 by, f32 t) {
-    var much = motion.ease_out((t - 0.24) / 0.16)
-    var p = ink.symbol_pic(name, 18.0, 400, flags, 0.0, c)
-    var mid = ink.half(x + 27.0 - p.width / 2.0) + p.width / 2.0
-    var line = ink.half(28.0 - p.height / 2.0) + p.height / 2.0
-    if much > 0.0 && much < 1.0 {
-        var sigma = 8.0 * (1.0 - much)
+// The symbol of button `i`, whose middle is at `x`, `t` seconds after the bar came: it goes with the button, and gets clear and sharp.
+fn emerge(ptr<core.ui_core_t> ui, int i, f32 x, ink.pic_t p, u32 c, f32 by, f32 t) {
+    var left = 1.0 - libc.fminf(libc.fmaxf((t - 0.2) / 0.32, 0.0), 1.0)
+    left = left * left
+    if left > 0.0 && left < 1.0 {
         for soft.len() <= i {
             soft.push(ink.pic_t{})
         }
         if soft[i].ok { soft[i].bitmap.rgba.deinit() }
-        // Its pixels are those of the symbol, as the sharp one comes after it: around the whole one next to the middle.
-        var across = libc.floorf(p.width - 2.0 * p.x) - (p.width - 2.0 * p.x)
-        var down = libc.floorf(p.height - 2.0 * p.y) - (p.height - 2.0 * p.y)
-        var made = ink.blurred(p, 2 * (libc.fmaxf(p.w, p.h) + 2.5 * sigma + 1.0) as int, 1.0, sigma, across, down, 1.0)
-        soft[i] = made[0]
-        soft[i].x = across / 2.0
-        soft[i].y = down / 2.0
+        soft[i] = ink.soft(p, 10.0 * left, c)
         p = soft[i]
     }
-    if much > 0.0 { ink.scaled(ui, p, mid, line, by, much) }
+    if left < 1.0 { ink.scaled(ui, p, x, ink.half(28.0 - p.height / 2.0) + p.height / 2.0, by, 1.0 - left) }
 }
 
 // --- drawing ----------------------------------------------------------------------------------------------------------------
@@ -765,6 +773,7 @@ fn under(f32 x, f32 w):bool { return pal.px >= x && pal.px < x + w && pal.py >= 
 
 pub fn ui(ptr<core.ui_core_t> ui) {
     pal.next_due = 0.0
+    pal.moving = false
     pal.again = false
     read(ui)
     pal.covered = under(8.0, 36.0) || (capsule.shown && under(capsule.x, capsule.w))

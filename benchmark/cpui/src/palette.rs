@@ -1127,11 +1127,13 @@ impl Palette {
 
     /// The folded bar; gives how wide its field is, and which button was clicked.
     fn draw_folded(&mut self, ui: &mut Ui<'_>) -> (f32, Option<usize>) {
-        let symbols: Vec<&'static str> = self
-            .buttons()
-            .filter_map(|id| items::COMMANDS.iter().find(|command| command.0 == id))
-            .map(|&(_, _, symbol, _)| symbol)
-            .collect();
+        // The line symbols that Spotlight has on its buttons for the same things.
+        let line = |id| match id {
+            "command:clipboard-history" => "doc.on.doc",
+            "command:search-emoji" => "face.smiling",
+            _ => "folder",
+        };
+        let symbols: Vec<&'static str> = self.buttons().map(line).collect();
         let ink = &mut self.ink;
         self.compact.show(&mut Pen { ui, ink }, &symbols, self.button)
     }

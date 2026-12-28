@@ -1,10 +1,9 @@
-//! The launcher folded to its search field, and the round buttons that come out of that, as
-//! `CompactBar.swift` has them.
+//! The launcher folded to its search field, and the round buttons that come out of that.
 
 use std::time::{Duration, Instant};
 
 use crate::ink;
-use crate::motion::{EASE_OUT, Spring};
+use crate::motion::Spring;
 use crate::nk::{self, Font};
 use crate::palette::SIZE;
 use crate::pen::{Pen, rect};
@@ -13,21 +12,22 @@ pub const HIGH: f32 = 56.0;
 const SIDE: f32 = 54.0;
 const PITCH: f32 = 64.0;
 
-// `Theme.CompactBarMotion`.
+// The buttons come out of the search field as Spotlight's do, measured in a film of it: all start at
+// once inside its end and are one drop with it, those further right slower, and what holds them
+// together gets thinner until it breaks.
 
-/// So large is a button while it is inside the end of the search field.
-const PARKED: f32 = 0.36;
-/// The first button starts, and each other one so long after the one before it.
-const DELAY: f32 = 0.12;
-const STAGGER: f32 = 0.055;
-/// A symbol gets clear and sharp so long after its button has started.
-const GLYPH_DELAY: f32 = 0.24;
-const GLYPH_FADE: f32 = 0.16;
-const GLYPH_BLUR: f32 = 4.0;
+/// The window takes so long to be on the screen.
+const UNSEEN: f32 = 0.05;
 /// Then all of it rests.
-const SETTLE: f32 = 0.9;
-const FIELD: Spring = Spring::new(0.44, 0.62);
-const BUTTON: Spring = Spring::new(0.44, 0.86);
+const COMING: f32 = 1.0;
+const FIELD: Spring = Spring::new(0.38, 0.62);
+/// Each button starts so far inside the resting field's end, and so large.
+const INSIDE: f32 = 6.0;
+const SMALL: f32 = 8.0;
+/// A symbol gets clear and sharp from then on, and takes so long.
+const GLYPH_DELAY: f32 = 0.2;
+const GLYPH_FADE: f32 = 0.32;
+const GLYPH_BLUR: f32 = 5.0;
 /// So long after the window is gone nobody sees the buttons go back.
 const PARK_AFTER: Duration = Duration::from_millis(300);
 
@@ -61,7 +61,7 @@ impl Compact {
 
     fn settle(&mut self, buttons: usize) {
         if self.since.take().is_some() {
-            nk::compact_shape(width(buttons), None);
+            nk::compact_shape(width(buttons), None, 0.0);
         }
     }
 
@@ -72,51 +72,52 @@ impl Compact {
         symbols: &[&'static str],
         chosen: Option<usize>,
     ) -> (f32, Option<usize>) {
-        const GLYPH: Font = Font::new(18.0, 500);
-        let made = Some((symbols.len(), chosen));
-        if self.made != made {
-            self.made = made;
-            nk::compact(Some(symbols.len()), chosen);
-        }
+        const GLYPH: Font = Font::new(22.0, 400);
         if !self.out {
             self.out = true;
             self.since = pen.ink.moves.then(Instant::now);
         }
         let wide = width(symbols.len());
-        let gone = self.since.map(|since| since.elapsed().as_secs_f32() - DELAY);
-        let gone = gone.filter(|&t| t < STAGGER * symbols.len() as f32 + SETTLE);
+        let since = self.since.map(|since| since.elapsed().as_secs_f32() - UNSEEN);
+        let since = since.filter(|&t| t < COMING && chosen.is_none());
         let mut clicked = None;
         let mut shape = Vec::new();
         for (i, symbol) in symbols.iter().enumerate() {
             let r = rect(wide + PITCH - SIDE + PITCH * i as f32, 1.0, SIDE, SIDE);
-            let (font, tone) = if chosen == Some(i) {
-                (GLYPH, ink::WHITE)
-            } else {
-                (GLYPH.with(nk::LAYERS), ink::SECONDARY)
-            };
-            if let Some(gone) = gone {
-                let t = gone - STAGGER * i as f32;
-                let way = BUTTON.at(t);
-                let scale = PARKED + (1.0 - PARKED) * way;
-                let (from, to) = (wide - SIDE / 2.0, r.x + SIDE / 2.0);
-                shape.push([from + (to - from) * way, scale]);
-                let clear = EASE_OUT.at((t - GLYPH_DELAY) / GLYPH_FADE);
-                if clear > 0.0 {
-                    let pic = pen.ink.symbol(symbol, font, tone).blurred(GLYPH_BLUR * (1.0 - clear));
-                    pen.faded(clear, |pen| pen.scaled(&pic, r, scale));
+            let tone = if chosen == Some(i) { ink::WHITE } else { ink::SECONDARY };
+            if let Some(t) = since {
+                // The last one rests at the window's edge, which would cut it if it went further,
+                // and they are as high as the window at most.
+                let (slow, calm) = if i + 1 == symbols.len() { (0.88, 0.92) } else { (1.0, 0.65) };
+                let spring = |first: f32, more: f32| Spring::new((first + more * i as f32) * slow, calm);
+                let (from, to) = (wide - INSIDE, r.x + SIDE / 2.0);
+                let middle = from + (to - from) * spring(0.36, 0.09).at(t);
+                let size = (SMALL + (SIDE - SMALL) * spring(0.42, 0.13).at(t)).min(HIGH);
+                shape.push([middle, size / SIDE]);
+                let left = 1.0 - ((t - GLYPH_DELAY) / GLYPH_FADE).clamp(0.0, 1.0);
+                let left = left * left;
+                if left < 1.0 {
+                    let pic = pen.ink.symbol(symbol, GLYPH, tone).blurred(GLYPH_BLUR * left);
+                    pen.faded(1.0 - left, |pen| pen.scaled(&pic, r, middle - to, size / SIDE));
                 }
             } else {
-                pen.symbol(r, symbol, font, tone);
+                pen.symbol(r, symbol, GLYPH, tone);
             }
             if pen.cover(("bead", i), r).clicked() {
                 clicked = Some(i);
             }
         }
-        if let Some(gone) = gone {
-            nk::compact_shape(SIZE.0 - (SIZE.0 - wide) * FIELD.at(gone), Some(&shape));
+        if let Some(t) = since {
+            let melt = (72.0 - 156.0 * t).max(8.0);
+            nk::compact_shape(SIZE.0 - (SIZE.0 - wide) * FIELD.at(t), Some(&shape), melt);
             pen.ui.request_repaint();
         } else {
             self.settle(symbols.len());
+        }
+        let made = Some((symbols.len(), chosen));
+        if self.made != made {
+            self.made = made;
+            nk::compact(Some(symbols.len()), chosen);
         }
         (wide, clicked)
     }

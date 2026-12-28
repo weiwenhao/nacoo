@@ -540,6 +540,69 @@ pub fn blurred(pic_t m, int n, f32 step, f32 sigma, f32 x, f32 y, f32 rich):(pic
     return (pic_t{ok: made.ok, bitmap: made.bitmap, w: side, h: side, width: side, height: side}, tint as u32)
 }
 
+// What lies on lines of `w` pixels, each spread over those around it by `parts`; the lines come out as columns.
+fn spread(vec<f32> from, int w, vec<f32> parts):vec<f32> {
+    var h = from.len() / w
+    var to = vec<f32>.alloc(&ac.heap, 0.0, (w + parts.len() - 1) * h)
+    var y = 0
+    for y < h {
+        var x = 0
+        for x < w {
+            var cover = from[y * w + x]
+            var i = 0
+            for cover > 0.0 && i < parts.len() {
+                to[(x + i) * h + y] += cover * parts[i]
+                i += 1
+            }
+            x += 1
+        }
+        y += 1
+    }
+    return to
+}
+
+// A picture all in the color `c` with only what covers it blurred, `sigma` in pixels.
+pub fn soft(pic_t m, f32 sigma, u32 c):pic_t {
+    var reach = (sigma * 2.5) as int + 1
+    var parts = vec<f32>.alloc(&ac.heap, 0.0, 2 * reach + 1)
+    f32 whole = 0.0
+    var i = 0
+    for i < parts.len() {
+        var off = (i - reach) as f32 / sigma
+        parts[i] = libc.expf(-0.5 * off * off)
+        whole += parts[i]
+        i += 1
+    }
+    var w = m.bitmap.width as int
+    var covers = vec<f32>.alloc(&ac.heap, 0.0, m.bitmap.rgba.len() / 4)
+    i = 0
+    for i < covers.len() {
+        covers[i] = m.bitmap.rgba[i * 4 + 3] as f32 / (whole * whole)
+        i += 1
+    }
+    var across = spread(covers, w, parts)
+    var all = spread(across, covers.len() / w, parts)
+    var out = vec<u8>.alloc(&ac.heap, 0, all.len() * 4)
+    i = 0
+    for i < all.len() {
+        out[i * 4] = (c >> 16) as u8
+        out[i * 4 + 1] = (c >> 8) as u8
+        out[i * 4 + 2] = c as u8
+        out[i * 4 + 3] = (all[i] + 0.5) as u8
+        i += 1
+    }
+    w += 2 * reach
+    var h = all.len() / w
+    var made = core.bitmap_from_rgba(w as u32, h as u32, &out[0] as anyptr, out.len())
+    parts.deinit()
+    covers.deinit()
+    across.deinit()
+    all.deinit()
+    out.deinit()
+    var room = reach as f32 / 2.0
+    return pic_t{ok: made.ok, bitmap: made.bitmap, x: m.x - room, y: m.y - room, w: w as f32 / 2.0, h: h as f32 / 2.0, width: m.width, height: m.height}
+}
+
 pub const GRAY = 0
 pub const GRAPHITE = 1
 pub const BLUE = 2

@@ -144,8 +144,8 @@ impl<'a> Pen<'_, 'a> {
         self.put(&pic, half(r.x + (r.w - pic.width) / 2.0), half(r.y + (r.h - pic.height) / 2.0));
     }
 
-    /// A picture in the middle of a box, so much larger than it is.
-    pub fn scaled(&mut self, pic: &Pic, r: Rect, by: f32) {
+    /// A picture `aside` of the middle of a box, so much larger than it is.
+    pub fn scaled(&mut self, pic: &Pic, r: Rect, aside: f32, by: f32) {
         if let Some(bitmap) = &pic.bitmap {
             // Its middle is where it rests at its own size.
             let at = |start: f32, side: f32, size: f32, part: f32| {
@@ -153,7 +153,7 @@ impl<'a> Pen<'_, 'a> {
             };
             let (left, top) = (at(r.x, r.w, pic.width, pic.x), at(r.y, r.h, pic.height, pic.y));
             let image = self.ui.image(bitmap).size(pic.w * by, pic.h * by).pointer_events_none();
-            image.absolute().left(left).top(top);
+            image.absolute().left(left + aside).top(top);
         }
     }
 

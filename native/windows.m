@@ -309,6 +309,25 @@ void nk_panel_show(void) {
 
 void nk_flush(void) { [CATransaction flush]; }
 
+@interface NacooBeat : NSObject
+@end
+@implementation NacooBeat
+- (void)beat:(CADisplayLink *)link {
+    link.paused = YES;
+    nk_post(NK_PICTURE, 0, nil);
+}
+@end
+
+void nk_next_picture(void) {
+    static CADisplayLink *link;
+    if (!link) {
+        link = [g_panel.contentView displayLinkWithTarget:[NacooBeat new] selector:@selector(beat:)];
+        link.preferredFrameRateRange = CAFrameRateRangeMake(60, 120, 120);
+        [link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+    }
+    link.paused = NO;
+}
+
 // Any setter opens the transaction that a flush ends. Those of begin and commit then are parts of it; alone each goes to the screen when it
 // ends. The turn of the run loop would end it too, but in the Rust version a letter came 8 ms later that way.
 void nk_together(int32_t later) {
@@ -721,7 +740,7 @@ void nk_caret(int32_t slot, float x, float y, float w, float h, uint32_t color, 
 
 enum { SIDE = 54, GAP = 10, HIGH = 56 }; // of the compact bar and its buttons
 
-static struct { int on; float wide, middle[SLOTS], scale[SLOTS]; } g_shape; // nk_compact_shape's
+static struct { int on; float wide, melt, middle[SLOTS], scale[SLOTS]; } g_shape; // nk_compact_shape's
 
 // The search field (-1) or a button of the compact bar.
 static NSRect bar_part(int i, int buttons) {
@@ -735,11 +754,32 @@ static NSRect bar_part(int i, int buttons) {
     return NSMakeRect(x - side / 2, (HIGH - side) / 2, side, side);
 }
 
-// How far a button is out of the search field, inside whose end it starts: its scrim comes with that.
-static CGFloat bar_out(int i, int buttons) {
-    if (!g_shape.on || i < 0 || i >= SLOTS) return 1;
-    CGFloat wide = g_width - buttons * (SIDE + GAP), from = wide - SIDE / 2.0, to = wide + GAP + i * (SIDE + GAP) + SIDE / 2.0;
-    return MIN(MAX((g_shape.middle[i] - from) / (to - from), 0), 1);
+// How far a point is from the edge of a part, below 0 inside, and the way there.
+static double off_part(NSRect r, double x, double y, double *dx, double *dy) {
+    double round = r.size.height / 2, from = x - MIN(MAX(x, NSMinX(r) + round), NSMaxX(r) - round), far = hypot(from, y);
+    *dx = far ? from / far : 0, *dy = far ? y / far : 0;
+    return far - round;
+}
+
+// What the system's glass draws between two parts that come nearer than half of `melt`, the container's spacing: a smooth union, where the
+// less, the more alike the ways to the two are. Measured: right to half a pixel for two circles, 0 to 20 points apart, at a spacing of 8 to 48.
+static void add_neck(CGMutablePathRef to, NSRect a, NSRect b, double melt) {
+    double left = NSMaxX(a) - a.size.height / 2, right = NSMidX(b);
+    NSPoint edge[256];
+    int n = 0;
+    for (double x = left; n < 256 && x <= right + 0.5; x += MAX((right - left) / 254, 0.25)) {
+        double in = 0, out = HIGH / 2.0, more = 0;
+        for (int i = 0; i < 12; i++) {
+            double y = (in + out) / 2, ax, ay, bx, by, d = off_part(a, x, y, &ax, &ay), e = off_part(b, x, y, &bx, &by);
+            double k = MAX(melt * (1 - ax * bx - ay * by) / 2, 1e-6), h = MAX(k - fabs(d - e), 0) / k;
+            more = h * h * k / 4;
+            if (MIN(d, e) - more > 0) out = y; else in = y;
+        }
+        if (more > 0) edge[n++] = NSMakePoint(x, in); // elsewhere it is the edge of the parts themselves
+    }
+    for (int i = 0; i < n; i++) (i ? CGPathAddLineToPoint : CGPathMoveToPoint)(to, NULL, edge[i].x, HIGH / 2.0 - edge[i].y);
+    for (int i = n - 1; i >= 0; i--) CGPathAddLineToPoint(to, NULL, edge[i].x, HIGH / 2.0 + edge[i].y);
+    if (n) CGPathCloseSubpath(to);
 }
 
 // One pane of glass in pieces, as SwiftUI's container makes it: each alone would show the shadows of the others and, as small glass
@@ -752,7 +792,7 @@ static NSView *bar_glass(int buttons) {
     }
     NSView *v = [[NSClassFromString(@"NSGlassEffectContainerView") alloc] initWithFrame:pieces.bounds];
     [v setValue:pieces forKey:@"contentView"];
-    [v setValue:@8 forKey:@"spacing"]; // CompactBarMotion.blend, under the gap: only moving ones fuse
+    [v setValue:@(g_shape.on ? g_shape.melt : 8) forKey:@"spacing"]; // at rest less than twice the gap: only moving ones fuse
     return v ?: pieces;
 }
 
@@ -771,7 +811,7 @@ static void tint(NSView *glass, float part, float light) {
 static struct {
     int had, was;
     CALayer *mask;              // the shapes of the search field and the buttons
-    CALayer *scrim, *shapes;    // the scrim and the same shapes in it, see lay_scrim
+    CALayer *scrim, *shapes;    // the scrim and the same shapes in it, see lay_scrim; the last layer of both is the necks between them
     CALayer *ring;              // the chosen button's edge
     NSView *picked;             // a second glass, seen only where the chosen button is: a container draws all it has at once, without the filters of one
 } g_beads = {-1, -1};
@@ -783,11 +823,14 @@ static void lay_scrim(BOOL moving) {
     g_beads.scrim.mask = moving ? g_beads.shapes : nil;
     if (!moving) [g_beads.scrim addSublayer:g_beads.shapes];
     g_beads.scrim.backgroundColor = moving ? nk_scrim() : NULL;
-    for (CALayer *l in g_beads.shapes.sublayers) l.backgroundColor = moving ? CGColorGetConstantColor(kCGColorWhite) : nk_scrim();
+    for (CALayer *l in g_beads.shapes.sublayers)
+        if (![l isKindOfClass:CAShapeLayer.class]) l.backgroundColor = moving ? CGColorGetConstantColor(kCGColorWhite) : nk_scrim();
 }
 
 static void glass_parts(NSView *container, int buttons) {
-    NSView *pieces = [container isKindOfClass:NacooGlassHost.class] ? container : [container valueForKey:@"contentView"];
+    BOOL old = [container isKindOfClass:NacooGlassHost.class]; // before macOS 26: nothing fuses
+    NSView *pieces = old ? container : [container valueForKey:@"contentView"];
+    if (!old) [container setValue:@(g_shape.on ? g_shape.melt : 8) forKey:@"spacing"];
     for (int i = -1; i < buttons && i + 1 < (int)pieces.subviews.count; i++) {
         NSRect r = bar_part(i, buttons);
         NSView *g = pieces.subviews[i + 1];
@@ -796,9 +839,10 @@ static void glass_parts(NSView *container, int buttons) {
     }
 }
 
-void nk_compact_shape(float wide, const float *buttons, int32_t n) {
+void nk_compact_shape(float wide, const float *buttons, int32_t n, float melt) {
     g_shape.on = buttons != NULL;
     g_shape.wide = wide;
+    g_shape.melt = melt;
     for (int i = 0; buttons && i < n && i < SLOTS; i++) {
         g_shape.middle[i] = buttons[i * 2];
         g_shape.scale[i] = buttons[i * 2 + 1];
@@ -807,23 +851,18 @@ void nk_compact_shape(float wide, const float *buttons, int32_t n) {
     int had = g_beads.had;
     [CATransaction begin];
     CATransaction.disableActions = YES;
-    for (NSView *under in g_bar.subviews)
-        if (under.layer.mask == g_beads.mask) glass_parts(under.subviews[0], had);
+    glass_parts(g_bar.subviews[0].subviews[0], had);
+    CGMutablePathRef necks = CGPathCreateMutable();
     for (int i = -1; i < had; i++) {
         NSRect r = bar_part(i, had);
         for (CALayer *l in @[ g_beads.mask.sublayers[i + 1], g_beads.shapes.sublayers[i + 1] ]) {
             l.frame = r;
             l.cornerRadius = r.size.height / 2;
-            l.opacity = bar_out(i, had);
         }
+        if (g_shape.on && i >= 0) add_neck(necks, bar_part(i - 1, had), r, melt);
     }
-    if (g_beads.was >= 0 && g_beads.was < had && g_beads.picked) {
-        NSRect r = bar_part(g_beads.was, had);
-        g_beads.picked.frame = g_beads.ring.frame = r;
-        g_beads.picked.layer.cornerRadius = g_beads.ring.cornerRadius = r.size.width / 2;
-        glass_parts(g_beads.picked.subviews[0], had);
-        g_beads.picked.subviews[0].frameOrigin = NSMakePoint(-r.origin.x, -r.origin.y);
-    }
+    for (CALayer *all in @[ g_beads.mask, g_beads.shapes ]) ((CAShapeLayer *)all.sublayers.lastObject).path = necks;
+    CGPathRelease(necks);
     if (g_shape.on != (g_beads.scrim.mask != nil)) lay_scrim(g_shape.on);
     [CATransaction commit];
     if (!g_shape.on) new_shadow(g_panel); // of the bar at rest
@@ -866,6 +905,11 @@ void nk_compact(int32_t shown, int32_t buttons, int32_t chosen) {
                 l.backgroundColor = CGColorGetConstantColor(kCGColorWhite);
                 [to addSublayer:l];
             }
+        }
+        for (CALayer *to in @[ g_beads.mask, g_beads.shapes ]) {
+            CAShapeLayer *necks = [CAShapeLayer layer];
+            necks.fillColor = CGColorGetConstantColor(kCGColorWhite);
+            [to addSublayer:necks];
         }
         under.layer.mask = g_beads.mask;
         g_beads.picked = nil;

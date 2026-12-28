@@ -8,7 +8,7 @@ pub bool on = true
 
 // How long a light under the pointer takes to come and to go.
 const HOVER = 0.12
-// The time to the next step. Nothing tells when the screen shows a picture, so it is half of what most screens take for one.
+// The time to the next step in the windows of their own, the sound level and the dialog.
 pub const FRAME = 1.0 / 120.0
 
 // How far it has come at `t` of its time on the Bézier curve with the handles (x1, y1) and (x2, y2).
@@ -65,7 +65,7 @@ fn value_t.step(*self, bool moving, f32 way):f32 {
     self.moving = on && moving && self.from != self.to
     if self.moving {
         self.now = self.from + (self.to - self.from) * way
-        pal.due(FRAME)
+        pal.moving = true
     } else { self.now = self.to }
     return self.now
 }

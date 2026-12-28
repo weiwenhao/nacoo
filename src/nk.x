@@ -119,8 +119,11 @@ pub fn caret(i32 slot, f32 x, f32 y, f32 w, f32 h, u32 color, f64 since, f32 und
 #linkid nk_compact
 pub fn compact(i32 shown, i32 buttons, i32 chosen)
 
+#linkid nk_next_picture
+pub fn next_picture()
+
 #linkid nk_compact_shape
-pub fn compact_shape(f32 wide, anyptr buttons, i32 n)
+pub fn compact_shape(f32 wide, anyptr buttons, i32 n, f32 melt)
 
 #linkid nk_window
 fn c_window(anyptr title, f32 w, f32 h, f32 sidebar):i32

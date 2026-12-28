@@ -352,6 +352,7 @@ fn main() {
             wake = pal.next_due
             if wake == 0.0 || (out.has_wake && out.wake < wake) { wake = out.wake }
             if out.repaint { pal.again = true }
+            if pal.moving { nk.next_picture() }
             if palette.settings.len() > 0 {
                 open_settings(palette.settings)
                 str.assign(&palette.settings, '')

@@ -204,13 +204,13 @@ pub fn glide() {
     var t = (pal.now - lit_at) as f32
     if motion.on && t < 0.28 {
         list.at = from + (to - from) * motion.ease_out(t / 0.28)
-        pal.due(motion.FRAME)
+        pal.moving = true
     } else if to != from {
         list.at = to
         from = to
         pal.again = true
     }
-    if t >= 2.6 || !motion.on && t >= 2.0 { str.assign(&lit, '') } else if t >= 2.0 { pal.due(motion.FRAME) } else { pal.due(2.0 - t as f64) }
+    if t >= 2.6 || !motion.on && t >= 2.0 { str.assign(&lit, '') } else if t >= 2.0 { pal.moving = true } else { pal.due(2.0 - t as f64) }
 }
 
 fn pill(ptr<core.ui_core_t> ui, string key, bool section, string name, f32 x, f32 top) {

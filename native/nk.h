@@ -107,9 +107,12 @@ void nk_caret(int32_t slot, float x, float y, float w, float h, uint32_t color, 
 // The launcher folded to its search field: instead of one sheet of glass, a capsule and right of it `buttons` round ones of 54
 // points, 10 apart; `chosen` of them (-1: none) is tinted. Not `shown`: the one sheet again. Goes with nk_panel_height(56).
 void nk_compact(int32_t shown, int32_t buttons, int32_t chosen);
-// While the buttons come out of the capsule: its width, and of each button the x of its middle and its scale. Null `buttons`: as they rest,
-// which also has the window's shadow drawn anew. Stays until it is called again.
-void nk_compact_shape(float wide, const float *buttons, int32_t n);
+// Tells once, with NK_PICTURE, when the display begins the next picture: for what moves in the panel or the settings.
+void nk_next_picture(void);
+// While the buttons come out of the capsule, none of them chosen: its width, and of each button the x of its middle and its scale. Neighbors
+// nearer than half of `melt` are one drop. Null `buttons`: as they rest, which also has the window's shadow drawn anew. Stays until it is
+// called again.
+void nk_compact_shape(float wide, const float *buttons, int32_t n, float melt);
 
 // The engine's window titled `title` becomes that of the settings: the system's title bar with its three buttons lies clear over
 // the engine's picture, and a sidebar of glass under it, at 8, 8, `sidebar` points wide and as high as the window less 16.
@@ -168,7 +171,8 @@ enum {
     NK_PRESS,    // a key in the dialog; value: 0 Esc, 1 Return, 2 Tab, 3 ⇧Tab, 4 less (← ↓), 5 more (→ ↑)
     NK_POINT,    // the pointer in the dialog; value: 0 moved, 1 pressed, 2 dragged, 3 released, 4 left; text: x, a space, y
     NK_UNOPENED, // what nk_open was given did not open; text: its path, tab, the system's words for why
-    NK_MOVED     // the panel was dragged; value: 0 to a place, 1 back to its usual one (nothing to keep), 2 to the middle; text: the display, x, y
+    NK_MOVED,    // the panel was dragged; value: 0 to a place, 1 back to its usual one (nothing to keep), 2 to the middle; text: the display, x, y
+    NK_PICTURE   // what nk_next_picture was called for
 };
 // The next event, 0 when there is none; `text` is for the caller to free, null when there is none.
 int32_t nk_next(int32_t *value, char **text);

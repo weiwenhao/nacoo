@@ -603,6 +603,8 @@ fn lasts(f64 since, f64 time):bool {
 // --- frames to come ---------------------------------------------------------------------------------------------------------
 
 pub f64 next_due = 0.0
+// Another frame is due with the display's next picture.
+pub bool moving = false
 
 // The time now, in seconds; `now` is that of the frame.
 pub fn seconds():f64 { return core.monotonic_now_ns() as f64 / 1000000000.0 }
