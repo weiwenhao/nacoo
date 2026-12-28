@@ -189,6 +189,25 @@ static void run(NSArray<NSString *> *a) {
     else say([NSString stringWithFormat:@"unknown %@", c]);
 }
 
+// film <folder> <ms> <x> <y> <w> <h>: that place of the screen, each time it looks different, beside the program's own work. The first name of
+// a picture is its number, the second when it was taken, in 0.1 ms.
+static void film(NSArray *a) {
+    list_image f = (list_image)dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
+    CGRect r = CGRectMake([a[3] doubleValue], [a[4] doubleValue], [a[5] doubleValue], [a[6] doubleValue]);
+    NSMutableArray *all = [NSMutableArray new], *when = [NSMutableArray new];
+    double from = CACurrentMediaTime(), now = from; NSData *last = nil;
+    while ((now = CACurrentMediaTime()) - from < [a[2] doubleValue] / 1000) {
+        CGImageRef i = f(r, kCGWindowListOptionOnScreenOnly, 0, kCGWindowImageBestResolution);
+        if (!i) continue;
+        // Only what is new.
+        NSData *px = CFBridgingRelease(CGDataProviderCopyData(CGImageGetDataProvider(i)));
+        if ([px isEqual:last]) { CGImageRelease(i); usleep(500); continue; }
+        last = px;
+        [all addObject:CFBridgingRelease(i)]; [when addObject:@(now - from)];
+    }
+    for (NSUInteger n = 0; n < all.count; n++) save(CGImageRetain((__bridge CGImageRef)all[n]), [NSString stringWithFormat:@"%@/%03lu-%05.0f.png", a[1], n, [when[n] doubleValue] * 10000]);
+}
+
 static void *serve(void *x) {
     char line[4096];
     for (;;) {
@@ -199,6 +218,7 @@ static void *serve(void *x) {
                 NSArray *a = [s componentsSeparatedByString:@" "];
                 if ([a[0] isEqual:@"wait"]) { usleep([a[1] intValue] * 1000); continue; }
                 if ([a[0] isEqual:@"time"]) { timed(a); continue; }
+                if ([a[0] isEqual:@"film"]) { film(a); continue; }
                 if ([a[0] isEqual:@"burst"]) {
                     NSArray *what = [a subarrayWithRange:NSMakeRange(3, a.count - 3)];
                     for (int i = [a[1] intValue]; i > 0; i--) {

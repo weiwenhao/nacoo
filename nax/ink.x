@@ -425,8 +425,8 @@ pub fn is_bare(string path):bool {
     return false
 }
 
-#linkid exp
-fn exp(f64 v):f64
+#linkid erf
+fn erf(f64 v):f64
 
 #linkid cos
 fn cos(f64 v):f64
@@ -434,13 +434,21 @@ fn cos(f64 v):f64
 #linkid sin
 fn sin(f64 v):f64
 
-// How much each of `n` pixels, `step` apart around `mid`, takes of each of the `from` pixels of a line: n rows of `from`.
+// How much each of `n` pixels, `step` apart around `mid`, takes of each of the `from` pixels of a line: n rows of `from`. It is
+// what lies over that pixel of the bell, not how high the bell is there: so all of them are 1 also where it is narrower than a pixel.
 fn weights(int from, int n, f32 step, f32 mid, f32 sigma):vec<f32> {
     var out = vec<f32>.alloc(&ac.heap, 0.0, 0)
     var i = 0
-    for i < n * from {
-        var d = ((i % from) as f32 + 0.5 - mid - ((i / from) as f32 + 0.5 - n as f32 / 2.0) * step) / sigma
-        out.push((exp(d as f64 * d as f64 / -2.0) / (sigma as f64 * 2.5066)) as f32)
+    for i < n {
+        var at = mid + (i as f32 + 0.5 - n as f32 / 2.0) * step
+        var before = erf((0.0 - at) as f64 / (sigma as f64 * 1.41421))
+        var k = 0
+        for k < from {
+            k += 1
+            var after = erf((k as f32 - at) as f64 / (sigma as f64 * 1.41421))
+            out.push(((after - before) / 2.0) as f32)
+            before = after
+        }
         i += 1
     }
     return out
@@ -449,14 +457,15 @@ fn weights(int from, int n, f32 step, f32 mid, f32 sigma):vec<f32> {
 // A picture of n × n pixels, each `step` of those of `m`, of what is around (x, y) of its middle: blurred and `rich` times as rich
 // in color. And the mean of it.
 pub fn blurred(pic_t m, int n, f32 step, f32 sigma, f32 x, f32 y, f32 rich):(pic_t, u32) {
-    // What is blurred far is taken in blocks of 2 × 2 to 4 × 4 pixels, which blur it a little themselves.
+    // What is blurred far is taken in blocks of 2 × 2 to 4 × 4 pixels, which blur it a little themselves: as they are made, and as
+    // `weights` goes over them.
     var b = (sigma / 3.5) as int
     if b < 1 { b = 1 } else if b > 4 { b = 4 }
     var one = b as f32
     var wide = m.bitmap.width as int
     var w = (wide + b - 1) / b
     var h = (m.bitmap.height as int + b - 1) / b
-    var rest = libc.sqrtf(sigma * sigma - (one * one - 1.0) / 12.0) / one
+    var rest = libc.sqrtf(sigma * sigma - (one * one - 1.0) / 6.0) / one
     var across = weights(w, n, step / one, (m.width - 2.0 * m.x + x) / one, rest)
     var down = weights(h, n, step / one, (m.height - 2.0 * m.y + y) / one, rest)
     // 4 numbers a block: the colors times how much covers it, and that.
@@ -512,12 +521,12 @@ pub fn blurred(pic_t m, int n, f32 step, f32 sigma, f32 x, f32 y, f32 rich):(pic
         for k < 3 && c[3] > 0.0 {
             c[k] = (rich * c[k] - (rich - 1.0) * gray) / c[3]
             if c[k] < 0.0 { c[k] = 0.0 } else if c[k] > 255.0 { c[k] = 255.0 }
-            out[i * 4 + k] = c[k] as u8
+            out[i * 4 + k] = (c[k] + 0.5) as u8
             mean[k] += c[k] * c[3]
             k += 1
         }
         mean[3] += c[3]
-        out[i * 4 + 3] = (c[3] * 255.0) as u8
+        out[i * 4 + 3] = (c[3] * 255.0 + 0.5) as u8
         i += 1
     }
     var made = core.bitmap_from_rgba(n as u32, n as u32, &out[0] as anyptr, n * n * 4)

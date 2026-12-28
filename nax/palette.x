@@ -2,6 +2,7 @@
 import allocator as ac
 import cpui.core as core
 import cpui.render as render
+import libc
 import nacoo.actions
 import nacoo.clips
 import nacoo.dialog
@@ -544,8 +545,13 @@ fn emerge(ptr<core.ui_core_t> ui, int i, f32 x, string name, int flags, u32 c, f
             soft.push(ink.pic_t{})
         }
         if soft[i].ok { soft[i].bitmap.rgba.deinit() }
-        var made = ink.blurred(p, (p.w + p.h + 5.0 * sigma) as int, 1.0, sigma, 0.0, 0.0, 1.0)
+        // Its pixels are those of the symbol, as the sharp one comes after it: around the whole one next to the middle.
+        var across = libc.floorf(p.width - 2.0 * p.x) - (p.width - 2.0 * p.x)
+        var down = libc.floorf(p.height - 2.0 * p.y) - (p.height - 2.0 * p.y)
+        var made = ink.blurred(p, 2 * (libc.fmaxf(p.w, p.h) + 2.5 * sigma + 1.0) as int, 1.0, sigma, across, down, 1.0)
         soft[i] = made[0]
+        soft[i].x = across / 2.0
+        soft[i].y = down / 2.0
         p = soft[i]
     }
     if much > 0.0 { ink.scaled(ui, p, mid, line, by, much) }
