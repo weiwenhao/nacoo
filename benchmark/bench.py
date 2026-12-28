@@ -4,7 +4,7 @@
 Runs the programs in turn through the same input, on the same data, and says what each scene cost: nacoo in Rust, nacoo in nax,
 and the Tinycast it is made after (a program called Tinycast gets its own flags, links and data files). Run it under the gui lock
 on the Mac for tests. Medians of the rounds are shown, those that json=file has from runs before included, so that a round can be
-run at a time.
+run at a time. A round takes about four minutes a program; long use, in the first round only, two and a half more.
 
 CPU is that of the program with every process it started; that of the system's window server is a row of its own. Times on the
 screen are from the input to the first changed pixel, taken from pictures of the screen, so a step of the display (16.7 ms) is in them."""
@@ -315,7 +315,7 @@ def long(app, out):
     out["long use: CPU of 10 s hidden, after all of it (ms)"] = (app.cpu() - a) * 10 / 8
 
 
-def run(app, only):
+def run(app, only, once):
     out, wants = {}, lambda s: not only or s in only
     app.window = 0
     app.start()
@@ -387,7 +387,7 @@ def run(app, only):
             time.sleep(8)
             out["idle: CPU of 10 s hidden (ms)"] = (app.cpu() - a) * 10 / 8
         out["the window server while keys were pressed (ms)"] = app.window
-        if wants("long"):
+        if once and wants("long"):
             long(app, out)
     finally:
         app.stop()
@@ -415,11 +415,11 @@ done = len(got[apps[0].name])
 for i in range(done, done + rounds):
     # Another one goes first each round: what comes first gets through some scenes with a fifth less CPU.
     for a in apps[i % len(apps):] + apps[:i % len(apps)]:
-        got[a.name].append(run(a, only))
+        got[a.name].append(run(a, only, not i))
 if raw:
     with open(raw, "w") as f:
         json.dump(got, f, indent=1)
 print("| |" + "".join(f" {a.name} |" for a in apps))
 print("|---|" + "---:|" * len(apps))
 for key in got[apps[0].name][0]:
-    print(f"| {key} |" + "".join(f" {statistics.median(r[key] for r in got[a.name]):.1f} |" for a in apps))
+    print(f"| {key} |" + "".join(f" {statistics.median(r[key] for r in got[a.name] if key in r):.1f} |" for a in apps))
