@@ -50,6 +50,9 @@ const PINGFANG: &str =
 #[cfg(not(target_os = "ios"))]
 const HIRAGINO: &str = "/System/Library/Fonts/\u{30d2}\u{30e9}\u{30ad}\u{3099}\u{30ce}\u{89d2}\u{30b3}\u{3099}\u{30b7}\u{30c3}\u{30af} W4.ttc";
 
+/// The name of its cut for interfaces.
+pub(super) const HIRAGINO_INTERFACE: &str = ".HiraKakuInterface-W4";
+
 /// Returns the fonts of macOS, by path.
 #[cfg(not(target_os = "ios"))]
 pub(super) fn defaults(han: Han) -> Candidates {
@@ -128,7 +131,15 @@ pub(super) fn marks(han: Han) -> Vec<FontFile> {
         Han::Simplified => "SC",
         Han::Traditional => "TC",
         Han::HongKong => "HK",
-        Han::Japanese | Han::Korean => return Vec::new(),
+        #[cfg(not(target_os = "ios"))]
+        Han::Japanese => {
+            return vec![FontFile {
+                path: HIRAGINO.into(),
+                postscript: Some(HIRAGINO_INTERFACE.to_owned()),
+                index: None,
+            }];
+        }
+        _ => return Vec::new(),
     };
     vec![FontFile {
         path: "/System/Library/Fonts/CJKSymbolsFallback.ttc".into(),

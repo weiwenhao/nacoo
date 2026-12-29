@@ -107,6 +107,11 @@ impl<'a> Frame<'a> {
     }
 }
 
+/// Whether the Rec. 709 luminance of `color` is that of text on something dark.
+fn is_light_ink(color: Color) -> bool {
+    0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b >= 0.5
+}
+
 impl Frame<'_> {
     pub(crate) fn flush(&mut self) {
         let Some(pending) = self.pending.as_deref_mut() else {
@@ -1649,6 +1654,11 @@ impl Frame<'_> {
         let (_, logical) = crate::text::quantize(size);
         let (quarters, size_px) = crate::text::quantize(logical * s);
         let (raster, hinted) = (self.glyphs).raster(slot, quarters, self.antialias, self.opaque);
+        // The system's smoothing goes by the color of the text, whatever is behind it.
+        let dark = match self.glyphs.fonts.native() {
+            true => is_light_ink(color),
+            false => self.dark,
+        };
         let key = GlyphKey {
             slot,
             glyph,
@@ -1658,7 +1668,7 @@ impl Frame<'_> {
             widen,
             squeeze,
             fit,
-            dark: self.dark,
+            dark,
             raster,
             hinted,
         };

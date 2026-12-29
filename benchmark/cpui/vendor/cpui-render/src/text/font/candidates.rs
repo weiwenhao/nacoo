@@ -32,11 +32,15 @@ pub(super) struct Candidates {
 /// besides the fallbacks.
 #[derive(Clone, Default)]
 pub(super) struct Native {
-    /// The font some marks come from; none for Japanese and Korean.
+    /// The font some marks come from; none for Korean.
     pub(super) marks: Vec<FontFile>,
-    /// Whether the user's first language is Chinese, and whether that is in simplified forms.
-    pub(super) chinese: bool,
+    /// Whether the user's first language is Chinese or Japanese, and whether it is Chinese in
+    /// simplified forms.
+    pub(super) own_marks: bool,
     pub(super) simplified: bool,
+    /// Whether one of the user's languages is Chinese or Japanese: the system then leaves room
+    /// between Han and Latin letters.
+    pub(super) parts_han: bool,
 }
 
 /// The names of PingFang's cuts for interfaces, up to 19 points and from 20 on.
@@ -63,14 +67,16 @@ impl Candidates {
             {
                 file.postscript = Some(format!("{PINGFANG_TEXT}{rest}"));
             } else if apple::is_hiragino(&file.path) {
-                file.postscript = Some(".HiraKakuInterface-W4".to_owned());
+                file.postscript = Some(apple::HIRAGINO_INTERFACE.to_owned());
             }
         }
         let languages: Vec<String> = user_languages().collect();
-        let first = languages.first().and_then(|tag| Han::of(tag));
+        let spaced = |tag: &String| Han::of(tag).is_some_and(|han| han != Han::Korean);
+        let first = languages.first();
         Native {
-            chinese: matches!(first, Some(Han::Simplified | Han::Traditional | Han::HongKong)),
-            simplified: first == Some(Han::Simplified),
+            own_marks: first.is_some_and(spaced),
+            simplified: first.and_then(|tag| Han::of(tag)) == Some(Han::Simplified),
+            parts_han: languages.iter().any(spaced),
             marks: apple::marks(Han::preferred(language, languages)),
         }
     }

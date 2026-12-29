@@ -191,8 +191,8 @@ pub type field_t = struct {
     render.rect_t bar
 }
 
-// A window that is not shown yet and has no color of its own, with the fonts of `early` if they are loaded already. Apart from its caller, whose frame, there as long as the program
-// runs, would else hold the parts it is made of.
+// A window that is not shown yet and has no color of its own, with the fonts of `early` if they are loaded already. Apart from
+// its caller, whose frame, there as long as the program runs, would else hold the parts it is made of.
 #inline never
 pub fn window(core.app_runner_app_t app, f32 w, f32 h, bool framed, ptr<core.fonts_early_t> early):ptr<core.app_runner_native_t> {
     var options = core.options_new('nacoo')

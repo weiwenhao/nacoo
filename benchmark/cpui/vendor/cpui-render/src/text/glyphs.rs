@@ -1008,8 +1008,8 @@ fn rasterize_mask(
             _ => 1.0,
         },
     };
-    if let Some(system) = &face.system {
-        let mask = system.fill(key.glyph, size_px, dx, (slant, squeeze), widen + grown)?;
+    if let Some(system) = face.system.as_ref().filter(|_| !native) {
+        let mask = system.fill(key.glyph, size_px, dx, (slant, squeeze), widen)?;
         return Some(Glyph {
             width: mask.width as u16,
             height: mask.height as u16,
@@ -1023,8 +1023,18 @@ fn rasterize_mask(
     if let Some(glyph) = crate::text::color::glyph(&font, key.glyph, size_px, dx, slant) {
         return Some(glyph);
     }
-    let scaler = scalers.get(&font, (key.slot, optical), size_px, key.hinted);
-    let mut path = outline(scaler, key.glyph)?;
+    let mut path = match &face.system {
+        // Filled as other glyphs are, so that the smoothing is the same.
+        Some(system) => {
+            let mut path = GlyphPath::default();
+            system.outline(key.glyph, size_px, &mut path);
+            path
+        }
+        None => {
+            let scaler = scalers.get(&font, (key.slot, optical), size_px, key.hinted);
+            outline(scaler, key.glyph)?
+        }
+    };
     // Narrowed, then slanted, so the lean stays; both before widening, so strokes keep their width.
     if slant != 0.0 || squeeze != 1.0 {
         for point in &mut path.points {

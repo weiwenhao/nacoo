@@ -257,24 +257,43 @@ fn edge(text: &str, c: &LineCluster, index: usize) -> f32 {
     }
 }
 
-/// Whether the cluster at `range` of `text` and the one after it are Han and a letter or digit,
-/// in either order.
+/// The characters that macOS parts from Latin letters: Han, kana and bopomofo, without the marks
+/// among them.
+fn is_wide(c: char) -> bool {
+    if c >= '\u{3400}' {
+        return unicode::script(c) == Script::HAN;
+    }
+    matches!(c as u32,
+        0x3006 | 0x3007 | 0x3021..=0x3029 | 0x3041..=0x3096 | 0x309F..=0x30FB | 0x30FF
+        | 0x3105..=0x312F | 0x31A0..=0x31BF | 0x31F0..=0x31FF)
+}
+
+/// What it parts them from: letters and digits but those of Hebrew, Arabic and Hangul, and some
+/// marks; of the parentheses `bracket`, the one that is open toward the other side.
+fn is_narrow(c: char, bracket: char) -> bool {
+    c == bracket
+        || matches!(c, '%' | '+' | '/' | '@' | '{'..='~')
+        || c.is_alphanumeric()
+            && !matches!(c as u32, 0x590..=0x8FF | 0x1100..=0x11FF | 0x2E80..)
+}
+
+/// Whether the cluster at `range` and the one behind it are such two.
 fn parted(text: &str, range: &Range<u32>) -> bool {
     let (start, end) = (range.start as usize, range.end as usize);
+    // The wide ones begin with 0xE3 or a higher byte, the others with a lower one.
     let bytes = text.as_bytes();
-    if bytes[start].is_ascii() == bytes[end].is_ascii() {
+    if (bytes[start] < 0xE3) == (bytes[end] < 0xE3) {
         return false;
     }
     let first = |at: usize| text[at..].chars().next().unwrap_or(' ');
-    let han = |c: char| unicode::script(c) == Script::HAN;
     let (one, other) = (first(start), first(end));
-    one.is_alphanumeric() && han(other) || han(one) && other.is_alphanumeric()
+    is_narrow(one, ')') && is_wide(other) || is_wide(one) && is_narrow(other, '(')
 }
 
 impl ShapedLine {
     /// Widens each cluster by what its font's `trak` table has for `size`
     /// ([`FontSet::native`](crate::FontSet::native)), also the last one, as CoreText does, and by
-    /// an eighth of the size between Han and a letter or digit.
+    /// an eighth of the size between Han and a letter or digit where the system leaves that.
     fn track(&mut self, fonts: &Fonts, text: &str, size: f32) {
         let mut tracking = (None, 0.0);
         let mut shift = 0.0;
@@ -295,7 +314,10 @@ impl ShapedLine {
                 tracking = (Some(first.slot), face.map_or(0.0, |f| f.tracking(size)) * size);
             }
             let mut more = tracking.1;
-            if (c.range.end as usize) < text.len() && parted(text, &c.range) {
+            if (c.range.end as usize) < text.len()
+                && parted(text, &c.range)
+                && fonts.parts_han()
+            {
                 more += size / 8.0;
             }
             c.w += more;

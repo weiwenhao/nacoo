@@ -794,14 +794,19 @@ impl Fonts {
         self.native.is_some()
     }
 
+    /// Whether the system leaves room between Han and Latin letters for this user.
+    pub(crate) fn parts_han(&self) -> bool {
+        self.native.as_ref().is_some_and(|native| native.parts_han)
+    }
+
     /// The slot of the font for marks at weight `shift` where the system takes `c` from it although
-    /// the first font has it, or PingFang: kana for all who do not read Japanese, double quotes for
-    /// those whose first language is simplified Chinese, others for Chinese of any form.
+    /// the first font has it, or PingFang: kana for all, double quotes for those whose first
+    /// language is simplified Chinese, others for Chinese of any form and Japanese.
     fn mark_slot(&self, shift: i16, c: char) -> Option<u8> {
         let native = self.native.as_ref()?;
         let wanted = match c as u32 {
             0x201C..=0x201E => native.simplified,
-            0xB7 | 0x201A | 0x2460..=0x2468 => native.chinese,
+            0xB7 | 0x201A | 0x2460..=0x2468 => native.own_marks,
             0x3005..=0x3007 | 0x3012 | 0x3013 | 0x3041..=0x30FE => true,
             _ => false,
         };
