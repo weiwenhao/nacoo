@@ -43,7 +43,10 @@ static NSString *string(const char *s, int32_t n) {
 
 static NSString *fold(NSString *s) {
     BOOL plain = YES;
-    for (NSUInteger i = 0; i < s.length && plain; i++) plain = [s characterAtIndex:i] < 0xAD;
+    for (NSUInteger i = 0; i < s.length && plain; i++) {
+        unichar c = [s characterAtIndex:i];
+        plain = c < 0xAD || (c >= 0x4E00 && c <= 0x9FFF); // Chinese has nothing to fold
+    }
     if (plain) return s.lowercaseString;
     NSMutableString *t = [NSMutableString string];
     NSString *c = s.precomposedStringWithCanonicalMapping;
