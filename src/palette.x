@@ -53,8 +53,8 @@ pub fn start() {
     stack = vec<kept_t>.alloc(&ac.heap, kept_t{}, 0)
     soft = vec<ink.pic_t>.alloc(&ac.heap, ink.pic_t{}, 0)
     beads = vec<f32>.alloc(&ac.heap, 0.0, 0)
-    circle = ac.new(glass.part_t{slot: 0, draw: draw_circle})
-    capsule = ac.new(glass.part_t{slot: 1, draw: draw_capsule})
+    circle = ac.new(glass.part_t{slot: 0, flush: true, draw: draw_circle})
+    capsule = ac.new(glass.part_t{slot: 1, flush: true, draw: draw_capsule})
     sheet = ac.new(glass.part_t{slot: 2, draw: menu.draw})
 }
 
@@ -669,8 +669,13 @@ fn dissolve(ptr<core.ui_core_t> ui, f32 w) {
 // Two parts, each `half` high, from `y` on: from `a` to `b` and from there to `c`.
 fn band(ptr<core.ui_core_t> ui, f32 y, f32 w, f32 half, f32 a, f32 b, f32 c) {
     // Into the glass behind the engine's picture, or its own background.
-    var back = render.color_hex(0).alpha(0.0)
-    if !mac.GLASS { back = ink.color(mac.backing()) }
+    if !mac.GLASS {
+        // That has corners, which stay as they are.
+        ui.stack().absolute().left(0.0).top(0.0).w_px(glass.whole(pal.W)).h_px(glass.whole(pal.H)).rounded(26.0).overflow_hidden().children(fn(ptr<core.ui_core_t> ui) { band_into(ui, y, w, half, a, b, c, ink.color(mac.backing())) })
+    } else { band_into(ui, y, w, half, a, b, c, render.color_hex(0).alpha(0.0)) }
+}
+
+fn band_into(ptr<core.ui_core_t> ui, f32 y, f32 w, f32 half, f32 a, f32 b, f32 c, render.color_t back) {
     ink.paint(ui, 0.0, y, w, half * 2.0, fn(ptr<core.painter_t> p) {
         if a < 1.0 || b < 1.0 { p.dissolve(render.rect_new(0.0, 0.0, w, half), a, b, back) }
         if b < 1.0 || c < 1.0 { p.dissolve(render.rect_new(0.0, half, w, half), b, c, back) }
@@ -814,10 +819,11 @@ pub fn ui(ptr<core.ui_core_t> ui) {
         f32 wide = pal.W
         if folded { wide = draw_buttons(ui) } else {
             mac.compact(0, 0, -1)
-            if !mac.GLASS { glass.sheet(ui, 0.0, 0.0, pal.W, pal.H, 26.0, mac.backing()) }
+            if !mac.GLASS { ink.spot(ui, 0.0, 0.0, glass.whole(pal.W), glass.whole(pal.H), 26.0, mac.backing()) }
             body(ui)
         }
         header(ui, wide, folded)
+        if !mac.GLASS && !folded { glass.edge(ui, 0.0, 0.0, pal.W, pal.H, 26.0) }
         if mac.GLASS || !folded { shadow(ui, pal.W, pal.H, 26.0) }
     })
     if folded {

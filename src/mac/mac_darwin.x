@@ -19,6 +19,7 @@ pub fn cap(string key):string { return key }
 
 // What windows and what lies over them have for a background where there is no glass.
 pub fn backing():u32 { return 0 }
+pub fn shade():u32 { return 0 }
 pub fn raised():u32 { return 0 }
 
 // What the system makes for a turn of the loop goes with it.

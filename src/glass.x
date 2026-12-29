@@ -2,6 +2,7 @@
 import allocator as ac
 import cpui.src.core
 import cpui.src.render
+import libc
 import nacoo.src.ink
 import nacoo.src.mac
 import nacoo.src.pal
@@ -17,6 +18,7 @@ pub type part_t:core.app_t = struct {
     int slot
     bool window // `slot` is one of mac's floating windows, which has its own place
     draw_t draw = nothing
+    bool flush // where there is no glass it has the palette's background, not one of its own
     bool shown
     u64 key
     f32 scale
@@ -89,19 +91,43 @@ pub fn part_t.show(*self, u64 key, f32 x, f32 y, f32 w, f32 h, f32 radius) {
 
 // A background with its edge.
 pub fn sheet(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, f32 radius, u32 color) {
-    var edge = render.color_hex(0x000000).alpha(0.14)
-    if ink.dark { edge = render.color_hex(0xffffff).alpha(0.16) }
-    ui.stack().absolute().left(x).top(y).w_px(w).h_px(h).rounded(radius).bg(ink.color(color)).border(1.0 / mac.scale, edge).show()
+    ink.spot(ui, x, y, whole(w), whole(h), radius, color)
+    edge(ui, x, y, w, h, radius)
+}
+
+// The most of it that is made of whole pixels: a window's last one may be cut, at a scale such as 1.25.
+pub fn whole(f32 v):f32 { return ((v * mac.scale + 0.01) as int) as f32 / mac.scale }
+
+pub fn edge(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, f32 radius) {
+    var c = render.color_hex(0x000000).alpha(0.14)
+    if ink.dark { c = render.color_hex(0xffffff).alpha(0.16) }
+    ui.stack().absolute().left(x).top(y).w_px(whole(w)).h_px(whole(h)).rounded(radius).border(1.0 / mac.scale, c).show()
 }
 
 // The part as it was shown, over what is drawn so far. The menu has a shadow, as it lies highest.
 pub fn part_t.over(*self, ptr<core.ui_core_t> ui) {
     if mac.GLASS || !self.shown { return }
     if self.slot == MENU {
-        ui.stack().absolute().left(0.0).top(0.0).w_px(pal.W).h_px(pal.H).rounded(26.0).overflow_hidden().children(fn(ptr<core.ui_core_t> ui) {
+        ui.stack().absolute().left(0.0).top(0.0).w_px(whole(pal.W)).h_px(whole(pal.H)).rounded(26.0).overflow_hidden().children(fn(ptr<core.ui_core_t> ui) {
             ui.stack().absolute().left(self.x).top(self.y).w_px(self.w).h_px(self.h).rounded(self.radius).shadow(28.0, 8.0, render.color_hex(0x000000).alpha(0.28)).show()
         })
     }
-    sheet(ui, self.x, self.y, self.w, self.h, self.radius, mac.raised())
+    if self.flush {
+        // The same surface as what they lie on, without the rows that pass under them, and a shade apart from it.
+        ink.paint(ui, self.x, self.y, self.w, self.h, fn(ptr<core.painter_t> p) { wipe(p, self.w, self.h, self.radius) })
+        sheet(ui, self.x, self.y, self.w, self.h, self.radius, mac.shade())
+    } else { sheet(ui, self.x, self.y, self.w, self.h, self.radius, mac.raised()) }
     ui.stack().absolute().left(self.x).top(self.y).w_px(self.w).h_px(self.h).rounded(self.radius).overflow_hidden().children(fn(ptr<core.ui_core_t> ui) { self.draw(ui) })
+}
+
+// Leaves the window's background alone in a box with round ends, a strip for each two points of their height.
+fn wipe(ptr<core.painter_t> p, f32 w, f32 h, f32 radius) {
+    var back = ink.color(mac.backing())
+    f32 y = 0.0
+    for y < h {
+        var up = libc.fmaxf(libc.fmaxf(radius - y - 1.0, y + 1.0 - h + radius), 0.0)
+        var aside = radius - libc.sqrtf(radius * radius - up * up)
+        p.dissolve(render.rect_new(aside, y, w - 2.0 * aside, 2.0), 0.0, 0.0, back)
+        y += 2.0
+    }
 }

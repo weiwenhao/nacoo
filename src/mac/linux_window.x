@@ -71,7 +71,13 @@ pub fn backing():u32 {
     return 0xf5f7f7f9
 }
 
-// Of what lies over that: buttons and menus.
+// Over that, for the buttons that lie on it: as macOS's glass on glass, darker in dark and lighter in light.
+pub fn shade():u32 {
+    if dark() { return 0x40000000 }
+    return 0x66ffffff
+}
+
+// Of the menus.
 pub fn raised():u32 {
     if dark() { return 0xff2c2c30 }
     return 0xffffffff
@@ -298,7 +304,7 @@ pub fn float_pixels(i32 which, anyptr px, i32 w, i32 h) {
         for x < w as int {
             var over = *((px as int + (y * w as int + x) * 4) as anyptr as ptr<u32>)
             var below = under.pixels[y * under.width as int + x]
-            *((to.base as int + y * to.stride + x * 4) as anyptr as ptr<u32>) = over + dimmed(below, 255 - (over >> 24))
+            *((to.base as int + (y * to.stride + x) * 4) as anyptr as ptr<u32>) = over + dimmed(below, 255 - (over >> 24))
             x += 1
         }
         y += 1
