@@ -52,6 +52,15 @@ fn hotkeys() {
 
 fn main() {
     str.start()
+    // The names of symbols: whether there is a picture of each.
+    if mac.argument(1) == 'symbols' {
+        var i = 2
+        for mac.argument(i).len() > 0 {
+            if !mac.has_symbol(mac.argument(i)) { println(mac.argument(i)) }
+            i += 1
+        }
+        return
+    }
     if mac.argument(1) == 'hotkeys' {
         hotkeys()
         return

@@ -47,6 +47,7 @@ fn icon_for(string name):int {
     if s == 'doc.text.magnifyingglass' { return icons.ICON_FOLDER_OPEN }
     if s == 'eject' { return icons.ICON_UPLOAD_LINE }
     if s == 'exclamationmark' || s == 'exclamationmark.triangle' { return icons.ICON_WARNING }
+    if s == 'externaldrive' { return icons.ICON_HARD_DRIVE }
     if s == 'eye' || s == 'eye.circle' { return icons.ICON_EYE }
     if s == 'eye.slash' || s == 'eye.slash.circle' { return icons.ICON_EYE_OFF }
     if s == 'eyedropper' { return icons.ICON_PIPETTE }

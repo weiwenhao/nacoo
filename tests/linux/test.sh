@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests nacoo's layer for Linux with a made-up home folder and a desktop of stand-ins: nothing of the user's is read or asked. Run in
-# the project's folder; needs nax, dbus and Python's dbus and gi.
+# the project's folder; needs nax, dbus, Python's dbus and gi, and cpui-x beside it with what
+# its scripts/test-wayland.sh needs.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 NAX="${NAX_BIN:-nax}"
@@ -78,6 +79,12 @@ bound command:search-emoji CTRL+SHIFT+period Search Emoji
 Close
 CreateSession
 bound launcher ALT+F1 Show Launcher"
+names="$(cat src/*.x | python3 -c "
+import re, sys
+calls = r\"act\('[^']*', '[^']*', |command\('[^']*', '[^']*', |menu\.add\([^\n]*?, |paste_symbol\(|empty\(ui, |(?:symbol|mini)\w*\([^\n']*\"
+print(*sorted(set(re.findall(r\"\b(?:\" + calls + r\")'([a-z0-9]+(?:\.[a-z0-9]+)*)'(?=[,)])\", sys.stdin.read()))))")"
+[ "$(wc -w <<<"$names")" -gt 60 ]
+same "symbols that have no picture" "$("${own[@]}" build/linux_actions symbols $names)" ""
 bin="$T/home/.local/share/Trash"
 same "the files in the trash" "$(cd "$bin/files" && find . -type f -o -type d | sort; cat "$bin/files/a b.txt" "$bin/files/a b.2.txt")" ".
 ./a b.2.txt
@@ -94,11 +101,34 @@ DeletionDate=then
 [Trash Info]
 Path=$T/home/sub
 DeletionDate=then"
-: >"$T/nacoo"
-same "what is installed" "$("${own[@]}" sh tools/app/install.sh "$T/nacoo"; desktop-file-validate "$T/home/.local/share/applications/dev.nacoo.desktop"; grep Exec "$T/home/.local/share/applications/dev.nacoo.desktop"; cd "$T/home/.local"; find . -name '*nacoo*' | sort)" "$T/home/.local/bin/nacoo
+# The program in cpui-x's stand-in for a compositor: it finds an app and a file, opens them, and keeps what another program copies but not
+# what a password manager does.
+"$NAX" build -o build/data tools/data.x
+build/data >src/mac/linux_data.x
+"$NAX" build -o build/nacoo src/main.x
+mkdir -p "$T/home/.local/share/applications" "$T/home/.config" "$T/home/Documents" "$T/nacoo"
+printf '[Desktop Entry]\nType=Application\nName=Zebra Crossing\nExec="%s/bin/opens" "a b" %%F\n' "$T" >"$T/home/.local/share/applications/zebra.desktop"
+printf '[Desktop Entry]\nType=Application\nName=Reader\nExec=%s/bin/opens %%f\nMimeType=text/plain;\n' "$T" >"$T/home/.local/share/applications/reader.desktop"
+printf '#!/bin/sh\nprintf "%%s|" "$@" >>"%s/opened"\n' "$T" >"$T/bin/opens"
+printf '[Default Applications]\ntext/plain=reader.desktop\n' >"$T/home/.config/mimeapps.list"
+echo words >"$T/home/Documents/year report.txt"
+printf 'files=1\nfiles.launcher=1\n' >"$T/nacoo/settings"
+printf '#!/bin/sh\nexec env -i PATH="%s" HOME="%s" NACOO_HOME="%s" XDG_CURRENT_DESKTOP=test XDG_DATA_DIRS="%s" LANG=C.UTF-8 XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" DBUS_SESSION_BUS_ADDRESS="unix:path=%s" build/nacoo --show\n' "$T/bin:/usr/bin:/bin" "$T/home" "$T/nacoo" "$T/none" "$T/bus" >"$T/start"
+chmod +x "$T/start" "$T/bin/opens"
+in_compositor() { bash ../cpui-x/scripts/test-wayland.sh "$T/start" "$@" >"$T/log" 2>&1 || true; }
+# z, e, b and Return; r, e, p, o and Return.
+in_compositor wait,600 focus key,44 key,18 key,48 wait,200 key,28 wait,300
+same "an app that is found and opened" "$(cat "$T/opened")" "a b|"
+rm "$T/opened"
+in_compositor wait,900 focus key,19 key,18 key,25 key,24 wait,300 key,28 wait,300
+same "a file that is found and opened" "$(cat "$T/opened")" "$T/home/Documents/year report.txt|"
+in_compositor wait,600 offer,text/plain\;charset=utf-8,seen wait,300 offer,text/plain\;charset=utf-8,hidden,x-kde-passwordManagerHint,secret wait,300
+same "what is copied elsewhere" "$(cat "$T/nacoo/"*clip* 2>/dev/null | grep -ao 'seen\|hidden')" "seen"
+: >"$T/program"
+same "what is installed" "$("${own[@]}" sh tools/app/install.sh "$T/program"; desktop-file-validate "$T/home/.local/share/applications/dev.nacoo.desktop"; grep Exec "$T/home/.local/share/applications/dev.nacoo.desktop"; cd "$T/home/.local"; find bin share -name '*nacoo*' | sort)" "$T/home/.local/bin/nacoo
 Exec=\"$T/home/.local/bin/nacoo\" --show %u
-./bin/nacoo
-./share/applications/dev.nacoo.desktop
-./share/icons/hicolor/scalable/apps/dev.nacoo.svg"
-same "what is taken away again" "$("${own[@]}" sh tools/app/install.sh; cd "$T/home/.local"; find . -name '*nacoo*')" ""
+bin/nacoo
+share/applications/dev.nacoo.desktop
+share/icons/hicolor/scalable/apps/dev.nacoo.svg"
+same "what is taken away again" "$("${own[@]}" sh tools/app/install.sh; cd "$T/home/.local"; find bin share -name '*nacoo*')" ""
 exit $failed
