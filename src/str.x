@@ -11,7 +11,7 @@ type frame_heap_t:allocatable = struct {
     int room
 }
 
-const BLOCK = 16384
+const BLOCK = 4096
 
 fn frame_heap_t.alloc(*self, int size):anyptr {
     var n = (size + 15) & ~15
@@ -165,6 +165,14 @@ pub fn buf_t.kept(*self):string {
 pub fn clear<T>(ptr<vec<T>> v) {
     var h = v as anyptr as ptr<vec_t>
     h.length = 0
+}
+
+// Room for `n` in all, where growing would leave up to twice as much.
+pub fn room<T>(ptr<vec<T>> v, int n) {
+    if v.cap() >= n { return }
+    var h = v as anyptr as ptr<vec_t>
+    h.data = libc.realloc(h.data, (n * @sizeof(T)) as u64)
+    h.capacity = n as i64
 }
 
 pub fn cut<T>(ptr<vec<T>> v, int n) {

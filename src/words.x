@@ -1,6 +1,5 @@
 // words.x: the interface's words in the user's language
 import allocator as ac
-import cpui.src.core
 import libc
 import nacoo.src.mac
 import nacoo.src.str
@@ -12,6 +11,7 @@ type part_t = struct {
 }
 
 type word_t = struct {
+    u64 hash
     part_t en
     part_t zh
 }
@@ -19,7 +19,9 @@ type word_t = struct {
 // data/words.tsv, where the words stay.
 vec<u8> table = []
 vec<word_t> all = []
-core.id_index_t index = core.id_index_t{}
+// Which word has a hash: from the hash's own place on, up to a free one. A place in `all` and one more, 0 for none.
+const PLACES = 1024
+vec<u16> places = []
 pub bool chinese = false
 
 // What stands for the byte after a backslash.
@@ -67,27 +69,43 @@ fn field(int from):(part_t, int, bool) {
 
 fn word(part_t p):string { return str.over(&table[p.at as int] as anyptr, p.count as int) }
 
+// Where a hash is in `places`, or the free place for it.
+fn place(u64 hash):int {
+    var i = (hash as int) & (PLACES - 1)
+    for places[i] != 0 && all[places[i] as int - 1].hash != hash {
+        i = (i + 1) & (PLACES - 1)
+    }
+    return i
+}
+
 pub fn start() {
     var data = mac.data(0)
     table = vec<u8>.alloc(&ac.heap, 0, data[1])
     libc.memcpy(&table[0] as anyptr, data[0], data[1] as u64)
     all = vec<word_t>.alloc(&ac.heap, word_t{}, 0)
-    index = core.id_index_new()
+    places = vec<u16>.alloc(&ac.heap, 0, PLACES)
+    var lines = 0
     var i = 0
+    for i < table.len() {
+        if table[i] == 10 { lines += 1 }
+        i += 1
+    }
+    str.room<word_t>(&all, lines)
+    i = 0
     for i < table.len() {
         var key = field(i)
         i = key[1]
         if !key[2] { continue }
         var zh = field(i)
         i = zh[1]
-        var w = word_t{en: key[0], zh: zh[0]}
+        var w = word_t{hash: str.hash(word(key[0])), en: key[0], zh: zh[0]}
         if zh[2] {
             var en = field(i)
             i = en[1]
             w.en = en[0]
         }
-        index.insert(str.hash(word(key[0])), all.len())
         all.push(w)
+        places[place(w.hash)] = all.len() as u16
     }
 }
 
@@ -100,7 +118,7 @@ pub fn choose(string language) {
 
 // The word for `key`, which is its English one.
 pub fn t(string key):string {
-    var i = index.find(str.hash(key))
+    var i = places[place(str.hash(key))] as int - 1
     if i < 0 { return key }
     if chinese { return word(all[i].zh) }
     return word(all[i].en)

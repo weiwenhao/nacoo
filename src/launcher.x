@@ -21,13 +21,13 @@ const FALLBACK = 3
 
 type row_t = struct {
     int kind
-    int at // which entry or file
-    string title
+    int at // which entry or file, or which of `heads`
     f32 y
     int slot // among the favorites, from 0, or -1
 }
 
 vec<row_t> rows = []
+vec<string> heads = []
 // The rows that can be selected, as places in `rows`.
 vec<int> picks = []
 string asked = ''
@@ -39,6 +39,7 @@ string running = ''
 
 pub fn start() {
     rows = vec<row_t>.alloc(&ac.heap, row_t{}, 0)
+    heads = vec<string>.alloc(&ac.heap, '', 0)
     picks = vec<int>.alloc(&ac.heap, 0, 0)
 }
 
@@ -58,13 +59,14 @@ f32 at_y = 0.0
 
 fn head(string title) {
     var first = rows.len() == 0
-    rows.push(row_t{kind: HEAD, title: str.keep(title), y: at_y, slot: -1})
+    rows.push(row_t{kind: HEAD, at: heads.len(), y: at_y, slot: -1})
+    heads.push(str.keep(title))
     at_y += pal.section_height(first)
 }
 
 fn line(int kind, int at, int slot) {
     picks.push(rows.len())
-    rows.push(row_t{kind: kind, at: at, title: '', y: at_y, slot: slot})
+    rows.push(row_t{kind: kind, at: at, y: at_y, slot: slot})
     at_y += 38.0
 }
 
@@ -105,10 +107,11 @@ pub fn update() {
     seen_store = store.version
     seen_files = files.version
     var i = 0
-    for i < rows.len() {
-        str.drop(&rows[i].title)
+    for i < heads.len() {
+        str.drop(&heads[i])
         i += 1
     }
+    str.clear<string>(&heads)
     str.clear<row_t>(&rows)
     str.clear<int>(&picks)
     at_y = 4.0
@@ -242,9 +245,9 @@ pub fn draw(ptr<core.ui_core_t> ui) {
             continue
         }
         if r.kind == HEAD {
-            pal.section(ui, 16.0, y, r.title, i == 0)
+            pal.section(ui, 16.0, y, heads[r.at], i == 0)
             if i + 1 < rows.len() && rows[i + 1].kind == FALLBACK {
-                var x = 16.0 + ink.width(r.title, 11.0, 500) + 6.0
+                var x = 16.0 + ink.width(heads[r.at], 11.0, 500) + 6.0
                 var top = y + 12.0
                 if i == 0 { top = y + 4.0 }
                 ink.symbol(ui, x, top, 12.0, 14.0, 'gearshape', 9.0, 500, ink.label2()) // 11 points at imageScale(.small), drawn by the system

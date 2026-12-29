@@ -320,6 +320,7 @@ pub fn build() {
     str.clear<text_t>(&texts)
     version += 1
     var lines = str.split(mac.apps(), 10)
+    str.room<entry_t>(&all, lines.len() + actions.len() + commands.len())
     i = 0
     for i < lines.len() {
         var p = str.split(lines[i], 9)
