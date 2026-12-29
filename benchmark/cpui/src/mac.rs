@@ -135,6 +135,7 @@ mod ffi {
         pub fn mac_why() -> *mut c_char;
 
         pub fn mac_helper(argc: i32, argv: *const *const c_char) -> i32;
+        pub fn mac_warm();
         pub fn mac_walk(
             roots: *const c_char,
             ignores: *const c_char,
@@ -993,6 +994,12 @@ pub fn helper() -> bool {
     argv.push(ptr::null());
     // SAFETY: as main gets them.
     unsafe { ffi::mac_helper(args.len() as i32, argv.as_ptr()) != 0 }
+}
+
+/// Next in main: asks on other threads what the system takes long to answer the first time.
+pub fn warm() {
+    // SAFETY: nothing is given.
+    unsafe { ffi::mac_warm() }
 }
 
 /// Which files the index is to have, and where it goes.

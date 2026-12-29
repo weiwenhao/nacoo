@@ -1,7 +1,6 @@
 // main.x: nacoo, a launcher for macOS: the loop between the system's events and the palette
 import allocator as ac
 import cpui.src.core
-import cpui.src.render
 import libc
 import nacoo.src.actions
 import nacoo.src.clips
@@ -289,6 +288,7 @@ fn events():bool {
 
 fn main() {
     if mac.helper() { return }
+    mac.warm()
     str.start()
     ink.start()
     store.start()
@@ -314,12 +314,10 @@ fn main() {
     // It looks for the apps by itself while the window is made.
     mac.scan(store.lines(store.list('scopes', store.SCOPES)))
     mac.app(0)
+    // The end of the launch is told before there is a window: AppKit would ask the window server for all of them.
+    core.platform_native_pump()
     var s = nacoo_t{}
-    var theme = core.theme_light(true)
-    theme.background = render.color_hex(0xffffff).alpha(0.0)
-    theme.ring = theme.background
-    var options = core.options_new('nacoo').size(pal.W, pal.H).with_decorations(false).with_transparent(true).with_resizable(false).with_visible(false).theme(theme)
-    var nat = core.app_runner_native_new_options(core.app_runner_app_for(&s), options, false)
+    var nat = pal.window(core.app_runner_app_for(&s), pal.W, pal.H, false)
     if !nat.has_window || !mac.panel('nacoo', pal.W, pal.H, 26.0) {
         println('nacoo needs the window server')
         return

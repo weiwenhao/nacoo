@@ -3,9 +3,29 @@
 // The launcher shows nearly the same at every start. What it asks for until its panel comes is written down, and the next start
 // makes these pictures before they are asked for. What does not fit any more is made when it is asked for, as always.
 #import <AppKit/AppKit.h>
+#import <Metal/Metal.h>
 #include <pthread.h>
 #import "mac.h"
 #import "mac_in.h"
+
+@interface NacooAsk : NSObject
+@end
+@implementation NacooAsk
+- (void)shown:(CADisplayLink *)link {
+}
+@end
+
+void mac_warm(void) {
+    dispatch_queue_t aside = dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0);
+    dispatch_async(aside, ^{
+        CGMainDisplayID();
+        (void)MTLCopyAllDevices();
+    });
+    // The glass asks this of the display; AppKit answers once there is an application.
+    [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationWillFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
+        dispatch_async(aside, ^{ [NSScreen.screens.firstObject displayLinkWithTarget:[NacooAsk new] selector:@selector(shown:)]; });
+    }];
+}
 
 enum { MOST = 400, FORM = 0x6e6b3031 }; // the form changes with mac_ask
 enum { WAITING, MAKING, MADE, GONE };

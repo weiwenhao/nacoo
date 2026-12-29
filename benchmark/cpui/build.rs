@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{env, fs};
 
-const FRAMEWORKS: [&str; 12] = [
+const FRAMEWORKS: [&str; 13] = [
     "AppKit",
     "QuartzCore",
     "CoreText",
@@ -15,6 +15,7 @@ const FRAMEWORKS: [&str; 12] = [
     "ApplicationServices",
     "ServiceManagement",
     "IOKit",
+    "Metal",
     "Quartz",
     "QuickLookThumbnailing",
 ];

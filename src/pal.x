@@ -191,6 +191,24 @@ pub type field_t = struct {
     render.rect_t bar
 }
 
+// A window that is not shown yet and has no color of its own. Apart from its caller, whose frame, there as long as the program
+// runs, would else hold the parts it is made of.
+#inline never
+pub fn window(core.app_runner_app_t app, f32 w, f32 h, bool framed):ptr<core.app_runner_native_t> {
+    var options = core.options_new('nacoo')
+    options.width = w
+    options.height = h
+    options.decorations = framed
+    options.resizable = framed
+    options.transparent = true
+    options.visible = false
+    var clear = render.color_hex(0xffffff).alpha(0.0)
+    options.theme_light.background = clear
+    options.theme_light.ring = clear
+    options.theme_dark = options.theme_light
+    return core.app_runner_native_new_options(app, options, false)
+}
+
 pub field_t query = field_t{}
 
 pub fn field(int kind):field_t { return field_t{kind: kind, text: '', part: '', undo: vec<string>.alloc(&ac.heap, '', 0)} }

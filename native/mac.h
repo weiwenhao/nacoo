@@ -58,6 +58,9 @@ void mac_picture(const char *path, float w, float h, mac_img *out);
 
 // --- windows --------------------------------------------------------------------------------------------------------------
 
+// Next in main after mac_helper: what the system takes long to answer the first time is asked on other threads, while the program
+// reads its files. It is about the displays, the graphics driver, and how often a display shows a picture.
+void mac_warm(void);
 enum { MAC_LAUNCHER = 0, MAC_SETTINGS = 1 };
 // Before the first window: what kind of program this is.
 void mac_app(int32_t role);

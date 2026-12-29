@@ -44,6 +44,7 @@ fn main() -> Result<(), cpui::Error> {
     if mac::helper() {
         return Ok(());
     }
+    mac::warm();
     let mut args = env::args().skip(1);
     match args.next().as_deref() {
         Some("--settings") => {

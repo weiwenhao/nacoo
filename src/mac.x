@@ -388,6 +388,9 @@ pub fn why():string { return took(c_why()) }
 
 // --- files ------------------------------------------------------------------------------------------------------------------
 
+#linkid mac_warm
+pub fn warm()
+
 #linkid mac_helper
 fn c_helper(i32 argc, anyptr argv):i32
 

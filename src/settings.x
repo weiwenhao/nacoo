@@ -344,6 +344,8 @@ fn told(string text) {
 }
 
 // `first` is the page to begin with.
+// Apart from main, which has a window of its own.
+#inline never
 pub fn run(string first) {
     back = vec<int>.alloc(&ac.heap, 0, 0)
     forward = vec<int>.alloc(&ac.heap, 0, 0)
@@ -357,11 +359,7 @@ pub fn run(string first) {
     mac.scan(store.lines(store.list('scopes', store.SCOPES)))
     mac.app(1)
     var s = settings_t{}
-    var theme = core.theme_light(true)
-    theme.background = render.color_hex(0xffffff).alpha(0.0)
-    theme.ring = theme.background
-    var options = core.options_new('nacoo').size(WIDE, HIGH).with_transparent(true).with_visible(false).theme(theme)
-    var nat = core.app_runner_native_new_options(core.app_runner_app_for(&s), options, false)
+    var nat = pal.window(core.app_runner_app_for(&s), WIDE, HIGH, true)
     if !nat.has_window || !mac.window('nacoo', WIDE, HIGH, SIDE) {
         println('nacoo needs the window server')
         return
