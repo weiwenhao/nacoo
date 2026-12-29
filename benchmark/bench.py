@@ -4,7 +4,7 @@
 Runs the programs in turn through the same input, on the same data, and says what each scene cost: nacoo in Rust, nacoo in nax,
 and the Tinycast it is made after (a program called Tinycast gets its own flags, links and data files). Run it under the gui lock
 on the Mac for tests. Medians of the rounds are shown, those that json=file has from runs before included, so that a round can be
-run at a time. A round takes about four minutes a program.
+run at a time. A round takes about two and a half minutes a program, and the starts at the end one minute.
 
 CPU is that of the program with every process it started. Times on the screen are from the input to the first changed pixel, taken
 from pictures of the screen, so a step of the display (16.7 ms) is in them."""
@@ -13,7 +13,7 @@ import ctypes, json, os, plistlib, random, re, shutil, sqlite3, statistics, stru
 here = os.path.dirname(os.path.abspath(__file__))
 PROBE = os.path.join(here, "../tools/probe/probe.sh")
 WORK = "/private/tmp/nacoo_bench"
-CLIPS, FILES, TIMES, SHOTS = 1000, 20000, 10, 20
+CLIPS, FILES, TIMES, SHOTS, STARTS = 1000, 20000, 4, 20, 10
 WORDS = "report invoice draft holiday budget meeting photo summary design letter recipe backup".split()
 LIST, HEAD, ALL = "0,46,750,377", "0,0,750,46", "-"
 # What Tinycast has and nacoo has not is switched off, so that it is measured doing the same.
@@ -282,10 +282,8 @@ def settings(app, out):
     if not both:
         sys.exit(f"{app.name}: no process for the settings")
     out["settings: memory of their process (MB)"] = usage(both[0])[1]
-    app.probe("key 13 w cmd\nwait 200", "settings")
     for p in both:
-        if name(p):
-            os.kill(p, 15)
+        os.kill(p, 15)
 
 
 def long(app, out):
@@ -308,14 +306,30 @@ def long(app, out):
             out["memory: hidden, all screens used once (MB)"] = app.memory()[0]
     subprocess.run(["osascript", "-l", "JavaScript", "-e", COPY, app.env["NACOO_BOARD"]] + shots(), check=True)
     app.go("clipboard-history")
-    looked = app.cost(f"burst {SHOTS} 100 key 125")
+    app.probe(f"burst {SHOTS} 100 key 125\nwait 250")
     app.hide()
     app.rest()
     time.sleep(5)
     out[f"memory: hidden, all screens used {TIMES} times and {SHOTS} screenshots copied (MB)"], out["memory: most (MB)"] = app.memory()
-    out["CPU of all screens once, the 2nd to 4th time (ms)"] = statistics.mean(costs[1:4])
-    out[f"CPU of all screens once, the last 3 of {TIMES} times (ms)"] = statistics.mean(costs[-3:])
-    out[f"CPU to look through {SHOTS} copied screenshots (ms)"] = looked
+    out["CPU of all screens once (ms)"] = statistics.mean(costs[1:])
+
+
+START, START_CPU = "start: until the launcher is on the screen (ms)", "start: CPU, with 20,000 files read and 1,000 clips (ms)"
+
+
+def starts(apps):
+    """Each is started again and again, in an order that changes: a single start is up to 20 ms faster or slower than the next."""
+    took, cost, order = {a.name: [] for a in apps}, {a.name: [] for a in apps}, random.Random(1)
+    for _ in range(STARTS):
+        for a in order.sample(apps, len(apps)):
+            a.open()
+            a.probe("wait 500")
+            took[a.name].append(born(a))
+            a.rest()
+            cost[a.name].append(a.cpu())
+            a.stop()
+            time.sleep(0.2)
+    return {n: (statistics.median(took[n]), statistics.median(cost[n])) for n in took}
 
 
 def run(app, only):
@@ -330,9 +344,9 @@ def run(app, only):
         app.open()
         app.probe("wait 1200")
         app.front("the start")
-        out["start: until the launcher is on the screen (ms)"] = born(app)
+        # starts() says these two.
+        out[START] = out[START_CPU] = 0
         app.rest()
-        out["start: CPU, with 20,000 files read and 1,000 clips (ms)"] = app.cpu()
         out["memory: launcher open (MB)"] = app.memory()[0]
         if wants("idle"):
             out["idle: CPU of 10 s with the launcher open (ms)"] = app.idle()
@@ -373,6 +387,9 @@ for i in range(done, done + rounds):
     # Another one goes first each round: what comes first gets through some scenes with a fifth less CPU.
     for a in apps[i % len(apps):] + apps[:i % len(apps)]:
         got[a.name].append(run(a, only))
+for n, (took, cost) in starts(apps).items():
+    for r in got[n][done:]:
+        r[START], r[START_CPU] = took, cost
 if raw:
     with open(raw, "w") as f:
         json.dump(got, f, indent=1)

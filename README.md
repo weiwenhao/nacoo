@@ -7,8 +7,8 @@
 
 Press <kbd>⌥</kbd> <kbd>Space</kbd> and start typing: apps, files, clipboard history, emoji and system settings, all in one place.
 
-- **Fast.** On screen 31 ms after you press the shortcut.
-- **Small.** 4 MB on disk, 19 MB of memory while open.
+- **Fast.** On screen 35 ms after you press the shortcut.
+- **Small.** 4 MB on disk, 17 MB of memory while open.
 - **Private.** No account, no telemetry, no network connections. Your data stays on your Mac.
 - **At home on macOS.** Liquid Glass, light and dark mode, English and Simplified Chinese.
 
@@ -41,11 +41,11 @@ Compared with [Tinycast](https://github.com/abue-ammar/tinycast), a native launc
 
 | | nacoo | Tinycast |
 |---|---:|---:|
-| Shortcut to screen | **31 ms** | 69 ms |
-| Launch to screen | **143 ms** | 412 ms |
-| Memory while open | **19 MB** | 54 MB |
-| CPU time to scroll 100 rows | **0.32 s** | 1.55 s |
-| Executable size | **3.9 MB** | 20.7 MB |
+| Shortcut to screen | **35 ms** | 72 ms |
+| Launch to screen | **119 ms** | 360 ms |
+| Memory while open | **17 MB** | 56 MB |
+| CPU time to scroll 100 rows | **0.31 s** | 1.58 s |
+| Executable size | **3.6 MB** | 20.7 MB |
 
 Tinycast has more features than nacoo. They were turned off for the test, but still count towards its size. See the [full benchmark](benchmark).
 
