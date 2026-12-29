@@ -514,7 +514,7 @@ pub fn unopened(string text) {
     var path = str.sub(text, 0, tab)
     var symbol = 'doc'
     if paths.there(str.cat(path, '/.')) { symbol = 'folder' }
-    dialog.ask(dialog.NO_MORE, symbol, words.tf('Couldn’t Open %@', paths.name(path)), str.sub(text, tab + 1, text.len()), words.t('OK'), '', dialog.FAILED, dialog.nothing)
+    dialog.ask(dialog.NO_MORE, symbol, words.tf('Couldn’t Open %@', paths.name(path)), words.t(str.sub(text, tab + 1, text.len())), words.t('OK'), '', dialog.FAILED, dialog.nothing)
 }
 
 pub fn act(int at, int what):bool {
