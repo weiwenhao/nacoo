@@ -8,6 +8,7 @@ import libc.dirent
 import nacoo.src.str
 
 const O_WRITE_NEW = 0x80000 | 1 | 64 | 128 // O_CLOEXEC, O_WRONLY, O_CREAT, O_EXCL
+const EPERM = 1
 const EEXIST = 17
 
 #linkid __errno_location
@@ -36,20 +37,33 @@ fn folder_of(string path):string {
 fn home_trash():string { return str.cat(env_or('XDG_DATA_HOME', str.cat(home(), '/.local/share')), '/Trash') }
 
 fn volume_of(string path):int {
-    var s = stat_t{}
-    s.ok = c_lstat(path.to_cstr(), &s.at[0] as anyptr) == 0
+    var s = unfollowed(path)
     return s.number(0)
 }
 
-// The trash that all users of the volume mounted on `top` share, if its owner made one, else this user's own.
+fn unfollowed(string path):stat_t {
+    var s = stat_t{}
+    s.ok = c_lstat(path.to_cstr(), &s.at[0] as anyptr) == 0
+    return s
+}
+
+// Whether a trash is this user's, or is still to be made: another one may have put a link there, or a folder of their own.
+fn is_mine(string bin):bool {
+    var s = unfollowed(bin)
+    return !s.ok || (s.is_folder() && *(&s.at[STAT_OWNER] as anyptr as ptr<u32>) == libc.getuid() as u32)
+}
+
+// This user's part of the trash that all users of the volume mounted on `top` share, if its owner made one, else a trash of their own; ''
+// when neither can be trusted. The checks are the specification's, and as GLib does them.
 fn trash_on(string top):string {
     var own = str.of(libc.getuid() as int)
     var shared = str.cat(top, '/.Trash')
-    var s = stat_t{}
-    s.ok = c_lstat(shared.to_cstr(), &s.at[0] as anyptr) == 0
+    var s = unfollowed(shared)
     // It has to be a folder, not a link to one, whose files only their owners remove.
-    if s.is_folder() && (s.mode() & 0x200) != 0 { return str.cat3(shared, '/', own) }
-    return str.cat3(top, '/.Trash-', own)
+    if s.is_folder() && (s.mode() & 0x200) != 0 && is_mine(str.cat3(shared, '/', own)) { return str.cat3(shared, '/', own) }
+    var bin = str.cat3(top, '/.Trash-', own)
+    if is_mine(bin) { return bin }
+    return ''
 }
 
 pub fn trash(string path):bool {
@@ -63,6 +77,10 @@ pub fn trash(string path):bool {
             top = folder_of(top)
         }
         if top.len() == 1 { bin = trash_on('') } else { bin = trash_on(top) }
+        if bin.len() == 0 {
+            *errno_at() = EPERM
+            return failed()
+        }
     }
     make_folder(str.cat(bin, '/files'))
     make_folder(str.cat(bin, '/info'))
@@ -133,7 +151,7 @@ fn full_trashes():vec<string> {
                 known = known || out[k] == bin
                 k += 1
             }
-            if !known && holds_some(bin) { out.push(bin) }
+            if !known && bin.len() > 0 && holds_some(bin) { out.push(bin) }
         }
         parts.deinit()
     }
