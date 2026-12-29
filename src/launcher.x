@@ -35,25 +35,28 @@ int seen_items = 0
 int seen_rank = 0
 int seen_store = 0
 int seen_files = 0
-string running = ''
+// The apps that run, by the hashes of their paths.
+core.id_index_t running = core.id_index_t{}
 
 pub fn start() {
     rows = vec<row_t>.alloc(&ac.heap, row_t{}, 0)
     heads = vec<string>.alloc(&ac.heap, '', 0)
     picks = vec<int>.alloc(&ac.heap, 0, 0)
+    running = core.id_index_new()
 }
 
-pub fn look_running() { str.assign(&running, mac.running()) }
-
-fn runs(string path):bool {
-    var i = str.find(running, path, 0)
-    for i >= 0 {
-        var end = i + path.len()
-        if (i == 0 || running[i - 1] == 10) && (end == running.len() || running[end] == 10) { return true }
-        i = str.find(running, path, end)
+pub fn look_running() {
+    running.clear()
+    var paths = str.split(mac.running(), 10)
+    var i = 0
+    for i < paths.len() {
+        running.insert(str.hash(paths[i]), i)
+        i += 1
     }
-    return false
+    paths.deinit()
 }
+
+fn runs(string path):bool { return running.find(str.hash(path)) >= 0 }
 
 f32 at_y = 0.0
 

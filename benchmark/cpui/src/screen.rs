@@ -111,8 +111,8 @@ pub struct Core {
     pub usage: Usage,
     pub clips: History,
     pub files: Finder,
-    /// The paths of the apps that run, one on a line.
-    running: String,
+    /// The paths of the apps that run.
+    running: Vec<String>,
     /// The app a paste goes to: its name and path.
     pub target: Option<(String, String)>,
     /// To be shown as soon as it can.
@@ -130,7 +130,7 @@ impl Core {
             usage: Usage::open(store.path("usage")),
             clips: History::new(&store),
             files: Finder::default(),
-            running: String::new(),
+            running: Vec::new(),
             target: None,
             said: None,
             warned: None,
@@ -173,11 +173,11 @@ impl Core {
     }
 
     pub fn look_running(&mut self) {
-        self.running = mac::running();
+        self.running = mac::running().lines().map(str::to_owned).collect();
     }
 
     pub fn runs(&self, path: &str) -> bool {
-        self.running.lines().any(|line| line == path)
+        self.running.iter().any(|it| it == path)
     }
 }
 
