@@ -423,7 +423,8 @@ static id value(const list_t *l, NSString *in, NSString *key) {
 static NSString *name_in(const list_t *l, NSString *in) { return trimmed(value(l, in, @"CFBundleDisplayName")) ?: trimmed(value(l, in, @"CFBundleName")); }
 
 // Every file and folder a scan looked at, with its time of change, 0 when it is not there: when all are as they were, so is what the
-// scan found. Only the scan's queue comes here.
+// scan found. Those of the system are not among them, as its volume is sealed: they change only with a restart. Only the scan's queue
+// comes here.
 static struct { char *path; struct timespec at; } *g_looked;
 static int g_looks, g_room;
 
@@ -433,9 +434,11 @@ static struct timespec changed(const char *path) {
 }
 
 static struct timespec look(NSString *path) {
+    const char *p = path.fileSystemRepresentation;
+    struct timespec t = changed(p);
+    if (!strncmp(p, "/System/", 8) && strncmp(p, "/System/Volumes/", 16)) return t;
     if (g_looks == g_room) g_looked = realloc(g_looked, (g_room = g_room * 2 + 256) * sizeof *g_looked);
-    struct timespec t = changed(path.fileSystemRepresentation);
-    g_looked[g_looks].path = strdup(path.fileSystemRepresentation);
+    g_looked[g_looks].path = strdup(p);
     g_looked[g_looks++].at = t;
     return t;
 }
@@ -445,7 +448,7 @@ static BOOL as_it_was(void) {
         struct timespec t = changed(g_looked[i].path);
         if (t.tv_sec != g_looked[i].at.tv_sec || t.tv_nsec != g_looked[i].at.tv_nsec) return NO;
     }
-    return g_looks > 0;
+    return YES;
 }
 
 // What is kept of a bundle from one scan to the next: it is read again only when it or its Info.plist has changed. Only the
