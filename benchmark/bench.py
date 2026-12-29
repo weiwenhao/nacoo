@@ -287,20 +287,16 @@ def settings(app, out):
 
 
 def long(app, out):
-    """The launcher, the clipboard, the emoji and the files again and again, then many screenshots: whether it takes and costs more
-    with time."""
+    """The launcher, the clipboard, the emoji and the files again and again, then many screenshots: whether it takes more with time."""
     screens = [(app.show, "safari")] + [(f"open {app.scheme}://command/{s}", w) for s, w in
                                         (("clipboard-history", "budget"), ("search-emoji", "heart"), ("search-files", "report"))]
     # The next screen comes over the one before. All of it is one message, as each takes the probe a moment.
     once = "\n".join(f"{go}\nwait 150\n{typing(word)}\nburst 40 8 key 125\nwait 50" for go, word in screens)
-    costs = []
     for i in range(TIMES):
-        a = app.cpu()
         app.probe(once)
         if not i:
             app.front("all screens")
         app.hide()
-        costs.append(app.cpu() - a)
         if not i:
             app.rest()
             out["memory: hidden, all screens used once (MB)"] = app.memory()[0]
@@ -310,26 +306,24 @@ def long(app, out):
     app.hide()
     app.rest()
     time.sleep(5)
-    out[f"memory: hidden, all screens used {TIMES} times and {SHOTS} screenshots copied (MB)"], out["memory: most (MB)"] = app.memory()
-    out["CPU of all screens once (ms)"] = statistics.mean(costs[1:])
+    out[f"memory: hidden, all screens used {TIMES} times and {SHOTS} screenshots copied (MB)"], out["memory: peak (MB)"] = app.memory()
 
 
-START, START_CPU = "start: until the launcher is on the screen (ms)", "start: CPU, with 20,000 files read and 1,000 clips (ms)"
+START = "start: until the launcher is on the screen (ms)"
 
 
 def starts(apps):
     """Each is started again and again, in an order that changes: a single start is up to 20 ms faster or slower than the next."""
-    took, cost, order = {a.name: [] for a in apps}, {a.name: [] for a in apps}, random.Random(1)
+    took, order = {a.name: [] for a in apps}, random.Random(1)
     for _ in range(STARTS):
         for a in order.sample(apps, len(apps)):
             a.open()
             a.probe("wait 500")
             took[a.name].append(born(a))
             a.rest()
-            cost[a.name].append(a.cpu())
             a.stop()
             time.sleep(0.2)
-    return {n: (statistics.median(took[n]), statistics.median(cost[n])) for n in took}
+    return {n: statistics.median(took[n]) for n in took}
 
 
 def run(app, only):
@@ -344,8 +338,8 @@ def run(app, only):
         app.open()
         app.probe("wait 1200")
         app.front("the start")
-        # starts() says these two.
-        out[START] = out[START_CPU] = 0
+        # starts() says this one.
+        out[START] = 0
         app.rest()
         out["memory: launcher open (MB)"] = app.memory()[0]
         if wants("idle"):
@@ -357,9 +351,6 @@ def run(app, only):
         app.hide()
         if wants("long"):
             long(app, out)
-        if wants("idle"):
-            app.rest()
-            out["idle: CPU of 10 s hidden (ms)"] = app.idle()
     finally:
         app.stop()
     out["size: the program file (MB)"] = os.path.getsize(app.program) / 1048576
@@ -387,9 +378,9 @@ for i in range(done, done + rounds):
     # Another one goes first each round: what comes first gets through some scenes with a fifth less CPU.
     for a in apps[i % len(apps):] + apps[:i % len(apps)]:
         got[a.name].append(run(a, only))
-for n, (took, cost) in starts(apps).items():
+for n, took in starts(apps).items():
     for r in got[n][done:]:
-        r[START], r[START_CPU] = took, cost
+        r[START] = took
 if raw:
     with open(raw, "w") as f:
         json.dump(got, f, indent=1)
