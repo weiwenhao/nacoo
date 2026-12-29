@@ -8,9 +8,6 @@ pub fn no_quick_look() {}
 pub fn quick_looking():bool { return false }
 pub fn share(string path, f32 x, f32 y, f32 w, f32 h) {}
 pub fn drag_out(string paths) {}
-pub fn hotkey(int id, int code, int mods):bool { return false }
-pub fn key_name(int code):string { return '' }
-pub fn record(i32 on) {}
 pub fn allowed(int what, bool ask):bool { return true }
 pub fn field(string text, f32 x, f32 y, f32 w, f32 h, f32 size) {}
 pub fn no_field() {}

@@ -9,6 +9,9 @@ import nacoo.src.str
 // ⌘ as it is written in a sentence.
 pub const COMMAND = 'Ctrl+'
 
+// CMD in a shortcut that works everywhere, which is no other key here.
+pub const SUPER = '❖'
+
 // The Mac's shortcut for what was pressed. `selected`: some of the field's text is, which Ctrl+X cuts then.
 pub fn shortcut(core.shortcut_t pressed, bool selected):core.shortcut_t {
     var s = pressed
@@ -61,5 +64,6 @@ pub fn cap(string key):string {
     if key == '⌃' { return 'Ctrl' }
     if key == '⌥' { return 'Alt' }
     if key == '⇧' { return 'Shift' }
+    if key == SUPER { return 'Super' }
     return key
 }

@@ -35,8 +35,27 @@ fn quietly(string id) {
     }
 }
 
+// Shortcuts that the desktop binds. With GNOME's name, as it has them.
+fn hotkeys() {
+    mac.app(1)
+    mac.hotkey(0, 49, mac.CMD, 'launcher', 'Show Launcher')
+    mac.hotkey(1, 0x400 + 46, mac.CTRL | mac.SHIFT, 'command:search-emoji', 'Search Emoji')
+    println('pressed', until(mac.HOTKEY)[0])
+    // The same again binds nothing, and another set binds in a new session.
+    mac.hotkey(1, 0x400 + 46, mac.CTRL | mac.SHIFT, 'command:search-emoji', 'Search Emoji')
+    println('pressed', until(mac.HOTKEY)[0])
+    mac.hotkey(1, -1, 0, '', '')
+    mac.hotkey(0, 122, mac.OPT, 'launcher', 'Show Launcher')
+    println('pressed', until(mac.HOTKEY)[0])
+    println(mac.key_name(49), mac.key_name(122), mac.key_name(0x400 + 97), mac.key_name(0x400 + 46))
+}
+
 fn main() {
     str.start()
+    if mac.argument(1) == 'hotkeys' {
+        hotkeys()
+        return
+    }
     quietly('lock-screen')
     quietly('sleep')
     act('restart', 0.0)

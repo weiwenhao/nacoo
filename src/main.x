@@ -42,15 +42,17 @@ vec<string> bound = []
 // What the list of items was made with.
 string made = ''
 
-fn hotkey(int id, string s) {
+fn hotkey(int id, string s, string key, string name) {
     var bar = str.find(s, '|', 0)
-    if bar > 0 { mac.hotkey(id, str.number(s), str.number(str.sub(s, bar + 1, s.len()))) } else { mac.hotkey(id, -1, 0) }
+    if bar > 0 { mac.hotkey(id, str.number(s), str.number(str.sub(s, bar + 1, s.len())), key, name) } else { mac.hotkey(id, -1, 0, '', '') }
 }
 
 fn hotkeys() {
+    // The names come with the apps.
+    if mac.HOTKEY_NAMES && items.all.len() == 0 { return }
     var i = 0
     for i < bound.len() {
-        mac.hotkey(i + 1, -1, 0)
+        mac.hotkey(i + 1, -1, 0, '', '')
         str.drop(&bound[i])
         i += 1
     }
@@ -61,13 +63,15 @@ fn hotkeys() {
     for i < keys.len() {
         var s = store.get(keys[i])
         if keys[i] == 'hotkey.launcher' { launcher_key = s } else {
-            bound.push(str.keep(str.sub(keys[i], 7, keys[i].len())))
-            hotkey(bound.len(), s)
+            var key = str.sub(keys[i], 7, keys[i].len())
+            var at = items.by_key(key)
+            bound.push(str.keep(key))
+            if at >= 0 { hotkey(bound.len(), s, key, items.all[at].name) } else { hotkey(bound.len(), s, key, key) }
         }
         i += 1
     }
     keys.deinit()
-    hotkey(0, launcher_key)
+    hotkey(0, launcher_key, 'launcher', words.t('Show Launcher'))
 }
 
 fn menu_bar() {
@@ -229,7 +233,9 @@ fn events():bool {
         } else if e[0] == mac.CLIP {
             clips.copied(e[2])
         } else if e[0] == mac.APPS {
+            var first = items.all.len() == 0
             items.build()
+            if first && mac.HOTKEY_NAMES { hotkeys() }
             if early.len() > 0 {
                 open(early, true)
                 str.assign(&early, '')
@@ -339,7 +345,7 @@ fn main() {
             wake = pal.next_due
             if wake == 0.0 || (out.has_wake && out.wake < wake) { wake = out.wake }
             if out.repaint { pal.again = true }
-            if pal.moving { mac.next_picture() }
+            if pal.moving { if mac.PACED { pal.again = true } else { mac.next_picture() } }
             if palette.settings.len() > 0 {
                 open_settings(palette.settings)
                 str.assign(&palette.settings, '')

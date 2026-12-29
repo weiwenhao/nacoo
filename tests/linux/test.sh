@@ -35,6 +35,7 @@ chmod +x "$T"/bin/*
 echo first >"$T/home/a b.txt"
 echo second >"$T/home/sub/a b.txt"
 own=(env -i PATH="$T/bin:/usr/bin:/bin" HOME="$T/home" XDG_RUNTIME_DIR="$T/run" XDG_CURRENT_DESKTOP=test DBUS_SESSION_BUS_ADDRESS="unix:path=$T/bus" DBUS_SYSTEM_BUS_ADDRESS="unix:path=$T/bus")
+touch "$T/said"
 "${own[@]}" python3 tests/linux/desktop.py "$T/said" >"$T/ready" &
 for _ in $(seq 100); do grep -q ready "$T/ready" 2>/dev/null && break; sleep 0.05; done
 grep -q ready "$T/ready"
@@ -65,6 +66,18 @@ Set org.bluez.Adapter1 Powered True
 Set org.bluez.Adapter1 Powered False
 ShowFolders trash:///
 ShowItems file://$T/home/a%20b.txt"
+: >"$T/said"
+same "shortcuts that the desktop binds" "$("${own[@]}" XDG_CURRENT_DESKTOP=GNOME build/linux_actions hotkeys)" "pressed 1
+pressed -1
+pressed 0
+Space F1 A ."
+same "what the portal is asked" "$(cat "$T/said")" "Register dev.nacoo
+CreateSession
+bound launcher LOGO+space Show Launcher
+bound command:search-emoji CTRL+SHIFT+period Search Emoji
+Close
+CreateSession
+bound launcher ALT+F1 Show Launcher"
 bin="$T/home/.local/share/Trash"
 same "the files in the trash" "$(cd "$bin/files" && find . -type f -o -type d | sort; cat "$bin/files/a b.txt" "$bin/files/a b.2.txt")" ".
 ./a b.2.txt

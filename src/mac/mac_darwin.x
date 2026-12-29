@@ -22,6 +22,11 @@ pub const IGNORED = 'node_modules\x1f.git\x1f.build\x1fbuild\x1fdist\x1ftarget\x
 pub fn shortcut(core.shortcut_t s, bool selected):core.shortcut_t { return s }
 pub fn chord(string keys):string { return keys }
 pub fn cap(string key):string { return key }
+pub const SUPER = '⌘'
+pub const PACED = false
+pub const FIELD = 120.0
+pub const CROSS = 0.0
+pub const HOTKEY_NAMES = false
 
 // What windows and what lies over them have for a background where there is no glass.
 pub fn backing():u32 { return 0 }
@@ -515,7 +520,7 @@ fn c_key_name(i32 code):anyptr
 #linkid mac_record
 pub fn record(i32 on)
 
-pub fn hotkey(int id, int code, int mods):bool { return c_hotkey(id as i32, code as i32, mods as i32) != 0 }
+pub fn hotkey(int id, int code, int mods, string key, string name):bool { return c_hotkey(id as i32, code as i32, mods as i32) != 0 }
 pub fn key_name(int code):string { return took(c_key_name(code as i32)) }
 
 // --- the system -------------------------------------------------------------------------------------------------------------

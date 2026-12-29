@@ -134,6 +134,12 @@ const PORTAL_SETTINGS = 'org.freedesktop.portal.Settings'
 fn ask_settings() {
     if settings_asked { return }
     settings_asked = true
+    // Who asks: the portal wants to know before anything else, and calls the program so when it shows the shortcuts.
+    if can('hotkeys') {
+        var app = words_of('dev.nacoo', '')
+        core.dbus_array_end(&app, core.dbus_array_begin(&app, 8), 8)
+        session.call(PORTAL, PORTAL_PATH, 'org.freedesktop.host.portal.Registry', 'Register', 'sa{sv}', app, unheard)
+    }
     session.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'AddMatch', 's', words_of("type='signal',interface='org.freedesktop.portal.Settings',member='SettingChanged'", ''), unheard)
     session.call(PORTAL, PORTAL_PATH, PORTAL_SETTINGS, 'Read', 'ss', words_of('org.freedesktop.appearance', 'color-scheme'), got_dark)
     session.call(PORTAL, PORTAL_PATH, PORTAL_SETTINGS, 'Read', 'ss', words_of('org.freedesktop.appearance', 'accent-color'), got_accent)
@@ -201,6 +207,5 @@ fn signaled(ptr<core.dbus_message_t> m) {
             forget_icons()
             post(LOOK, 0, '')
         }
-        return
-    }
+    } else if m.member == 'Response' { request_ended(m) } else if m.member == 'Activated' { activated(m) }
 }

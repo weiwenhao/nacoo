@@ -418,7 +418,7 @@ pub fn run(string first) {
             wake = pal.next_due
             if wake == 0.0 || (out.has_wake && out.wake < wake) { wake = out.wake }
             if out.repaint { pal.again = true }
-            if pal.moving { mac.next_picture() }
+            if pal.moving { if mac.PACED { pal.again = true } else { mac.next_picture() } }
             // The release of the button that opened a menu went to the menu.
             if form.settle() { nat.runner.ui.ctx.input.down = false }
         }

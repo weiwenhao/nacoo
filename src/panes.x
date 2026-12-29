@@ -104,7 +104,7 @@ fn general(ptr<core.ui_core_t> ui) {
     form.known('Show Launcher', 44.0)
     if form.row(44.0) {
         form.name(ui, form.IN, 'Show Launcher', '')
-        entries.recorder(ui, 1, 'hotkey.launcher', form.end - 120.0, form.y + 10.0)
+        entries.recorder(ui, 1, 'hotkey.launcher', form.end - mac.FIELD, form.y + 10.0)
     }
     if !mac.can('hotkeys') { form.footer(ui, words.t('Bind a key to this command in the settings of your desktop.')) }
 

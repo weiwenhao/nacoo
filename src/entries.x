@@ -14,8 +14,6 @@ import nacoo.src.store
 import nacoo.src.str
 import nacoo.src.words
 
-const FIELD = 120.0
-
 // The list on the page, narrowed to what the filter says; worked out again when one of the two has changed.
 vec<int> shown = []
 int shown_kind = -1
@@ -80,10 +78,10 @@ fn row(ptr<core.ui_core_t> ui, ptr<items.entry_t> e) {
     if form.check(ui, 1, x, !hidden) { store.list_set('hidden', e.key, !hidden) }
     var top = ink.half(form.y + (tall - 24.0) / 2.0)
     if e.id != 'command:quit' {
-        x -= 10.0 + FIELD
+        x -= 10.0 + mac.FIELD
         recorder(ui, 2, str.cat('hotkey.', e.key), x, top)
     }
-    x -= 10.0 + FIELD
+    x -= 10.0 + mac.FIELD
     if hidden {
         ui.stack().absolute().left(0.0).top(0.0).w_px(form.wide).h_px(form.high).opacity(0.45).children(fn(ptr<core.ui_core_t> ui) { box(ui, x, top, words.t('Add Alias')) })
     } else { alias(ui, e.key, x, top) }
@@ -99,8 +97,8 @@ fn row(ptr<core.ui_core_t> ui, ptr<items.entry_t> e) {
 // --- aliases ----------------------------------------------------------------------------------------------------------------
 
 fn box(ptr<core.ui_core_t> ui, f32 x, f32 top, string prompt) {
-    ink.round(ui, x, top, FIELD, 24.0, 6.0, ink.box())
-    pal.outline(ui, x, top, FIELD, 24.0, 6.0, ink.stroke())
+    ink.round(ui, x, top, mac.FIELD, 24.0, 6.0, ink.box())
+    pal.outline(ui, x, top, mac.FIELD, 24.0, 6.0, ink.stroke())
     ink.text(ui, x + 7.0, top + 5.5, prompt, 10.0, 400, ink.secondary())
 }
 
@@ -117,7 +115,7 @@ fn alias(ptr<core.ui_core_t> ui, string key, f32 x, f32 top) {
     var on = form.typing == who
     var s = store.get(who)
     if on { s = form.draft.text }
-    if !on && pal.pressed && form.over(x, top, FIELD - 20.0, 24.0) {
+    if !on && pal.pressed && form.over(x, top, mac.FIELD - 20.0, 24.0) {
         form.left()
         form.draft.write(s)
         str.assign(&named, key)
@@ -125,10 +123,10 @@ fn alias(ptr<core.ui_core_t> ui, string key, f32 x, f32 top) {
         on = true
     }
     if s.len() == 0 { box(ui, x, top, words.t('Add Alias')) } else { box(ui, x, top, '') }
-    f32 w = FIELD - 14.0
+    f32 w = mac.FIELD - 14.0
     if s.len() > 0 { w -= 15.0 }
     if on { form.text(ui, 4, who, &form.draft, x + 7.0, top + 5.0, w, 11.0, keep_alias) } else { ink.cut(ui, x + 7.0, top + 5.0, w, s, 11.0, 400, ink.label()) }
-    if s.len() > 0 && form.mini(ui, 5, x + FIELD - 24.5, top, 'xmark.circle.fill', 11.0, 400, ink.label3()) {
+    if s.len() > 0 && form.mini(ui, 5, x + mac.FIELD - 24.5, top, 'xmark.circle.fill', 11.0, 400, ink.label3()) {
         if on {
             form.draft.write('')
             form.left()
@@ -253,19 +251,19 @@ pub fn recorder(ptr<core.ui_core_t> ui, int part, string key, f32 x, f32 top) {
     }
     var on = recording == key
     var s = shortcut(key)
-    var hover = form.over(x, top, FIELD, 24.0)
+    var hover = form.over(x, top, mac.FIELD, 24.0)
     if s.len() == 0 {
         if on { box(ui, x, top, words.t('Waiting for a shortcut…')) } else { box(ui, x, top, words.t('Record Hotkey')) }
     } else {
         box(ui, x, top, '')
-        caps(ui, x + FIELD / 2.0, top + 4.0, keys_of(s))
+        caps(ui, x + mac.FIELD / 2.0 - mac.CROSS, top + 4.0, keys_of(s))
         var c = ink.fade(ink.label3(), form.hover(part, hover))
-        if form.mini(ui, part + 1, x + FIELD - 24.5, top, 'xmark.circle.fill', 11.0, 400, c) && hover {
+        if form.mini(ui, part + 1, x + mac.FIELD - 24.5, top, 'xmark.circle.fill', 11.0, 400, c) && hover {
             forget(key)
             return
         }
     }
-    if form.tapped(part, x, top, FIELD, 24.0) {
+    if form.tapped(part, x, top, mac.FIELD, 24.0) {
         if on { stop() } else { record(key) }
     }
     if recording == key {
@@ -280,7 +278,7 @@ fn binding(ptr<core.ui_core_t> ui, int part, string key, f32 x, f32 top) {
     var what = 'Copy Command'
     if copied == key && pal.now < copied_end { what = 'Command Copied' }
     box(ui, x, top, words.t(what))
-    if !form.tapped(part, x, top, FIELD, 24.0) { return }
+    if !form.tapped(part, x, top, mac.FIELD, 24.0) { return }
     var command = 'nacoo --toggle'
     if key != 'launcher' { command = str.cat3(command, ' ', key) }
     mac.clip_text(command)
@@ -297,14 +295,14 @@ fn caps(ptr<core.ui_core_t> ui, f32 mid, f32 top, string keys) {
     var i = 0
     for i < keys.len() {
         var n = pal.piece(keys, i)
-        all += cap_width(str.sub(keys, i, i + n)) + 4.0
+        all += cap_width(mac.cap(str.sub(keys, i, i + n))) + 4.0
         i += n
     }
     var x = ink.half(mid - all / 2.0)
     i = 0
     for i < keys.len() {
         var n = pal.piece(keys, i)
-        var s = str.sub(keys, i, i + n)
+        var s = mac.cap(str.sub(keys, i, i + n))
         var w = cap_width(s)
         ink.round(ui, x, top, w, 16.0, 4.0, ink.shade(0.08))
         ink.center(ui, x + w / 2.0, top + 1.5, s, 10.0, 400, ink.label2())
@@ -344,10 +342,10 @@ pub fn look() {
 
 // After the page is drawn: a field that is gone from it, or a press beside it, ends the recording.
 pub fn show(ptr<core.ui_core_t> ui) {
-    if recording.len() > 0 && (!field_seen || (pal.pressed && !pal.over(field_x, field_y, FIELD, 24.0))) { stop() }
+    if recording.len() > 0 && (!field_seen || (pal.pressed && !pal.over(field_x, field_y, mac.FIELD, 24.0))) { stop() }
     if recording.len() > 0 {
         above = field_y - form.BAR >= BUBBLE_H + TIP + 6.0
-        tip_x = field_x + FIELD / 2.0
+        tip_x = field_x + mac.FIELD / 2.0
         bubble_x = tip_x - BUBBLE_W / 2.0
         var most = form.wide - 4.0 - BUBBLE_W
         if bubble_x > most { bubble_x = most }
@@ -363,6 +361,7 @@ pub fn show(ptr<core.ui_core_t> ui) {
     if above { end = bubble_y + BUBBLE_H + TIP }
     tip(ui, end, much)
     bubble.show(str.hash(taken_by) ^ ((taken as u64) << 8 | (held as u64) << 1), bubble_x, bubble_y, BUBBLE_W, BUBBLE_H, 16.0)
+    if !mac.GLASS { ui.stack().absolute().left(0.0).top(0.0).w_px(form.wide).h_px(form.high).opacity(much).children(fn(ptr<core.ui_core_t> ui) { bubble.over(ui) }) }
     mac.glass_pop(bubble.slot as i32, 0.5 + 0.5 * much, much, bubble_x + BUBBLE_W / 2.0, end)
 }
 
@@ -419,14 +418,14 @@ fn heroes(ptr<core.ui_core_t> ui, string keys) {
     var i = 0
     for i < keys.len() {
         var n = pal.piece(keys, i)
-        all += hero_width(str.sub(keys, i, i + n)) + 6.0
+        all += hero_width(mac.cap(str.sub(keys, i, i + n))) + 6.0
         i += n
     }
     var x = ink.half((BUBBLE_W - all) / 2.0)
     i = 0
     for i < keys.len() {
         var n = pal.piece(keys, i)
-        var s = str.sub(keys, i, i + n)
+        var s = mac.cap(str.sub(keys, i, i + n))
         var w = hero_width(s)
         ink.round(ui, x, 23.5, w, 22.0, 6.0, ink.surface())
         ink.center(ui, x + w / 2.0, 26.5, s, 13.0, 400, ink.secondary())

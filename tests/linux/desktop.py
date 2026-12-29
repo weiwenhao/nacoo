@@ -3,6 +3,7 @@ down what it is asked, a line for each call, and does nothing. It owns no name t
 import sys
 
 import dbus
+import dbus.lowlevel
 import dbus.mainloop.glib
 import dbus.service
 from gi.repository import GLib
@@ -71,6 +72,52 @@ class Files(Object):
     def ShowFolders(self, uris, token): say('ShowFolders', *uris)
 
 
+PORTAL = 'org.freedesktop.portal.'
+
+
+class Portal(Object):
+    """Binds shortcuts as it is asked, and says that the last one was pressed; before that a program that is not the portal does."""
+    @method('org.freedesktop.host.portal.Registry', 'sa{sv}')
+    def Register(self, app, options): say('Register', app)
+
+    @method(PORTAL + 'Settings', 'ss', 'v')
+    def Read(self, space, key): raise dbus.DBusException('no such setting', name=PORTAL + 'Error.NotFound')
+
+    @dbus.service.method(PORTAL + 'GlobalShortcuts', in_signature='a{sv}', out_signature='o', sender_keyword='sender')
+    def CreateSession(self, options, sender):
+        session = self.place('session', sender, options['session_handle_token'])
+        say('CreateSession')
+        kept.append(PortalSession(self.connection, session, ''))
+        return self.answer(sender, options, {'session_handle': str(session)})
+
+    @dbus.service.method(PORTAL + 'GlobalShortcuts', in_signature='oa(sa{sv})sa{sv}', out_signature='o', sender_keyword='sender')
+    def BindShortcuts(self, session, shortcuts, parent, options, sender):
+        for key, about in shortcuts: say('bound', key, about['preferred_trigger'], about['description'])
+        for bus, key in [(kept[0].get_bus(), 'forged'), (self.connection, shortcuts[-1][0])]:
+            message = dbus.lowlevel.SignalMessage(self._object_path, PORTAL + 'GlobalShortcuts', 'Activated')
+            message.append(session, shortcuts[0][0] if key == 'forged' else key, dbus.UInt64(1), {}, signature='osta{sv}')
+            message.set_destination(sender)
+            GLib.timeout_add(20, lambda bus=bus, message=message: bus.send_message(message) and False)
+        return self.answer(sender, options, {})
+
+    def place(self, what, sender, token):
+        return dbus.ObjectPath('/org/freedesktop/portal/desktop/' + what + '/' + sender[1:].replace('.', '_') + '/' + token)
+
+    def answer(self, sender, options, results):
+        path = self.place('request', sender, options['handle_token'])
+        message = dbus.lowlevel.SignalMessage(path, PORTAL + 'Request', 'Response')
+        message.append(dbus.UInt32(0), results, signature='ua{sv}')
+        GLib.timeout_add(10, lambda: self.connection.send_message(message) and False)
+        return path
+
+
+class PortalSession(Object):
+    @method(PORTAL + 'Session')
+    def Close(self):
+        say('Close')
+        self.remove_from_connection()
+
+
 log = open(sys.argv[1], 'a')
 dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
 kept = []
@@ -86,6 +133,7 @@ def own(name, *objects):
 own('org.freedesktop.login1', (Manager, '/org/freedesktop/login1', {}), (Session, '/org/freedesktop/login1/session/auto', {}))
 own('org.bluez', (Properties, '/org/bluez/hci0', {'values': {'Powered': dbus.Boolean(False)}}))
 own('org.freedesktop.FileManager1', (Files, '/org/freedesktop/FileManager1', {}))
+own('org.freedesktop.portal.Desktop', (Portal, '/org/freedesktop/portal/desktop', {}))
 for name, status in [('quiet', 'Paused'), ('loud', 'Playing')]:
     own('org.mpris.MediaPlayer2.' + name, (Player, '/org/mpris/MediaPlayer2', {'values': {'PlaybackStatus': status}}))
 print('ready', flush=True)

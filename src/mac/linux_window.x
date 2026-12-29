@@ -87,6 +87,10 @@ pub fn raised():u32 {
 pub const POPUP = false
 pub const USUAL = '49|1'
 pub const SIDEBAR = 43.0
+// How wide a field for a shortcut is: names on caps are longer than signs.
+pub const FIELD = 150.0
+// They make room for the cross at its end.
+pub const CROSS = 9.0
 pub const ROOT = '/'
 
 // --- the launcher's window ------------------------------------------------------------------------------------------------------
@@ -160,6 +164,8 @@ pub fn panel_height(f32 h) {
 
 pub fn flush() {}
 pub fn together(i32 later) {}
+// The wait for events lasts until the last frame is on the screen, so the next one can be drawn at once.
+pub const PACED = true
 pub fn next_picture() {}
 pub fn panel_drag():bool { return false }
 pub fn panel_follow(bool on) {}
@@ -206,7 +212,7 @@ pub fn pump(ptr<core.app_runner_native_t> nat):int {
         var e = core.platform_native_poll_event()
         if e.kind == core.PLATFORM_NATIVE_EVENT_NONE { break }
         if e.kind == core.PLATFORM_NATIVE_EVENT_CLIPBOARD { clip_look() } else if e.kind == core.PLATFORM_NATIVE_EVENT_TOPLEVELS { windows_changed() }
-        if floating(e) { continue }
+        if floating(e) || recorded(e) { continue }
         if e.kind == core.PLATFORM_NATIVE_EVENT_BLUR && e.window == launcher.id { left = !lent } else if e.kind == core.PLATFORM_NATIVE_EVENT_FOCUS && e.window == launcher.id { lent = false }
         if nat.apply_event(e) { changed += 1 }
     }

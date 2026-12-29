@@ -809,7 +809,7 @@ pub fn key_words(int code, int mods):string {
     if (mods & mac.CTRL) != 0 { o.add('⌃') }
     if (mods & mac.OPT) != 0 { o.add('⌥') }
     if (mods & mac.SHIFT) != 0 { o.add('⇧') }
-    if (mods & mac.CMD) != 0 { o.add('⌘') }
+    if (mods & mac.CMD) != 0 { o.add(mac.SUPER) }
     o.add(mac.key_name(code))
     return o.done()
 }
