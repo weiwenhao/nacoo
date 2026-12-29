@@ -18,7 +18,7 @@ use crate::cache::{FastMap, Generations};
 use crate::text::antialias::{DesktopTextSettings, LcdFilter, Raster, Rendering, SubpixelOrder};
 use crate::text::antialias::{subpixel_mask, threshold};
 use crate::text::font::{Face, Fonts};
-use crate::text::line::{Direction, LineCache, LineCluster, ShapedLine, needs_line};
+use crate::text::line::{Direction, LineCache, LineCluster, ShapedLine};
 use crate::text::punctuation::{PunctuationContext, contextual};
 use crate::text::shaper::{Settings, Shaper};
 use crate::text::squeeze::{self, Blank, Mark};
@@ -134,6 +134,8 @@ pub(crate) struct GlyphCache {
     /// (slot, pixels per em) to whether its font asks for grid fitting there, the last one apart.
     grid_fits: FastMap<(u8, u32), bool>,
     last_grid_fit: Option<((u8, u32), bool)>,
+    /// Glyphs made before they are asked for; see [`EarlyFonts`](crate::EarlyFonts).
+    pub(crate) early: Option<Box<EarlyGlyphs>>,
 }
 
 /// A text and the line it is shaped as, kept so that its parts, drawn one after another, find
@@ -236,6 +238,7 @@ impl GlyphCache {
             last_rendering: None,
             grid_fits: FastMap::default(),
             last_grid_fit: None,
+            early: None,
         }
     }
 
@@ -258,6 +261,12 @@ impl GlyphCache {
         self.last_rendering = None;
         self.grid_fits = FastMap::default();
         self.last_grid_fit = None;
+        self.early = None;
+    }
+
+    pub(crate) fn forget_lines(&mut self) {
+        self.lines = LineCache::default();
+        self.last_text = LastText::default();
     }
 
     /// Returns the sequence `unit` shaped by the emoji font, cached.
@@ -352,7 +361,7 @@ impl GlyphCache {
         text: &str,
         dir: Direction,
     ) -> f32 {
-        if needs_line(text, style, dir) {
+        if self.needs_line(text, style, dir) {
             self.line(kind, style, size, text, Some(dir)).width
         } else {
             self.measure(kind, style, size, text)
@@ -392,7 +401,8 @@ impl GlyphCache {
             last.line.clone()
         } else {
             // A slice needs shaping only where all of `text` does.
-            let line = needs_line(text, face.1, Direction::Ltr)
+            let line = self
+                .needs_line(text, face.1, Direction::Ltr)
                 .then(|| self.line_in(face, text, (text, 0), None));
             let last = &mut self.last_text;
             last.text.clear();
@@ -408,7 +418,7 @@ impl GlyphCache {
             return Some(RangeLine::Alone(whole));
         }
         let slice = &text[range.clone()];
-        if !needs_line(slice, face.1, Direction::Ltr) {
+        if !self.needs_line(slice, face.1, Direction::Ltr) {
             return None;
         }
         Some(RangeLine::Alone(self.line_in(
@@ -633,6 +643,7 @@ impl GlyphCache {
     ) -> Resolved {
         if contextual(c)
             && !self.fonts.monospaced(kind)
+            && !self.fonts.native()
             && let Some(found) = context.glyph(&mut self.fonts, (kind, style), at, c)
         {
             return self.glyph_advance(size, c, found);
@@ -654,7 +665,7 @@ impl GlyphCache {
         let found = if style.step != 0 {
             self.fonts.resolve_weighted(kind, style.step, style.italic, c)
         } else {
-            let (slot, glyph) = self.fonts.resolve(kind, style.italic, c);
+            let (slot, glyph) = self.fonts.resolve_at(kind, style.italic, c, size);
             (slot, glyph, 0)
         };
         self.glyph_advance(size, c, found)
@@ -796,32 +807,59 @@ impl GlyphCache {
         gamma: &[u8; 256],
     ) -> Option<&Glyph> {
         let optical = self.optical(key.slot, optical_size);
-        let (fonts, scalers) = (&self.fonts, &mut self.scalers);
-        let face = fonts.face(key.slot)?;
+        let (fonts, scalers, early) = (&self.fonts, &mut self.scalers, &mut self.early);
+        fonts.face(key.slot)?;
         // Empty glyphs still occupy an entry.
         let cost = |g: &Glyph| g.data.len() + std::mem::size_of::<((GlyphKey, i16), Glyph)>();
-        // Failures are cached as empty to avoid retrying every frame.
         let make = || {
-            let mut glyph = rasterize(face, scalers, key, size_px, optical).unwrap_or(Glyph {
-                width: 0,
-                height: 0,
-                left: 0,
-                top: 0,
-                format: GlyphFormat::Coverage,
-                data: Arc::default(),
-            });
-            // Mapping here avoids a per-pixel lookup when drawing.
-            if glyph.format != GlyphFormat::Color
-                && let Some(data) = Arc::get_mut(&mut glyph.data)
-            {
-                for coverage in data {
-                    *coverage = gamma[usize::from(*coverage)];
-                }
-            }
-            glyph
+            let made = early.as_mut().and_then(|early| early.take(key, optical, size_px));
+            made.unwrap_or_else(|| made_glyph(fonts, scalers, (key, optical), size_px, gamma))
         };
         let glyph = self.glyphs.get_or_insert_with((key, optical), cost, make);
         (glyph.width > 0 && glyph.height > 0).then_some(&*glyph)
+    }
+}
+
+/// Rasterizes the glyph of `key`. Failures are empty, so that they are not tried again every frame.
+fn made_glyph(
+    fonts: &Fonts,
+    scalers: &mut Scalers,
+    (key, optical): (GlyphKey, i16),
+    size_px: f32,
+    gamma: &[u8; 256],
+) -> Glyph {
+    let native = fonts.native();
+    let face = fonts.face(key.slot);
+    let glyph = face.and_then(|face| rasterize(face, scalers, key, size_px, (optical, native)));
+    let mut glyph = glyph.unwrap_or(Glyph {
+        width: 0,
+        height: 0,
+        left: 0,
+        top: 0,
+        format: GlyphFormat::Coverage,
+        data: Arc::default(),
+    });
+    // Mapping here avoids a per-pixel lookup when drawing. With the system's smoothing the
+    // coverage is what the system draws.
+    if !native
+        && glyph.format != GlyphFormat::Color
+        && let Some(data) = Arc::get_mut(&mut glyph.data)
+    {
+        for coverage in data {
+            *coverage = gamma[usize::from(*coverage)];
+        }
+    }
+    glyph
+}
+
+/// How far the system's font smoothing moves the edges of glyphs of `size_px` outwards, on average
+/// over the directions, in physical pixels: light ink more than dark ink. Fitted to what CoreText
+/// draws of San Francisco and `PingFang` with smoothing and without at 20, 26 and 40 pixels.
+fn smoothing(light: bool, size_px: f32) -> f32 {
+    if light {
+        size_px * 0.0043 + 0.17
+    } else {
+        size_px * 0.0046 + 0.035
     }
 }
 
@@ -932,9 +970,9 @@ fn rasterize(
     scalers: &mut Scalers,
     key: GlyphKey,
     size_px: f32,
-    optical: i16,
+    (optical, native): (i16, bool),
 ) -> Option<Glyph> {
-    let mut glyph = rasterize_mask(face, scalers, key, size_px, optical)?;
+    let mut glyph = rasterize_mask(face, scalers, key, size_px, (optical, native))?;
     if key.raster == Raster::Monochrome
         && glyph.format == GlyphFormat::Coverage
         && let Some(data) = Arc::get_mut(&mut glyph.data)
@@ -949,11 +987,16 @@ fn rasterize_mask(
     scalers: &mut Scalers,
     key: GlyphKey,
     size_px: f32,
-    optical: i16,
+    (optical, native): (i16, bool),
 ) -> Option<Glyph> {
     let dx = key.subpixel as f32 / 4.0;
     // Total widening in physical pixels: weight the font lacks plus synthesized bold.
     let widen = size_px * (face.embolden + widening(key.widen));
+    // The smoothing of the system on both sides of the edge.
+    let grown = match native {
+        true => smoothing(key.dark, size_px) * 2.0,
+        false => 0.0,
+    };
     let slant = match key.oblique {
         true => OBLIQUE_DEGREES.to_radians().tan(),
         false => 0.0,
@@ -966,7 +1009,7 @@ fn rasterize_mask(
         },
     };
     if let Some(system) = &face.system {
-        let mask = system.fill(key.glyph, size_px, dx, (slant, squeeze), widen)?;
+        let mask = system.fill(key.glyph, size_px, dx, (slant, squeeze), widen + grown)?;
         return Some(Glyph {
             width: mask.width as u16,
             height: mask.height as u16,
@@ -993,8 +1036,10 @@ fn rasterize_mask(
     }
     let offset = Vector::new(dx, 0.0);
     let (mut data, mut placement) = mask(&path, Style::Fill(Fill::NonZero), None, offset);
-    if widen > 0.0 {
-        (data, placement) = embolden(&path, (data, placement), widen, None, offset);
+    if widen + grown > 0.0 {
+        let merge = if widen > 0.0 { merge_coverage } else { merge_thin };
+        let fill = (data, placement);
+        (data, placement) = embolden(&path, fill, (widen + grown, merge), None, offset);
     }
     Some(coverage(data, placement, GlyphFormat::Coverage))
 }
@@ -1024,14 +1069,14 @@ pub(crate) fn mask(
 fn embolden(
     path: &GlyphPath,
     (fill, at): (Vec<u8>, Placement),
-    widen: f32,
+    (widen, merge): (f32, fn(&mut [u8], Placement, &[u8], Placement)),
     transform: Option<Transform>,
     offset: Vector,
 ) -> (Vec<u8>, Placement) {
     let mut stroke = Stroke::new(widen);
     stroke.join(Join::Miter);
     let (mut stroked, placement) = mask(path, Style::Stroke(stroke), transform, offset);
-    merge_coverage(&mut stroked, placement, &fill, at);
+    merge(&mut stroked, placement, &fill, at);
     (stroked, placement)
 }
 
@@ -1066,7 +1111,7 @@ fn rasterize_subpixel(
     let offset = Vector::new(dx * sx, 0.0);
     let mut fill = mask(path, Style::Fill(Fill::NonZero), transform, offset);
     if widen > 0.0 {
-        fill = embolden(path, fill, widen, transform, offset);
+        fill = embolden(path, fill, (widen, merge_coverage), transform, offset);
     }
     let (data, p) = subpixel_mask(&fill.0, fill.1, order, filter)?;
     Some(coverage(data, p, GlyphFormat::Subpixel))
@@ -1074,6 +1119,25 @@ fn rasterize_subpixel(
 
 /// Merges coverage `src` into `dst` by maximum, clipping to `dst`.
 fn merge_coverage(dst: &mut [u8], at: Placement, src: &[u8], from: Placement) {
+    merge(dst, at, src, from, u8::max);
+}
+
+/// Merges the coverage `src` of a fill into `dst`, that of a stroke that covers less than the pixels
+/// at the edge: the half of it that is outside is added to the fill, or all of it where there is
+/// less fill than the inner half.
+fn merge_thin(dst: &mut [u8], at: Placement, src: &[u8], from: Placement) {
+    merge(dst, at, src, from, |stroke, fill| {
+        stroke.max(fill.saturating_add(stroke.div_ceil(2)))
+    });
+}
+
+fn merge(
+    dst: &mut [u8],
+    at: Placement,
+    src: &[u8],
+    from: Placement,
+    both: impl Fn(u8, u8) -> u8,
+) {
     let width = at.width as usize;
     for (row, line) in src.chunks_exact((from.width as usize).max(1)).enumerate() {
         let y = i64::from(at.top) - i64::from(from.top) + row as i64;
@@ -1086,11 +1150,13 @@ fn merge_coverage(dst: &mut [u8], at: Placement, src: &[u8], from: Placement) {
                 continue;
             }
             let pixel = &mut dst[y as usize * width + x as usize];
-            *pixel = (*pixel).max(coverage);
+            *pixel = both(*pixel, coverage);
         }
     }
 }
 
+mod early;
+pub(crate) use early::EarlyGlyphs;
 mod ligature;
 
 #[cfg(test)]

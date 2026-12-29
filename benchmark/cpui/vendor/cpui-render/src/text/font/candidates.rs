@@ -28,7 +28,53 @@ pub(super) struct Candidates {
     pub(super) emoji: usize,
 }
 
+/// What text set as macOS sets its own ([`FontSet::native`](super::FontSet::native)) takes
+/// besides the fallbacks.
+#[derive(Clone, Default)]
+pub(super) struct Native {
+    /// The font some marks come from; none for Japanese and Korean.
+    pub(super) marks: Vec<FontFile>,
+    /// Whether the user's first language is Chinese, and whether that is in simplified forms.
+    pub(super) chinese: bool,
+    pub(super) simplified: bool,
+}
+
+/// The names of PingFang's cuts for interfaces, up to 19 points and from 20 on.
+const PINGFANG_TEXT: &str = ".PingFangUIText";
+const PINGFANG_DISPLAY: &str = ".PingFangUIDisplay";
+
+/// The same font of `file` in the cut for text from 20 points on, where it has one.
+pub(super) fn large(file: &FontFile) -> Option<FontFile> {
+    let rest = file.postscript.as_deref()?.strip_prefix(PINGFANG_TEXT)?;
+    Some(FontFile {
+        postscript: Some(format!("{PINGFANG_DISPLAY}{rest}")),
+        ..file.clone()
+    })
+}
+
 impl Candidates {
+    /// Names the fallbacks as the system's own text does, PingFang in its cut for interfaces.
+    pub(super) fn native(&mut self, language: Option<&str>) -> Native {
+        if !matches!(Platform::CURRENT, Platform::Apple) {
+            return Native::default();
+        }
+        for file in self.fallbacks.iter_mut().flat_map(|choices| &mut choices.files) {
+            if let Some(rest) = file.postscript.as_deref().and_then(|n| n.strip_prefix("PingFang"))
+            {
+                file.postscript = Some(format!("{PINGFANG_TEXT}{rest}"));
+            } else if apple::is_hiragino(&file.path) {
+                file.postscript = Some(".HiraKakuInterface-W4".to_owned());
+            }
+        }
+        let languages: Vec<String> = user_languages().collect();
+        let first = languages.first().and_then(|tag| Han::of(tag));
+        Native {
+            chinese: matches!(first, Some(Han::Simplified | Han::Traditional | Han::HongKong)),
+            simplified: first == Some(Han::Simplified),
+            marks: apple::marks(Han::preferred(language, languages)),
+        }
+    }
+
     /// Returns candidates per slot, with configured fonts before platform defaults. `language`
     /// picks the glyph forms of Han characters; `None` follows the user's languages.
     pub(super) fn for_platform(

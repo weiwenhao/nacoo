@@ -148,7 +148,7 @@ pub use app::{App, AppControl, Appearance, Error, Options, TextScale, Waker, run
 pub use clipboard::ClipboardImage;
 pub use context::{Context, FrameOutput};
 pub use cpui_render::{
-    Color, ColorStop, Corners, Covered, Direction as TextDirection, FillRule, Font, FontError,
+    Color, ColorStop, Corners, Covered, Direction as TextDirection, EarlyFonts, FillRule, Font, FontError,
     FontKind, FontSet, FontSpec, FontStack, FontSystem, FontWeight, FontWeights, Frame,
     GenericFamily, GradientShape, LineCap, LineJoin, Metrics, Path, Rect, Snapshot, Stroke,
     StrokeStyle, SubpixelOrder, TextAntialias, TextCluster,
@@ -213,4 +213,5 @@ pub use ui::{
     Tree, TreeItem, TreeUi, Ui, Widget,
 };
 pub use window::{Attention, Monitor, TitleBarInsets, Window};
+pub use wrap::lines_of;
 pub use winit::raw_window_handle;

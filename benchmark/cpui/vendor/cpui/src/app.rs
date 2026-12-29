@@ -6,7 +6,7 @@ mod view;
 
 use std::sync::Arc;
 
-use cpui_render::{FontSet, FontSpec, Frame, Rect};
+use cpui_render::{EarlyFonts, FontSet, FontSpec, Frame, Rect};
 use winit::event_loop::EventLoop;
 
 use crate::action::Keymap;
@@ -632,6 +632,8 @@ pub struct Options {
     pub themes: (Theme, Theme),
     /// The fonts and their weights; what is left empty uses the platform's.
     pub fonts: FontSet,
+    /// These in place of `fonts`, loaded already. See [`EarlyFonts`].
+    pub early: Option<EarlyFonts>,
     /// Key bindings, shared by all windows. Only the main window's are used.
     pub keymap: Keymap,
     /// Built-in text, such as alert dialog buttons.
@@ -670,6 +672,7 @@ impl Default for Options {
             text_scale: TextScale::System,
             themes: (Theme::light(), Theme::dark()),
             fonts: FontSet::default(),
+            early: None,
             keymap: Keymap::new(),
             locale: Locale::en(),
             zoom: 1.0,

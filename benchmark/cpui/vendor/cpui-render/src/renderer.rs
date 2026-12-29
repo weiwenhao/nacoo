@@ -2,7 +2,8 @@
 
 use std::cell::RefCell;
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::thread::JoinHandle;
 
 use winit::window::Window;
 
@@ -15,7 +16,7 @@ use crate::present::{self, Presenter};
 use crate::region::Region;
 use crate::text::Metrics;
 use crate::text::font::Fonts;
-use crate::text::glyphs::GlyphCache;
+use crate::text::glyphs::{EarlyGlyphs, GlyphCache};
 use crate::text::line::{Direction, TextCluster};
 use crate::wallpaper::{Map, Wallpaper};
 use crate::{
@@ -122,6 +123,18 @@ impl FontSystem {
     pub fn new(fonts: &FontSet) -> Result<FontSystem, Error> {
         let glyphs = GlyphCache::new(Fonts::load(fonts)?);
         Ok(FontSystem(Rc::new(RefCell::new(glyphs))))
+    }
+
+    /// The glyphs asked for since these fonts were loaded by [`EarlyFonts`], for the next time. From
+    /// here on they are not noted; empty the second time.
+    pub fn noted_glyphs(&self) -> Vec<u8> {
+        self.0.borrow_mut().noted()
+    }
+
+    /// Drops the lines of text shaped so far, for a program that draws nothing for a while. They are
+    /// shaped again when they are drawn again.
+    pub fn forget_lines(&self) {
+        self.0.borrow_mut().forget_lines();
     }
 
     /// Returns the metrics of `font`, in logical pixels.
@@ -329,6 +342,60 @@ impl FontSystem {
     ) {
         let (kind, style, size) = font.parts();
         self.0.borrow_mut().spans(kind, style, size, text, dir, range, span);
+    }
+}
+
+/// Fonts that another thread loads, and glyphs it makes with them, while the program does something
+/// else: the start of a program waits for the system most of the time.
+///
+/// # Examples
+///
+/// ```
+/// use cpui_render::{EarlyFonts, Font, FontSet};
+///
+/// let early = EarlyFonts::load(FontSet::default(), Vec::new());
+/// // Whatever else the start needs, then the window.
+/// let fonts = early.take().expect("not taken before").expect("the platform has fonts");
+/// assert!(fonts.metrics(Font::ui(13.0)).ascent > 0.0);
+/// ```
+#[derive(Clone)]
+pub struct EarlyFonts(Arc<Mutex<Option<JoinHandle<Result<Loaded, Error>>>>>);
+
+type Loaded = (Fonts, EarlyGlyphs);
+
+impl EarlyFonts {
+    /// Starts to load `fonts` and to make the glyphs that [`FontSystem::noted_glyphs`] gave the
+    /// time before.
+    pub fn load(fonts: FontSet, glyphs: Vec<u8>) -> EarlyFonts {
+        let thread = std::thread::Builder::new().name("cpui-fonts".to_owned()).spawn(move || {
+            let mut fonts = Fonts::load(&fonts)?;
+            let made = EarlyGlyphs::make(&mut fonts, &glyphs);
+            Ok((fonts, made))
+        });
+        EarlyFonts(Arc::new(Mutex::new(thread.ok())))
+    }
+
+    /// Waits for the fonts; `None` if they were taken before or no thread started.
+    pub fn take(&self) -> Option<Result<FontSystem, Error>> {
+        let thread = self.0.lock().unwrap_or_else(PoisonError::into_inner).take()?;
+        let loaded = thread.join().ok()?;
+        Some(loaded.map(|(fonts, made)| {
+            let mut glyphs = GlyphCache::new(fonts);
+            glyphs.early = Some(Box::new(made));
+            FontSystem(Rc::new(RefCell::new(glyphs)))
+        }))
+    }
+}
+
+impl std::fmt::Debug for EarlyFonts {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("EarlyFonts")
+    }
+}
+
+impl PartialEq for EarlyFonts {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
     }
 }
 

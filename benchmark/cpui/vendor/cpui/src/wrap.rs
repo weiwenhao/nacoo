@@ -374,6 +374,24 @@ pub(crate) fn break_lines(
     wrap_lines(text, width, &mut width_of, true, usize::MAX, line)
 }
 
+/// The bytes of the lines that `text` in `font` breaks into at `width`, as text that wraps does.
+pub fn lines_of(
+    fonts: &cpui_render::FontSystem,
+    font: cpui_render::Font,
+    text: &str,
+    width: f32,
+) -> Vec<Range<usize>> {
+    struct Within<'a>(&'a cpui_render::FontSystem, cpui_render::Font);
+    impl Measure for Within<'_> {
+        fn width(&mut self, text: &str, range: Range<usize>) -> f32 {
+            self.0.measure_in(self.1, text, range)
+        }
+    }
+    let mut lines = Vec::new();
+    break_lines(text, width, Within(fonts, font), |line| lines.push(line));
+    lines
+}
+
 /// As [`break_lines`], but passing at most `max` lines. When visible text follows the last one, it
 /// is cut to leave `room` for an ellipsis, as [`truncate`] cuts, and this returns true.
 pub(crate) fn clamp_lines(

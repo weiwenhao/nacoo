@@ -11,7 +11,7 @@ use std::time::SystemTime;
 
 use skrifa::font::InstanceBuilder;
 use skrifa::font::attribute::Style;
-use skrifa::raw::FileRef;
+use skrifa::raw::{FileRef, TableProvider};
 use skrifa::raw::types::{F2Dot14, NameId};
 use skrifa::{Font, Tag};
 
@@ -65,6 +65,34 @@ impl Face {
         self.at(optical).glyph_metrics().h_advance(glyph.into()) * size / self.units_per_em()
     }
 
+    /// What the font's `trak` table adds to each character at `size`, relative to the size; 0
+    /// without one.
+    pub(crate) fn tracking(&self, size: f32) -> f32 {
+        self.track(size).unwrap_or(0.0) / self.units_per_em()
+    }
+
+    fn track(&self, size: f32) -> Option<f32> {
+        let trak = self.font.tables().trak().ok()?;
+        let track = trak.horiz()?.ok()?;
+        let data = trak.offset_data();
+        let entries = track.track_table();
+        // The one for normal tracking.
+        let entry = entries.iter().find(|entry| entry.track().to_f32() == 0.0);
+        let entry = entry.or(entries.first())?;
+        let sizes = track.size_table(data)?;
+        let values = entry.per_size_values(data, sizes.len() as u16)?;
+        let at = |i: usize| Some((sizes.get(i)?.get().to_f32(), f32::from(values.get(i)?.get())));
+        let next = sizes.iter().position(|at| at.get().to_f32() >= size);
+        Some(match next {
+            None => at(sizes.len().checked_sub(1)?)?.1,
+            Some(0) => at(0)?.1,
+            Some(i) => {
+                let ((s0, v0), (s1, v1)) = (at(i - 1)?, at(i)?);
+                v0 + (size - s0) / (s1 - s0) * (v1 - v0)
+            }
+        })
+    }
+
     /// Whether the face has an optical-size axis for [`Self::optical_size`] to set.
     pub(crate) fn has_optical_size(&self) -> bool {
         self.optical_axis.is_some()
@@ -113,7 +141,14 @@ impl Face {
     /// Strokes are only widened, so lightening stops where the font does.
     pub(crate) fn open_at(file: &FontFile, shift: i16) -> Option<Face> {
         let data = load(&file.path)?;
-        let selected = select(&data, file.postscript.as_deref(), file.index)?;
+        let mut selected = select(&data, file.postscript.as_deref(), file.index)?;
+        // The font of marks is drawn as its instance, whose weight is not 400, and at every size as
+        // at 20 points, which the instance says too.
+        let marks = file.path.ends_with(MARKS);
+        if marks && selected.instance.is_none() {
+            let name = file.postscript.as_deref()?;
+            selected.instance = named_instance(&selected.font, name);
+        }
         let font = selected.font;
         let wanted = f32::from(shift);
         // Without a weight axis: a sibling of the family nearer the weight.
@@ -168,7 +203,7 @@ impl Face {
             true => Some(SystemOutlines::new(&file.path, &name?, &font)?),
             false => None,
         };
-        let optical_axis = if system.is_none() {
+        let optical_axis = if system.is_none() && !marks {
             let axes = font.axes();
             axes.get_by_tag(OPSZ).map(|axis| {
                 coords.resize(axes.len() as usize, 0);
@@ -369,13 +404,21 @@ fn find(data: &Arc<FontData>, postscript: &str) -> Option<(u32, Font, Option<Ins
         return Some((index, font, None));
     }
     fonts(data).find_map(|(index, font)| {
-        let named = font.named_instances().iter().find(|named| {
-            named.postscript_name().and_then(|id| name(&font, id)).as_deref() == Some(postscript)
-        })?;
-        let instance = Instance::new(&font, named.index())?;
+        let instance = named_instance(&font, postscript)?;
         Some((index, font, Some(instance)))
     })
 }
+
+/// The named instance of `font` with that PostScript name.
+fn named_instance(font: &Font, postscript: &str) -> Option<Instance> {
+    let named = font.named_instances().iter().find(|named| {
+        named.postscript_name().and_then(|id| name(font, id)).as_deref() == Some(postscript)
+    })?;
+    Instance::new(font, named.index())
+}
+
+/// The file of the font that macOS takes some marks from beside Han.
+const MARKS: &str = "CJKSymbolsFallback.ttc";
 
 pub(crate) fn postscript_name(font: &Font) -> Option<String> {
     name(font, NameId::POSTSCRIPT_NAME)

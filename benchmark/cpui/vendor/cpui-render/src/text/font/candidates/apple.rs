@@ -122,6 +122,32 @@ pub(super) fn defaults(han: Han) -> Candidates {
     found
 }
 
+/// The font the system takes some marks from, in the forms of `han`.
+pub(super) fn marks(han: Han) -> Vec<FontFile> {
+    let region = match han {
+        Han::Simplified => "SC",
+        Han::Traditional => "TC",
+        Han::HongKong => "HK",
+        Han::Japanese | Han::Korean => return Vec::new(),
+    };
+    vec![FontFile {
+        path: "/System/Library/Fonts/CJKSymbolsFallback.ttc".into(),
+        postscript: Some(format!(".CJKSymbolsFallback{region}-Regular")),
+        index: None,
+    }]
+}
+
+/// Whether the font at `path` is the Japanese one of the fallbacks.
+pub(super) fn is_hiragino(path: &std::path::Path) -> bool {
+    #[cfg(not(target_os = "ios"))]
+    return path == std::path::Path::new(HIRAGINO);
+    #[cfg(target_os = "ios")]
+    {
+        let _ = path;
+        false
+    }
+}
+
 /// The fonts of each generic family, by priority. CoreText does not return the interface font
 /// by name; `exact_font` maps `SF Pro` to its file.
 pub(super) const GENERIC: Generics = Generics {

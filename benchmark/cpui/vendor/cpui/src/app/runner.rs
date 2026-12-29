@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use cpui_render::{FontSet, Renderer};
+use cpui_render::{EarlyFonts, FontSet, Renderer};
 use winit::application::ApplicationHandler;
 use winit::event::WindowEvent;
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoopProxy};
@@ -66,6 +66,8 @@ pub(super) struct Runner<A: App> {
     shared: Shared,
     /// The main window's fonts. Later renderers share the first one's.
     fonts: FontSet,
+    /// The same for the main window, loaded already; see [`Options::early`].
+    early: Option<EarlyFonts>,
     /// Shared by all windows; a change in one is synced to the others.
     style: Style,
     /// Synced like `style`.
@@ -118,6 +120,7 @@ impl<A: App> Runner<A> {
             options.zoom,
         );
         let fonts = std::mem::take(&mut options.fonts);
+        let early = options.early.take();
         let keymap = Arc::new(std::mem::take(&mut options.keymap));
         let mut views = Vec::new();
         if main {
@@ -137,6 +140,7 @@ impl<A: App> Runner<A> {
             started: false,
             shared,
             fonts,
+            early,
             style,
             keymap,
             badge: None,
@@ -365,7 +369,12 @@ impl<A: App> Runner<A> {
                 background,
                 other.font_system().clone(),
             ),
-            None => Renderer::new(Arc::clone(&window), background, &self.fonts),
+            None => match self.early.take().and_then(|early| early.take()) {
+                Some(fonts) => fonts.and_then(|fonts| {
+                    Renderer::with_font_system(Arc::clone(&window), background, fonts)
+                }),
+                None => Renderer::new(Arc::clone(&window), background, &self.fonts),
+            },
         };
         let mut renderer = renderer.map_err(|e| Error(e.to_string()))?;
         renderer.set_transparent(transparent);

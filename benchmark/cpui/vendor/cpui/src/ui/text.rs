@@ -423,6 +423,11 @@ impl Element<'_, '_, Text> {
         self.font(FontKind::Mono)
     }
 
+    /// Keeps the text on one line, however wide that is.
+    pub fn no_wrap(self) -> Self {
+        self.with(|t| t.spec.wrap = false)
+    }
+
     /// The font to draw with: a built-in kind, or a stack registered with
     /// [`Options::fonts`](crate::Options::fonts).
     ///

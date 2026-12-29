@@ -19,7 +19,7 @@ use crate::text::emoji as sequence;
 use crate::FontKind;
 use crate::cache::{FastMap, FxHasher, Generations};
 use crate::text::FontStyle;
-use crate::text::font::Face;
+use crate::text::font::{Face, Fonts};
 use crate::text::glyphs::GlyphCache;
 use crate::text::glyphs::widening;
 use crate::text::punctuation::{Glyph, PunctuationContext, contextual, is_cjk};
@@ -257,7 +257,53 @@ fn edge(text: &str, c: &LineCluster, index: usize) -> f32 {
     }
 }
 
+/// Whether the cluster at `range` of `text` and the one after it are Han and a letter or digit,
+/// in either order.
+fn parted(text: &str, range: &Range<u32>) -> bool {
+    let (start, end) = (range.start as usize, range.end as usize);
+    let bytes = text.as_bytes();
+    if bytes[start].is_ascii() == bytes[end].is_ascii() {
+        return false;
+    }
+    let first = |at: usize| text[at..].chars().next().unwrap_or(' ');
+    let han = |c: char| unicode::script(c) == Script::HAN;
+    let (one, other) = (first(start), first(end));
+    one.is_alphanumeric() && han(other) || han(one) && other.is_alphanumeric()
+}
+
 impl ShapedLine {
+    /// Widens each cluster by what its font's `trak` table has for `size`
+    /// ([`FontSet::native`](crate::FontSet::native)), also the last one, as CoreText does, and by
+    /// an eighth of the size between Han and a letter or digit.
+    fn track(&mut self, fonts: &Fonts, text: &str, size: f32) {
+        let mut tracking = (None, 0.0);
+        let mut shift = 0.0;
+        for i in 0..self.clusters.len() {
+            let end = self.clusters.get(i + 1).map_or(self.glyphs.len(), |c| c.glyph as usize);
+            let c = &mut self.clusters[i];
+            c.x += shift;
+            c.pen += shift;
+            let glyphs = &mut self.glyphs[c.glyph as usize..end];
+            for glyph in &mut *glyphs {
+                glyph.x += shift;
+            }
+            let Some(first) = glyphs.first().filter(|_| c.w > 0.0) else {
+                continue;
+            };
+            if tracking.0 != Some(first.slot) {
+                let face = fonts.face(first.slot);
+                tracking = (Some(first.slot), face.map_or(0.0, |f| f.tracking(size)) * size);
+            }
+            let mut more = tracking.1;
+            if (c.range.end as usize) < text.len() && parted(text, &c.range) {
+                more += size / 8.0;
+            }
+            c.w += more;
+            shift += more;
+        }
+        self.width += shift;
+    }
+
     /// Adds tracking between visual clusters, without splitting a grapheme or connected letters.
     fn apply_spacing(&mut self, text: &str, spacing: f32, digit: f32) {
         let mut cursor = GraphemeCursor::new(0, text.len(), true);
@@ -581,6 +627,16 @@ struct Placement<'a> {
 }
 
 impl GlyphCache {
+    /// Returns whether positioning requires shaping: complex text, tabular figures or a
+    /// right-to-left paragraph, and all text set as the system sets its own.
+    pub(crate) fn needs_line(&self, text: &str, style: FontStyle, dir: Direction) -> bool {
+        !text.is_empty()
+            && (self.fonts.native()
+                || style.spacing != 0
+                || dir.is_rtl()
+                || needs_shaping(text, style))
+    }
+
     /// Passes the clusters of `text`, shaped as one line in direction `dir`, to `each`, from
     /// left to right.
     pub(crate) fn clusters(
@@ -762,6 +818,9 @@ impl GlyphCache {
         if style.spacing != 0 {
             line.apply_spacing(text, f32::from_bits(style.spacing), digit);
         }
+        if self.fonts.native() {
+            line.track(&self.fonts, text, size);
+        }
         line.rtl = line.clusters.iter().any(|c| c.rtl);
         line.context = placement.decisions.into_boxed_slice();
         line.own_context = text.len() == context.len();
@@ -893,7 +952,7 @@ impl GlyphCache {
             let end = at + c.len_utf8();
             let script = unicode::script(c);
             let common = is_shared(script);
-            let contextual = contextual(c) && !mono;
+            let contextual = contextual(c) && !mono && !self.fonts.native();
             if let Some(Piece {
                 range,
                 slot,
@@ -938,7 +997,7 @@ impl GlyphCache {
                     self.fonts.resolve_weighted(kind, style.step, style.italic, c);
                 (slot, Some(widen))
             } else {
-                (self.fonts.resolve(kind, style.italic, c).0, None)
+                (self.fonts.resolve_at(kind, style.italic, c, placement.size).0, None)
             };
             if let Some(Piece {
                 range,
@@ -1039,7 +1098,7 @@ impl GlyphCache {
             let individual = [Script::HAN, Script::HIRAGANA, Script::KATAKANA].contains(script);
             for (at, word) in words(source, individual) {
                 // A word that would not be shaped alone, such as a number, is laid out as it is alone.
-                let shaped = needs_shaping(word, style);
+                let shaped = self.fonts.native() || needs_shaping(word, style);
                 let settings = Settings {
                     ligatures: ligatures && shaped,
                     kerning: shaped,
@@ -1134,7 +1193,7 @@ impl GlyphCache {
         dir: Direction,
         x: f32,
     ) -> usize {
-        if needs_line(text, style, dir) {
+        if self.needs_line(text, style, dir) {
             return self.line(kind, style, size, text, Some(dir)).index_at(text, x);
         }
         // `pen` is where the next cluster draws; squeezing moves the boundary with it.
@@ -1168,7 +1227,7 @@ impl GlyphCache {
         dir: Direction,
         index: usize,
     ) -> f32 {
-        if needs_line(text, style, dir) {
+        if self.needs_line(text, style, dir) {
             return self.line(kind, style, size, text, Some(dir)).caret_x(text, index);
         }
         let index = index.min(text.len());
@@ -1215,7 +1274,7 @@ impl GlyphCache {
         if range.is_empty() {
             return;
         }
-        if needs_line(text, style, dir) {
+        if self.needs_line(text, style, dir) {
             let line = self.line(kind, style, size, text, Some(dir));
             line.spans(text, range, span);
             return;
@@ -1226,11 +1285,6 @@ impl GlyphCache {
     }
 }
 
-/// Returns whether positioning requires shaping: complex text, tabular figures or a right-to-left
-/// paragraph.
-pub(crate) fn needs_line(text: &str, style: FontStyle, dir: Direction) -> bool {
-    !text.is_empty() && (style.spacing != 0 || dir.is_rtl() || needs_shaping(text, style))
-}
 
 /// Returns whether `text` in `style` needs shaping: it is complex, has digits to make tabular, or
 /// tabs, whose width depends on where they are.

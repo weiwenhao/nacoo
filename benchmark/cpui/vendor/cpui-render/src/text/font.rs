@@ -15,7 +15,7 @@ mod candidates;
 mod face;
 mod weight;
 
-use candidates::Candidates;
+use candidates::{Candidates, Native, large};
 pub(crate) use candidates::{fallback_files, font_for_char, generic_fonts};
 use face::REGULAR;
 pub(crate) use face::actual_style;
@@ -215,6 +215,12 @@ pub struct FontSet {
     ///
     /// Set the interface language so that its text and glyph forms agree.
     pub cjk_language: Option<String>,
+    /// Apple platforms: text is set as the system sets its own instead of as CPUI does. Characters
+    /// get the tracking that their font has for the size (the `trak` table), Han is drawn with
+    /// PingFang's cuts for interfaces, and quotes and ellipses come from the first font that has
+    /// them, whatever stands beside them. Numbers are kerned like words, there is some room between
+    /// Han and letters, and glyphs are as heavy as with the font smoothing of the system.
+    pub native: bool,
 }
 
 impl FontSet {
@@ -346,7 +352,16 @@ pub(crate) struct Fonts {
     system: Vec<(FontFile, i16, u8)>,
     /// Misses per block (code point / 256).
     block_misses: FastMap<u32, u8>,
+    /// See [`FontSet::native`].
+    native: Option<Native>,
+    /// Slots of fonts with a cut of their own for large text, and the slots of that.
+    large: Vec<(u8, u8)>,
+    /// The slots of [`Native::marks`], by weight shift.
+    marks: Vec<(i16, u8)>,
 }
+
+/// The size from which the system's own text has the larger cut of PingFang.
+const LARGE: f32 = 20.0;
 
 impl Fonts {
     /// Loads the fonts of `set`.
@@ -366,6 +381,7 @@ impl Fonts {
         let mut listed = [&set.mono, &set.ui].map(|specs| resolve_list(specs));
         let language = set.cjk_language.as_deref();
         let mut candidates = Candidates::for_platform(&listed[0], &listed[1], language);
+        let native = set.native.then(|| candidates.native(language));
         let mono = first_opened(&candidates.mono, mono_shift);
         let ui =
             first_opened(&candidates.ui, shift).or_else(|| first_opened(&candidates.mono, shift));
@@ -408,6 +424,9 @@ impl Fonts {
             emoji: 0,
             system: Vec::new(),
             block_misses: FastMap::default(),
+            native,
+            large: Vec::new(),
+            marks: Vec::new(),
         };
         if let Some((face, file)) = mono {
             fonts.place(face, file, mono_shift);
@@ -528,9 +547,24 @@ impl Fonts {
             if i == self.emoji_choice && !first {
                 slots.push(self.emoji);
             } else if self.slots.len() < usize::from(u8::MAX) {
-                slots.push(self.slots.len() as u8);
+                let slot = self.slots.len() as u8;
+                let cut = choices.files.first().and_then(large).filter(|_| self.native.is_some());
+                slots.push(slot);
                 self.slots.push(Slot::Pending(choices, shift));
+                if let Some(cut) = cut
+                    && self.slots.len() < usize::from(u8::MAX)
+                {
+                    self.large.push((slot, self.slots.len() as u8));
+                    self.slots.push(Slot::Pending(Choices::files(vec![cut]), shift));
+                }
             }
+        }
+        if let Some(native) = &self.native
+            && !native.marks.is_empty()
+            && self.slots.len() < usize::from(u8::MAX)
+        {
+            self.marks.push((shift, self.slots.len() as u8));
+            self.slots.push(Slot::Pending(Choices::files(native.marks.clone()), shift));
         }
         if first {
             self.emoji = slots.get(self.emoji_choice).copied().unwrap_or(UI);
@@ -703,7 +737,8 @@ impl Fonts {
         // Earlier fonts often carry a monochrome glyph for the same emoji.
         let emoji = crate::text::emoji::presentation(c).then_some(self.emoji);
         let chain = entry.chain.iter().copied();
-        let order: Vec<u8> = emoji.into_iter().chain(own).chain(chain).collect();
+        let marks = self.mark_slot(entry.shift, c);
+        let order: Vec<u8> = emoji.into_iter().chain(own).chain(marks).chain(chain).collect();
         if self.resolved.len() >= RESOLVED_ENTRIES {
             self.resolved = FastMap::default();
         }
@@ -729,6 +764,48 @@ impl Fonts {
 
         self.resolved.insert((variant as u8, c), result);
         result
+    }
+
+    /// Like [`Self::resolve`], for text of `size` points: the glyphs of a font's two cuts have the
+    /// same numbers.
+    pub(crate) fn resolve_at(
+        &mut self,
+        kind: FontKind,
+        italic: bool,
+        c: char,
+        size: f32,
+    ) -> (u8, u16) {
+        let (slot, glyph) = self.resolve(kind, italic, c);
+        if size < LARGE || glyph == 0 {
+            return (slot, glyph);
+        }
+        let Some(&(_, large)) = self.large.iter().find(|&&(text, _)| text == slot) else {
+            return (slot, glyph);
+        };
+        self.ensure_loaded(large);
+        match self.face(large) {
+            Some(face) if face.glyph(c) == glyph => (large, glyph),
+            _ => (slot, glyph),
+        }
+    }
+
+    /// Whether text is set as the system sets its own.
+    pub(crate) fn native(&self) -> bool {
+        self.native.is_some()
+    }
+
+    /// The slot of the font for marks at weight `shift` where the system takes `c` from it although
+    /// the first font has it, or PingFang: kana for all who do not read Japanese, double quotes for
+    /// those whose first language is simplified Chinese, others for Chinese of any form.
+    fn mark_slot(&self, shift: i16, c: char) -> Option<u8> {
+        let native = self.native.as_ref()?;
+        let wanted = match c as u32 {
+            0x201C..=0x201E => native.simplified,
+            0xB7 | 0x201A | 0x2460..=0x2468 => native.chinese,
+            0x3005..=0x3007 | 0x3012 | 0x3013 | 0x3041..=0x30FE => true,
+            _ => false,
+        };
+        self.marks.iter().find(|&&(at, _)| wanted && at == shift).map(|&(_, slot)| slot)
     }
 
     /// Asks the system for a font showing `c` (see [`font_for_char`]), at the weight of
@@ -767,7 +844,7 @@ impl Fonts {
     }
 
     /// Maps a `Pending` slot, making it `Ready` or `Missing`.
-    fn ensure_loaded(&mut self, slot: u8) {
+    pub(crate) fn ensure_loaded(&mut self, slot: u8) {
         let Some(entry) = self.slots.get_mut(slot as usize) else {
             return;
         };

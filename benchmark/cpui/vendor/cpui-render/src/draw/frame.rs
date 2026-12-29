@@ -16,7 +16,7 @@ use crate::gradient::{self, ColorStop, Fine, GradientShape, Layout};
 use crate::parallel;
 use crate::text::antialias::Raster;
 use crate::text::glyphs::{GlyphCache, GlyphFormat, GlyphKey, RangeLine, Shaped};
-use crate::text::line::{Direction, LineGlyph, ShapedLine, needs_line};
+use crate::text::line::{Direction, LineGlyph, ShapedLine};
 use crate::text::punctuation::PunctuationContext;
 use crate::text::{FontStyle, Metrics};
 use crate::vector::{Paint, push_rounded_rect, raster_bounds, rasterize_to_canvas, with_dots};
@@ -1223,7 +1223,7 @@ impl Frame<'_> {
         clip: Rect,
     ) -> f32 {
         let (kind, style, size) = font.parts();
-        if needs_line(text, style, dir) {
+        if self.glyphs.needs_line(text, style, dir) {
             let line = self.glyphs.line(kind, style, size, text, Some(dir));
             self.draw_line(style, size, at, &line, color, clip)
         } else {
