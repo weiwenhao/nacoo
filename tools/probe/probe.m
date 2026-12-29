@@ -8,7 +8,7 @@
 //   copy text | copy -f file | copy -i picture   (to the pasteboard $NACOO_BOARD, \n for a line end)
 //   burst n ms command…   (the same n times, ms apart)
 //   time class x,y,w,h command…   (ms from the command to the first change in that part of the window, or in all of it with
-//   "-", and to the last one before it rests for 150 ms; a window that is not there is looked for where it stood last)
+//   "-", once that rests; a window that is not there is looked for where it stood last)
 //   born [class]   (ms from the start of the process to the end of the launch, and to that window on the screen)
 //   now   (the clock, in seconds)
 //   With $PROBE_FIRST that command is given at the end of the launch.
@@ -120,15 +120,24 @@ static void timed(NSArray<NSString *> *a) {
     if (part.count == 4) r = CGRectMake(r.origin.x + part[0].doubleValue, r.origin.y + part[1].doubleValue, part[2].doubleValue, part[3].doubleValue);
     NSArray *what = [a subarrayWithRange:NSMakeRange(3, a.count - 3)];
     CFDataRef last = pixels(r); if (!last) { say(@"no image"); return; }
-    double from = clock_ms(), first = -1, end = from, now = from;
-    dispatch_async(dispatch_get_main_queue(), ^{ @autoreleasepool { run(what); } });
-    while ((now = clock_ms()) < from + 3000 && now < (first < 0 ? from + 1500 : end + 150)) {
+    // From a picture that rests, a caret that fades among it, and at any moment of the display's step: asked for at the same one each time,
+    // a program would be up to a step better or worse than it is.
+    for (int i = 0; i < 40; i++) {
+        usleep(50000);
         CFDataRef d = pixels(r); if (!d) break;
-        if (!CFEqual(d, last)) { end = clock_ms(); if (first < 0) first = end; }
+        BOOL rests = CFEqual(d, last); CFRelease(last); last = d;
+        if (rests) break;
+    }
+    usleep(arc4random_uniform(16667));
+    double from = clock_ms(), first = -1;
+    dispatch_async(dispatch_get_main_queue(), ^{ @autoreleasepool { run(what); } });
+    while (first < 0 && clock_ms() < from + 1500) {
+        CFDataRef d = pixels(r); if (!d) break;
+        if (!CFEqual(d, last)) first = clock_ms();
         CFRelease(last); last = d; usleep(500);
     }
     CFRelease(last);
-    say(first < 0 ? @"time none" : [NSString stringWithFormat:@"time %.1f %.1f", first - from, end - from]);
+    say(first < 0 ? @"time none" : [NSString stringWithFormat:@"time %.1f", first - from]);
 }
 
 static void run(NSArray<NSString *> *a) {

@@ -26,6 +26,7 @@ bold.
 | memory: hidden, all screens used 4 times and 20 screenshots copied (MB) | **14.1** | 14.7 | 96.2 |
 | memory: peak (MB) | **47.1** | 48.9 | 120 |
 | size: the program file (MB) | **3.6** | 4.8 | 20.7 |
+| build: release, from nothing (s) | **2.0** | 66.4 | 205.6 |
 
 - What a program costs is measured after it went through the apps and the emoji twice and was started again: nacoo keeps the pictures it
   drew on disk (native/kept.m).
@@ -39,5 +40,6 @@ bold.
 - The idle row is few milliseconds and goes up and down with what else the Mac does.
 - An open launcher costs the system's window server 1 s of CPU in 10 s with nax and Rust and 4 s with Swift. With the first two that is
   the caret fading in and out, as the system's own does.
+- The build row is a clean release build on an Apple M4: `nax build` (median of three; `native/build.sh` compiles the Objective-C layer separately), `cargo build --release --offline` (packages already fetched), and `xcodebuild -configuration Release`.
 - `benchmark/bench.py 1 swift=<Tinycast> nax=<nacoo> rust=<nacoo>` runs it again, which takes nine minutes for the three; any of them
   may be left out, and `only=` with idle, launcher, settings or long takes only that.

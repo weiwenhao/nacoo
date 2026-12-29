@@ -7,13 +7,13 @@ on the Mac for tests. Medians of the rounds are shown, those that json=file has 
 run at a time. A round takes about two and a half minutes a program, and the starts at the end one minute.
 
 CPU is that of the program with every process it started. Times on the screen are from the input to the first changed pixel, taken
-from pictures of the screen, so a step of the display (16.7 ms) is in them."""
+from pictures of the screen, so a step of the display (16.7 ms) is in them; they begin at any moment of it."""
 import ctypes, json, os, plistlib, random, re, shutil, sqlite3, statistics, struct, subprocess, sys, time, zlib
 
 here = os.path.dirname(os.path.abspath(__file__))
 PROBE = os.path.join(here, "../tools/probe/probe.sh")
 WORK = "/private/tmp/nacoo_bench"
-CLIPS, FILES, TIMES, SHOTS, STARTS = 1000, 20000, 4, 20, 10
+CLIPS, FILES, TIMES, SHOTS, STARTS, LOOKS = 1000, 20000, 4, 20, 10, 24
 WORDS = "report invoice draft holiday budget meeting photo summary design letter recipe backup".split()
 LIST, HEAD, ALL = "0,46,750,377", "0,0,750,46", "-"
 # What Tinycast has and nacoo has not is switched off, so that it is measured doing the same.
@@ -258,16 +258,16 @@ def used(app):
 def launcher(app, out):
     app.probe("back gray 128")
     app.hide()
-    out["from the shortcut to the screen (ms)"] = app.timed("summon", ALL, [app.show] * 8, "key 53")
+    out["from the shortcut to the screen (ms)"] = app.timed("summon", ALL, [app.show] * LOOKS, "key 53")
     app.hide()
     out["CPU to open and close it 20 times (ms)"] = app.cost("\n".join([app.show, "wait 60", "key 53", "wait 40"] * 20))
     app.hide()
     app.probe(app.show + "\nwait 500")
     app.front("typing")
-    out["from a key to its letter on the screen (ms)"] = app.timed("typing", HEAD, typed("safari") * 2)
-    app.probe("\n".join(["key 51"] * 12) + "\nwait 300")
+    out["from a key to its letter on the screen (ms)"] = app.timed("typing", HEAD, typed("safari") * (LOOKS // 6))
+    app.probe("\n".join(["key 51"] * LOOKS) + "\nwait 300")
     out["CPU of 44 keys in the search field (ms)"] = app.cost(typing("safari", "terminal", "settings"))
-    out["from a key to the next row on the screen (ms)"] = app.timed("rows", LIST, ["key 125"] * 12)
+    out["from a key to the next row on the screen (ms)"] = app.timed("rows", LIST, ["key 125"] * LOOKS)
     out["CPU of 100 rows down (ms)"] = app.cost("burst 100 16 key 125")
     app.probe("back off")
     app.hide()
