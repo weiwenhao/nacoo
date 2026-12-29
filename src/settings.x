@@ -358,6 +358,8 @@ pub fn run(string first) {
     // It looks for the apps by itself while the window is made.
     mac.scan(store.lines(store.list('scopes', store.SCOPES)))
     mac.app(1)
+    // As in main: the end of the launch, before there is a window.
+    core.platform_native_pump()
     var s = settings_t{}
     var nat = pal.window(core.app_runner_app_for(&s), WIDE, HIGH, true)
     if !nat.has_window || !mac.window('nacoo', WIDE, HIGH, SIDE) {
