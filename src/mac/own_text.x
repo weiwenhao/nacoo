@@ -47,46 +47,66 @@ pub fn font_set():fonts.font_set_t {
 }
 
 // The glyphs of the first frame, as the start before wrote them down: they are made on another thread while the system makes the
-// window, as its own pictures are (native/early.m). What does not fit any more is made when it is asked for.
-const GLYPHS = 0x676c7031
-string early_file = ''
+// window, as its own pictures are, and stand in the same file (native/early.m). What does not fit any more is made when it is
+// asked for.
+type ask_t = struct {
+    i32 kind
+    i32 weight
+    i32 flags
+    f32 size
+    f32 more
+    u32 color
+    u32 other
+}
+// None of early.m's; the Rust version writes its glyphs under another one.
+const GLYPHS = 5
+
+#linkid mac_early
+fn c_early(ptr<ask_t> a, anyptr s, i32 n, ptr<img_t> out):i32
+
+bool noting = false
+
+// The start of the glyphs in what the start before wrote down, and how many there are: each entry is an ask, a length, so many
+// bytes and a 0, after 4 bytes for the form of it all.
+fn glyphs_in(anyptr b, int len):(int, int) {
+    var one = @sizeof(render.glyph_ask_t)
+    var head = @sizeof(ask_t)
+    var i = 4
+    for i + head + 4 <= len {
+        var a = ask_t{}
+        var n = 0 as i32
+        libc.memcpy(&a as anyptr, (b as int + i) as anyptr, head as u64)
+        libc.memcpy(&n as anyptr, (b as int + i + head) as anyptr, 4)
+        i += head + 4
+        if n < 0 || i + n as int >= len { break }
+        if a.kind == GLYPHS && a.other == one as u32 && n as int % one == 0 { return (i, n as int / one) }
+        i += n as int + 1
+    }
+    return (0, 0)
+}
 
 pub fn fonts_early(string file):ptr<core.fonts_early_t> {
-    early_file = str.keep(file)
+    noting = true
     render.glyphs_note()
-    var asks = vec<render.glyph_ask_t>.alloc(&ac.heap, render.glyph_ask_t{}, 0)
     var got = str.read_file(file)
     var b = got[1]
-    var one = @sizeof(render.glyph_ask_t)
-    if b.len() > 4 && (b.len() - 4) % one == 0 {
-        var form = 0 as u32
-        libc.memcpy(&form as anyptr, b.ref(), 4)
-        if form == GLYPHS as u32 {
-            var n = (b.len() - 4) / one
-            asks.deinit()
-            asks = vec<render.glyph_ask_t>.alloc(&ac.heap, render.glyph_ask_t{}, n)
-            libc.memcpy(&asks[0] as anyptr, (b.ref() as int + 4) as anyptr, (n * one) as u64)
-        }
-    }
+    var (from, n) = glyphs_in(b.ref(), b.len())
+    var asks = vec<render.glyph_ask_t>.alloc(&ac.heap, render.glyph_ask_t{}, n)
+    if n > 0 { libc.memcpy(&asks[0] as anyptr, (b.ref() as int + from) as anyptr, (n * @sizeof(render.glyph_ask_t)) as u64) }
     b.b.deinit()
     return core.fonts_load_early(font_set(), asks)
 }
 
-// The first frame is on the screen.
+// The first frame is drawn, and the panel is about to come.
 pub fn fonts_early_end() {
-    if early_file.len() == 0 { return }
+    if !noting { return }
+    noting = false
     var asks = render.glyphs_noted()
-    var o = str.buf()
-    var form = GLYPHS as u32
-    o.add(str.at(&form as anyptr, 4))
-    if asks.len() > 0 { o.add(str.at(&asks[0] as anyptr, asks.len() * @sizeof(render.glyph_ask_t))) }
-    var got = str.read_file(early_file)
-    var b = got[1]
-    if b.len() != o.len() || libc.memcmp(b.ref(), o.ref(), o.len() as u64) != 0 { str.write_file(early_file, o.ref(), o.len()) }
-    b.b.deinit()
-    o.b.deinit()
+    var one = @sizeof(render.glyph_ask_t)
+    var a = ask_t{kind: GLYPHS, other: one as u32}
+    var none = img_t{}
+    if asks.len() > 0 { c_early(&a, &asks[0] as anyptr, (asks.len() * one) as i32, &none) }
     asks.deinit()
-    str.drop(&early_file)
 }
 
 // Those of the window, which all other pictures share.

@@ -2,6 +2,7 @@
 //
 // The launcher shows nearly the same at every start. What it asks for until its panel comes is written down, and the next start
 // makes these pictures before they are asked for. What does not fit any more is made when it is asked for, as always.
+// The glyphs that the engine draws stand among them, as an entry of a kind that is not made here (own_text.x).
 #import <AppKit/AppKit.h>
 #import <Metal/Metal.h>
 #include <pthread.h>

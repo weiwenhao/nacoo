@@ -331,7 +331,7 @@ fn main() {
     palette.start()
     bound = vec<string>.alloc(&ac.heap, '', 0)
     words.choose(store.get('language'))
-    var early_fonts = mac.fonts_early(store.path('glyphs'))
+    var early_fonts = mac.fonts_early(store.path('early'))
     // It looks for the apps by itself while the window is made.
     mac.scan(store.lines(store.list('scopes', mac.SCOPES)))
     mac.app(0)
@@ -378,9 +378,9 @@ fn main() {
                 str.assign(&palette.settings, '')
             }
             if palette.shown && !mac.panel_visible() {
+                mac.fonts_early_end()
                 mac.panel_show()
                 mac.flush()
-                mac.fonts_early_end()
             }
         } else if told { str.next_frame() }
         if !palette.shown && nat.window_visible {
