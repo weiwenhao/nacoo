@@ -11,6 +11,7 @@
 #include <os/lock.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
+#include <sys/sysctl.h>
 
 // The system's pasteboard; tests name one of their own, to leave the user's alone.
 static NSPasteboard *mac_board(void) {
@@ -433,14 +434,21 @@ static struct timespec changed(const char *path) {
     return stat(path, &s) ? (struct timespec){0} : s.st_mtimespec;
 }
 
+static void looked(const char *path, struct timespec at) {
+    if (g_looks == g_room) g_looked = realloc(g_looked, (g_room = g_room * 2 + 256) * sizeof *g_looked);
+    g_looked[g_looks].path = strdup(path);
+    g_looked[g_looks++].at = at;
+}
+
 static struct timespec look(NSString *path) {
     const char *p = path.fileSystemRepresentation;
     struct timespec t = changed(p);
-    if (!strncmp(p, "/System/", 8) && strncmp(p, "/System/Volumes/", 16)) return t;
-    if (g_looks == g_room) g_looked = realloc(g_looked, (g_room = g_room * 2 + 256) * sizeof *g_looked);
-    g_looked[g_looks].path = strdup(p);
-    g_looked[g_looks++].at = t;
+    if (strncmp(p, "/System/", 8) || !strncmp(p, "/System/Volumes/", 16)) looked(p, t);
     return t;
+}
+
+static void forget_looks(void) {
+    while (g_looks) free(g_looked[--g_looks].path);
 }
 
 static BOOL as_it_was(void) {
@@ -599,15 +607,16 @@ static NSArray<NSMutableDictionary *> *panes(NSArray<NSString *> *lang, BOOL aga
     return kept = found;
 }
 
+static NSArray<NSString *> *g_spoken, *g_asked; // what the last scan was made with
+
 // Null when nothing has changed since the last time.
 static NSString *scan(NSArray<NSString *> *folders) {
-    static NSArray *spoken, *asked;
     NSArray *lang = codes();
-    BOOL again = ![lang isEqual:spoken];
-    if (!again && [folders isEqual:asked] && as_it_was()) return nil;
-    while (g_looks) free(g_looked[--g_looks].path);
-    spoken = lang;
-    asked = folders;
+    BOOL again = ![lang isEqual:g_spoken];
+    if (!again && [folders isEqual:g_asked] && as_it_was()) return nil;
+    forget_looks();
+    g_spoken = lang;
+    g_asked = folders;
     if (again) g_kept = nil;
     g_met = [NSMutableDictionary dictionary];
     NSMutableArray *paths = [NSMutableArray array];
@@ -684,32 +693,103 @@ static NSString *scan(NSArray<NSString *> *folders) {
     return out;
 }
 
-void mac_scan(const char *folders) {
+// What a scan found is kept with what it looked at, so that the next start has it at once when all of that is as it was: a line for what it
+// was made with, one for each file and folder, an empty one, and what was found.
+static NSString *found_file(void) {
+    char *folder = mac_folder(0);
+    NSString *p = [@(folder) stringByAppendingPathComponent:@"apps"];
+    mac_free(folder);
+    return p;
+}
+
+static NSString *made_with(void) {
+    char system[64] = "";
+    size_t n = sizeof system - 1;
+    sysctlbyname("kern.osversion", system, &n, 0, 0);
+    // The first number changes with what is written for an app.
+    return [NSString stringWithFormat:@"1\t%s\t%@\t%@\n", system, joined(g_asked), joined(g_spoken)];
+}
+
+static void keep_found(NSString *found) {
+    NSMutableData *o = [[made_with() dataUsingEncoding:NSUTF8StringEncoding] mutableCopy];
+    for (int i = 0; i < g_looks; i++) {
+        char at[64];
+        [o appendBytes:at length:snprintf(at, sizeof at, "%ld %ld ", g_looked[i].at.tv_sec, g_looked[i].at.tv_nsec)];
+        [o appendBytes:g_looked[i].path length:strlen(g_looked[i].path)];
+        [o appendBytes:"\n" length:1];
+    }
+    [o appendBytes:"\n" length:1];
+    [o appendData:[found dataUsingEncoding:NSUTF8StringEncoding]];
+    [o writeToFile:found_file() atomically:YES];
+}
+
+static NSString *found_before(NSArray<NSString *> *folders) {
+    int f = open(found_file().fileSystemRepresentation, O_RDONLY | O_CLOEXEC);
+    if (f < 0) return nil;
+    struct stat s;
+    char *all = fstat(f, &s) ? NULL : (char *)room((size_t)s.st_size + 1), *p = all;
+    BOOL same = p && read(f, p, (size_t)s.st_size) == s.st_size;
+    close(f);
+    if (same) p[s.st_size] = 0;
+    g_asked = folders;
+    g_spoken = codes();
+    const char *head = made_with().UTF8String;
+    same = same && !strncmp(p, head, strlen(head));
+    if (same) p += strlen(head);
+    while (same && *p != '\n') {
+        struct timespec at;
+        at.tv_sec = strtol(p, &p, 10);
+        at.tv_nsec = strtol(p, &p, 10);
+        char *end = strchr(p, '\n');
+        same = *p == ' ' && end;
+        if (!same) break;
+        *end = 0;
+        looked(p + 1, at);
+        p = end + 1;
+    }
+    NSString *found = same && as_it_was() ? @(p + 1) : nil;
+    leave((uint8_t *)all);
+    empty();
+    if (found) return found;
+    forget_looks();
+    g_spoken = g_asked = nil;
+    return nil;
+}
+
+static dispatch_group_t g_first_running;
+
+void mac_running_known(void) {
+    if (g_first_running) dispatch_group_wait(g_first_running, DISPATCH_TIME_FOREVER);
+}
+
+int32_t mac_scan(const char *folders) {
     NSArray *f = [@(folders) componentsSeparatedByString:@"\n"];
     static dispatch_queue_t q;
-    if (!q) q = dispatch_queue_create("nacoo.scan", dispatch_queue_attr_make_with_qos_class(0, QOS_CLASS_UTILITY, 0));
-    // The first one is waited for before there is anything to show.
-    static BOOL again;
-    qos_class_t how = again ? QOS_CLASS_UTILITY : QOS_CLASS_USER_INTERACTIVE;
-    dispatch_group_t also = nil;
-    if (!again) {
-        also = dispatch_group_create();
-        dispatch_group_async(also, dispatch_get_global_queue(how, 0), ^{ @autoreleasepool { look_running(); } });
+    qos_class_t how = QOS_CLASS_UTILITY;
+    if (!q) {
+        q = dispatch_queue_create("nacoo.scan", dispatch_queue_attr_make_with_qos_class(0, QOS_CLASS_UTILITY, 0));
+        // The first one is waited for before there is anything to show.
+        how = QOS_CLASS_USER_INTERACTIVE;
+        g_first_running = dispatch_group_create();
+        dispatch_group_async(g_first_running, dispatch_get_global_queue(how, 0), ^{ @autoreleasepool { look_running(); } });
+        @autoreleasepool { g_apps = found_before(f); }
+        if (g_apps) return 1;
     }
-    again = YES;
     dispatch_async(q, dispatch_block_create_with_qos_class(DISPATCH_BLOCK_ENFORCE_QOS_CLASS, how, 0, ^{
         @autoreleasepool {
             NSString *s = scan(f);
             empty();
+            if (s) keep_found(s);
             @synchronized(NacooDelegate.class) {
                 if (!s || [s isEqualToString:g_apps]) return;
                 g_apps = s;
             }
             // Which of them run is told before them, so that they come up with it.
-            if (also) dispatch_group_wait(also, DISPATCH_TIME_FOREVER);
+            mac_running_known();
             mac_post(MAC_APPS, 0, nil);
         }
     }));
+    return 0;
 }
 
 char *mac_apps(void) {

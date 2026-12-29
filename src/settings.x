@@ -375,7 +375,7 @@ pub fn run(string first) {
     items.everything = true
     words.choose(store.get('language'))
     // It looks for the apps by itself while the window is made.
-    mac.scan(store.lines(store.list('scopes', mac.SCOPES)))
+    if mac.scan(store.lines(store.list('scopes', mac.SCOPES))) { items.build() }
     mac.app(1)
     // As in main: the end of the launch, before there is a window.
     core.platform_native_pump()

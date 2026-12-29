@@ -269,6 +269,7 @@ int32_t mac_panel(const char *title, float w, float h, float radius) {
         view.wantsLayer = YES;
         round_off(view.layer, radius);
         mac_recolor();
+        mac_running_known();
         [NSNotificationCenter.defaultCenter addObserverForName:NSWindowDidResignKeyNotification object:win queue:nil usingBlock:^(NSNotification *n) {
             mac_post(MAC_RESIGN, 0, nil);
         }];

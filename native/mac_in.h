@@ -18,6 +18,7 @@ CGColorRef mac_scrim(void);
 void mac_recolor(void); // after light turned to dark or back
 void mac_layer_pixels(CALayer *to, const uint32_t *px, int32_t w, int32_t h); // as the engine's snapshots have them
 extern BOOL mac_moves;
+void mac_running_known(void); // waits until mac_running has been told for the first time
 extern int mac_shown; // how often the panel came
 void mac_follow_motion(NSWindow *w); // the panel, its menu and the dialog: AppKit animates them as document windows
 void mac_floats_motion(void);

@@ -101,8 +101,9 @@ fn app_folders(string more):vec<string> {
     return out
 }
 
-// The apps are few enough to be read at once; when no folder has changed only the folders are looked at.
-pub fn scan(string more) {
+// The apps are few enough to be read at once; when no folder has changed only the folders are looked at. What it found is always told with
+// APPS (false).
+pub fn scan(string more):bool {
     var folders = app_folders(more)
     var now = str.buf()
     var i = 0
@@ -116,7 +117,7 @@ pub fn scan(string more) {
     var seen = now.done()
     if seen == scanned {
         folders.deinit()
-        return
+        return false
     }
     str.assign(&scanned, seen)
     forget_apps()
@@ -144,6 +145,7 @@ pub fn scan(string more) {
         i += 1
     }
     post(APPS, 0, '')
+    return false
 }
 
 fn forget_apps() {

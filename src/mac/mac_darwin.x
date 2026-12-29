@@ -352,7 +352,7 @@ pub fn tell(string what) { c_tell(z(what)) }
 // --- apps -------------------------------------------------------------------------------------------------------------------
 
 #linkid mac_scan
-fn c_scan(anyptr folders)
+fn c_scan(anyptr folders):i32
 
 #linkid mac_apps
 fn c_apps():anyptr
@@ -387,7 +387,7 @@ fn c_trash(anyptr path):i32
 #linkid mac_why
 fn c_why():anyptr
 
-pub fn scan(string folders) { c_scan(z(folders)) }
+pub fn scan(string folders):bool { return c_scan(z(folders)) != 0 }
 pub fn apps():string { return took(c_apps()) }
 pub fn running():string { return took(c_running()) }
 pub fn target():string { return took(c_target()) }

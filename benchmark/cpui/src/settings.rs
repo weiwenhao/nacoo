@@ -215,11 +215,15 @@ pub fn run(page: Page) -> Result<(), cpui::Error> {
     let options = options.fonts(own_text::font_set());
     let inbox = Rc::<Inbox>::default();
     let store = Store::open();
-    // First of all: the apps are looked for while the window is made.
-    items::scan(&store);
+    words::set_language(store.get("language"));
+    let mut items = Items::with_everything();
+    // First of all, as in `palette::run`.
+    if items::scan(&store) {
+        items.build(&store);
+    }
     let settings = Settings {
         ink: Ink::default(),
-        items: Items::with_everything(),
+        items,
         applied: (store.version, store.get("language").to_owned()),
         looks: 0,
         desk: Desk::new(store, Rc::clone(&inbox)),
@@ -269,7 +273,6 @@ impl Settings {
     fn start(&mut self, waker: Waker) {
         mac::app(mac::Role::Settings);
         assert!(mac::window(TITLE, SIZE, SIDE - LIST.0), "the engine has opened its window");
-        words::set_language(&self.applied.1);
         self.look();
         self.turn();
         self.inbox.listen(waker);

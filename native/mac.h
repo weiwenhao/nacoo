@@ -185,8 +185,9 @@ void mac_tick(int32_t ms); // wakes the engine's loop once, `ms` from now
 // --- apps -----------------------------------------------------------------------------------------------------------------
 
 // Looks for the apps below `folders`, one on a line, and the panes of System Settings, away from the main thread.
-// When no folder and no app has changed since the last time it ends after a stat of each.
-void mac_scan(const char *folders);
+// When no folder and no app has changed since the last time it ends after a stat of each. The first time in a process it looks at once whether
+// they are as the program found them when it ran before: 1 when so, and mac_apps has them already.
+int32_t mac_scan(const char *folders);
 // What was found, one on a line, tabs between: a (app) or p (pane), path, name, bundle id, subtitle, other names (0x1f between),
 // further words (the same), when it was put there (seconds since 1970), the path of the first with the same bundle id.
 char *mac_apps(void);

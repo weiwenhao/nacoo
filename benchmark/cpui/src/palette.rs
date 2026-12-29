@@ -159,10 +159,13 @@ pub fn run(show: bool) -> Result<(), cpui::Error> {
         .visible(false)
         .skip_taskbar(true)
         .fonts(own_text::font_set());
-    let core = Core::open();
+    let mut core = Core::open();
     options.early = Some(own_text::early(&core.store.path("early")));
-    // First of all: the apps are looked for while the window is made.
-    items::scan(&core.store);
+    // First of all: the apps are looked for while the window is made, unless they are as they were.
+    // Then they are listed now: AppKit would wait for the window server.
+    if items::scan(&core.store) {
+        core.items.build(&core.store);
+    }
     let palette = Palette {
         ink: Ink::default(),
         looks: 0,

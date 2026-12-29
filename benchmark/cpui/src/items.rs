@@ -380,9 +380,9 @@ pub const SCOPES: [&str; 8] = [
     "~/Applications",
 ];
 
-/// Has the apps looked for where the settings say.
-pub fn scan(store: &Store) {
-    mac::scan(&store.list_or("scopes", &SCOPES).join("\n"));
+/// Has the apps looked for where the settings say; see `mac::scan`.
+pub fn scan(store: &Store) -> bool {
+    mac::scan(&store.list_or("scopes", &SCOPES).join("\n"))
 }
 
 /// The buttons of the folded launcher, if the settings do not say.

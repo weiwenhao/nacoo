@@ -138,7 +138,7 @@ mod ffi {
         pub fn mac_tell(what: *const c_char);
         pub fn mac_tick(ms: i32);
 
-        pub fn mac_scan(folders: *const c_char);
+        pub fn mac_scan(folders: *const c_char) -> i32;
         pub fn mac_apps() -> *mut c_char;
         pub fn mac_running() -> *mut c_char;
         pub fn mac_target() -> *mut c_char;
@@ -978,11 +978,12 @@ pub fn tick(ms: i32) {
 
 // --- apps and files ---------------------------------------------------------------------------
 
-/// Looks for the apps below `folders`, one on a line; `Event::Apps` tells when.
-pub fn scan(folders: &str) {
+/// Looks for the apps below `folders`, one on a line; `Event::Apps` tells when. True when it is the
+/// first time and they are as the program found them when it ran before: `apps` has them already.
+pub fn scan(folders: &str) -> bool {
     let folders = c(folders);
     // SAFETY: the string ends with a zero.
-    unsafe { ffi::mac_scan(folders.as_ptr()) }
+    unsafe { ffi::mac_scan(folders.as_ptr()) != 0 }
 }
 
 pub fn apps() -> String {

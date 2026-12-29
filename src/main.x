@@ -134,11 +134,15 @@ fn apply() {
     places()
     clips.watch()
     files.apply()
-    var now = str.cat3(store.get('language'), str.cat3(store.get('clipboard'), '|', store.get('emoji')), str.cat('|', store.get('files')))
-    if now == made { return }
-    str.assign(&made, now)
     // At the start they are made when the apps are known.
-    if items.all.len() > 0 { items.build() }
+    if items.all.len() > 0 && made_with() != made { list_items() }
+}
+
+fn made_with():string { return str.cat3(store.get('language'), str.cat3(store.get('clipboard'), '|', store.get('emoji')), str.cat('|', store.get('files'))) }
+
+fn list_items() {
+    str.assign(&made, made_with())
+    items.build()
 }
 
 // --- what a shortcut, the menu bar or a link asks for -----------------------------------------------------------------------
@@ -252,7 +256,7 @@ fn events():bool {
             clips.copied(e[2])
         } else if e[0] == mac.APPS {
             var first = items.all.len() == 0
-            items.build()
+            list_items()
             if first && mac.HOTKEY_NAMES { hotkeys() }
             if early.len() > 0 {
                 open(early, true)
@@ -332,8 +336,16 @@ fn main() {
     bound = vec<string>.alloc(&ac.heap, '', 0)
     words.choose(store.get('language'))
     var early_fonts = mac.fonts_early(store.path('early'))
-    // It looks for the apps by itself while the window is made.
-    mac.scan(store.lines(store.list('scopes', mac.SCOPES)))
+    // It looks for the apps by itself while the window is made, unless they are as they were. Then they are listed now: AppKit would wait for
+    // the window server.
+    if mac.scan(store.lines(store.list('scopes', mac.SCOPES))) {
+        // What that takes for a moment is not kept with what the start has made so far.
+        str.next_frame()
+        var p = mac.pool()
+        list_items()
+        mac.drain(p)
+        str.next_frame()
+    }
     mac.app(0)
     // The end of the launch is told before there is a window: AppKit would ask the window server for all of them.
     core.platform_native_pump()
@@ -345,7 +357,7 @@ fn main() {
     }
     apply()
     nat.runner.start()
-    if mac.argument(1) == '--show' { str.assign(&early, SHOW) }
+    if mac.argument(1) == '--show' { open(SHOW, true) }
     f64 wake = 0.0
     for true {
         var p = mac.pool()
