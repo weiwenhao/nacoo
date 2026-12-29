@@ -7,6 +7,30 @@ import allocator as ac
 import libc
 import nacoo.src.str
 
+// --- limits -----------------------------------------------------------------------------------------------------------------
+
+// A drawing beyond one of these is damaged or means harm, and is not shown at all. librsvg has such ones (limits.rs) for elements,
+// references and layers; here one count of steps stands for all that takes time, as a few elements can make as much work as many. It is above
+// what the icons of GNOME, KDE and Yaru take at 512 pixels, and a few seconds long.
+const MOST_STEPS = 1500000000
+// Elements, attributes and rules together.
+const MOST_PARTS = 1000000
+// Elements in each other, the used ones too. As librsvg's where a thread's stack is small, as it is here.
+const DEEPEST = 50
+// Points of one shape, and places where its lines cross the rows of pixels.
+const MOST_POINTS = 4000000
+const MOST_CROSSINGS = 4000000
+
+fn svg_t.takes(*self, int steps) {
+    self.steps += steps
+    if self.steps > MOST_STEPS { self.beyond = true }
+}
+
+fn svg_t.part(*self) {
+    self.parts += 1
+    if self.parts > MOST_PARTS { self.beyond = true }
+}
+
 // --- the document -----------------------------------------------------------------------------------------------------------
 
 // A piece of the document.
@@ -28,6 +52,8 @@ type node_t = struct {
     int count
     // The node after it that is not in it.
     int next
+    // While it is drawn.
+    bool busy
 }
 
 // A rule of a style sheet: what it is for, with its dot or number sign, and what it says.
@@ -48,8 +74,13 @@ type svg_t = struct {
     // And in the document's units, which lengths in per cent are of.
     f32 wide
     f32 high
-    // How deep one is in what uses something else, which may use itself.
-    int deep
+    // How much of it covers each pixel, for the shape that is being filled; all 0 between two.
+    vec<f32> cover
+    int depth
+    int steps
+    int parts
+    // Beyond a limit.
+    bool beyond
 }
 
 fn svg_t.byte(*self, int i):int { return *((self.text + i) as anyptr as ptr<u8>) as int }
@@ -91,7 +122,8 @@ fn svg_t.until(*self, int i, int c):int {
 fn svg_t.parse(*self) {
     var open = -1
     var i = 0
-    for true {
+    self.takes(self.n)
+    for !self.beyond {
         i = self.until(i, 60)
         if i + 1 >= self.n { break }
         var c = self.byte(i + 1)
@@ -137,7 +169,7 @@ fn svg_t.parse(*self) {
         }
         var node = node_t{tag: span_t{at: tag, n: i - tag}, parent: open, first: self.attrs.len()}
         var alone = false
-        for i < self.n && self.byte(i) != 62 {
+        for i < self.n && self.byte(i) != 62 && !self.beyond {
             if space(self.byte(i)) {
                 i += 1
                 continue
@@ -157,12 +189,18 @@ fn svg_t.parse(*self) {
             }
             if i >= self.n || self.byte(i) == 62 { break }
             var end = self.until(i + 1, self.byte(i))
+            if end == self.n {
+                i = end
+                break
+            }
+            self.part()
             self.attrs.push(attr_t{name: span_t{at: name, n: name_end - name}, value: self.trim(i + 1, end)})
             i = end + 1
         }
         i += 1
         node.count = self.attrs.len() - node.first
         node.next = self.nodes.len() + 1
+        self.part()
         self.nodes.push(node)
         if !alone {
             open = self.nodes.len() - 1
@@ -180,15 +218,17 @@ fn svg_t.parse(*self) {
 
 fn svg_t.sheet(*self, int from, int to) {
     var i = from
-    for i < to {
+    for i < to && !self.beyond {
         var brace = self.until(i, 123)
-        if brace >= to { return }
         var end = self.until(brace, 125)
+        self.takes(end - i)
+        if brace >= to { return }
         if end > to { return }
         var a = i
         var k = i
         for k <= brace {
             if k == brace || self.byte(k) == 44 {
+                self.part()
                 self.rules.push(rule_t{what: self.trim(a, k), says: span_t{at: brace + 1, n: end - brace - 1}})
                 a = k + 1
             }
@@ -200,9 +240,14 @@ fn svg_t.sheet(*self, int from, int to) {
 
 fn svg_t.attr(*self, int node, string name):span_t {
     var n = &self.nodes[node]
+    self.takes(1 + n.count)
     var i = n.first
     for i < n.first + n.count {
-        if self.reads(self.attrs[i].name, name) { return self.attrs[i].value }
+        if self.reads(self.attrs[i].name, name) {
+            // It is read by whoever asks.
+            self.takes(self.attrs[i].value.n)
+            return self.attrs[i].value
+        }
         i += 1
     }
     return span_t{at: -1}
@@ -213,6 +258,7 @@ fn svg_t.told(*self, span_t list, string name):span_t {
     var i = list.at
     var end = list.at + list.n
     var found = span_t{at: -1}
+    self.takes(list.n)
     for i < end {
         var stop = i
         var colon = -1
@@ -252,7 +298,8 @@ fn svg_t.prop(*self, int node, string name):span_t {
         if s.at >= 0 { return s }
     }
     var i = self.rules.len() - 1
-    for i >= 0 {
+    self.takes(self.rules.len())
+    for i >= 0 && !self.beyond {
         if self.matches(node, self.rules[i].what) {
             var s = self.told(self.rules[i].says, name)
             if s.at >= 0 { return s }
@@ -262,7 +309,7 @@ fn svg_t.prop(*self, int node, string name):span_t {
     return self.attr(node, name)
 }
 
-// The node that `#name` or `url(#name)` names, or -1.
+// The node that `#name` or `url(#name)` names, or -1. One that is being drawn is none: it would be a part of itself.
 fn svg_t.named(*self, span_t s):int {
     if s.at < 0 { return -1 }
     var a = s.at
@@ -278,7 +325,10 @@ fn svg_t.named(*self, span_t s):int {
     var id = span_t{at: a, n: b - a}
     var i = 0
     for i < self.nodes.len() {
-        if self.same(self.attr(i, 'id'), id) { return i }
+        if self.same(self.attr(i, 'id'), id) {
+            if self.nodes[i].busy { return -1 }
+            return i
+        }
         i += 1
     }
     return -1
@@ -332,7 +382,8 @@ fn svg_t.number(*self, ptr<int> at, int end, ptr<f32> out):bool {
         if k < end && self.byte(k) >= 48 && self.byte(k) <= 57 {
             var e = 0
             for k < end && self.byte(k) >= 48 && self.byte(k) <= 57 {
-                e = e * 10 + self.byte(k) - 48
+                // Beyond any number there is.
+                if e < 1000 { e = e * 10 + self.byte(k) - 48 }
                 k += 1
             }
             for e > 0 {
@@ -495,13 +546,13 @@ fn svg_t.paint(*self, span_t s, paint_t was, paint_t current):paint_t {
     if self.starts(s, 'url(') {
         var node = self.named(s)
         if node >= 0 && (self.reads(self.nodes[node].tag, 'linearGradient') || self.reads(self.nodes[node].tag, 'radialGradient')) { return paint_t{kind: GRADIENT, node: node} }
-        // What stands behind it is for when there is no such thing.
+        // The color behind it is for when there is no such thing.
         var close = s.at
         for close < s.at + s.n && self.byte(close) != 41 {
             close += 1
         }
         var rest = self.trim(close + 1, s.at + s.n)
-        if rest.n <= 0 { return paint_t{} }
+        if rest.n <= 0 || self.starts(rest, 'url(') { return paint_t{} }
         return self.paint(rest, paint_t{}, current)
     }
     if self.byte(s.at) == 35 {
@@ -556,6 +607,8 @@ type lines_t = struct {
     vec<bool> closed
     // How many pixels a unit has, for how finely a curve is broken up.
     f32 fine
+    // There are more points than MOST_POINTS.
+    bool full
 }
 
 fn lines_new(f32 fine):lines_t {
@@ -570,12 +623,17 @@ fn lines_t.free(*self) {
 }
 
 fn lines_t.start(*self, f32 x, f32 y) {
+    if self.full { return }
     self.starts.push(self.xs.len())
     self.closed.push(false)
     self.to(x, y)
 }
 
 fn lines_t.to(*self, f32 x, f32 y) {
+    if self.xs.len() == MOST_POINTS {
+        self.full = true
+        return
+    }
     self.xs.push(x)
     self.ys.push(y)
 }
@@ -900,7 +958,7 @@ fn lines_t.stroked(*self, f32 wide, int cap, int join, f32 most):lines_t {
     var r = wide / 2.0
     var p = vec<f32>.alloc(&ac.heap, 0.0, 0)
     var i = 0
-    for i < self.starts.len() {
+    for i < self.starts.len() && !out.full {
         // Without points that are where the one before is.
         var from = self.starts[i]
         var to = self.end(i)
@@ -925,7 +983,7 @@ fn lines_t.stroked(*self, f32 wide, int cap, int join, f32 most):lines_t {
         var parts = n
         if !closed { parts = n - 1 }
         k = 0
-        for k < parts {
+        for k < parts && !out.full {
             var a = k * 2
             var b = (k + 1) % n * 2
             var ax = p[a]
@@ -1015,30 +1073,33 @@ fn lines_t.dashed(*self, vec<f32> dashes, f32 offset):lines_t {
         whole += dashes[i]
         i += 1
     }
+    // Each of the lines begins in the same dash, with the same much `left` of it. They are on and off by turns.
+    var first = 0
+    var first_left = libc.fmodf(offset, whole)
+    if first_left < 0.0 { first_left += whole }
+    for first_left >= dashes[first] && first + 1 < dashes.len() {
+        first_left -= dashes[first]
+        first += 1
+    }
+    first_left = dashes[first] - first_left
     i = 0
-    for i < self.starts.len() {
-        var which = 0
-        var left = offset - libc.floorf(offset / whole) * whole
-        for left >= dashes[which] {
-            left -= dashes[which]
-            which = (which + 1) % dashes.len()
-        }
-        // `left` of this dash until the next one, which are on and off by turns.
-        left = dashes[which] - left
+    for i < self.starts.len() && !out.full {
+        var which = first
+        var left = first_left
         var from = self.starts[i]
         var n = self.end(i) - from
         var parts = n
         if !self.closed[i] { parts = n - 1 }
         if which % 2 == 0 { out.start(self.xs[from], self.ys[from]) }
         var k = 0
-        for k < parts {
+        for k < parts && !out.full {
             var ax = self.xs[from + k]
             var ay = self.ys[from + k]
             var bx = self.xs[from + (k + 1) % n]
             var by = self.ys[from + (k + 1) % n]
             var long = libc.hypotf(bx - ax, by - ay)
             f32 at = 0.0
-            for long - at > left {
+            for long - at > left && !out.full {
                 at += left
                 var x = ax + (bx - ax) * at / long
                 var y = ay + (by - ay) * at / long
@@ -1065,27 +1126,30 @@ type cross_t = struct {
     int way
 }
 
-// How much of each of w × h pixels the shape covers, after `m`.
-fn lines_t.cover(*self, matrix_t m, int w, int h, bool even_odd):vec<f32> {
-    var out = vec<f32>.alloc(&ac.heap, 0.0, w * h)
-    var rows = h * FINE
+// Puts into `cover` how much of each pixel the shape covers, after `m`. Gives the first row of pixels with something and the one after
+// the last.
+fn svg_t.covers(*self, ptr<lines_t> shape, matrix_t m, bool even_odd):(int, int) {
+    var w = self.w
+    var rows = self.h * FINE
+    self.takes(shape.xs.len() * 2 + rows)
+    var crossings = 0
     // Where the crossings of each line begin among all.
     var from = vec<int>.alloc(&ac.heap, 0, rows + 1)
     var all = vec<cross_t>.alloc(&ac.heap, cross_t{}, 0)
     var pass = 0
-    for pass < 2 {
+    for pass < 2 && !self.beyond {
         var i = 0
-        for i < self.starts.len() {
-            var a = self.starts[i]
-            var end = self.end(i)
+        for i < shape.starts.len() && !self.beyond {
+            var a = shape.starts[i]
+            var end = shape.end(i)
             var k = a
             for k < end {
                 var b = k + 1
                 if b == end { b = a }
-                var x0 = m.a * self.xs[k] + m.c * self.ys[k] + m.e
-                var y0 = (m.b * self.xs[k] + m.d * self.ys[k] + m.f) * FINE as f32 - 0.5
-                var x1 = m.a * self.xs[b] + m.c * self.ys[b] + m.e
-                var y1 = (m.b * self.xs[b] + m.d * self.ys[b] + m.f) * FINE as f32 - 0.5
+                var x0 = m.a * shape.xs[k] + m.c * shape.ys[k] + m.e
+                var y0 = (m.b * shape.xs[k] + m.d * shape.ys[k] + m.f) * FINE as f32 - 0.5
+                var x1 = m.a * shape.xs[b] + m.c * shape.ys[b] + m.e
+                var y1 = (m.b * shape.xs[b] + m.d * shape.ys[b] + m.f) * FINE as f32 - 0.5
                 k += 1
                 if y0 == y1 || !(y0 - y0 == 0.0) || !(y1 - y1 == 0.0) { continue }
                 var way = 1
@@ -1100,6 +1164,11 @@ fn lines_t.cover(*self, matrix_t m, int w, int h, bool even_odd):vec<f32> {
                 }
                 var low = libc.ceilf(libc.fminf(libc.fmaxf(y0, 0.0), rows as f32)) as int
                 var high = libc.ceilf(libc.fminf(libc.fmaxf(y1, 0.0), rows as f32)) as int
+                if pass == 0 { crossings += high - low }
+                if crossings > MOST_CROSSINGS {
+                    self.beyond = true
+                    break
+                }
                 for low < high {
                     if pass == 0 { from[low + 1] += 1 } else {
                         all[from[low]] = cross_t{x: x0 + (x1 - x0) * (low as f32 - y0) / (y1 - y0), way: way}
@@ -1121,21 +1190,29 @@ fn lines_t.cover(*self, matrix_t m, int w, int h, bool even_odd):vec<f32> {
         }
         pass += 1
     }
+    self.takes(crossings)
     // Now each `from` is where those of the next line begin.
+    var first = rows
+    var last = 0
     var row = 0
-    for row < rows {
+    for row < rows && !self.beyond {
         var a = 0
         if row > 0 { a = from[row - 1] }
         var b = from[row]
+        if b > a {
+            if first == rows { first = row }
+            last = row + 1
+        }
         // In order from the left.
         var i = a + 1
-        for i < b {
+        for i < b && !self.beyond {
             var c = all[i]
             var k = i
             for k > a && all[k - 1].x > c.x {
                 all[k] = all[k - 1]
                 k -= 1
             }
+            self.takes(i - k)
             all[k] = c
             i += 1
         }
@@ -1145,14 +1222,14 @@ fn lines_t.cover(*self, matrix_t m, int w, int h, bool even_odd):vec<f32> {
             wind += all[i].way
             var on = wind != 0
             if even_odd { on = (i - a) % 2 == 0 }
-            if on && i + 1 < b { span(&out, row / FINE * w, w, all[i].x, all[i + 1].x) }
+            if on && i + 1 < b { span(&self.cover, row / FINE * w, w, all[i].x, all[i + 1].x) }
             i += 1
         }
         row += 1
     }
     from.deinit()
     all.deinit()
-    return out
+    return (first / FINE, (last + FINE - 1) / FINE)
 }
 
 fn span(ptr<vec<f32>> out, int row, int w, f32 from, f32 to) {
@@ -1195,12 +1272,13 @@ type gradient_t = struct {
 fn svg_t.of_gradient(*self, int node, string name):span_t {
     var at = node
     var steps = 0
-    for at >= 0 && steps < 8 {
+    for at >= 0 && steps < DEEPEST {
         var s = self.attr(at, name)
         if s.at >= 0 { return s }
         at = self.href(at)
         steps += 1
     }
+    if at >= 0 { self.beyond = true }
     return span_t{at: -1}
 }
 
@@ -1233,9 +1311,10 @@ fn svg_t.gradient(*self, int node, matrix_t m, [f32; 4] box):gradient_t {
     // The first of those it goes back to that has stops.
     var at = node
     var steps = 0
-    for at >= 0 && steps < 8 && g.stops.len() == 0 {
+    for at >= 0 && steps < DEEPEST && g.stops.len() == 0 {
         var i = at + 1
-        for i < self.nodes[at].next {
+        self.takes(self.nodes[at].next - at)
+        for i < self.nodes[at].next && !self.beyond {
             if self.reads(self.nodes[i].tag, 'stop') {
                 var black = color_paint(0, 1.0)
                 var own = self.paint(self.prop(i, 'color'), black, black)
@@ -1361,7 +1440,10 @@ fn svg_t.pen(*self, int node, pen_t was):pen_t {
 }
 
 // Colors times how strong they are, and that: 4 numbers a pixel.
-fn svg_t.layer(*self):vec<f32> { return vec<f32>.alloc(&ac.heap, 0.0, self.w * self.h * 4) }
+fn svg_t.layer(*self):vec<f32> {
+    self.takes(self.w * self.h * 4)
+    return vec<f32>.alloc(&ac.heap, 0.0, self.w * self.h * 4)
+}
 
 fn over(ptr<vec<f32>> onto, int at, [f32; 4] c, f32 much) {
     var a = c[3] * much
@@ -1384,17 +1466,20 @@ fn svg_t.fill(*self, ptr<vec<f32>> onto, ptr<lines_t> shape, pen_t p, paint_t pa
             return
         }
     }
-    var cover = shape.cover(p.m, self.w, self.h, even_odd)
+    var rows = self.covers(shape, p.m, even_odd)
     var c = paint.color
-    var i = 0
-    for i < cover.len() {
-        if cover[i] > 0.0 {
+    var i = rows[0] * self.w
+    var end = rows[1] * self.w
+    if end > i { self.takes((end - i) * (4 + g.stops.len())) }
+    for i < end {
+        var cover = self.cover[i]
+        if cover > 0.0 {
             if paint.kind == GRADIENT { g.at((i % self.w) as f32 + 0.5, (i / self.w) as f32 + 0.5, &c) }
-            over(onto, i * 4, c, libc.fminf(cover[i], 1.0) * much)
+            over(onto, i * 4, c, libc.fminf(cover, 1.0) * much)
+            self.cover[i] = 0.0
         }
         i += 1
     }
-    cover.deinit()
     if paint.kind == GRADIENT { g.stops.deinit() }
 }
 
@@ -1413,19 +1498,25 @@ fn bounds(ptr<lines_t> s):[f32; 4] {
 
 fn svg_t.draw_shape(*self, int node, pen_t p, ptr<vec<f32>> onto) {
     var s = lines_new(p.m.size())
-    if self.shape(node, &s) && s.xs.len() > 0 {
+    if self.shape(node, &s) && s.full { self.beyond = true }
+    if s.xs.len() > 0 && !self.beyond {
         var box = bounds(&s)
         self.fill(onto, &s, p, p.fill, p.fill_much, p.even_odd, box)
         if p.stroke.kind != NO_PAINT && p.width > 0.0 {
             var way = s
             var dashes = vec<f32>.alloc(&ac.heap, 0.0, 0)
             f32 whole = 0.0
+            var wrong = false
             f32 v = 0.0
             var i = p.dashes.at
+            self.takes(p.dashes.n)
             for self.number(&i, p.dashes.at + p.dashes.n, &v) {
                 dashes.push(v)
                 whole += v
+                if v < 0.0 { wrong = true }
             }
+            // As if there were none.
+            if wrong { whole = 0.0 }
             // One of an odd number goes on with itself.
             if dashes.len() % 2 == 1 {
                 var n = dashes.len()
@@ -1437,7 +1528,7 @@ fn svg_t.draw_shape(*self, int node, pen_t p, ptr<vec<f32>> onto) {
             }
             if whole > 0.0 { way = s.dashed(dashes, p.dash_at) }
             var line = way.stroked(p.width, p.cap, p.join, p.miter)
-            self.fill(onto, &line, p, p.stroke, p.stroke_much, false, box)
+            if way.full || line.full { self.beyond = true } else { self.fill(onto, &line, p, p.stroke, p.stroke_much, false, box) }
             line.free()
             if whole > 0.0 { way.free() }
             dashes.deinit()
@@ -1446,8 +1537,18 @@ fn svg_t.draw_shape(*self, int node, pen_t p, ptr<vec<f32>> onto) {
     s.free()
 }
 
-// Draws the node, with what it is cut to and how strong it is.
 fn svg_t.draw(*self, int node, pen_t was, ptr<vec<f32>> onto) {
+    if self.depth == DEEPEST { self.beyond = true }
+    if self.beyond { return }
+    self.depth += 1
+    self.nodes[node].busy = true
+    self.draw_node(node, was, onto)
+    self.nodes[node].busy = false
+    self.depth -= 1
+}
+
+// With what it is cut to and how strong it is.
+fn svg_t.draw_node(*self, int node, pen_t was, ptr<vec<f32>> onto) {
     var tag = self.nodes[node].tag
     if self.reads(self.prop(node, 'display'), 'none') || self.reads(self.prop(node, 'visibility'), 'hidden') { return }
     // What is only there to be used, and what is not a picture.
@@ -1487,27 +1588,25 @@ fn svg_t.draw(*self, int node, pen_t was, ptr<vec<f32>> onto) {
 fn svg_t.inside(*self, int node, pen_t p, bool group, bool use, ptr<vec<f32>> onto) {
     if use {
         var of = self.href(node)
-        if of < 0 || self.deep > 8 { return }
-        self.deep += 1
+        if of < 0 { return }
         var q = p
         q.m = p.m.then(moved_by(self.length(self.attr(node, 'x'), self.wide, 0.0), self.length(self.attr(node, 'y'), self.high, 0.0)))
         if self.reads(self.nodes[of].tag, 'symbol') { self.children(of, self.pen(of, q), onto) } else { self.draw(of, q, onto) }
-        self.deep -= 1
     } else if group { self.children(node, p, onto) } else { self.draw_shape(node, p, onto) }
 }
 
 fn svg_t.children(*self, int node, pen_t p, ptr<vec<f32>> onto) {
+    self.nodes[node].busy = true
     var i = node + 1
-    for i < self.nodes[node].next {
+    for i < self.nodes[node].next && !self.beyond {
         self.draw(i, p, onto)
         i = self.nodes[i].next
     }
+    self.nodes[node].busy = false
 }
 
 // Leaves of a layer what the shapes in `node` cover, or with `light` as much as they are light.
 fn svg_t.cut_to(*self, ptr<vec<f32>> own, int node, pen_t p, bool light) {
-    if self.deep > 8 { return }
-    self.deep += 1
     var cover = self.layer()
     var q = self.fresh(p.m)
     q = self.pen(node, q)
@@ -1525,7 +1624,6 @@ fn svg_t.cut_to(*self, ptr<vec<f32>> own, int node, pen_t p, bool light) {
         i += 4
     }
     cover.deinit()
-    self.deep -= 1
 }
 
 fn svg_t.fresh(*self, matrix_t m):pen_t {
@@ -1536,6 +1634,7 @@ fn svg_t.fresh(*self, matrix_t m):pen_t {
 // How far a filter blurs, 0 for one that does not.
 fn svg_t.blur(*self, int node):f32 {
     if node < 0 { return 0.0 }
+    self.takes(self.nodes[node].next - node)
     var i = node + 1
     for i < self.nodes[node].next {
         if self.reads(self.nodes[i].tag, 'feGaussianBlur') { return self.length(self.attr(i, 'stdDeviation'), 1.0, 0.0) }
@@ -1548,6 +1647,7 @@ fn svg_t.blur(*self, int node):f32 {
 fn svg_t.blurs(*self, ptr<vec<f32>> own, f32 sigma) {
     var r = (sigma * 0.94) as int
     if r < 1 { return }
+    self.takes(self.w * self.h * 4 * 6 * 2)
     var line = vec<f32>.alloc(&ac.heap, 0.0, 0)
     var turn = 0
     for turn < 6 {
@@ -1591,7 +1691,7 @@ fn svg_t.blurs(*self, ptr<vec<f32>> own, f32 sigma) {
 }
 
 // The picture in the `n` bytes at `text`, as large as fits into w × h pixels, RGBA and not premultiplied, in room of `room`. Null when it is
-// none. `color` is for a mark of one color, which is filled with it; 0 leaves the document's.
+// none or beyond the limits. `color` is for a mark of one color, which is filled with it; 0 leaves the document's.
 fn svg_draw(anyptr text, int n, int w, int h, u32 color, ptr<img_t> out) {
     var s = svg_t{text: text as int, n: n, nodes: vec<node_t>.alloc(&ac.heap, node_t{}, 0), attrs: vec<attr_t>.alloc(&ac.heap, attr_t{}, 0), rules: vec<rule_t>.alloc(&ac.heap, rule_t{}, 0)}
     s.parse()
@@ -1599,7 +1699,7 @@ fn svg_draw(anyptr text, int n, int w, int h, u32 color, ptr<img_t> out) {
     for root < s.nodes.len() && !s.reads(s.nodes[root].tag, 'svg') {
         root += 1
     }
-    if root < s.nodes.len() {
+    if root < s.nodes.len() && !s.beyond {
         [f32; 4] box = [0.0, 0.0, 0.0, 0.0]
         var view = s.attr(root, 'viewBox')
         var i = view.at
@@ -1615,8 +1715,9 @@ fn svg_draw(anyptr text, int n, int w, int h, u32 color, ptr<img_t> out) {
         }
         if box[2] > 0.0 && box[3] > 0.0 {
             var by = libc.fminf(w as f32 / box[2], h as f32 / box[3])
-            s.w = libc.fmaxf(libc.roundf(box[2] * by), 1.0) as int
-            s.h = libc.fmaxf(libc.roundf(box[3] * by), 1.0) as int
+            s.w = libc.fminf(libc.fmaxf(libc.roundf(box[2] * by), 1.0), w as f32) as int
+            s.h = libc.fminf(libc.fmaxf(libc.roundf(box[3] * by), 1.0), h as f32) as int
+            s.cover = vec<f32>.alloc(&ac.heap, 0.0, s.w * s.h)
             s.wide = box[2]
             s.high = box[3]
             var m = matrix_t{a: s.w as f32 / box[2], d: s.h as f32 / box[3]}
@@ -1627,8 +1728,9 @@ fn svg_draw(anyptr text, int n, int w, int h, u32 color, ptr<img_t> out) {
             }
             var onto = s.layer()
             s.children(root, p, &onto)
-            s.give(onto, out)
+            if !s.beyond { s.give(onto, out) }
             onto.deinit()
+            s.cover.deinit()
         }
     }
     s.nodes.deinit()
