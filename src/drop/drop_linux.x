@@ -1,4 +1,7 @@
-// drop.x: a menu that drops from a control of the settings: the system's own, or where it has none one drawn over the page
+#!target linux
+mod drop
+
+// drop_linux.x: the menu drawn over the page, for the system has none
 import allocator as ac
 import cpui.src.core
 import cpui.src.render
@@ -18,7 +21,6 @@ type picked_t = fn(int):void
 fn nothing(int i) {}
 
 pub bool open = false
-// '-' is a rule; after a tab comes an icon.
 vec<string> items = []
 int own = -1
 int over = -1
@@ -32,14 +34,7 @@ f32 full = 0.0
 bool held = false
 vec<picked_t> picked = []
 
-// `lines`: what it offers, one on a line; `own_line` is checked and lies over the control at `left` and `top` of a window `wide_most` by
-// `high_most`. `then` gets the line that was chosen, and is not called when none was.
 pub fn ask(string lines, int own_line, f32 left, f32 top, f32 wide_most, f32 high_most, fn(int):void then) {
-    if mac.POPUP {
-        var i = mac.popup(lines, own_line, left, top)
-        if i >= 0 { then(i) }
-        return
-    }
     if picked.len() == 0 {
         items = vec<string>.alloc(&ac.heap, '', 0)
         picked = vec<picked_t>.alloc(&ac.heap, nothing, 1)
