@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Tests nacoo's layer for Linux with a made-up home folder and a desktop of stand-ins: nothing of the user's is read or asked. Run in
-# the project's folder; needs nax, dbus, Python's dbus and gi, and cpui-x beside it with what
-# its scripts/test-wayland.sh needs.
+# the project's folder; needs nax, dbus, Python's dbus and gi, unshare with namespaces for users, and cpui-x beside it with
+# what its scripts/test-wayland.sh needs.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 NAX="${NAX_BIN:-nax}"
 T="$(mktemp -d)"
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$T"' EXIT
 mkdir -p build "$T/bin" "$T/run" "$T/home/sub"
+"$NAX" build -o build/data tools/data.x
+build/data >src/mac/linux_data.x
 "$NAX" build -o build/linux_actions tests/linux/actions.x
 # A bus that starts no program of the system.
 cat >"$T/bus.conf" <<END
@@ -71,14 +73,17 @@ ShowItems file://$T/home/a%20b.txt"
 same "shortcuts that the desktop binds" "$("${own[@]}" XDG_CURRENT_DESKTOP=GNOME build/linux_actions hotkeys)" "pressed 1
 pressed -1
 pressed 0
-Space F1 A ."
+Space F1 A .
+not bound Taken by another program"
 same "what the portal is asked" "$(cat "$T/said")" "Register dev.nacoo
 CreateSession
 bound launcher LOGO+space Show Launcher
 bound command:search-emoji CTRL+SHIFT+period Search Emoji
 Close
 CreateSession
-bound launcher ALT+F1 Show Launcher"
+bound launcher ALT+F1 Show Launcher
+Close
+CreateSession"
 names="$(cat src/*.x | python3 -c "
 import re, sys
 calls = r\"act\('[^']*', '[^']*', |command\('[^']*', '[^']*', |menu\.add\([^\n]*?, |paste_symbol\(|empty\(ui, |(?:symbol|mini)\w*\([^\n']*\"
@@ -101,10 +106,46 @@ DeletionDate=then
 [Trash Info]
 Path=$T/home/sub
 DeletionDate=then"
+# Files that are damaged or mean harm: nothing ends or waits for ever.
+"$NAX" build -o build/damaged tests/linux/damaged.x
+python3 tests/linux/damaged.py "$T/bad"
+damaged() { local data="$1"; shift; "${own[@]}" XDG_DATA_HOME="$T/none" XDG_DATA_DIRS="$data" timeout 40 build/damaged "$@" || echo "ended with $?"; }
+same "drawings beyond the limits have no picture" "$(damaged "$T/none" pictures "$T"/bad/pictures/*)" "a_good.svg 1
+b_exponent.svg 1
+c_paints.svg 1
+d_itself.svg 1
+e_tiny.svg 1
+f_ends.svg 1
+g_groups.svg 0
+h_layers.svg 0
+i_uses.svg 0
+j_dashes.svg 0
+k_zigzag.svg 0
+l_attributes.svg 0
+m_selectors.svg 0
+n_pipe.png 0"
+same "damaged caches of a theme" "$(for one in sound ring no-lists no-folders no-pictures; do echo "$one $(damaged "$T/bad/$one" icons fine)"; done)" "sound fine true
+ring fine false
+no-lists fine false
+no-folders fine false
+no-pictures fine false"
+same "apps in folders that lead to each other" "$(damaged "$T/bad/links" apps)" "one
+more-two"
+# On a volume of its own, in a namespace where that needs no rights: a trash that is a link is another's.
+mkdir "$T/volume" "$T/elsewhere"
+same "a trash that is a link" "$("${own[@]}" unshare -rm sh -c 'mount -t tmpfs none "$1" && cd "$1" && echo a >a && echo b >b && ln -s "$2" .Trash-0 && ln -s "$2" .Trash && build="$3" && "$build" trash "$1/a"; rm .Trash-0; "$build" trash "$1/b"; ls -A . .Trash-0/files "$2"' sh "$T/volume" "$T/elsewhere" "$PWD/build/damaged" 2>&1 | sed "s|$T||")" "false Operation not permitted
+true 
+.:
+.Trash
+.Trash-0
+a
+
+.Trash-0/files:
+b
+
+/elsewhere:"
 # The program in cpui-x's stand-in for a compositor: it finds an app and a file, opens them, and keeps what another program copies but not
 # what a password manager does.
-"$NAX" build -o build/data tools/data.x
-build/data >src/mac/linux_data.x
 "$NAX" build -o build/nacoo src/main.x
 mkdir -p "$T/home/.local/share/applications" "$T/home/.config" "$T/home/Documents" "$T/nacoo"
 printf '[Desktop Entry]\nType=Application\nName=Zebra Crossing\nExec="%s/bin/opens" "a b" %%F\n' "$T" >"$T/home/.local/share/applications/zebra.desktop"
@@ -113,8 +154,9 @@ printf '#!/bin/sh\nprintf "%%s|" "$@" >>"%s/opened"\n' "$T" >"$T/bin/opens"
 printf '[Default Applications]\ntext/plain=reader.desktop\n' >"$T/home/.config/mimeapps.list"
 echo words >"$T/home/Documents/year report.txt"
 printf 'files=1\nfiles.launcher=1\n' >"$T/nacoo/settings"
-printf '#!/bin/sh\nexec env -i PATH="%s" HOME="%s" NACOO_HOME="%s" XDG_CURRENT_DESKTOP=test XDG_DATA_DIRS="%s" LANG=C.UTF-8 XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" DBUS_SESSION_BUS_ADDRESS="unix:path=%s" build/nacoo --show\n' "$T/bin:/usr/bin:/bin" "$T/home" "$T/nacoo" "$T/none" "$T/bus" >"$T/start"
-chmod +x "$T/start" "$T/bin/opens"
+printf '#!/bin/sh\nexec env -i PATH="%s" HOME="%s" NACOO_HOME="%s" XDG_CURRENT_DESKTOP=test XDG_DATA_DIRS="%s" LANG=C.UTF-8 XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" DBUS_SESSION_BUS_ADDRESS="unix:path=%s" build/nacoo "$@"\n' "$T/bin:/usr/bin:/bin" "$T/home" "$T/nacoo" "$T/none" "$T/bus" >"$T/nacoo.sh"
+printf '#!/bin/sh\nexec "%s" --show\n' "$T/nacoo.sh" >"$T/start"
+chmod +x "$T/nacoo.sh" "$T/start" "$T/bin/opens"
 in_compositor() { bash ../cpui-x/scripts/test-wayland.sh "$T/start" "$@" >"$T/log" 2>&1 || true; }
 # z, e, b and Return; r, e, p, o and Return.
 in_compositor wait,600 focus key,44 key,18 key,48 wait,200 key,28 wait,300
@@ -124,6 +166,26 @@ in_compositor wait,900 focus key,19 key,18 key,25 key,24 wait,300 key,28 wait,30
 same "a file that is found and opened" "$(cat "$T/opened")" "$T/home/Documents/year report.txt|"
 in_compositor wait,600 offer,text/plain\;charset=utf-8,seen wait,300 offer,text/plain\;charset=utf-8,hidden,x-kde-passwordManagerHint,secret wait,300
 same "what is copied elsewhere" "$(cat "$T/nacoo/"*clip* 2>/dev/null | grep -ao 'seen\|hidden')" "seen"
+# One beyond the limit is not kept.
+truncate -s 150M "$T/large"
+in_compositor wait,600 offer,image/png,@"$T/large" wait,1500 offer,text/plain\;charset=utf-8,later wait,300
+same "a copied picture that is too large" "$(cat "$T/nacoo/"*clip* 2>/dev/null | grep -ao 'seen\|later'; ls "$T/nacoo/pictures")" "seen
+later"
+# What another start of it asks for. A link is one thing, whatever is in it; what `--toggle` names is an app, an action or a command.
+asks() {
+    printf '#!/bin/sh\n(sleep 0.6; "%s" "$ASK" "$FOR") &\nexec "%s" --show\n' "$T/nacoo.sh" "$T/nacoo.sh" >"$T/start"
+    ASK="$1" FOR="$2" in_compositor wait,1500
+}
+echo "0.50 0" >"$T/home/sink"
+asks --show 'nacoo:x
+Ttoggle:system-action:toggle-mute
+Gsystem-action:toggle-mute'
+same "a link with a line break" "$(cat "$T/home/sink")" "0.50 0"
+asks --toggle system-action:toggle-mute
+same "an action that is toggled" "$(cat "$T/home/sink")" "0.50 1"
+rm "$T/opened"
+asks --toggle zebra
+same "an app that is toggled" "$(cat "$T/opened")" "a b|"
 : >"$T/program"
 same "what is installed" "$("${own[@]}" sh tools/app/install.sh "$T/program"; desktop-file-validate "$T/home/.local/share/applications/dev.nacoo.desktop"; grep Exec "$T/home/.local/share/applications/dev.nacoo.desktop"; cd "$T/home/.local"; find bin share -name '*nacoo*' | sort)" "$T/home/.local/bin/nacoo
 Exec=\"$T/home/.local/bin/nacoo\" --show %u

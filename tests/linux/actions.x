@@ -48,6 +48,8 @@ fn hotkeys() {
     mac.hotkey(0, 122, mac.OPT, 'launcher', 'Show Launcher')
     println('pressed', until(mac.HOTKEY)[0])
     println(mac.key_name(49), mac.key_name(122), mac.key_name(0x400 + 97), mac.key_name(0x400 + 46))
+    mac.hotkey(0, 122, mac.OPT, 'taken', 'Show Launcher')
+    println('not bound', until(mac.UNBOUND)[1])
 }
 
 fn main() {

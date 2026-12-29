@@ -92,6 +92,7 @@ class Portal(Object):
 
     @dbus.service.method(PORTAL + 'GlobalShortcuts', in_signature='oa(sa{sv})sa{sv}', out_signature='o', sender_keyword='sender')
     def BindShortcuts(self, session, shortcuts, parent, options, sender):
+        if shortcuts[0][0] == 'taken': raise dbus.DBusException('Taken by another program', name=PORTAL + 'Error.Failed')
         for key, about in shortcuts: say('bound', key, about['preferred_trigger'], about['description'])
         for bus, key in [(kept[0].get_bus(), 'forged'), (self.connection, shortcuts[-1][0])]:
             message = dbus.lowlevel.SignalMessage(self._object_path, PORTAL + 'GlobalShortcuts', 'Activated')
