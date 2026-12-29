@@ -18,7 +18,10 @@ i32 copy_fd = -1
 str.buf_t copy_got = str.buf_t{}
 
 const MOST_TEXT = 1000000
+const EAGAIN = 11
 const MOST_FILES = 32
+// Of a picture, in bytes: a photograph of a large screen as PNG is far below it. What is larger is not kept.
+const MOST_PICTURE = 100000000
 
 pub fn clip_watch(bool on, string folder, string except) {
     clip_on = on
@@ -64,15 +67,22 @@ fn copy_end() {
     copy_got.b.deinit()
 }
 
+// Reads all that has come by now.
 fn copy_more() {
+    var most = MOST_TEXT * 4 // a character has four bytes at most
+    if copy_what == core.PLATFORM_CLIPBOARD_PNG { most = MOST_PICTURE }
     [u8; 65536] part = []
-    var n = libc.read(copy_fd, &part[0] as anyptr, 65536) as int
-    if n > 0 {
+    var n = 0
+    for true {
+        n = libc.read(copy_fd, &part[0] as anyptr, 65536) as int
+        if n <= 0 { break }
         copy_got.bytes(&part[0] as anyptr, n)
-        // A character has four bytes at most.
-        if copy_what != core.PLATFORM_CLIPBOARD_PNG && copy_got.len() > MOST_TEXT * 4 { copy_end() }
-        return
+        if copy_got.len() > most {
+            copy_end()
+            return
+        }
     }
+    if n < 0 && *errno_at() == EAGAIN { return }
     var what = copy_what
     var taken = n < 0
     if !taken && copy_got.len() > 0 {
