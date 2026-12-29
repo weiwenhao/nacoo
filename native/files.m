@@ -745,15 +745,26 @@ void mac_thumb(const char *path, float w, float h, int32_t own) {
     @autoreleasepool {
         NSString *p = @(path);
         if (own) {
-            // A few at a time, as each may be a whole screen; what is looked at first.
+            // Of the picture of a screen a small one takes 5 MB to make and a large one 18: three small ones at a time, or one large.
+            enum { SMALL = 3 };
             static NSOperationQueue *queue;
+            static int larges; // asked for and not there yet
             if (!queue) {
                 queue = [NSOperationQueue new];
-                queue.maxConcurrentOperationCount = 3;
+                queue.maxConcurrentOperationCount = SMALL;
                 queue.qualityOfService = NSQualityOfServiceUserInitiated;
             }
             NSOperation *o = [NSBlockOperation blockOperationWithBlock:^{ thumb(p, CFBridgingRelease(mac_decoded(p.UTF8String, w, h))); }];
-            o.queuePriority = w > 100 ? NSOperationQueuePriorityHigh : NSOperationQueuePriorityNormal;
+            if (w > 100) {
+                // What is looked at first; the one before is looked at no more.
+                static __weak NSOperation *before;
+                before.queuePriority = NSOperationQueuePriorityLow;
+                o.queuePriority = NSOperationQueuePriorityHigh;
+                before = o;
+                larges++;
+                queue.maxConcurrentOperationCount = 1;
+                o.completionBlock = ^{ dispatch_async(dispatch_get_main_queue(), ^{ if (!--larges) queue.maxConcurrentOperationCount = SMALL; }); };
+            }
             [queue addOperation:o];
             return;
         }
