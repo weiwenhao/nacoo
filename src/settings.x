@@ -366,7 +366,7 @@ pub fn run(string first) {
     items.everything = true
     words.choose(store.get('language'))
     // It looks for the apps by itself while the window is made.
-    mac.scan(store.lines(store.list('scopes', store.SCOPES)))
+    mac.scan(store.lines(store.list('scopes', mac.SCOPES)))
     mac.app(1)
     var s = settings_t{}
     var theme = core.theme_light(true)

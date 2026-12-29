@@ -3,32 +3,17 @@ mod mac
 
 import nacoo.src.str
 
-pub fn helper():bool { return false }
-pub fn tell(string what) {}
-pub fn running():string { return '' }
-pub fn target():string { return '' }
-pub fn toggle(string path) { open(path) }
-pub fn quits():int { return 0 }
 pub fn reveal(string path) {}
-pub fn quit(string path, bool force) {}
-pub fn restart(string path) {}
 pub fn trash(string path):bool { return false }
 pub fn why():string { return '' }
 pub fn walk(string roots, string ignores, bool hidden, string out) {}
 pub fn watch(string roots, string ignores, bool hidden, string out) {}
 pub fn no_watch() {}
-pub fn thumb(string path, f32 w, f32 h, bool own) {}
-pub fn thumb_take(string path):(bool, img_t) { return (false, img_t{}) }
 pub fn quick_look(string path) {}
 pub fn no_quick_look() {}
 pub fn quick_looking():bool { return false }
 pub fn share(string path, f32 x, f32 y, f32 w, f32 h) {}
 pub fn drag_out(string paths) {}
-pub fn clip_watch(bool on, string folder, string except) {}
-pub fn clip_text(string s) {}
-pub fn clip_files(string paths):bool { return false }
-pub fn clip_image(string path):bool { return false }
-pub fn paste(int delay):bool { return false }
 pub fn hotkey(int id, int code, int mods):bool { return false }
 pub fn key_name(int code):string { return '' }
 pub fn record(i32 on) {}

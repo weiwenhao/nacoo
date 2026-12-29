@@ -24,6 +24,7 @@ int looked = 0
 pub fn app(i32 role) {
     core.platform_native_set_app_id('dev.nacoo')
     ask_settings()
+    tell_start(role != 0)
 }
 
 pub fn dark():bool {
@@ -129,8 +130,16 @@ pub fn panel_visible():bool { return launcher_shown }
 
 pub fn panel_hide(i32 give_back) {
     launcher_shown = false
+    if returning.len() == 0 { core.platform_native_watch_toplevels(false) }
     core.platform_native_window_hide(launcher)
+    after(200, give_back_memory)
 }
+
+#linkid mi_collect
+fn collect(bool all)
+
+// What pictures took goes back to the system, not only to the allocator; when all that goes with the window has gone.
+fn give_back_memory() { if !launcher_shown { collect(true) } }
 
 f32 launcher_high = 0.0
 
@@ -190,8 +199,9 @@ pub fn pump(ptr<core.app_runner_native_t> nat):int {
         i += 1
         var e = core.platform_native_poll_event()
         if e.kind == core.PLATFORM_NATIVE_EVENT_NONE { break }
+        if e.kind == core.PLATFORM_NATIVE_EVENT_CLIPBOARD { clip_look() } else if e.kind == core.PLATFORM_NATIVE_EVENT_TOPLEVELS { windows_changed() }
         if floating(e) { continue }
-        if e.kind == core.PLATFORM_NATIVE_EVENT_BLUR && e.window == launcher.id { left = true }
+        if e.kind == core.PLATFORM_NATIVE_EVENT_BLUR && e.window == launcher.id { left = !lent } else if e.kind == core.PLATFORM_NATIVE_EVENT_FOCUS && e.window == launcher.id { lent = false }
         if nat.apply_event(e) { changed += 1 }
     }
     if left && launcher_shown && !core.platform_native_window_has_focus(launcher) { post(RESIGN, 0, '') }

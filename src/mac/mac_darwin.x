@@ -12,6 +12,12 @@ pub const NO_WINDOWS = 'nacoo needs the window server'
 // ⌘ as it is written in a sentence.
 pub const COMMAND = '⌘'
 
+// What lists of the settings have before they are changed: the folders apps are looked for in, the apps whose copies are not recorded,
+// and the names and folders that file search leaves.
+pub const SCOPES = '/Applications\x1f/Applications/Utilities\x1f/System/Applications\x1f/System/Applications/Utilities\x1f/System/Library/CoreServices/Applications\x1f/System/Volumes/Preboot/Cryptexes/App/System/Applications\x1f/System/Library/CoreServices/Finder.app\x1f~/Applications'
+pub const EXCEPT = 'com.apple.keychainaccess\x1fcom.apple.Passwords'
+pub const IGNORED = 'node_modules\x1f.git\x1f.build\x1fbuild\x1fdist\x1ftarget\x1fDerivedData\x1fPods\x1f.next\x1f.venv\x1f*.photoslibrary\x1f~/.Trash\x1f~/.cache\x1f~/.npm\x1f~/Library/Application Support\x1f~/Library/Caches\x1f~/Library/Containers\x1f~/Library/Developer\x1f~/Library/Group Containers\x1f~/Library/Mail\x1f/Library/Caches\x1f/private/var/folders\x1f**/.claude/worktrees\x1f**/.codex/worktrees\x1f**/.cursor/worktrees\x1f**/.gemini/worktrees\x1f**/.windsurf/worktrees\x1f**/.local/share/opencode/worktree\x1f**/conductor/workspaces'
+
 // The keys as they are on this system's keyboards; those of nacoo are thought of as a Mac's.
 pub fn shortcut(core.shortcut_t s, bool selected):core.shortcut_t { return s }
 pub fn chord(string keys):string { return keys }

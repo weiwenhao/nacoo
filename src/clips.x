@@ -184,7 +184,7 @@ pub fn copied(string what) {
 
 // Whether copies are recorded, as the settings say now.
 pub fn watch() {
-    if on() { mac.clip_watch(true, store.path('pictures'), store.lines(store.list('clipboard.except', store.EXCEPT))) } else { mac.clip_watch(false, '', '') }
+    if on() { mac.clip_watch(true, store.path('pictures'), store.lines(store.list('clipboard.except', mac.EXCEPT))) } else { mac.clip_watch(false, '', '') }
     if loaded && prune() { write() }
 }
 

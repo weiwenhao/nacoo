@@ -365,7 +365,7 @@ fn applications(ptr<core.ui_core_t> ui) { kind(ui, items.APP, 'show.apps', 'squa
 
 fn scopes(ptr<core.ui_core_t> ui) {
     form.section(ui, 'Search Scopes')
-    folders(ui, 'scopes', store.SCOPES)
+    folders(ui, 'scopes', mac.SCOPES)
 }
 
 // The list of folders `key`, and the buttons below it.
@@ -472,7 +472,7 @@ fn clipboard_rows(ptr<core.ui_core_t> ui) {
     form.pick(ui, 'clipboard.days', '90', '1\n7\n30\n90\n180\n365\n-1', times(), 'Keep history for', '')
     form.pick(ui, 'clipboard.action', 'paste', 'paste\ncopy\nplain', also(also(words.t('Paste'), words.t('Copy to Clipboard')), words.t('Paste as Plain Text')), 'Default action', '↵ does this, and Paste takes its shortcut.')
     form.section(ui, 'Excluded Applications')
-    var all = store.list('clipboard.except', store.EXCEPT)
+    var all = store.list('clipboard.except', mac.EXCEPT)
     var list = str.split(all, 31)
     var i = 0
     for i < list.len() && all.len() > 0 {
@@ -601,7 +601,7 @@ fn file_rows(ptr<core.ui_core_t> ui) {
     form.turn(ui, 'files.hidden', false, 'Include hidden files', 'Files and folders whose names start with a dot, like ~/.config.')
     form.footer(ui, words.t('Only these folders and their contents are indexed. Subfolders already included do not need to be added separately.'))
     form.section(ui, 'Ignore Patterns')
-    var all = store.list('files.ignores', store.IGNORED)
+    var all = store.list('files.ignores', mac.IGNORED)
     var list = str.split(all, 31)
     var i = 0
     for i < list.len() && all.len() > 0 {
@@ -620,21 +620,21 @@ fn stay() {}
 
 fn add_pattern() {
     str.assign(&adding, 'files.ignores')
-    str.assign(&adding_to, store.list('files.ignores', store.IGNORED))
+    str.assign(&adding_to, store.list('files.ignores', mac.IGNORED))
     add_all(str.trim(pattern.text))
     pattern.write('')
 }
 
 fn add_ignored_folders() {
     str.assign(&adding, 'files.ignores')
-    str.assign(&adding_to, store.list('files.ignores', store.IGNORED))
+    str.assign(&adding_to, store.list('files.ignores', mac.IGNORED))
     add_folders()
 }
 
 fn new_pattern(ptr<core.ui_core_t> ui, string all) {
     var x = form.end
     var top = form.y + 10.0
-    if all != store.IGNORED {
+    if all != mac.IGNORED {
         x -= form.button_width(words.t('Restore Defaults'))
         if form.button(ui, 1, x, top, words.t('Restore Defaults'), !form.off) { store.put('files.ignores', '') }
         x -= 10.0

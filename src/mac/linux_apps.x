@@ -21,7 +21,9 @@ type app_t = struct {
     string icon
     string folder
     string class
+    // It runs in a terminal; it is one.
     bool terminal
+    bool emulator
     bool bus
     int since
 }
@@ -350,12 +352,12 @@ fn read_app(string path, string id) {
             if eq == end { continue }
         }
         var value = str.trim(str.sub(all, eq + 1, end))
-        if key == 'Name' { name.take(lang, unescaped(value)) } else if key == 'GenericName' { generic.take(lang, unescaped(value)) } else if key == 'Keywords' { keywords.take(lang, unescaped(value)) } else if key == 'Exec' { a.run = unescaped(value) } else if key == 'TryExec' { needs = unescaped(value) } else if key == 'Icon' { a.icon = unescaped(value) } else if key == 'Path' { a.folder = unescaped(value) } else if key == 'StartupWMClass' { a.class = value } else if key == 'Terminal' { a.terminal = value == 'true' } else if key == 'DBusActivatable' { a.bus = value == 'true' } else if key == 'NoDisplay' || key == 'Hidden' { hidden = hidden || value == 'true' } else if key == 'OnlyShowIn' { only = value } else if key == 'NotShowIn' { never = value } else if key == 'Type' { type_of = value }
+        if key == 'Name' { name.take(lang, unescaped(value)) } else if key == 'GenericName' { generic.take(lang, unescaped(value)) } else if key == 'Keywords' { keywords.take(lang, unescaped(value)) } else if key == 'Exec' { a.run = unescaped(value) } else if key == 'TryExec' { needs = unescaped(value) } else if key == 'Icon' { a.icon = unescaped(value) } else if key == 'Path' { a.folder = unescaped(value) } else if key == 'StartupWMClass' { a.class = value } else if key == 'Terminal' { a.terminal = value == 'true' } else if key == 'Categories' { a.emulator = listed(value, 'TerminalEmulator') } else if key == 'DBusActivatable' { a.bus = value == 'true' } else if key == 'NoDisplay' || key == 'Hidden' { hidden = hidden || value == 'true' } else if key == 'OnlyShowIn' { only = value } else if key == 'NotShowIn' { never = value } else if key == 'Type' { type_of = value }
     }
     if hidden || type_of != 'Application' || name.text.len() == 0 || (a.run.len() == 0 && !a.bus) || !for_us(only, never) { return }
     if needs.len() > 0 && program(needs).len() == 0 { return }
     var s = stat_of(path)
-    apps_found.push(app_t{path: str.keep(path), id: str.keep(id), name: str.keep(name.text), plain: str.keep(name.plain), generic: str.keep(generic.text), keywords: str.keep(keywords.text), run: str.keep(a.run), icon: str.keep(a.icon), folder: str.keep(a.folder), class: str.keep(a.class), terminal: a.terminal, bus: a.bus, since: s.number(STAT_CAME)})
+    apps_found.push(app_t{path: str.keep(path), id: str.keep(id), name: str.keep(name.text), plain: str.keep(name.plain), generic: str.keep(generic.text), keywords: str.keep(keywords.text), run: str.keep(a.run), icon: str.keep(a.icon), folder: str.keep(a.folder), class: str.keep(a.class), terminal: a.terminal, emulator: a.emulator, bus: a.bus, since: s.number(STAT_CAME)})
 }
 
 // --- what nacoo asks ---------------------------------------------------------------------------------------------------------

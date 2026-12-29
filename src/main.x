@@ -242,7 +242,7 @@ fn events():bool {
             if e[2] == 'settings' {
                 store.read()
                 apply()
-            } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() }
+            } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() } else if str.starts(e[2], 'toggle:') { command(str.sub(e[2], 7, e[2].len()), false) }
         } else if e[0] == mac.OPEN {
             open(e[2], e[1] == 1)
         } else if e[0] == mac.ACTED {
@@ -271,8 +271,8 @@ fn events():bool {
 }
 
 fn main() {
-    if mac.helper() { return }
     str.start()
+    if mac.helper() { return }
     ink.start()
     store.start()
     words.start()
@@ -295,7 +295,7 @@ fn main() {
     bound = vec<string>.alloc(&ac.heap, '', 0)
     words.choose(store.get('language'))
     // It looks for the apps by itself while the window is made.
-    mac.scan(store.lines(store.list('scopes', store.SCOPES)))
+    mac.scan(store.lines(store.list('scopes', mac.SCOPES)))
     mac.app(0)
     var s = nacoo_t{}
     var theme = core.theme_light(true)
@@ -322,7 +322,7 @@ fn main() {
         due = due || pal.again
         if palette.shown && !mac.panel_visible() {
             // An app that came or went since the last time shows up in a moment.
-            mac.scan(store.lines(store.list('scopes', store.SCOPES)))
+            mac.scan(store.lines(store.list('scopes', mac.SCOPES)))
             nat.view_unhide()
             nat.window_visible = true
             if mac.panel_open(&nat) { look() }

@@ -34,7 +34,7 @@ pub fn start() {
 // --- the index --------------------------------------------------------------------------------------------------------------
 
 fn scopes():string { return store.list('files.scopes', store.FOLDERS) }
-fn ignored():string { return store.list('files.ignores', store.IGNORED) }
+fn ignored():string { return store.list('files.ignores', mac.IGNORED) }
 
 // Without leave to read all files nothing is looked for: the system would ask for one folder after the other.
 bool allowed = false

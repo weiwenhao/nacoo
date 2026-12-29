@@ -452,11 +452,12 @@ type paint_t = struct {
     int node
 }
 
+// -1 for what is no digit.
 fn hex(int c):int {
     if c >= 48 && c <= 57 { return c - 48 }
     if c >= 97 && c <= 102 { return c - 87 }
     if c >= 65 && c <= 70 { return c - 55 }
-    return 0
+    return -1
 }
 
 const NAMES = 'black 000000 white ffffff red ff0000 green 008000 blue 0000ff yellow ffff00 cyan 00ffff aqua 00ffff magenta ff00ff fuchsia ff00ff gray 808080 grey 808080 silver c0c0c0 maroon 800000 olive 808000 lime 00ff00 teal 008080 navy 000080 purple 800080 orange ffa500 pink ffc0cb brown a52a2a gold ffd700 indigo 4b0082 violet ee82ee crimson dc143c coral ff7f50 tomato ff6347 salmon fa8072 khaki f0e68c orchid da70d6 plum dda0dd tan d2b48c turquoise 40e0d0 skyblue 87ceeb steelblue 4682b4 royalblue 4169e1 dodgerblue 1e90ff lightblue add8e6 darkblue 00008b lightgray d3d3d3 lightgrey d3d3d3 darkgray a9a9a9 darkgrey a9a9a9 dimgray 696969 dimgrey 696969 whitesmoke f5f5f5 gainsboro dcdcdc darkred 8b0000 firebrick b22222 darkgreen 006400 forestgreen 228b22 seagreen 2e8b57 limegreen 32cd32 lightgreen 90ee90 darkorange ff8c00 orangered ff4500 chocolate d2691e beige f5f5dc ivory fffff0 snow fffafa slategray 708090 darkslategray 2f4f4f midnightblue 191970 hotpink ff69b4 deeppink ff1493 deepskyblue 00bfff '
@@ -510,6 +511,7 @@ fn svg_t.paint(*self, span_t s, paint_t was, paint_t current):paint_t {
         if n > 8 { n = 8 }
         for i < n {
             var v = hex(self.byte(s.at + 1 + i))
+            if v < 0 { return paint_t{} }
             if n <= 4 {
                 d[i * 2] = v
                 d[i * 2 + 1] = v

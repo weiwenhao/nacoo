@@ -8,6 +8,12 @@ import cpui.src.core
 import libc
 import nacoo.src.str
 
+// What lists of the settings have before they are changed: the folders apps are looked for in besides the system's, the apps whose copies
+// are not recorded, and the names and folders that file search leaves.
+pub const SCOPES = ''
+pub const EXCEPT = 'org.keepassxc.KeePassXC\x1fcom.bitwarden.desktop\x1fbitwarden\x1fcom.onepassword.OnePassword\x1f1password\x1forg.gnome.World.Secrets\x1forg.gnome.seahorse.Application'
+pub const IGNORED = 'node_modules\x1f.git\x1f.build\x1fbuild\x1fdist\x1ftarget\x1f.next\x1f.venv\x1f__pycache__\x1f~/.cache\x1f~/.npm\x1f~/.cargo/registry\x1f~/.rustup\x1f~/.var/app\x1f~/.local/share/Trash\x1f~/.local/share/containers\x1f~/.local/share/flatpak\x1f~/.local/share/Steam\x1f**/.claude/worktrees\x1f**/.codex/worktrees\x1f**/.cursor/worktrees\x1f**/.gemini/worktrees\x1f**/.windsurf/worktrees\x1f**/.local/share/opencode/worktree\x1f**/conductor/workspaces'
+
 // Nothing is kept for the turn, and pixels are the heap's: what takes more than 128 KB goes back to the system as soon as it is free.
 pub fn pool():anyptr { return null }
 pub fn drain(anyptr p) {}
@@ -69,6 +75,47 @@ fn no_more_of(i32 fd) {
             return
         }
         i += 1
+    }
+}
+
+#linkid timerfd_create
+fn timer_create(i32 clock, i32 flags):i32
+
+#linkid timerfd_settime
+fn timer_set(i32 fd, i32 flags, anyptr to, anyptr before):i32
+
+type timer_t = struct {
+    i32 fd
+    fn():void due
+}
+
+vec<timer_t> timers = []
+
+// Calls `due` once, in `ms`.
+fn after(int ms, fn():void due) {
+    if timers.cap() == 0 { timers = vec<timer_t>.alloc(&ac.heap, timer_t{due: nobody}, 0) }
+    var fd = timer_create(1, (FD_CLOEXEC | 2048) as i32)
+    // struct itimerspec: then every so often, never here, and the first time, in seconds and nanoseconds.
+    [i64; 4] when = [0, 0, (ms / 1000) as i64, (ms % 1000 * 1000000 + 1) as i64]
+    timer_set(fd, 0, &when[0] as anyptr, null)
+    timers.push(timer_t{fd: fd, due: due})
+    wait_for(fd, timer_due)
+}
+
+fn timer_due() {
+    var i = 0
+    for i < timers.len() {
+        var t = timers[i]
+        i64 times = 0
+        if libc.read(t.fd, &times as anyptr, 8) != 8 {
+            i += 1
+            continue
+        }
+        str.remove<timer_t>(&timers, i)
+        no_more_of(t.fd)
+        libc.close(t.fd)
+        var due = t.due
+        due()
     }
 }
 

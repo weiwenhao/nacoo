@@ -175,13 +175,10 @@ pub fn list_set(string key, string item, bool to) {
     items.deinit()
 }
 
-// What the lists have before they are changed: the folders apps are looked for in, the compact bar's buttons, the apps whose
-// copies are not recorded, and the folders and names that file search takes and leaves.
-pub const SCOPES = '/Applications\x1f/Applications/Utilities\x1f/System/Applications\x1f/System/Applications/Utilities\x1f/System/Library/CoreServices/Applications\x1f/System/Volumes/Preboot/Cryptexes/App/System/Applications\x1f/System/Library/CoreServices/Finder.app\x1f~/Applications'
+// What the lists have before they are changed: the compact bar's buttons and the folders that file search looks in. Those that the
+// system decides on are in mac: SCOPES, EXCEPT, IGNORED.
 pub const COMPACT = 'command:clipboard-history\x1fcommand:search-emoji\x1fcommand:search-files'
-pub const EXCEPT = 'com.apple.keychainaccess\x1fcom.apple.Passwords'
 pub const FOLDERS = '~'
-pub const IGNORED = 'node_modules\x1f.git\x1f.build\x1fbuild\x1fdist\x1ftarget\x1fDerivedData\x1fPods\x1f.next\x1f.venv\x1f*.photoslibrary\x1f~/.Trash\x1f~/.cache\x1f~/.npm\x1f~/Library/Application Support\x1f~/Library/Caches\x1f~/Library/Containers\x1f~/Library/Developer\x1f~/Library/Group Containers\x1f~/Library/Mail\x1f/Library/Caches\x1f/private/var/folders\x1f**/.claude/worktrees\x1f**/.codex/worktrees\x1f**/.cursor/worktrees\x1f**/.gemini/worktrees\x1f**/.windsurf/worktrees\x1f**/.local/share/opencode/worktree\x1f**/conductor/workspaces'
 
 // A list with a line for each of its items, as the system layer takes them.
 pub fn lines(string all):string {
