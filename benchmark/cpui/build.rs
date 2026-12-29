@@ -15,8 +15,8 @@ const FRAMEWORKS: [&str; 13] = [
     "ApplicationServices",
     "ServiceManagement",
     "IOKit",
+    "IOSurface",
     "Metal",
-    "Quartz",
     "QuickLookThumbnailing",
 ];
 

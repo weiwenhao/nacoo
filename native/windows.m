@@ -1,6 +1,7 @@
 // windows.m: the launcher's panel, and the glass under and over the engine's picture
 #import <AppKit/AppKit.h>
 #import <ColorSync/ColorSync.h>
+#import <IOSurface/IOSurface.h>
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
 #import "mac.h"
@@ -638,19 +639,21 @@ void mac_glass_pop(int32_t slot, float scale, float opacity, float x, float y) {
     [CATransaction commit];
 }
 
+// Through a surface, which the window server shows as it is: CoreAnimation makes a copy of a CGImage and a table to convert its colors.
 void mac_layer_pixels(CALayer *to, const uint32_t *px, int32_t w, int32_t h) {
-    CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
-    CFDataRef data = CFDataCreate(0, (const UInt8 *)px, (CFIndex)w * h * 4);
-    CGDataProviderRef from = CGDataProviderCreateWithCFData(data);
-    CGImageRef i = CGImageCreate(w, h, 8, 32, w * 4, space, kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little, from, 0, false, kCGRenderingIntentDefault);
+    IOSurfaceRef s = IOSurfaceCreate((__bridge CFDictionaryRef)@{
+        (id)kIOSurfaceWidth : @(w), (id)kIOSurfaceHeight : @(h), (id)kIOSurfaceBytesPerElement : @4, (id)kIOSurfacePixelFormat : @((uint32_t)'BGRA')});
+    if (!s) return;
+    IOSurfaceSetValue(s, kIOSurfaceColorSpace, kCGColorSpaceSRGB);
+    IOSurfaceLock(s, 0, 0);
+    uint8_t *line = IOSurfaceGetBaseAddress(s);
+    for (int32_t y = 0; y < h; y++) memcpy(line + y * IOSurfaceGetBytesPerRow(s), px + (size_t)y * w, (size_t)w * 4);
+    IOSurfaceUnlock(s, 0, 0);
     [CATransaction begin];
     CATransaction.disableActions = YES;
-    to.contents = (__bridge id)i;
+    to.contents = (__bridge id)s;
     [CATransaction commit];
-    CGImageRelease(i);
-    CGDataProviderRelease(from);
-    CFRelease(data);
-    CGColorSpaceRelease(space);
+    CFRelease(s);
 }
 
 void mac_glass_pixels(int32_t slot, const uint32_t *px, int32_t w, int32_t h) {

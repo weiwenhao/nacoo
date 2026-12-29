@@ -4,6 +4,7 @@
 #import <Quartz/Quartz.h>
 #import <QuickLookThumbnailing/QuickLookThumbnailing.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#include <dlfcn.h>
 #include <fcntl.h>
 #include <fnmatch.h>
 #include <mach-o/dyld.h>
@@ -793,14 +794,21 @@ static NacooLook *look(void) {
     return l ?: (l = [NacooLook new]);
 }
 
+// The panel's class. Its framework brings 250 libraries with it, so it is loaded when it is first asked for.
+static Class g_preview;
+
 void mac_quick_look(const char *path) {
     @autoreleasepool {
         if (!path) {
-            if (mac_quick_looking()) [QLPreviewPanel.sharedPreviewPanel close];
+            if (mac_quick_looking()) [[g_preview sharedPreviewPanel] close];
             return;
         }
         look().file = [NSURL fileURLWithPath:@(path)];
-        QLPreviewPanel *p = QLPreviewPanel.sharedPreviewPanel;
+        if (!g_preview) {
+            dlopen("/System/Library/Frameworks/Quartz.framework/Quartz", RTLD_LAZY);
+            g_preview = NSClassFromString(@"QLPreviewPanel");
+        }
+        QLPreviewPanel *p = [g_preview sharedPreviewPanel];
         p.dataSource = look();
         p.delegate = look();
         p.level = NSModalPanelWindowLevel + 2;
@@ -809,7 +817,7 @@ void mac_quick_look(const char *path) {
     }
 }
 
-int32_t mac_quick_looking(void) { return QLPreviewPanel.sharedPreviewPanelExists && QLPreviewPanel.sharedPreviewPanel.visible; }
+int32_t mac_quick_looking(void) { return g_preview && [g_preview sharedPreviewPanelExists] && [g_preview sharedPreviewPanel].visible; }
 
 void mac_share(const char *path, float x, float y, float w, float h) {
     @autoreleasepool {
