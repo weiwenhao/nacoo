@@ -158,20 +158,31 @@ fn bind_hotkeys() {
     core.dbus_put_entry(&body, 'session_handle_token', 's')
     core.dbus_put_text(&body, str.cat('nacoo', str.of(binds)))
     core.dbus_array_end(&body, options, 8)
-    session.call(PORTAL, PORTAL_PATH, SHORTCUTS, 'CreateSession', 'a{sv}', body, session_asked)
+    if !session.call(PORTAL, PORTAL_PATH, SHORTCUTS, 'CreateSession', 'a{sv}', body, session_asked) { not_bound('D-Bus is not running.') }
 }
+
+fn not_bound(string why) { post(UNBOUND, 0, why) }
+fn binding(bool ok, ptr<core.dbus_message_t> m) { if !ok { not_bound(text_of(&m.body)) } }
 
 // The answer names the request, whose signal brings the session.
 fn session_asked(bool ok, ptr<core.dbus_message_t> m) {
-    if !ok { return }
+    if !ok {
+        binding(ok, m)
+        return
+    }
     str.assign(&shortcuts_portal, m.sender)
     take_text(&m.body, &shortcuts_request)
 }
 
 // A request ended, of those that are ours only the session's matters.
 fn request_ended(ptr<core.dbus_message_t> m) {
-    if m.path != shortcuts_request || m.sender != shortcuts_portal || m.body.word() != 0 { return }
+    if m.path != shortcuts_request || m.sender != shortcuts_portal { return }
     str.assign(&shortcuts_request, '')
+    var status = m.body.word()
+    if status != 0 {
+        not_bound(str.cat('The portal gave no session: ', str.of(status)))
+        return
+    }
     var r = &m.body
     var end = r.array(8)
     for r.at < end && !r.bad {
@@ -201,7 +212,7 @@ fn request_ended(ptr<core.dbus_message_t> m) {
     // No window is the dialog's parent.
     core.dbus_put_text(&body, '')
     core.dbus_array_end(&body, portal_options(&body), 8)
-    session.call(PORTAL, PORTAL_PATH, SHORTCUTS, 'BindShortcuts', 'oa(sa{sv})sa{sv}', body, unheard)
+    session.call(PORTAL, PORTAL_PATH, SHORTCUTS, 'BindShortcuts', 'oa(sa{sv})sa{sv}', body, binding)
 }
 
 fn activated(ptr<core.dbus_message_t> m) {

@@ -2,7 +2,8 @@
 mod mac
 
 // linux_told.x: one nacoo for each user, and what its processes tell each other: through a socket in the folder the session gives its
-// programs, a line for each thing said, the first letter telling what `next` makes of it: O for OPEN, T for TOLD
+// programs. A zero ends each thing said, as no word of a command line can have one: a link has what any page wrote. The first letter tells
+// what `next` makes of it: O for OPEN, T for TOLD, G for TOGGLE
 import allocator as ac
 import libc
 import nacoo.src.str
@@ -65,7 +66,7 @@ fn wanted():string {
     if a == '--toggle' {
         var what = argument(2)
         if what.len() == 0 { what = 'launcher' }
-        return str.cat('Ttoggle:', what)
+        return str.cat('G', what)
     }
     if str.starts(a, 'nacoo:') { return str.cat('O', a) }
     return 'O'
@@ -87,9 +88,8 @@ pub fn helper():bool {
 }
 
 fn say(i32 fd, string what) {
-    var s = str.cat(what, '\n')
     // MSG_NOSIGNAL
-    c_send(fd, s.ref(), s.len() as u64, 0x4000)
+    c_send(fd, what.to_cstr() as anyptr, (what.len() + 1) as u64, 0x4000)
 }
 
 fn meet(i32 fd) {
@@ -122,7 +122,7 @@ pub fn tell(string what) {
 }
 
 // 1 with OPEN: the link is from outside.
-fn heard(string s) { if s[0] == 79 { post(OPEN, 1, str.sub(s, 1, s.len())) } else { post(TOLD, 0, str.sub(s, 1, s.len())) } }
+fn heard(string s) { if s[0] == 79 { post(OPEN, 1, str.sub(s, 1, s.len())) } else if s[0] == 71 { post(TOGGLE, 0, str.sub(s, 1, s.len())) } else { post(TOLD, 0, str.sub(s, 1, s.len())) } }
 
 fn hear() {
     var i = 0
@@ -137,7 +137,7 @@ fn hear() {
         var from = 0
         var k = 0
         for k < p.got.len() {
-            if p.got.b[k] == 10 {
+            if p.got.b[k] == 0 {
                 if k > from { heard(str.at(&p.got.b[from] as anyptr, k - from)) }
                 from = k + 1
             }

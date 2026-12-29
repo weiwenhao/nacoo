@@ -162,8 +162,26 @@ fn run(string key) {
     } else if e.kind == items.APP { mac.toggle(e.id) } else { mac.open(str.cat('x-apple.systempreferences:', e.key)) }
 }
 
-// What another program was started to toggle: a screen of ours, or anything the launcher has, by its key.
-fn told_to(string id) { if str.has(id, ':') { run(id) } else { command(id, false) } }
+// One that came before the apps were known.
+string early_toggle = ''
+
+// What the program was started once more to toggle: a command of ours, or anything the launcher has, by its key.
+fn toggle(string id) {
+    if id == 'launcher' {
+        command(id, false)
+        return
+    }
+    if items.all.len() == 0 {
+        str.assign(&early_toggle, id)
+        return
+    }
+    var key = id
+    if items.by_key(key) < 0 { key = str.cat('command:', id) }
+    var at = items.by_key(key)
+    var name = items.command_name(key)
+    if at >= 0 { name = items.all[at].name }
+    if name.len() == 0 { hud.say(words.tf('nacoo knows no “%@”', id), hud.BAD) } else if at < 0 || !rank.allowed(&items.all[at]) { hud.say(words.tf('“%@” is turned off', name), hud.BAD) } else { run(key) }
+}
 
 // The entry a link from outside names, until the user says yes.
 string linked = ''
@@ -240,6 +258,10 @@ fn events():bool {
                 open(early, true)
                 str.assign(&early, '')
             }
+            if early_toggle.len() > 0 {
+                toggle(early_toggle)
+                str.assign(&early_toggle, '')
+            }
         } else if e[0] == mac.RUNNING {
             launcher.look_running()
         } else if e[0] == mac.RESIGN {
@@ -251,7 +273,12 @@ fn events():bool {
             if e[2] == 'settings' {
                 store.read()
                 apply()
-            } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() } else if str.starts(e[2], 'toggle:') { told_to(str.sub(e[2], 7, e[2].len())) }
+            } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() }
+        } else if e[0] == mac.TOGGLE {
+            toggle(e[2])
+        } else if e[0] == mac.UNBOUND {
+            println('The shortcuts are not bound:', e[2])
+            hud.say(words.t('The desktop did not bind the shortcuts'), hud.BAD)
         } else if e[0] == mac.OPEN {
             open(e[2], e[1] == 1)
         } else if e[0] == mac.ACTED {

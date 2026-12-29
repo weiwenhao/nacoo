@@ -76,6 +76,10 @@ fn play(string member) {
 }
 
 fn got_names(bool ok, ptr<core.dbus_message_t> m) {
+    if !ok {
+        answered(ok, m)
+        return
+    }
     if players.cap() == 0 { players = vec<string>.alloc(&ac.heap, '', 0) }
     var i = 0
     for i < players.len() {

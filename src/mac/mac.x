@@ -48,6 +48,10 @@ pub const PRESS = 14
 pub const POINT = 15
 pub const UNOPENED = 16
 pub const MOVED = 17
+// Only on Linux, where the program is started once more for it: what `--toggle` names.
+pub const TOGGLE = 18
+// The desktop did not bind the shortcuts, and why.
+pub const UNBOUND = 19
 
 // The keys held with a shortcut.
 pub const CMD = 1
