@@ -62,6 +62,9 @@ void mac_picture(const char *path, float w, float h, mac_img *out);
 // reads its files. It is about the displays, the graphics driver, and how often a display shows a picture.
 void mac_warm(void);
 enum { MAC_LAUNCHER = 0, MAC_SETTINGS = 1 };
+// Takes what the system tells from here on. mac_app does it too, but the link a program was opened with is told only once, at the end of the
+// launch: where an engine ends that by itself this has to come before.
+void mac_listen(void);
 // Before the first window: what kind of program this is.
 void mac_app(int32_t role);
 // 1 when the system (or what mac_look forced) is dark.

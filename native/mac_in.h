@@ -5,7 +5,6 @@
 char *mac_give(NSString *s);
 void mac_post(int32_t kind, int32_t value, NSString *text);
 void mac_wake(void);
-void mac_listen(void);
 NSRunningApplication *mac_before(void); // the app used before the panel came
 NSImage *mac_mark(const char *name); // "logo", "github"
 void mac_pixels(CGImageRef i, mac_img *out);

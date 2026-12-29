@@ -196,6 +196,7 @@ pub fn run(show: bool) -> Result<(), cpui::Error> {
         hidden_at: None,
         command: Held::No,
     };
+    mac::listen();
     let ended = cpui::run(options.theme(motion::theme(true)), palette);
     // However it ended, the settings go with it.
     mac::tell("quit");

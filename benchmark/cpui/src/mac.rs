@@ -97,6 +97,7 @@ mod ffi {
         pub fn mac_file_icon(path: *const c_char, side: f32, out: *mut Img);
         pub fn mac_picture(path: *const c_char, w: f32, h: f32, out: *mut Img);
 
+        pub fn mac_listen();
         pub fn mac_app(role: i32);
         pub fn mac_dark() -> i32;
         pub fn mac_look(look: i32);
@@ -461,6 +462,13 @@ pub fn picture(path: &str, (w, h): (f32, f32)) -> Image {
 pub enum Role {
     Launcher = 0,
     Settings = 1,
+}
+
+/// Takes what the system tells from here on: the link the program was opened with comes while the
+/// engine starts.
+pub fn listen() {
+    // SAFETY: no pointers.
+    unsafe { ffi::mac_listen() }
 }
 
 pub fn app(role: Role) {
