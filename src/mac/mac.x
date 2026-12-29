@@ -31,7 +31,7 @@ pub const DIALOG = 0
 pub const NOTE = 1
 pub const LEVEL = 2
 
-// What `next` tells.
+// What `next` tells, numbered as in native/mac.h.
 pub const NONE = 0
 pub const HOTKEY = 1
 pub const CLIP = 2
@@ -50,10 +50,12 @@ pub const PRESS = 14
 pub const POINT = 15
 pub const UNOPENED = 16
 pub const MOVED = 17
+// Only on macOS: the display begins the picture that `next_picture` asked for.
+pub const PICTURE = 18
 // Only on Linux, where the program is started once more for it: what `--toggle` names.
-pub const TOGGLE = 18
+pub const TOGGLE = 19
 // The desktop did not bind the shortcuts, and why.
-pub const UNBOUND = 19
+pub const UNBOUND = 20
 
 // The keys held with a shortcut.
 pub const CMD = 1
