@@ -14,7 +14,8 @@ fn munmap(anyptr at, u64 n):i32
 
 // A file's bytes without reading them in; null when there is none or it is empty. Usable from any thread.
 fn mapped_file(libc.cstr path):(anyptr, int) {
-    var fd = libc.open(path, FD_CLOEXEC as i32, 0)
+    // O_NONBLOCK: opening a pipe would wait for its writer. It has no end to seek to.
+    var fd = libc.open(path, (FD_CLOEXEC | 2048) as i32, 0)
     if fd < 0 { return (null, 0) }
     var n = libc.lseek(fd, 0, 2) as int
     anyptr at = null
@@ -22,6 +23,13 @@ fn mapped_file(libc.cstr path):(anyptr, int) {
     libc.close(fd)
     if n <= 0 || at as int == -1 { return (null, 0) }
     return (at, n)
+}
+
+// What a file says; false when there is none. A pipe is none: it would keep the reader waiting.
+fn text_in(string path):(bool, str.buf_t) {
+    var s = stat_of(path)
+    if !s.ok || (s.mode() & 0xf000) != 0x8000 { return (false, str.buf()) }
+    return str.read_file(path)
 }
 
 pub fn mapped(string path):(anyptr, int) { return mapped_file(path.to_cstr()) }
@@ -80,8 +88,11 @@ fn mime_number(int at):int {
 
 fn mime_text(int at):string {
     if at <= 0 || at >= mimes_n { return '' }
-    var p = (mimes as int + at) as anyptr
-    return str.at(p, libc.strlen(p as libc.cstr) as int)
+    var end = at
+    for end < mimes_n && byte_at(mimes as int + end) != 0 {
+        end += 1
+    }
+    return str.at((mimes as int + at) as anyptr, end - at)
 }
 
 // Looks up a name in a list of names and what each stands for, in order of the names.
@@ -118,7 +129,7 @@ fn mime_ending(string name, int end, int n, int at):string {
             var best = 0
             var weight = -1
             var i = 0
-            for i < many && mime_number(below + i * 12) == 0 {
+            for i < many && below + (i + 1) * 12 <= mimes_n && mime_number(below + i * 12) == 0 {
                 var own = mime_number(below + i * 12 + 8) & 255
                 if own > weight {
                     weight = own
@@ -169,7 +180,7 @@ fn mime_is(string kind, string what, int depth):bool {
     var list = mime_number(at + 4)
     var n = mime_number(list)
     var i = 0
-    for i < n {
+    for i < n && list + 4 * (i + 1) < mimes_n {
         i += 1
         if mime_is(mime_text(mime_number(list + 4 * i)), what, depth + 1) { return true }
     }
@@ -219,7 +230,7 @@ string user_folders = ''
 // One of xdg-user-dirs' folders: DOCUMENTS, DOWNLOAD and so on; '' when it is not set.
 fn user_folder(string which):string {
     if user_folders.len() == 0 {
-        var (ok, got) = str.read_file(str.cat(env_or('XDG_CONFIG_HOME', str.cat(home(), '/.config')), '/user-dirs.dirs'))
+        var (ok, got) = text_in(str.cat(env_or('XDG_CONFIG_HOME', str.cat(home(), '/.config')), '/user-dirs.dirs'))
         got.byte(10)
         user_folders = got.kept()
     }
@@ -246,7 +257,7 @@ pub fn kind(string path):string {
     var roots = data_folders('/mime/')
     var i = 0
     for i < roots.len() && best.how == 1000 {
-        var (ok, got) = str.read_file(str.cat3(roots[i], mime, '.xml'))
+        var (ok, got) = text_in(str.cat3(roots[i], mime, '.xml'))
         var all = got.done()
         i += 1
         var at = str.find(all, '<comment', 0)

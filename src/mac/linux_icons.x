@@ -148,7 +148,7 @@ fn place_of(string path):place_t {
 
 // The folders that index.theme tells of; gives the names of the themes this one builds on, commas between.
 fn read_index(string path, ptr<vec<sized_t>> out):string {
-    var got = str.read_file(path)
+    var got = text_in(path)
     var all = got[1].done()
     var parents = ''
     var lines = str.split(all, 10)
@@ -199,12 +199,20 @@ fn byte_at(int at):int { return *(at as anyptr as ptr<u8>) as int }
 fn big16(int at):int { return byte_at(at) << 8 | byte_at(at + 1) }
 fn big32(int at):int { return big16(at) << 16 | big16(at + 2) }
 
+// The number at `at`, 0 outside of the cache: a damaged one may name any place.
+fn place_t.number(*self, int at):int {
+    if at < 0 || at + 4 > self.length { return 0 }
+    return big32(self.cache as int + at)
+}
+
 // Whether the text at `at` is `s`.
-fn said(int at, string s):bool { return libc.strncmp(at as libc.cstr, s.ref() as libc.cstr, s.len() as u64) == 0 && byte_at(at + s.len()) == 0 }
+fn place_t.says(*self, int at, string s):bool {
+    var from = self.cache as int + at
+    return at > 0 && at + s.len() < self.length && libc.memcmp(from as anyptr, s.ref(), s.len() as u64) == 0 && byte_at(from + s.len()) == 0
+}
 
 // Where the list of `name`'s pictures is, 0 for none.
 fn cached(ptr<place_t> p, string name):int {
-    var base = p.cache as int
     u32 hash = 0
     var i = 0
     for i < name.len() {
@@ -213,16 +221,16 @@ fn cached(ptr<place_t> p, string name):int {
         if i == 0 { hash = c as u32 } else { hash = (hash << 5) - hash + c as u32 }
         i += 1
     }
-    var table = big32(base + 4)
-    if table <= 0 || table + 4 > p.length { return 0 }
-    var many = big32(base + table)
-    if many <= 0 { return 0 }
-    var at = big32(base + table + 4 + (hash as int % many) * 4)
-    // Of damaged ones no place outside is read.
-    for at > 0 && at + 12 <= p.length {
-        var text = big32(base + at + 4)
-        if text + name.len() < p.length && said(base + text, name) { return big32(base + at + 8) }
-        at = big32(base + at)
+    var table = p.number(4)
+    var many = p.number(table)
+    if many == 0 { return 0 }
+    var at = p.number(table + 4 + (hash as int % many) * 4)
+    // A damaged list may go round: it has no more names than there is room for.
+    var most = p.length / 12
+    for at > 0 && most > 0 {
+        if p.says(p.number(at + 4), name) { return p.number(at + 8) }
+        at = p.number(at)
+        most -= 1
     }
     return 0
 }
@@ -259,20 +267,20 @@ fn in_theme(ptr<theme_t> t, string name, int px):string {
         i += 1
         if p.cache != null {
             var list = cached(p, name)
-            if list <= 0 || list + 4 > p.length { continue }
-            var many = big32(p.cache as int + list)
-            var folders = big32(p.cache as int + 8)
+            if list == 0 { continue }
+            var many = p.number(list)
+            var folders = p.number(8)
             var k = 0
             for k < many && list + 4 + (k + 1) * 8 <= p.length {
-                var at = p.cache as int + list + 4 + k * 8
+                var one = p.number(list + 4 + k * 8)
                 k += 1
-                var text = p.cache as int + big32(p.cache as int + folders + 4 + big16(at) * 4)
-                var flags = big16(at + 2)
+                var text = p.number(folders + 4 + (one >> 16) * 4)
+                var flags = one & 0xffff
                 var ext = '.png'
                 if (flags & 4) == 0 { ext = '.svg' }
                 if (flags & 6) == 0 { continue }
                 var f = 0
-                for f < t.folders.len() && !said(text, t.folders[f].name) {
+                for f < t.folders.len() && !p.says(text, t.folders[f].name) {
                     f += 1
                 }
                 if f < t.folders.len() { try_folder(t, p, f, str.cat(name, ext), px, &best) }

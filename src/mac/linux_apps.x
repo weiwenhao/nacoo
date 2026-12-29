@@ -38,11 +38,15 @@ fn c_stat(libc.cstr path, anyptr out):i32
 #linkid lstat
 fn c_lstat(libc.cstr path, anyptr out):i32
 
-// struct stat of Linux: where the mode is differs, the rest used here does not.
+// struct stat of Linux: where the mode and the owner are differs, the rest used here does not.
 #target amd64
 const STAT_MODE = 24
+#target amd64
+const STAT_OWNER = 28
 #target arm64
 const STAT_MODE = 16
+#target arm64
+const STAT_OWNER = 24
 const STAT_SIZE = 48
 const STAT_CHANGED = 88
 const STAT_CAME = 104
@@ -117,11 +121,14 @@ pub fn scan(string more) {
     str.assign(&scanned, seen)
     forget_apps()
     var hidden = vec<u64>.alloc(&ac.heap, 0, 0)
+    var been = vec<int>.alloc(&ac.heap, 0, 0)
     i = 0
     for i < folders.len() {
-        read_folder(folders[i], '', &hidden)
+        str.clear<int>(&been)
+        read_folder(folders[i], '', &hidden, &been)
         i += 1
     }
+    been.deinit()
     hidden.deinit()
     folders.deinit()
     // By their names.
@@ -160,7 +167,17 @@ fn forget_apps() {
 }
 
 // `before` is what the ids of those in it begin with. The first entry with an id is the one that counts, also when it says that there is none.
-fn read_folder(string path, string before, ptr<vec<u64>> seen) {
+// `been` has the volume and the number of each folder that was read: links may lead back to one.
+fn read_folder(string path, string before, ptr<vec<u64>> seen, ptr<vec<int>> been) {
+    var s = stat_of(path)
+    if !s.is_folder() { return }
+    var k = 0
+    for k < been.len() {
+        if (*been)[k] == s.number(0) && (*been)[k + 1] == s.number(8) { return }
+        k += 2
+    }
+    been.push(s.number(0))
+    been.push(s.number(8))
     var d = dirent.opendir(path.to_cstr() as anyptr)
     if d as anyptr == null { return }
     for true {
@@ -170,7 +187,7 @@ fn read_folder(string path, string before, ptr<vec<u64>> seen) {
         var name = str.at(at, libc.strlen(at as libc.cstr) as int)
         if name[0] == 46 { continue }
         if !str.ends(name, '.desktop') {
-            if !str.has(name, '.') { read_folder(str.cat3(path, '/', name), str.cat3(before, name, '-'), seen) }
+            if !str.has(name, '.') { read_folder(str.cat3(path, '/', name), str.cat3(before, name, '-'), seen, been) }
             continue
         }
         var id = str.cat(before, str.sub(name, 0, name.len() - 8))
@@ -315,7 +332,7 @@ fn program(string name):string {
 
 fn read_app(string path, string id) {
     read_tongues()
-    var (ok, got) = str.read_file(path)
+    var (ok, got) = text_in(path)
     var all = got.done()
     if !ok { return }
     var name = said_t{}
