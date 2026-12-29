@@ -527,6 +527,7 @@ fn draw_buttons(ptr<core.ui_core_t> ui):f32 {
     var t = (pal.now - came) as f32 - UNSEEN
     var out = motion.on && t < COMING && button < 0
     str.clear<f32>(&beads)
+    if !mac.GLASS { glass.sheet(ui, 0.0, 0.0, wide, pal.COMPACT, pal.COMPACT / 2.0, mac.backing()) }
     var i = 0
     for i < n {
         var x = wide + 10.0 + 64.0 * i as f32
@@ -534,7 +535,17 @@ fn draw_buttons(ptr<core.ui_core_t> ui):f32 {
         var c = ink.secondary()
         if i == button { c = 0xffffffff }
         var p = ink.symbol_pic(line_symbol(id), 22.0, 400, 0, 0.0, c)
-        if out {
+        if !mac.GLASS {
+            // There the buttons only grow in their places.
+            f32 by = 1.0
+            if out { by = motion.sprung(t, 0.36 + 0.09 * i as f32, 0.8) }
+            var back = mac.backing()
+            if i == button { back = ink.accent() }
+            var side = 54.0 * by
+            glass.sheet(ui, x + 27.0 - side / 2.0, 28.0 - side / 2.0, side, side, side / 2.0, back)
+            if by == 1.0 { ink.middle(ui, x, 1.0, 54.0, 54.0, p) } else { ink.scaled(ui, p, x + 27.0, 28.0, by, libc.fminf(by, 1.0)) }
+            pal.moving = pal.moving || out
+        } else if out {
             // The last one rests at the window's edge, which would cut it if it went further, and they are as high as the window at most.
             f32 slow = 1.0
             f32 calm = 0.65
@@ -657,9 +668,12 @@ fn dissolve(ptr<core.ui_core_t> ui, f32 w) {
 
 // Two parts, each `half` high, from `y` on: from `a` to `b` and from there to `c`.
 fn band(ptr<core.ui_core_t> ui, f32 y, f32 w, f32 half, f32 a, f32 b, f32 c) {
+    // Into the glass behind the engine's picture, or its own background.
+    var back = render.color_hex(0).alpha(0.0)
+    if !mac.GLASS { back = ink.color(mac.backing()) }
     ink.paint(ui, 0.0, y, w, half * 2.0, fn(ptr<core.painter_t> p) {
-        if a < 1.0 || b < 1.0 { p.dissolve(render.rect_new(0.0, 0.0, w, half), a, b) }
-        if b < 1.0 || c < 1.0 { p.dissolve(render.rect_new(0.0, half, w, half), b, c) }
+        if a < 1.0 || b < 1.0 { p.dissolve(render.rect_new(0.0, 0.0, w, half), a, b, back) }
+        if b < 1.0 || c < 1.0 { p.dissolve(render.rect_new(0.0, half, w, half), b, c, back) }
     })
 }
 
@@ -800,21 +814,29 @@ pub fn ui(ptr<core.ui_core_t> ui) {
         f32 wide = pal.W
         if folded { wide = draw_buttons(ui) } else {
             mac.compact(0, 0, -1)
+            if !mac.GLASS { glass.sheet(ui, 0.0, 0.0, pal.W, pal.H, 26.0, mac.backing()) }
             body(ui)
         }
         header(ui, wide, folded)
-        shadow(ui, pal.W, pal.H, 26.0)
+        if mac.GLASS || !folded { shadow(ui, pal.W, pal.H, 26.0) }
     })
     if folded {
         circle.hide()
         capsule.hide()
-    } else { bottom() }
+    } else {
+        bottom()
+        circle.over(ui)
+        // The menu that opens from it covers it.
+        if menu.open != menu.ACTIONS { capsule.over(ui) }
+    }
     settle()
     if menu.open == menu.NONE { sheet.hide() } else {
         menu.place()
         menu.settle()
         sheet.show(menu.key(), menu.x, menu.y, menu.w, menu.h, 16.0)
+        sheet.over(ui)
     }
     if dialog.open { pal.lead(null, 0, 0.0, 0.0) } else if menu.open != menu.NONE { pal.lead(&pal.menu_query, sheet.slot, 0.0, 0.0) } else { pal.lead(&pal.query, 0, 0.0, 0.341 * dim.now) } // as DIM
+    if menu.open == menu.NONE { pal.blink(ui, 0.0, 0.0) } else { pal.blink(ui, menu.x, menu.y) }
     pal.next_frame()
 }

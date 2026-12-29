@@ -1,4 +1,4 @@
-// main.x: nacoo, a launcher for macOS: the loop between the system's events and the palette
+// main.x: nacoo, a launcher: the loop between the system's events and the palette
 import allocator as ac
 import cpui.src.core
 import cpui.src.render
@@ -206,26 +206,9 @@ fn open(string s, bool outside) {
 
 // --- the settings' window, which is another process -------------------------------------------------------------------------
 
-#linkid posix_spawn
-fn spawn(ptr<i32> pid, libc.cstr path, anyptr files, anyptr how, anyptr args, anyptr env):i32
-
-#linkid waitpid
-fn wait(i32 pid, anyptr status, i32 how):i32
-
-#linkid _NSGetEnviron
-fn environment():ptr<anyptr>
-
-i32 other = 0
-
 fn open_settings(string page) {
     // It is there already: it turns to the page and comes to the front.
-    if other > 0 && wait(other, null, 1) == 0 {
-        mac.tell(str.cat('page:', page))
-        return
-    }
-    var path = mac.argument(0)
-    [anyptr; 4] args = [path.to_cstr() as anyptr, '--settings'.to_cstr() as anyptr, page.to_cstr() as anyptr, null]
-    if spawn(&other, path.to_cstr(), null, null, &args[0] as anyptr, *environment()) != 0 { other = 0 }
+    if mac.is_there() { mac.tell(str.cat('page:', page)) } else { mac.again('--settings', page) }
 }
 
 // --- the loop ---------------------------------------------------------------------------------------------------------------
@@ -320,8 +303,8 @@ fn main() {
     theme.ring = theme.background
     var options = core.options_new('nacoo').size(pal.W, pal.H).with_decorations(false).with_transparent(true).with_resizable(false).with_visible(false).theme(theme)
     var nat = core.app_runner_native_new_options(core.app_runner_app_for(&s), options, false)
-    if !nat.has_window || !mac.panel('nacoo', pal.W, pal.H, 26.0) {
-        println('nacoo needs the window server')
+    if !nat.has_window || !mac.panel(nat.handle, 'nacoo', pal.W, pal.H, 26.0) {
+        println(mac.NO_WINDOWS)
         return
     }
     apply()
@@ -332,7 +315,7 @@ fn main() {
         var p = mac.pool()
         pal.now = pal.seconds()
         var due = pal.again || (wake > 0.0 && pal.now >= wake)
-        if nat.pump_events() > 0 { due = true }
+        if mac.pump(&nat) > 0 { due = true }
         // Keys on their way when the panel went are not for the next time it shows.
         if !palette.shown { nat.runner.ui.ctx.input.end_frame() }
         var told = events()
@@ -342,6 +325,7 @@ fn main() {
             mac.scan(store.lines(store.list('scopes', store.SCOPES)))
             nat.view_unhide()
             nat.window_visible = true
+            if mac.panel_open(&nat) { look() }
         }
         if palette.shown && due {
             mac.together(0)

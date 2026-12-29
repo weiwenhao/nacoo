@@ -246,9 +246,15 @@ fn nothing(ptr<core.ui_core_t> ui) {
     ink.put(ui, p, 24.0, y + 44.0)
 }
 
+// What is behind the page: the glass behind the engine's picture, or its own background.
+fn behind():render.color_t {
+    if mac.GLASS { return render.color_hex(0).alpha(0.0) }
+    return ink.color(ink.page())
+}
+
 fn dissolve(ptr<core.painter_t> p) {
-    p.dissolve(render.rect_new(0.0, 0.0, form.wide - 250.0, 38.0), 0.0, 0.0)
-    p.dissolve(render.rect_new(0.0, 38.0, form.wide - 250.0, 12.0), 0.0, 1.0)
+    p.dissolve(render.rect_new(0.0, 0.0, form.wide - 250.0, 38.0), 0.0, 0.0, behind())
+    p.dissolve(render.rect_new(0.0, 38.0, form.wide - 250.0, 12.0), 0.0, 1.0, behind())
 }
 
 pub type settings_t:core.app_t = struct {
@@ -279,12 +285,17 @@ pub fn settings_t.ui(*self, ptr<core.ui_core_t> ui) {
     form.held = false
     // Its row may be out of sight.
     if form.typed != null { form.typed.bar = render.rect_t{} }
+    if !mac.GLASS {
+        ink.round(ui, 0.0, 0.0, form.wide, form.high, 0.0, ink.page())
+        glass.sheet(ui, 8.0, 8.0, SIDE, form.high - 16.0, 18.0, ink.aside())
+    }
     form.page(ui, fn(ptr<core.ui_core_t> ui) { panes.draw(ui, panes.pages[page].id) })
     if form.list.at > 0.0 { ink.paint(ui, 250.0, 0.0, form.wide - 250.0, 50.0, dissolve) }
     form.list.bar(ui, 5, form.wide, form.BAR)
     sidebar(ui)
     field(ui)
     bar(ui)
+    nav.over(ui)
     if pal.pressed && !form.held { form.left() }
     entries.show(ui)
     if form.typing.len() > 0 {
@@ -295,6 +306,7 @@ pub fn settings_t.ui(*self, ptr<core.ui_core_t> ui) {
     }
     // The rows dissolve under the bar.
     if dialog.open { pal.lead(null, 0, 0.0, 0.0) } else { pal.lead(form.typed, 0, 50.0, 0.0) }
+    pal.blink(ui, 0.0, 0.0)
     if panes.watches(panes.pages[page].id) { pal.due(1.0) }
     pal.next_frame()
 }
@@ -362,8 +374,8 @@ pub fn run(string first) {
     theme.ring = theme.background
     var options = core.options_new('nacoo').size(WIDE, HIGH).with_transparent(true).with_visible(false).theme(theme)
     var nat = core.app_runner_native_new_options(core.app_runner_app_for(&s), options, false)
-    if !nat.has_window || !mac.window('nacoo', WIDE, HIGH, SIDE) {
-        println('nacoo needs the window server')
+    if !nat.has_window || !mac.window(nat.handle, 'nacoo', WIDE, HIGH, SIDE) {
+        println(mac.NO_WINDOWS)
         return
     }
     nat.view_unhide()
@@ -377,7 +389,7 @@ pub fn run(string first) {
         var p = mac.pool()
         pal.now = pal.seconds()
         var due = pal.again || (wake > 0.0 && pal.now >= wake)
-        if nat.pump_events() > 0 { due = true }
+        if mac.pump(&nat) > 0 { due = true }
         var e = mac.next()
         for e[0] != mac.NONE {
             happened(e[0], e[1], e[2])

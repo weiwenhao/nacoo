@@ -71,6 +71,7 @@ fn command(string id, string name, string symbol, int tint, string owner) {
 }
 
 fn act(string id, string name, string symbol, int tint) {
+    if !mac.can(id) { return }
     actions.push(action_t{id: id, name: name, symbol: symbol, tint: tint})
 }
 

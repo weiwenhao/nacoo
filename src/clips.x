@@ -982,7 +982,7 @@ pub fn perform(int what):bool {
         if c.kind != TEXT { return false }
         edited = c.id
         str.assign(&dialog.text, c.text)
-        dialog.ask(dialog.TEXT, '', words.t('Edit Entry'), words.t('⌘↵ saves.'), words.t('Save'), words.t('Cancel'), dialog.PLAIN, save)
+        dialog.ask(dialog.TEXT, '', words.t('Edit Entry'), words.tf('%@↵ saves.', mac.COMMAND), words.t('Save'), words.t('Cancel'), dialog.PLAIN, save)
     } else if c.kind == TEXT { return false } else if what == pal.SHOW {
         if there_now(c) {
             pal.leave = 2

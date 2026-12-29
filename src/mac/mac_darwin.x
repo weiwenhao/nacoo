@@ -1,26 +1,25 @@
-// mac.x: the system layer (../native/mac.h) as nax sees it
+#!target darwin
+mod mac
+
+// mac_darwin.x: the system layer of macOS (../../native/mac.h) as nax sees it
+import cpui.src.core
 import libc
 import nacoo.src.str
 
-pub type img_t = struct {
-    anyptr rgba
-    i32 w
-    i32 h
-    f32 x
-    f32 y
-    f32 width
-    f32 height
-}
+// Whether the system lays glass and the caret over the engine's picture.
+pub const GLASS = true
+pub const NO_WINDOWS = 'nacoo needs the window server'
+// ⌘ as it is written in a sentence.
+pub const COMMAND = '⌘'
 
-pub const MONO = 1
-pub const ROUNDED = 2
-pub const DIGITS = 4
-pub const MIDDLE = 8
-pub const CENTER = 16
-pub const SERIF = 32
-pub const PLAIN_BREAK = 64
-pub const LAYERS = 128
-pub const FIXED = 256
+// The keys as they are on this system's keyboards; those of nacoo are thought of as a Mac's.
+pub fn shortcut(core.shortcut_t s, bool selected):core.shortcut_t { return s }
+pub fn chord(string keys):string { return keys }
+pub fn cap(string key):string { return key }
+
+// What windows and what lies over them have for a background where there is no glass.
+pub fn backing():u32 { return 0 }
+pub fn raised():u32 { return 0 }
 
 // What the system makes for a turn of the loop goes with it.
 #linkid objc_autoreleasePoolPush
@@ -131,10 +130,6 @@ fn c_window(anyptr title, f32 w, f32 h, f32 sidebar):i32
 #linkid mac_window_name
 fn c_window_name(anyptr title)
 
-pub const DIALOG = 0
-pub const NOTE = 1
-pub const LEVEL = 2
-
 #linkid mac_float
 pub fn floater(i32 which, i32 shown, f32 w, f32 h, f32 radius)
 
@@ -241,8 +236,14 @@ pub fn picture(string path, f32 w, f32 h):img_t {
     return o
 }
 
-pub fn panel(string title, f32 w, f32 h, f32 radius):bool { return c_panel(z(title), w, h, radius) != 0 }
-pub fn window(string title, f32 w, f32 h, f32 sidebar):bool { return c_window(z(title), w, h, sidebar) != 0 }
+pub fn panel(core.platform_native_handle_t window, string title, f32 w, f32 h, f32 radius):bool { return c_panel(z(title), w, h, radius) != 0 }
+
+// Before a frame is drawn for the panel that comes. True when it has another scale than the last one: the pictures have to be made again.
+pub fn panel_open(ptr<core.app_runner_native_t> nat):bool { return false }
+
+// Hands the launcher its events; how many changed something.
+pub fn pump(ptr<core.app_runner_native_t> nat):int { return nat.pump_events() }
+pub fn window(core.platform_native_handle_t window, string title, f32 w, f32 h, f32 sidebar):bool { return c_window(z(title), w, h, sidebar) != 0 }
 pub fn window_name(string title) { c_window_name(z(title)) }
 pub fn field(string text, f32 x, f32 y, f32 w, f32 h, f32 size) { c_field(z(text), x, y, w, h, size) }
 pub fn no_field() { c_field(null, 0.0, 0.0, 0.0, 0.0, 0.0) }
@@ -294,25 +295,6 @@ pub fn compare(string a, string b):int { return c_compare(a.ref(), a.len() as i3
 pub fn compare_plain(string a, string b):int { return c_compare_plain(a.ref(), a.len() as i32, b.ref(), b.len() as i32) as int }
 
 // --- events -----------------------------------------------------------------------------------------------------------------
-
-pub const NONE = 0
-pub const HOTKEY = 1
-pub const CLIP = 2
-pub const APPS = 3
-pub const RUNNING = 4
-pub const RESIGN = 5
-pub const LOOK = 6
-pub const TOLD = 7
-pub const OPEN = 8
-pub const ACTED = 9
-pub const KEY = 10
-pub const INDEXED = 11
-pub const READY = 12
-pub const CHANGED = 13
-pub const PRESS = 14
-pub const POINT = 15
-pub const UNOPENED = 16
-pub const MOVED = 17
 
 #linkid mac_next
 fn c_next(ptr<i32> value, ptr<anyptr> text):i32
@@ -385,6 +367,29 @@ pub fn quit(string path, bool force) {
 pub fn restart(string path) { c_restart(z(path)) }
 pub fn trash(string path):bool { return c_trash(z(path)) != 0 }
 pub fn why():string { return took(c_why()) }
+
+// --- this program, once more -------------------------------------------------------------------------------------------------
+
+#linkid posix_spawn
+fn spawn(ptr<i32> pid, libc.cstr path, anyptr files, anyptr how, anyptr args, anyptr env):i32
+
+#linkid waitpid
+fn wait(i32 pid, anyptr status, i32 how):i32
+
+#linkid _NSGetEnviron
+fn environment():ptr<anyptr>
+
+i32 other = 0
+
+// Starts it as `nacoo option page`.
+pub fn again(string option, string page) {
+    var path = argument(0)
+    [anyptr; 4] args = [z(path), z(option), z(page), null]
+    if spawn(&other, path.to_cstr(), null, null, &args[0] as anyptr, *environment()) != 0 { other = 0 }
+}
+
+// Whether that one still runs.
+pub fn is_there():bool { return other > 0 && wait(other, null, 1) == 0 }
 
 // --- files ------------------------------------------------------------------------------------------------------------------
 
@@ -494,11 +499,6 @@ pub fn paste(int delay):bool { return c_paste(delay as i32) != 0 }
 
 // --- keys -------------------------------------------------------------------------------------------------------------------
 
-pub const CMD = 1
-pub const SHIFT = 2
-pub const OPT = 4
-pub const CTRL = 8
-
 #linkid mac_hotkey
 fn c_hotkey(i32 id, i32 code, i32 mods):i32
 
@@ -543,6 +543,8 @@ fn c_app_named(anyptr bundle):anyptr
 #linkid mac_folder
 fn c_folder(i32 which):anyptr
 
+// Whether there is such a system action here.
+pub fn can(string id):bool { return true }
 pub fn action(string id, f32 value) { c_action(z(id), value) }
 pub fn volume():(f32, bool) {
     f32 level = 0.0

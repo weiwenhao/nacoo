@@ -666,7 +666,7 @@ fn glow(int at):ink.pic_t {
     glow_pic = ink.pic_t{}
     if !pic.ok { return glow_pic }
     // The numbers are those that come nearest to SwiftUI's blur of the emoji at 1.6 times the cell, in pixels of the emoji.
-    var one = 2.0 * glyph_size() / (1.38 * side())
+    var one = mac.scale * glyph_size() / (1.38 * side())
     var out = ink.blurred(pic, GLOW, side() / GLOW as f32 * one, 0.26 * side() * one, -0.05 * side() * one, -0.025 * side() * one, 2.0)
     glow_pic = out[0]
     glow_mean = out[1]

@@ -1,8 +1,9 @@
+ifeq ($(shell uname),Darwin)
 FRAMEWORKS = AppKit QuartzCore CoreText ImageIO UniformTypeIdentifiers Carbon CoreAudio ApplicationServices ServiceManagement \
 	IOKit Quartz QuickLookThumbnailing
 LDFLAGS = -s -no_exported_symbols $(addprefix -framework ,$(FRAMEWORKS)) -lcompression
 RUST = benchmark/cpui/target/release
-
+endif
 .PHONY: app install rust clean
 
 app:
