@@ -58,9 +58,10 @@ fn reach(bool own):i32 {
     return -1
 }
 
-// What the command line asks for: --toggle, with a command's name or without, a link, or that it shows.
+// What the command line asks for: --toggle, with a command's name or without, or --show, with a link or without.
 fn wanted():string {
     var a = argument(1)
+    if a == '--show' { a = argument(2) }
     if a == '--toggle' {
         var what = argument(2)
         if what.len() == 0 { what = 'launcher' }

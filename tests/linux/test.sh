@@ -94,4 +94,11 @@ DeletionDate=then
 [Trash Info]
 Path=$T/home/sub
 DeletionDate=then"
+: >"$T/nacoo"
+same "what is installed" "$("${own[@]}" sh tools/app/install.sh "$T/nacoo"; desktop-file-validate "$T/home/.local/share/applications/dev.nacoo.desktop"; grep Exec "$T/home/.local/share/applications/dev.nacoo.desktop"; cd "$T/home/.local"; find . -name '*nacoo*' | sort)" "$T/home/.local/bin/nacoo
+Exec=\"$T/home/.local/bin/nacoo\" --show %u
+./bin/nacoo
+./share/applications/dev.nacoo.desktop
+./share/icons/hicolor/scalable/apps/dev.nacoo.svg"
+same "what is taken away again" "$("${own[@]}" sh tools/app/install.sh; cd "$T/home/.local"; find . -name '*nacoo*')" ""
 exit $failed

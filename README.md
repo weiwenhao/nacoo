@@ -64,6 +64,18 @@ make install
 Building takes a few seconds and puts `nacoo.app` in `/Applications`. To let nacoo paste into other apps, turn it on in
 System Settings → Privacy & Security → Accessibility.
 
+### Linux
+
+You need a Wayland desktop on x86-64 and the same `nax`. The three steps above put nacoo in `~/.local` for your user, without root;
+`make uninstall` takes it away again.
+
+- **Hyprland, sway and similar**: bind a key to `nacoo --toggle`, in Hyprland for example
+  `bind = SUPER, SPACE, exec, ~/.local/bin/nacoo --toggle`. The settings copy such a command for any app or action.
+- **KDE Plasma and GNOME**: start nacoo once and allow its shortcuts, <kbd>Super</kbd> <kbd>Space</kbd> for the launcher.
+
+<kbd>Ctrl</kbd> does what <kbd>⌘</kbd> does on the Mac. GNOME doesn't let programs see what others copy, so there is no clipboard history
+there. On GNOME and Plasma an entry is copied for you to paste.
+
 ## Keyboard shortcuts
 
 | | |
@@ -82,12 +94,13 @@ nacoo is written in [nax](https://github.com/naxlang/nax) and draws its interfac
 
 ```
 src/         the app
-native/      the macOS layer, in Objective-C
+src/mac/     the system layer; for Linux, in nax
+native/      the macOS part of it, in Objective-C
 data/        emoji and translations
 benchmark/   benchmark, with the same app written in Rust
 ```
 
-`make` builds `build/nacoo.app`. The [design notes](docs/design.md) describe how it works.
+`make` builds `build/nacoo.app`, or `build/nacoo` on Linux, where `make test` runs the tests. The [design notes](docs/design.md) describe how it works.
 
 ## License
 

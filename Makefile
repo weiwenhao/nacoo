@@ -6,6 +6,7 @@ RUST = benchmark/cpui/target/release
 endif
 .PHONY: app install rust clean
 
+ifeq ($(shell uname),Darwin)
 app:
 	sh native/build.sh
 	npkg sync
@@ -15,6 +16,26 @@ app:
 
 install: app
 	ditto build/nacoo.app /Applications/nacoo.app
+else
+# The emoji, the words and the like are built into the program.
+app:
+	npkg sync
+	mkdir -p build
+	nax build -o build/data tools/data.x
+	build/data > src/mac/linux_data.x
+	nax build --ldflags "-s" -o build/nacoo src/main.x
+
+# For one user: in ~/.local.
+install: app
+	sh tools/app/install.sh build/nacoo
+
+.PHONY: uninstall test
+uninstall:
+	sh tools/app/install.sh
+
+test:
+	bash tests/linux/test.sh
+endif
 
 # The same program in Rust, for the benchmark.
 rust:
