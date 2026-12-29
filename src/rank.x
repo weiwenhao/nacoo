@@ -310,17 +310,60 @@ fn align(ptr<items.text_t> q, ptr<items.text_t> t):(int, int) {
 }
 
 // How loose an answer may be: 0 low, 1 medium, 2 high.
+int sensitivity = 1
+
 fn passes((int, int) m, int length):bool {
     if m[0] == NO { return false }
     if m[0] == EXACT { return true }
-    var how = store.num('sensitivity', 1)
     var n = length - m[1]
-    if how == 0 { return true }
-    if how == 1 { return 2 * m[0] >= 3 * (n - 2) + 8 }
+    if sensitivity == 0 { return true }
+    if sensitivity == 1 { return 2 * m[0] >= 3 * (n - 2) + 8 }
     return m[0] > 2 * n
 }
 
 // --- the order --------------------------------------------------------------------------------------------------------------
+
+int settled_items = 0
+int settled_store = 0
+
+// What the settings say of the entries, and their places by name: worked out again when the entries or the settings have changed.
+fn settle() {
+    if settled_items == items.version && settled_store == store.version { return }
+    if settled_items != items.version { place() }
+    settled_items = items.version
+    settled_store = store.version
+    var i = 0
+    for i < items.all.len() {
+        var e = &items.all[i]
+        e.hidden = !allowed(e) || store.has('hidden', e.key)
+        e.has_hotkey = store.get(str.cat('hotkey.', e.key)).len() > 0
+        e.alias = store.get(str.cat('alias.', e.key))
+        i += 1
+    }
+}
+
+fn place() {
+    var order = vec<int>.alloc(&ac.heap, 0, 0)
+    var i = 0
+    for i < items.all.len() {
+        var low = 0
+        var high = order.len()
+        // Most come in this order already, so it begins with the last.
+        var at = high - 1
+        for low < high {
+            if mac.compare(items.all[order[at]].name, items.all[i].name) <= 0 { low = at + 1 } else { high = at }
+            at = (low + high) / 2
+        }
+        str.insert<int>(&order, low, i)
+        i += 1
+    }
+    i = 0
+    for i < order.len() {
+        items.all[order[i]].place = i
+        i += 1
+    }
+    order.deinit()
+}
 
 type fact_t = struct {
     int entry
@@ -378,7 +421,7 @@ fn fact(int at, ptr<items.text_t> latin, ptr<items.text_t> typed, string term):(
     var e = &items.all[at]
     var f = fact_t{entry: at, title: NO, sub: NO}
     var ok = false
-    var alias = store.get(str.cat('alias.', e.key))
+    var alias = e.alias
     if alias.len() > 0 {
         f.aliased = true
         var a = items.text(alias, false)
@@ -442,7 +485,7 @@ fn oftener(ptr<fact_t> a, ptr<fact_t> b):int {
     return 1
 }
 
-fn collate(ptr<fact_t> a, ptr<fact_t> b):int { return mac.compare(items.all[a.entry].name, items.all[b.entry].name) }
+fn collate(ptr<fact_t> a, ptr<fact_t> b):int { return down(items.all[b.entry].place, items.all[a.entry].place) }
 
 fn tie(ptr<fact_t> a, ptr<fact_t> b):int {
     var o = oftener(a, b)
@@ -553,8 +596,6 @@ pub fn allowed(ptr<items.entry_t> e):bool {
     return items.owner(e.id) != '' || store.on('show.commands', true)
 }
 
-pub fn hidden(ptr<items.entry_t> e):bool { return !allowed(e) || store.has('hidden', e.key) }
-
 fn main_one(ptr<items.entry_t> e):bool { return e.first.len() == 0 || e.first == e.id }
 
 fn listed(int at):bool {
@@ -568,8 +609,7 @@ fn listed(int at):bool {
 
 fn plain(int at):fact_t {
     var e = &items.all[at]
-    var alias = store.get(str.cat('alias.', e.key))
-    return fact_t{entry: at, often: frecency(e.key), priority: priority(e.kind), aliased: alias.len() > 0}
+    return fact_t{entry: at, often: frecency(e.key), priority: priority(e.kind), aliased: e.alias.len() > 0}
 }
 
 // The entries of `kind` not listed yet, the most used first.
@@ -578,7 +618,7 @@ fn rest(int kind) {
     var i = 0
     for i < items.all.len() {
         var e = &items.all[i]
-        if e.kind == kind && !hidden(e) && !listed(i) { facts.push(plain(i)) }
+        if e.kind == kind && !e.hidden && !listed(i) { facts.push(plain(i)) }
         i += 1
     }
     query_n = 0
@@ -601,10 +641,9 @@ pub fn names_kind(int kind, string query):int {
     var best = 0
     var n = 0
     for n < 4 {
-        var s = items.section(kind)
-        if n == 1 { s = items.label(kind) }
-        if n == 2 { s = english(kind, true) }
-        if n == 3 { s = english(kind, false) }
+        var s = items.name(kind)
+        if n % 2 == 0 { s = str.cat(s, 's') }
+        if n < 2 { s = words.t(s) }
         n += 1
         var f = mac.fold(s)
         if f == q { return 2 }
@@ -624,30 +663,13 @@ fn letters(string s):int {
     return n
 }
 
-fn english(int kind, bool many):string {
-    if kind == items.APP {
-        if many { return 'Applications' }
-        return 'Application'
-    }
-    if kind == items.PANE {
-        if many { return 'System Settings' }
-        return 'System Setting'
-    }
-    if kind == items.ACTION {
-        if many { return 'System Actions' }
-        return 'System Action'
-    }
-    if many { return 'Commands' }
-    return 'Command'
-}
-
 fn suggest() {
     var t = now()
     str.clear<fact_t>(&facts)
     var i = 0
     for i < items.all.len() {
         var e = &items.all[i]
-        if e.kind == items.APP && main_one(e) && t - e.put_at < 300.0 && frecency(e.key) <= 1.0 && !hidden(e) && !listed(i) { facts.push(plain(i)) }
+        if e.kind == items.APP && main_one(e) && t - e.put_at < 300.0 && frecency(e.key) <= 1.0 && !e.hidden && !listed(i) { facts.push(plain(i)) }
         i += 1
     }
     query_n = 0
@@ -658,7 +680,7 @@ fn suggest() {
     i = 0
     for i < items.all.len() {
         var e = &items.all[i]
-        if main_one(e) && frecency(e.key) > 1.0 && !hidden(e) && !listed(i) && store.get(str.cat('hotkey.', e.key)).len() == 0 { facts.push(plain(i)) }
+        if main_one(e) && !e.hidden && !e.has_hotkey && frecency(e.key) > 1.0 && !listed(i) { facts.push(plain(i)) }
         i += 1
     }
     sort(0, facts.len())
@@ -670,8 +692,8 @@ fn suggest() {
         if offer == 2 { id = 'command:search-emoji' }
         offer += 1
         var at = items.find(id)
-        if at < 0 || listed(at) || hidden(&items.all[at]) { continue }
-        if store.get(str.cat('alias.', id)).len() > 0 || store.get(str.cat('hotkey.', id)).len() > 0 { continue }
+        if at < 0 || listed(at) || items.all[at].hidden { continue }
+        if items.all[at].alias.len() > 0 || items.all[at].has_hotkey { continue }
         found.push(at)
     }
     suggested = found.len() - from
@@ -682,11 +704,13 @@ fn collect(string q, int kind) {
     var term = spoken(q)
     var latin = items.units(term, 0)
     var typed = items.units(mac.fold(q), 0)
+    settle()
+    sensitivity = store.num('sensitivity', 1)
     str.clear<fact_t>(&facts)
     var i = 0
     for i < items.all.len() {
         var e = &items.all[i]
-        if e.kind == kind || (kind < 0 && !hidden(e)) {
+        if e.kind == kind || (kind < 0 && !e.hidden) {
             var f = fact(i, &latin, &typed, term)
             if f[0] { facts.push(f[1]) }
         }
@@ -728,6 +752,7 @@ pub fn answer(string query) {
     favorites = 0
     suggested = 0
     matched = 0
+    settle()
     var q = str.trim(query)
     if q.len() == 0 {
         var keys = str.split(store.get('favorites'), 31)
@@ -735,7 +760,7 @@ pub fn answer(string query) {
         var i = 0
         for i < keys.len() {
             var at = items.by_key(keys[i])
-            if at >= 0 && !hidden(&items.all[at]) { found.push(at) }
+            if at >= 0 && !items.all[at].hidden { found.push(at) }
             // The n-th file among them is -1 - n.
             if str.starts(keys[i], 'file:') && store.on('files', false) {
                 found.push(-1 - file)

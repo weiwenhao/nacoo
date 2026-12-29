@@ -306,8 +306,25 @@ pub fn data(int which):(anyptr, int) {
 }
 
 pub fn languages():string { return took(c_languages()) }
-pub fn fold(string s):string { return took(c_fold(s.ref(), s.len() as i32)) }
-pub fn latin(string s):string { return took(c_latin(s.ref(), s.len() as i32)) }
+
+fn is_ascii(string s):bool {
+    var i = 0
+    for i < s.len() && s[i] < 128 {
+        i += 1
+    }
+    return i == s.len()
+}
+
+pub fn fold(string s):string {
+    if is_ascii(s) { return str.lower(s) }
+    return took(c_fold(s.ref(), s.len() as i32))
+}
+
+pub fn latin(string s):string {
+    if is_ascii(s) { return '' }
+    return took(c_latin(s.ref(), s.len() as i32))
+}
+
 pub fn compare(string a, string b):int { return c_compare(a.ref(), a.len() as i32, b.ref(), b.len() as i32) as int }
 pub fn compare_plain(string a, string b):int { return c_compare_plain(a.ref(), a.len() as i32, b.ref(), b.len() as i32) as int }
 

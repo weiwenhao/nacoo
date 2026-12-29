@@ -209,9 +209,10 @@ fn entry_row(ptr<core.ui_core_t> ui, ptr<items.entry_t> e, f32 y, int slot) {
         var x = ink.right(ui, 734.0, y + 11.5, items.label(e.kind), 12.0, 400, ink.fade(ink.label2(), 1.0 - pal.chords.now))
         if end == 734.0 { end = x }
     }
-    var alias = store.get(str.cat('alias.', e.key))
+    var alias = e.alias
     var alias_w = ink.width(alias, 12.0, 400) + 12.0
-    var keys = keys_of(store.get(str.cat('hotkey.', e.key)))
+    var keys = ''
+    if e.has_hotkey { keys = keys_of(store.get(str.cat('hotkey.', e.key))) }
     // Ten between all, and eight more that never close before the end.
     end -= 28.0
     if alias.len() > 0 { end -= 10.0 + alias_w }

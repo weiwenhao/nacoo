@@ -38,6 +38,11 @@ pub type entry_t = struct {
     int also
     int words
     int end
+    // From the settings, and its place among all by name: see settle in rank.
+    bool hidden
+    bool has_hotkey
+    string alias
+    int place
 }
 
 pub vec<entry_t> all = []
@@ -373,19 +378,16 @@ pub fn by_key(string key):int {
     return -1
 }
 
-pub fn label(int kind):string {
-    if kind == APP { return words.t('Application') }
-    if kind == PANE { return words.t('System Setting') }
-    if kind == ACTION { return words.t('System Action') }
-    return words.t('Command')
+// The kind's name in English; with an s it is that of all of them.
+pub fn name(int kind):string {
+    if kind == APP { return 'Application' }
+    if kind == PANE { return 'System Setting' }
+    if kind == ACTION { return 'System Action' }
+    return 'Command'
 }
 
-pub fn section(int kind):string {
-    if kind == APP { return words.t('Applications') }
-    if kind == PANE { return words.t('System Settings') }
-    if kind == ACTION { return words.t('System Actions') }
-    return words.t('Commands')
-}
+pub fn label(int kind):string { return words.t(name(kind)) }
+pub fn section(int kind):string { return words.t(str.cat(name(kind), 's')) }
 
 pub fn verb(int kind):string {
     if kind == APP { return words.t('Open Application') }
