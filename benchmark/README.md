@@ -12,7 +12,7 @@ bold.
 | | nax | rust | swift |
 |---|---:|---:|---:|
 | start: until the launcher is on the screen (ms) | **121** | 125 | 359 |
-| memory: launcher open (MB) | **12.0** | 17.2 | 57.1 |
+| memory: launcher open (MB) | **11.8** | 16.8 | 57.1 |
 | idle: CPU of 10 s with the launcher open (ms) | **9.3** | 9.9 | 14.2 |
 | from the shortcut to the screen (ms) | **33.5** | 35.6 | 71.6 |
 | CPU to open and close it 20 times (ms) | **553** | 661 | 2078 |
@@ -22,9 +22,9 @@ bold.
 | CPU of 100 rows down (ms) | **322** | 424 | 1122 |
 | settings: until the window is on the screen (ms) | **175** | 219 | 686 |
 | settings: memory of their process (MB) | **18.0** | 35.9 | 78.0 |
-| memory: hidden, all screens used once (MB) | **15.3** | 20.2 | 81.9 |
-| memory: hidden, all screens used 4 times and 20 screenshots copied (MB) | **14.5** | 14.8 | 88.6 |
-| memory: peak (MB) | 50.3 | **49.3** | 112 |
+| memory: hidden, all screens used once (MB) | **14.9** | 19.9 | 81.9 |
+| memory: hidden, all screens used 4 times and 20 screenshots copied (MB) | **14.0** | 14.3 | 88.6 |
+| memory: peak (MB) | **42.9** | 47.2 | 112 |
 | size: the program file (MB) | **3.7** | 4.9 | 20.7 |
 | build: release, from nothing (s) | **1.1** | 50.1 | 205.6 |
 
@@ -34,8 +34,7 @@ bold.
   rows. The screenshots are pictures of a 4K screen that another program copies. The memory of none of the three grows with use:
   ten and twenty times gave the same.
 - An empty window with the same three pieces of the system's glass takes 12.6 MB.
-- The peak comes when several of the screenshots are decoded at once, which is a matter of luck: 47 to 53 MB with nax and Rust from one
-  round to the next.
+- The peak comes while the screenshots are decoded: macOS takes 18 MB to make the large picture of one, and 5 MB for a small one.
 - The memory of nax and Rust is with the space-saving mode of macOS's allocator, which nacoo's Info.plist turns on: without it both keep
   15 to 20 MB more after use that nothing needs any more.
 - Times until something is on the screen come from pictures of the screen, so a step of the display, 16.7 ms, is in them: smaller
