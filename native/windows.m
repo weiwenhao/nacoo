@@ -216,10 +216,10 @@ static void new_shadow(NSWindow *of) {
 
 int32_t mac_panel(const char *title, float w, float h, float radius) {
     @autoreleasepool {
-        NSWindow *win = nil;
-        for (NSWindow *each in NSApp.windows)
-            if ([each.title isEqualToString:@(title)]) win = each;
+        // The engine's is the only one yet. It has no title: for one that nobody sees AppKit would load all that it has for fonts.
+        NSWindow *win = NSApp.windows.firstObject;
         if (!win) return 0;
+        win.accessibilityTitle = @(title);
         [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];
         mac_window_of = g_panel = win;
         g_width = w;

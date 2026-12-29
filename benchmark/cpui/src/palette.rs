@@ -150,7 +150,8 @@ pub struct Palette {
 
 /// Runs the launcher until it is quit.
 pub fn run(show: bool) -> Result<(), cpui::Error> {
-    let mut options = Options::new(TITLE)
+    // The panel gets its name in `start`, for accessibility alone.
+    let mut options = Options::new("")
         .size(SIZE.0, SIZE.1)
         .decorations(false)
         .transparent(true)

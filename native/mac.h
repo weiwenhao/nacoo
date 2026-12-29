@@ -73,8 +73,9 @@ int32_t mac_dark(void);
 uint32_t mac_color(const char *name);
 void mac_look(int32_t look); // 0 the system's, 1 light, 2 dark
 
-// The engine's window titled `title` becomes the launcher's panel: it takes keys without activating the program, floats, and
-// has glass and a scrim of the system's rounded rectangle under the engine's picture. 0 when there is no such window.
+// The engine's window, the only one so far, becomes the launcher's panel: it takes keys without activating the program, floats, and
+// has glass and a scrim of the system's rounded rectangle under the engine's picture. `title` is its name for accessibility. 0 when there is
+// no window.
 int32_t mac_panel(const char *title, float w, float h, float radius);
 void mac_panel_show(void);
 // Sends the panel to the screen now. For a loop that shows it between two looks for events: AppKit keeps it back until the next one, which

@@ -196,6 +196,8 @@ pub type field_t = struct {
 #inline never
 pub fn window(core.app_runner_app_t app, f32 w, f32 h, bool framed, ptr<core.fonts_early_t> early):ptr<core.app_runner_native_t> {
     var options = core.options_new('nacoo')
+    // The panel shows no title, and for one AppKit would load all that it has for fonts: mac.panel names it.
+    if !framed && mac.GLASS { options.title = '' }
     options.width = w
     options.height = h
     options.decorations = framed
