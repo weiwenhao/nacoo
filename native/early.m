@@ -18,10 +18,21 @@
 
 void mac_warm(void) {
     dispatch_queue_t aside = dispatch_get_global_queue(QOS_CLASS_USER_INTERACTIVE, 0);
+    // What NSApplication waits for on its way: the connection to the window server, the program's entry in the list of those that run,
+    // the modes of the display, the system's look. Each is made once in a process, by whoever asks first.
     dispatch_async(aside, ^{
-        CGMainDisplayID();
-        (void)MTLCopyAllDevices();
+        ProcessSerialNumber me;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        GetCurrentProcess(&me);
+#pragma clang diagnostic pop
+        CFArrayRef modes = CGDisplayCopyAllDisplayModes(CGMainDisplayID(), NULL);
+        if (modes) CFRelease(modes);
     });
+    dispatch_async(aside, ^{ [NSAppearance appearanceNamed:NSAppearanceNameAqua]; });
+    dispatch_async(aside, ^{ (void)MTLCopyAllDevices(); });
+    // The main thread would wait for the connection in a moment. What AppKit finds out for the first view of all needs none.
+    (void)[[NSView alloc] initWithFrame:NSZeroRect];
     // The glass asks this of the display; AppKit answers once there is an application.
     [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationWillFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
         dispatch_async(aside, ^{ [NSScreen.screens.firstObject displayLinkWithTarget:[NacooAsk new] selector:@selector(shown:)]; });
