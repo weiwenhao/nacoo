@@ -464,8 +464,8 @@ pub fn menu_for(int at, bool up, bool down) {
     menu.begin(paths.name(h.path))
     menu.add(pal.RUN, verb_for(at), symbol, '↵')
     menu.add(pal.SECOND, words.t('Show in Finder'), 'folder', '⌘↵')
-    if !h.folder && paths.previews(h.path) { menu.add(pal.LOOK, words.t('Quick Look'), 'eye', '⌘Y') }
-    menu.add(pal.SHARE, words.t('Share…'), 'square.and.arrow.up', '')
+    if !h.folder && paths.previews(h.path) && mac.can('quick-look') { menu.add(pal.LOOK, words.t('Quick Look'), 'eye', '⌘Y') }
+    if mac.can('share') { menu.add(pal.SHARE, words.t('Share…'), 'square.and.arrow.up', '') }
     menu.favorite(is_favorite(h), up, down)
     menu.add(pal.COPY_ONE, words.t('Copy File'), 'doc.on.clipboard', '⇧⌘C')
     menu.part()

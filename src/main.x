@@ -158,6 +158,9 @@ fn run(string key) {
     } else if e.kind == items.APP { mac.toggle(e.id) } else { mac.open(str.cat('x-apple.systempreferences:', e.key)) }
 }
 
+// What another program was started to toggle: a screen of ours, or anything the launcher has, by its key.
+fn told_to(string id) { if str.has(id, ':') { run(id) } else { command(id, false) } }
+
 // The entry a link from outside names, until the user says yes.
 string linked = ''
 
@@ -242,7 +245,7 @@ fn events():bool {
             if e[2] == 'settings' {
                 store.read()
                 apply()
-            } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() } else if str.starts(e[2], 'toggle:') { command(str.sub(e[2], 7, e[2].len()), false) }
+            } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() } else if str.starts(e[2], 'toggle:') { told_to(str.sub(e[2], 7, e[2].len())) }
         } else if e[0] == mac.OPEN {
             open(e[2], e[1] == 1)
         } else if e[0] == mac.ACTED {

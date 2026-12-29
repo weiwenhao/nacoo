@@ -63,7 +63,7 @@ fn icon_for(string name):int {
     if s == 'list.bullet.rectangle' || s == 'list.dash.header.rectangle' { return icons.ICON_FLOATING_WINDOW }
     if s == 'lock' { return icons.ICON_LOCK }
     if s == 'lock.shield' { return icons.ICON_SHIELD }
-    if s == 'macwindow' { return icons.ICON_WINDOW_MAXIMIZE }
+    if s == 'macwindow' { return icons.ICON_FLOATING_WINDOW }
     if s == 'macwindow.on.rectangle' { return icons.ICON_WINDOW_RESTORE }
     if s == 'magnifyingglass' { return icons.ICON_SEARCH }
     if s == 'mic' { return icons.ICON_MIC }

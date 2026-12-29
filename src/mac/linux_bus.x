@@ -1,7 +1,7 @@
 #!target linux
 mod mac
 
-// linux_bus.x: the session's bus: calls whose answer comes later, and the desktop's settings
+// linux_bus.x: the two buses: calls whose answer comes later, and the desktop's settings
 import allocator as ac
 import cpui.src.core
 import nacoo.src.str
@@ -14,21 +14,33 @@ type call_t = struct {
 
 fn unheard(bool ok, ptr<core.dbus_message_t> m) {}
 
-core.dbus_t bus = core.dbus_t{fd: -1}
-bool bus_asked = false
-vec<call_t> calls = []
-// The last call's: Hello was 1.
-int serials = 1
+type wire_t = struct {
+    core.dbus_t bus = core.dbus_t{fd: -1}
+    bool asked
+    vec<call_t> calls
+    // The last call's: Hello was 1.
+    int serials = 1
+}
 
-fn bus_there():bool {
-    if bus_asked { return bus.fd >= 0 }
-    bus_asked = true
-    calls = vec<call_t>.alloc(&ac.heap, call_t{answered: unheard}, 0)
-    if !bus.connect() || !bus.send() {
-        bus.deinit()
+// The session's, and the system's, which only its actions need.
+wire_t session = wire_t{}
+wire_t system = wire_t{}
+
+fn session_read() { session.read() }
+fn system_read() { system.read() }
+
+fn wire_t.there(*self):bool {
+    if self.asked { return self.bus.fd >= 0 }
+    self.asked = true
+    self.calls = vec<call_t>.alloc(&ac.heap, call_t{answered: unheard}, 0)
+    var systems = self as anyptr == &system as anyptr
+    var ok = false
+    if systems { ok = self.bus.connect_system() } else { ok = self.bus.connect() }
+    if !ok || !self.bus.send() {
+        self.bus.deinit()
         return false
     }
-    wait_for(bus.fd, bus_read)
+    if systems { wait_for(self.bus.fd, system_read) } else { wait_for(self.bus.fd, session_read) }
     return true
 }
 
@@ -40,39 +52,35 @@ fn words_of(string a, string b):vec<u8> {
 }
 
 // `body` is freed.
-fn bus_call(string to, string path, string from, string member, string signature, vec<u8> body, fn(bool, ptr<core.dbus_message_t>):void answered):bool {
+fn wire_t.call(*self, string to, string path, string from, string member, string signature, vec<u8> body, fn(bool, ptr<core.dbus_message_t>):void answered):bool {
     var held = body
-    if bus_there() {
-        serials += 1
-        calls.push(call_t{serial: serials, answered: answered})
-        if signature.len() == 0 { bus.call(serials, to, path, from, member, '', null) } else { bus.call(serials, to, path, from, member, signature, &held) }
+    if self.there() {
+        self.serials += 1
+        self.calls.push(call_t{serial: self.serials, answered: answered})
+        if signature.len() == 0 { self.bus.call(self.serials, to, path, from, member, '', null) } else { self.bus.call(self.serials, to, path, from, member, signature, &held) }
         held.deinit()
-        return bus.send()
+        return self.bus.send()
     }
     held.deinit()
     return false
 }
 
-fn bus_read() {
-    if !bus.read() || bus.bad {
-        no_more_of(bus.fd)
-        bus.deinit()
+fn wire_t.read(*self) {
+    if !self.bus.read() || self.bus.bad {
+        no_more_of(self.bus.fd)
+        self.bus.deinit()
         return
     }
-    bus_messages()
-}
-
-fn bus_messages() {
     var m = core.dbus_message_t{}
-    for bus.next(&m) {
+    for self.bus.next(&m) {
         if m.kind == 4 { signaled(&m) } else {
             var i = 0
-            for i < calls.len() && calls[i].serial != m.reply_to {
+            for i < self.calls.len() && self.calls[i].serial != m.reply_to {
                 i += 1
             }
-            if i < calls.len() {
-                var answered = calls[i].answered
-                str.remove<call_t>(&calls, i)
+            if i < self.calls.len() {
+                var answered = self.calls[i].answered
+                str.remove<call_t>(&self.calls, i)
                 answered(m.kind == 2, &m)
             }
         }
@@ -81,12 +89,12 @@ fn bus_messages() {
 }
 
 // Waits for the answers to all calls, `ms` at most.
-fn bus_wait(int ms) {
+fn wire_t.wait(*self, int ms) {
     var until = milliseconds() + ms
-    for bus.fd >= 0 && calls.len() > 0 {
+    for self.bus.fd >= 0 && self.calls.len() > 0 {
         var left = until - milliseconds()
-        if left <= 0 || !readable(bus.fd, left) { return }
-        bus_read()
+        if left <= 0 || !readable(self.bus.fd, left) { return }
+        self.read()
     }
 }
 
@@ -126,11 +134,11 @@ const PORTAL_SETTINGS = 'org.freedesktop.portal.Settings'
 fn ask_settings() {
     if settings_asked { return }
     settings_asked = true
-    bus_call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'AddMatch', 's', words_of("type='signal',interface='org.freedesktop.portal.Settings',member='SettingChanged'", ''), unheard)
-    bus_call(PORTAL, PORTAL_PATH, PORTAL_SETTINGS, 'Read', 'ss', words_of('org.freedesktop.appearance', 'color-scheme'), got_dark)
-    bus_call(PORTAL, PORTAL_PATH, PORTAL_SETTINGS, 'Read', 'ss', words_of('org.freedesktop.appearance', 'accent-color'), got_accent)
-    bus_call(PORTAL, PORTAL_PATH, PORTAL_SETTINGS, 'Read', 'ss', words_of('org.gnome.desktop.interface', 'icon-theme'), got_icons)
-    bus_call(PORTAL, PORTAL_PATH, PORTAL_SETTINGS, 'Read', 'ss', words_of('org.kde.kdeglobals.Icons', 'Theme'), got_kde_icons)
+    session.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus', 'AddMatch', 's', words_of("type='signal',interface='org.freedesktop.portal.Settings',member='SettingChanged'", ''), unheard)
+    session.call(PORTAL, PORTAL_PATH, PORTAL_SETTINGS, 'Read', 'ss', words_of('org.freedesktop.appearance', 'color-scheme'), got_dark)
+    session.call(PORTAL, PORTAL_PATH, PORTAL_SETTINGS, 'Read', 'ss', words_of('org.freedesktop.appearance', 'accent-color'), got_accent)
+    session.call(PORTAL, PORTAL_PATH, PORTAL_SETTINGS, 'Read', 'ss', words_of('org.gnome.desktop.interface', 'icon-theme'), got_icons)
+    session.call(PORTAL, PORTAL_PATH, PORTAL_SETTINGS, 'Read', 'ss', words_of('org.kde.kdeglobals.Icons', 'Theme'), got_kde_icons)
 }
 
 // The type of the value in as many variants as there are around it.
@@ -169,7 +177,7 @@ fn accent_of(ptr<core.dbus_reader_t> r):int {
 }
 
 fn got_icons(bool ok, ptr<core.dbus_message_t> m) { if ok && unpacked(&m.body) == 's' { take_text(&m.body, &icon_theme) } }
-fn got_kde_icons(bool ok, ptr<core.dbus_message_t> m) { if ok && env('XDG_CURRENT_DESKTOP') == 'KDE' && unpacked(&m.body) == 's' { take_text(&m.body, &icon_theme) } }
+fn got_kde_icons(bool ok, ptr<core.dbus_message_t> m) { if ok && desktop_is('KDE') && unpacked(&m.body) == 's' { take_text(&m.body, &icon_theme) } }
 
 fn take_text(ptr<core.dbus_reader_t> r, ptr<string> to) {
     var s = r.text()

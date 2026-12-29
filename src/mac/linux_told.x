@@ -73,6 +73,7 @@ fn wanted():string {
 // The first thing of all: true when this process has done what it was started for. A second nacoo tells the first what it was started with.
 pub fn helper():bool {
     if argument(1) == '--settings' { return false }
+    if argument(1) == '--walk' { libc.exit(walked() as i32) }
     var lock = libc.open(place('.lock').to_cstr(), (0x40 | FD_CLOEXEC) as i32, 0x180)
     // LOCK_EX and LOCK_NB; the lock goes with the process.
     if lock < 0 || c_flock(lock, 6) == 0 { return false }

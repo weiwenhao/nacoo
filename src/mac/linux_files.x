@@ -114,9 +114,19 @@ fn mime_ending(string name, int end, int n, int at):string {
             var below = mime_number(node + 8)
             var longer = mime_ending(name, end - 1, many, below)
             if longer.len() > 0 { return longer }
-            // The leaves have the character 0 and come first.
-            if many > 0 && mime_number(below) == 0 { return mime_text(mime_number(below + 4)) }
-            return ''
+            // The leaves have the character 0 and come first: a kind, and how much it counts when there are more, as for .md.
+            var best = 0
+            var weight = -1
+            var i = 0
+            for i < many && mime_number(below + i * 12) == 0 {
+                var own = mime_number(below + i * 12 + 8) & 255
+                if own > weight {
+                    weight = own
+                    best = mime_number(below + i * 12 + 4)
+                }
+                i += 1
+            }
+            return mime_text(best)
         }
     }
     return ''
@@ -130,19 +140,40 @@ fn name_of(string path):string {
     return str.sub(path, i, path.len())
 }
 
-fn mime_of(string path):string {
-    var s = stat_of(path)
-    if s.is_folder() { return 'inode/directory' }
-    if !read_mimes() { return 'application/octet-stream' }
-    var name = name_of(path)
+// What kind a name says, '' for none.
+fn mime_of_name(string name):string {
+    if !read_mimes() { return '' }
     var literal = mime_look(mime_number(12), name, 12)
     if literal >= 0 { return mime_text(mime_number(literal + 4)) }
     var tree = mime_number(16)
     var kind = mime_ending(name, name.len(), mime_number(tree), mime_number(tree + 4))
     if kind.len() == 0 { kind = mime_ending(str.lower(name), name.len(), mime_number(tree), mime_number(tree + 4)) }
+    return kind
+}
+
+fn mime_of(string path):string {
+    var s = stat_of(path)
+    if s.is_folder() { return 'inode/directory' }
+    var kind = mime_of_name(name_of(path))
     if kind.len() > 0 { return kind }
     if s.ok && (s.mode() & 0x49) != 0 { return 'application/x-executable' }
     return 'application/octet-stream'
+}
+
+// Whether a kind is one of `what`: a program's source is a text.
+fn mime_is(string kind, string what, int depth):bool {
+    if kind == what || (what == 'text/plain' && str.starts(kind, 'text/')) { return true }
+    if depth == 8 || kind.len() == 0 { return false }
+    var at = mime_look(mime_number(8), kind, 8)
+    if at < 0 { return false }
+    var list = mime_number(at + 4)
+    var n = mime_number(list)
+    var i = 0
+    for i < n {
+        i += 1
+        if mime_is(mime_text(mime_number(list + 4 * i)), what, depth + 1) { return true }
+    }
+    return false
 }
 
 // The icon for a file and the one to take when the theme has none like it.

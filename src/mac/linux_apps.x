@@ -281,6 +281,8 @@ fn for_us(string only, string never):bool {
     return ok
 }
 
+fn desktop_is(string name):bool { return str.has(str.cat3(':', env('XDG_CURRENT_DESKTOP'), ':'), str.cat3(':', name, ':')) }
+
 // The program of that name in PATH, '' for none.
 fn program(string name):string {
     if str.has(name, '/') {
@@ -521,7 +523,7 @@ fn ask_app(string id, string path):bool {
     // An empty dictionary of what the desktop knows, such as a token for the focus.
     var body = vec<u8>.alloc(&ac.heap, 0, 0)
     core.dbus_array_end(&body, core.dbus_array_begin(&body, 8), 8)
-    return bus_call(id, o.done(), 'org.freedesktop.Application', 'Activate', 'a{sv}', body, app_answered)
+    return session.call(id, o.done(), 'org.freedesktop.Application', 'Activate', 'a{sv}', body, app_answered)
 }
 
 fn app_answered(bool ok, ptr<core.dbus_message_t> m) {

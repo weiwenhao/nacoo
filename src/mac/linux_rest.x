@@ -3,12 +3,6 @@ mod mac
 
 import nacoo.src.str
 
-pub fn reveal(string path) {}
-pub fn trash(string path):bool { return false }
-pub fn why():string { return '' }
-pub fn walk(string roots, string ignores, bool hidden, string out) {}
-pub fn watch(string roots, string ignores, bool hidden, string out) {}
-pub fn no_watch() {}
 pub fn quick_look(string path) {}
 pub fn no_quick_look() {}
 pub fn quick_looking():bool { return false }
@@ -17,9 +11,6 @@ pub fn drag_out(string paths) {}
 pub fn hotkey(int id, int code, int mods):bool { return false }
 pub fn key_name(int code):string { return '' }
 pub fn record(i32 on) {}
-pub fn action(string id, f32 value) {}
-pub fn volume():(f32, bool) { return (0.5, false) }
-pub fn trash_asks():bool { return true }
 pub fn allowed(int what, bool ask):bool { return true }
 pub fn login_item(int on):bool { return false }
 pub fn window_name(string title) {}

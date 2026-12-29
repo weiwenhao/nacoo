@@ -250,6 +250,9 @@ fn files_init(anyptr files):i32
 #linkid posix_spawn_file_actions_addopen
 fn files_open(anyptr files, i32 fd, libc.cstr path, i32 flags, u32 mode):i32
 
+#linkid posix_spawn_file_actions_adddup2
+fn files_dup(anyptr files, i32 fd, i32 to):i32
+
 #linkid posix_spawn_file_actions_addchdir_np
 fn files_folder(anyptr files, libc.cstr path):i32
 
@@ -315,8 +318,9 @@ fn pointers(ptr<vec<anyptr>> out) {
     out.push(null)
 }
 
-// Runs a program in a session of its own, in `folder` unless that is ''. False when there is no such program.
-fn run(vec<string> words, string folder, string what, fn(string, int):void ended):bool {
+// Starts a program in a session of its own, in `folder` unless that is '', and gives its number, 0 when there is no such program. What it
+// writes goes to `out` unless that is -1.
+fn started(vec<string> words, string folder, i32 out):i32 {
     var args = vec<anyptr>.alloc(&ac.heap, null, 0)
     var i = 0
     for i < words.len() {
@@ -341,6 +345,7 @@ fn run(vec<string> words, string folder, string what, fn(string, int):void ended
     how_signals(&how[0] as anyptr, &all[0] as anyptr)
     files_init(&files[0] as anyptr)
     files_open(&files[0] as anyptr, 0, '/dev/null'.to_cstr(), 0, 0)
+    if out >= 0 { files_dup(&files[0] as anyptr, out, 1) }
     if folder.len() > 0 && exists(folder) { files_folder(&files[0] as anyptr, folder.to_cstr()) }
     var with = vec<anyptr>.alloc(&ac.heap, null, 0)
     pointers(&with)
@@ -349,12 +354,46 @@ fn run(vec<string> words, string folder, string what, fn(string, int):void ended
     files_free(&files[0] as anyptr)
     args.deinit()
     with.deinit()
-    if !ok { return false }
+    if !ok { return 0 }
+    return pid
+}
+
+// The same, and tells when it ended. False when there is no such program.
+fn run(vec<string> words, string folder, string what, fn(string, int):void ended):bool {
+    var pid = started(words, folder, -1)
+    if pid == 0 { return false }
     var fd = syscall(PIDFD_OPEN, pid as i64, 0, 0, 0, 0) as i32
     if children.cap() == 0 { children = vec<child_t>.alloc(&ac.heap, child_t{what: '', ended: forgotten}, 0) }
     children.push(child_t{pid: pid, fd: fd, what: str.keep(what), ended: ended})
     wait_for(fd, child_ended)
     return true
+}
+
+// What a command of the shell writes, for one that ends at once; '' when it takes longer than a second.
+fn said_by(string command):string {
+    var words = vec<string>.alloc(&ac.heap, '', 0)
+    words.push('sh')
+    words.push('-c')
+    words.push(command)
+    [i32; 2] ends = [-1, -1]
+    if pipe_with(&ends[0], FD_CLOEXEC as i32) != 0 { return '' }
+    var pid = started(words, '', ends[1])
+    words.deinit()
+    libc.close(ends[1])
+    var o = str.buf()
+    [u8; 512] part = []
+    for pid != 0 {
+        var n = 0
+        if readable(ends[0], 1000) { n = libc.read(ends[0], &part[0] as anyptr, 512) as int } else { c_kill(pid, 9) }
+        if n <= 0 { break }
+        o.bytes(&part[0] as anyptr, n)
+    }
+    libc.close(ends[0])
+    if pid != 0 {
+        i32 status = 0
+        wait_pid(pid, &status, 0)
+    }
+    return o.done()
 }
 
 i32 other = 0

@@ -116,8 +116,9 @@ pub fn panel_open(ptr<core.app_runner_native_t> nat):bool {
     core.platform_native_window_set_position(launcher, core.PLATFORM_CENTERED as i32, libc.roundf(screen_height() * 0.18) as i32)
     core.platform_native_window_show_focused(launcher, true)
     launcher_shown = true
+    look_at_files()
     pump(nat)
-    bus_wait(100)
+    session.wait(100)
     var now = looks
     if core.platform_native_window_scale(launcher) == scale && now == looked { return false }
     scale = core.platform_native_window_scale(launcher)
@@ -312,7 +313,7 @@ pub fn float_pixels(i32 which, anyptr px, i32 w, i32 h) {
     for y < h as int {
         var x = 0
         for x < w as int {
-            var over = *((px as int + (y * w as int + x) * 4) as anyptr as ptr<u32>)
+            var over = dimmed(*((px as int + (y * w as int + x) * 4) as anyptr as ptr<u32>), inside(x, y, w as int, h as int, f.radius * scale))
             var below = under.pixels[y * under.width as int + x]
             *((to.base as int + (y * to.stride + x) * 4) as anyptr as ptr<u32>) = over + dimmed(below, 255 - (over >> 24))
             x += 1
@@ -322,6 +323,17 @@ pub fn float_pixels(i32 which, anyptr px, i32 w, i32 h) {
     under.pixels.deinit()
     core.platform_native_present_damage(f.window, 0, 0, w, h)
     core.platform_native_present_end(f.window, to.index)
+}
+
+// How much of a pixel is within round corners, of 255.
+fn inside(int x, int y, int w, int h, f32 radius):u32 {
+    var over_x = radius - 0.5 - libc.fminf(x as f32, (w - 1 - x) as f32)
+    var over_y = radius - 0.5 - libc.fminf(y as f32, (h - 1 - y) as f32)
+    if over_x <= 0.0 || over_y <= 0.0 { return 255 }
+    var out = libc.sqrtf(over_x * over_x + over_y * over_y) - radius + 0.5
+    if out <= 0.0 { return 255 }
+    if out >= 1.0 { return 0 }
+    return ((1.0 - out) * 255.0) as u32
 }
 
 // `of` 255 of a premultiplied pixel.
@@ -339,6 +351,6 @@ fn sheet(ptr<render.frame_t> frame, f32 w, f32 h, f32 radius) {
     if dark() { edge = render.color_hex(0xffffff).alpha(0.16) }
     frame.rounded(render.rect_new(0.0, 0.0, w, h), radius, color_of(c).alpha((c >> 24) as f32 / 255.0))
     var line = 1.0 / scale
-    var inner = frame.covered(render.rect_new(line, line, w - 2.0 * line, h - 2.0 * line), render.corners_all(radius - line))
-    frame.rect_except(render.rect_new(0.0, 0.0, w, h), render.corners_all(radius), edge, inner)
+    var half = line / 2.0
+    frame.stroke_rounded(render.rect_new(half, half, w - line, h - line), render.corners_all(radius - half), render.stroke_style_new(line), edge, render.rect_new(0.0, 0.0, w, h))
 }

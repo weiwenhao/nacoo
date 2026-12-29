@@ -83,7 +83,7 @@ fn read_themes() {
     themes_read = true
     if themes.cap() == 0 { themes = vec<theme_t>.alloc(&ac.heap, theme_t{name: ''}, 0) }
     ask_settings()
-    bus_wait(100)
+    session.wait(100)
     var roots = data_folders('/icons')
     roots.push(str.cat(home(), '/.icons'))
     if icon_theme.len() > 0 { add_theme(icon_theme, roots) }

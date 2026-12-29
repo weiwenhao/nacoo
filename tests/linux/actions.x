@@ -1,0 +1,62 @@
+// actions.x: the system's actions and the trash of the layer for Linux, against the stand-ins of tests/linux/test.sh; not to be run by itself
+import libc
+import nacoo.src.mac
+import nacoo.src.str
+
+// What the layer posts until there is an event of `kind`, for two seconds at most.
+fn until(int kind):(int, string) {
+    var i = 0
+    for i < 200 {
+        var e = mac.next()
+        if e[0] == kind { return (e[1], e[2]) }
+        if e[0] == 0 {
+            libc.usleep(10000)
+            i += 1
+        }
+    }
+    return (-1, 'no answer')
+}
+
+fn act(string id, f32 value) {
+    mac.action(id, value)
+    var e = until(mac.ACTED)
+    println(id, e[0], e[1])
+}
+
+// One that tells nothing when it went well.
+fn quietly(string id) {
+    mac.action(id, 0.0)
+    var i = 0
+    for i < 20 {
+        var e = mac.next()
+        if e[0] == mac.ACTED { println(id, e[1], e[2]) }
+        libc.usleep(10000)
+        i += 1
+    }
+}
+
+fn main() {
+    str.start()
+    quietly('lock-screen')
+    quietly('sleep')
+    act('restart', 0.0)
+    quietly('shut-down')
+    quietly('log-out')
+    quietly('play-pause')
+    quietly('next-track')
+    quietly('previous-track')
+    act('toggle-mute', 0.0)
+    act('volume-up', 0.0)
+    act('volume-0', 0.0)
+    act('set-volume', 0.35)
+    act('toggle-microphone-mute', 0.0)
+    act('toggle-system-appearance', 0.0)
+    act('toggle-bluetooth', 0.0)
+    act('toggle-bluetooth', 0.0)
+    quietly('open-trash')
+    var home = mac.folder(1)
+    mac.reveal(str.cat(home, '/a b.txt'))
+    until(-2)
+    println('trash', mac.trash(str.cat(home, '/a b.txt')), mac.trash(str.cat(home, '/sub/a b.txt')), mac.trash(str.cat(home, '/sub')))
+    println('trash of what is not there', mac.trash(str.cat(home, '/none')), mac.why())
+}

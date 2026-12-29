@@ -550,7 +550,7 @@ fn c_app_named(anyptr bundle):anyptr
 #linkid mac_folder
 fn c_folder(i32 which):anyptr
 
-// Whether there is such a system action here.
+// Whether there is such a system action or entry of a menu here.
 pub fn can(string id):bool { return true }
 pub fn action(string id, f32 value) { c_action(z(id), value) }
 pub fn volume():(f32, bool) {

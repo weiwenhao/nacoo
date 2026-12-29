@@ -828,7 +828,7 @@ pub fn actions() {
         menu.part()
         menu.add(pal.SHOW, words.t('Show in Finder'), 'folder', '⌘F')
     }
-    if looks(c) { menu.add(pal.LOOK, words.t('Quick Look'), 'eye', '⌘Y') }
+    if looks(c) && mac.can('quick-look') { menu.add(pal.LOOK, words.t('Quick Look'), 'eye', '⌘Y') }
     if c.kind == FILES {
         menu.add(pal.OPEN, words.t('Open'), 'arrow.up.forward.app', '')
         menu.add(pal.COPY_PATH, words.t('Copy Path'), 'doc.on.clipboard', '')
