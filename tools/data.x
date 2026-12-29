@@ -107,6 +107,9 @@ fn main() {
     give('PINYIN', read('data/pinyin'))
     give('MARK_LOGO', read('data/pictures/logo.svg'))
     give('MARK_GITHUB', read('data/pictures/github.svg'))
+    give('PICTURE_NACOO', read('data/pictures/nacoo.svg'))
+    give('PICTURE_COMPACT', read('data/pictures/compact.svg'))
+    give('PICTURE_EXPANDED', read('data/pictures/expanded.svg'))
     libc.fwrite(&made[0] as anyptr, 1, made.len() as u64, libc.fdopen(1, 'wb'.to_cstr()))
     libc.fflush(null as libc.fileptr)
 }

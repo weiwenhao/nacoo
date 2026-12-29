@@ -158,11 +158,9 @@ int taken = -1
 string taken_by = ''
 f64 taken_end = 0.0
 
-const USUAL = '49|4'
-
 fn shortcut(string key):string {
     var s = store.get(key)
-    if s.len() == 0 && key == 'hotkey.launcher' { return USUAL }
+    if s.len() == 0 && key == 'hotkey.launcher' { return mac.USUAL }
     if s == '-' { return '' }
     return s
 }
@@ -249,6 +247,10 @@ fn keys_of(string s):string {
 
 // The field that shows the shortcut of the setting `key` and records another one.
 pub fn recorder(ptr<core.ui_core_t> ui, int part, string key, f32 x, f32 top) {
+    if !mac.can('hotkeys') {
+        binding(ui, part, str.sub(key, 7, key.len()), x, top)
+        return
+    }
     var on = recording == key
     var s = shortcut(key)
     var hover = form.over(x, top, FIELD, 24.0)
@@ -272,6 +274,22 @@ pub fn recorder(ptr<core.ui_core_t> ui, int part, string key, f32 x, f32 top) {
         field_seen = true
     }
 }
+
+// Where only the desktop's own settings bind keys: copies the command for them.
+fn binding(ptr<core.ui_core_t> ui, int part, string key, f32 x, f32 top) {
+    var what = 'Copy Command'
+    if copied == key && pal.now < copied_end { what = 'Command Copied' }
+    box(ui, x, top, words.t(what))
+    if !form.tapped(part, x, top, FIELD, 24.0) { return }
+    var command = 'nacoo --toggle'
+    if key != 'launcher' { command = str.cat3(command, ' ', key) }
+    mac.clip_text(command)
+    str.assign(&copied, key)
+    copied_end = pal.now + 1.5
+}
+
+string copied = ''
+f64 copied_end = 0.0
 
 // Caps of 16 points, `mid` their middle.
 fn caps(ptr<core.ui_core_t> ui, f32 mid, f32 top, string keys) {
@@ -318,6 +336,7 @@ motion.value_t grown = motion.value_t{}
 // Before a frame.
 pub fn look() {
     field_seen = false
+    if pal.now < copied_end { pal.due(copied_end - pal.now) }
     if taken >= 0 {
         if pal.now >= taken_end { taken = -1 } else { pal.due(taken_end - pal.now) }
     }

@@ -6,6 +6,7 @@ import allocator as ac
 import cpui.src.core
 import cpui.src.render
 import nacoo.src.dialog
+import nacoo.src.drop
 import nacoo.src.ink
 import nacoo.src.mac
 import nacoo.src.motion
@@ -324,9 +325,9 @@ int menu_chosen = 0
 f32 menu_x = 0.0
 f32 menu_y = 0.0
 
-fn choose() {
-    var i = mac.popup(menu_items, menu_chosen, menu_x, menu_y)
-    if i < 0 { return }
+fn choose() { drop.ask(menu_items, menu_chosen, menu_x, menu_y, wide, high, chose) }
+
+fn chose(int i) {
     var all = str.split(menu_values, 10)
     store.put(menu_key, all[i])
     all.deinit()

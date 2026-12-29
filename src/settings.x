@@ -4,6 +4,7 @@ import cpui.src.core
 import cpui.src.render
 import nacoo.src.catalog
 import nacoo.src.dialog
+import nacoo.src.drop
 import nacoo.src.entries
 import nacoo.src.form
 import nacoo.src.glass
@@ -95,6 +96,7 @@ fn escape() {
 }
 
 fn key(core.shortcut_t s) {
+    if drop.key(s) { return }
     var m = s.mods
     pal.again = true
     if s.key.kind == 0 && m.cmd && !m.ctrl && !m.alt && !m.shift {
@@ -132,7 +134,7 @@ fn key(core.shortcut_t s) {
 }
 
 fn typed(string s) {
-    if form.typed != null { form.typed.put(s) }
+    if !drop.open && form.typed != null { form.typed.put(s) }
 }
 
 // --- drawing ----------------------------------------------------------------------------------------------------------------
@@ -162,22 +164,24 @@ fn bar(ptr<core.ui_core_t> ui) {
 }
 
 fn field(ptr<core.ui_core_t> ui) {
-    ink.round(ui, 18.0, 61.0, 212.0, 28.0, 14.0, ink.shade(0.07)) // drawn by the system: a sidebar's search field
-    if form.typing == 'search' { pal.border(ui, 15.0, 58.0, 218.0, 34.0, 17.0, 3.5, ink.focus()) }
-    ink.symbol(ui, 23.5, 65.0, 20.0, 20.0, 'magnifyingglass', 13.0, 400, ink.label2())
-    if query.text.len() == 0 { ink.text(ui, 46.0, 67.0, words.t('Search'), 13.0, 400, ink.shade(0.42)) } // drawn by the system: what it says
-    if pal.pressed && pal.over(18.0, 61.0, 190.0, 28.0) { form.enter('search', &query, stay) }
-    form.text(ui, 3, 'search', &query, 46.0, 67.0, 160.0, 13.0, stay)
+    ink.round(ui, 18.0, 61.0 - UP, 212.0, 28.0, 14.0, ink.shade(0.07)) // drawn by the system: a sidebar's search field
+    if form.typing == 'search' { pal.border(ui, 15.0, 58.0 - UP, 218.0, 34.0, 17.0, 3.5, ink.focus()) }
+    ink.symbol(ui, 23.5, 65.0 - UP, 20.0, 20.0, 'magnifyingglass', 13.0, 400, ink.label2())
+    if query.text.len() == 0 { ink.text(ui, 46.0, 67.0 - UP, words.t('Search'), 13.0, 400, ink.shade(0.42)) } // drawn by the system: what it says
+    if pal.pressed && pal.over(18.0, 61.0 - UP, 190.0, 28.0) { form.enter('search', &query, stay) }
+    form.text(ui, 3, 'search', &query, 46.0, 67.0 - UP, 160.0, 13.0, stay)
     if query.text.len() > 0 {
-        ink.symbol(ui, 206.5, 65.5, 20.0, 20.0, 'xmark.circle.fill', 13.0, 400, ink.label2())
-        if pal.tapped(4, 206.0, 65.0, 20.0, 20.0) {
+        ink.symbol(ui, 206.5, 65.5 - UP, 20.0, 20.0, 'xmark.circle.fill', 13.0, 400, ink.label2())
+        if pal.tapped(4, 206.0, 65.0 - UP, 20.0, 20.0) {
             query.write('')
             form.enter('search', &query, stay)
         }
     }
 }
 
-const LIST = 85.0
+// Where the window has no buttons of its own in the sidebar, all of it stands higher.
+const UP = mac.SIDEBAR
+const LIST = 85.0 - UP
 
 // A line of the sidebar, `h` high: its tile and its name, over `more` if there is any. Gives whether it was pressed.
 fn line(ptr<core.ui_core_t> ui, f32 y, f32 h, bool on, ptr<panes.page_t> of, string name, string more):bool {
@@ -269,7 +273,8 @@ pub fn settings_t.ui(*self, ptr<core.ui_core_t> ui) {
     pal.again = false
     var in_ = &ui.ctx.input
     pal.point(in_)
-    pal.blocked = dialog.open
+    pal.blocked = dialog.open || drop.open
+    if !dialog.open { drop.point(in_.scroll) }
     if !dialog.open && entries.recording.len() == 0 {
         if form.typed != null { pal.keys(in_, form.typed, key, typed) } else { pal.keys(in_, &query, key, typed) }
     }
@@ -298,6 +303,8 @@ pub fn settings_t.ui(*self, ptr<core.ui_core_t> ui) {
     nav.over(ui)
     if pal.pressed && !form.held { form.left() }
     entries.show(ui)
+    drop.show(ui)
+    panes.dialogs(ui)
     if form.typing.len() > 0 {
         var line = form.caret
         // What takes the keyboard and tells the input method where to open. It draws nothing, so it has no size.
@@ -372,7 +379,8 @@ pub fn run(string first) {
     var theme = core.theme_light(true)
     theme.background = render.color_hex(0xffffff).alpha(0.0)
     theme.ring = theme.background
-    var options = core.options_new('nacoo').size(WIDE, HIGH).with_transparent(true).with_visible(false).theme(theme)
+    // A compositor that tiles leaves a window with a fixed size as it is.
+    var options = core.options_new('nacoo').size(WIDE, HIGH).with_resizable(mac.GLASS).with_transparent(true).with_visible(false).theme(theme)
     var nat = core.app_runner_native_new_options(core.app_runner_app_for(&s), options, false)
     if !nat.has_window || !mac.window(nat.handle, 'nacoo', WIDE, HIGH, SIDE) {
         println(mac.NO_WINDOWS)
@@ -416,7 +424,7 @@ pub fn run(string first) {
         }
         if over { break }
         var until = pal.now + 3600.0
-        if pal.again { until = pal.now } else if wake > 0.0 { until = wake }
+        if pal.again || store.version != applied { until = pal.now } else if wake > 0.0 { until = wake }
         var beat = dialog.tick()
         if beat > 0.0 && beat < until { until = beat }
         var at = nat.poll(pal.now)

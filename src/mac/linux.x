@@ -411,3 +411,27 @@ pub fn again(string option, string page) {
 }
 
 pub fn is_there():bool { return other != 0 }
+
+#linkid readlink
+fn read_link(libc.cstr path, anyptr out, u64 most):i64
+
+// Where this program is on the disk.
+fn own_path():string {
+    [u8; 4096] at = []
+    var n = read_link('/proc/self/exe'.to_cstr(), &at[0] as anyptr, 4096) as int
+    if n <= 0 { return '' }
+    return str.sub(str.at(&at[0] as anyptr, n), 0, n)
+}
+
+// Whether the desktop starts this program with the session, by an entry of its own as the autostart specification has it: 1 makes it, 0
+// takes it away, -1 only tells.
+pub fn login_item(int on):bool {
+    var dir = str.cat(env_or('XDG_CONFIG_HOME', str.cat(home(), '/.config')), '/autostart')
+    var path = str.cat(dir, '/dev.nacoo.desktop')
+    if on == 1 {
+        make_folder(dir)
+        var text = str.cat3('[Desktop Entry]\nType=Application\nName=nacoo\nIcon=dev.nacoo\nExec="', own_path(), '"\n')
+        str.write_file(path, text.ref(), text.len())
+    } else if on == 0 { libc.unlink(path.to_cstr()) }
+    return exists(path)
+}

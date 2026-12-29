@@ -31,6 +31,7 @@ pub vec<int> found = []
 int page = 0
 
 fn put(string section, string key, int leads, string more) {
+    if page < 0 { return }
     var name = words.t(panes.pages[page].title)
     var e = entry_t{page: page, section: section, key: key, leads: leads}
     e.title = str.keep(words.t(key))
@@ -44,7 +45,7 @@ fn put(string section, string key, int leads, string more) {
 
 fn on(string id, string more) {
     page = panes.find(id)
-    put('', panes.pages[page].title, PAGE, more)
+    if page >= 0 { put('', panes.pages[page].title, PAGE, more) }
 }
 
 fn row(string section, string key, string more) { put(section, key, ROW, more) }
@@ -56,15 +57,15 @@ fn fill() {
     row('Global Shortcuts', 'Show Launcher', 'hotkey\nshortcut\nsummon\npalette')
     row('General', 'Language', 'localization\ntranslation\nlocale\nregion')
     row('General', 'Launch at login', 'startup\nlogin item\nstart\nboot')
-    row('General', 'Show in menu bar', 'menubar\nstatus item\nicon\nhide')
+    if mac.can('menu-bar') { row('General', 'Show in menu bar', 'menubar\nstatus item\nicon\nhide') }
     row('General', 'Pop to Root Search', 'reset\ntimeout\nback')
     row('General', 'Escape Key Behavior', 'escape\nesc\nback\nclose\nnavigate')
     row('Appearance', 'Appearance', 'dark\nlight\nmode\ntheme')
     row('Appearance', 'Show animations', 'motion\ntransitions\nreduce motion\neffects\ninstant')
     row('Appearance', 'Window mode', 'compact\nexpanded\nslim\nsearch bar\nsmall')
     list('Compact Shortcuts', 'Compact Shortcuts', 'slots\nbuttons\nreorder\nclipboard\nemoji')
-    row('Appearance', 'Follow the cursor across displays', 'monitor\nscreen\npointer\nmulti display')
-    row('Appearance', 'Drag to move the launcher', 'move\nposition\nwindow')
+    if mac.can('displays') { row('Appearance', 'Follow the cursor across displays', 'monitor\nscreen\npointer\nmulti display') }
+    if mac.can('drag') { row('Appearance', 'Drag to move the launcher', 'move\nposition\nwindow') }
     row('Search', 'Show suggestions', 'frequent\nrecent\nrecommended\nempty\nroot search')
     row('Search', 'Search sensitivity', 'fuzzy\nstrict\nloose\nmatching\ntypo\nroot search')
     row('Search', 'Learned ranking', 'reset\nhistory\norder\nprivacy')
@@ -92,7 +93,7 @@ fn fill() {
     on('file-search', 'files\nfolders\nfind\ndisk')
     row('File Search', 'Enable File Search', 'index\ndisk\nshow in launcher\nroot search')
     row('File Search', 'Include file results in the launcher', 'show\nsearch\nresults\nlauncher')
-    list('Full Disk Access', 'Full Disk Access', 'permission\nprivacy\ngrant\nfda')
+    if mac.can('permissions') { list('Full Disk Access', 'Full Disk Access', 'permission\nprivacy\ngrant\nfda') }
     list('Index', 'File index', 'rebuild\nrefresh\nreindex\nindexed files')
     list('Commands', 'File search commands', 'shortcut\nlauncher')
     list('Search Scopes', 'Search Scopes', 'folders\nlocations\nhome\nwhole disk\nadd folder')

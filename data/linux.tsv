@@ -14,3 +14,7 @@ Trash Emptied	回收站已清空
 Nothing Is Playing	没有正在播放的内容
 Some items could not be deleted.	有些项目无法删除。
 macOS did not save the requested setting.	桌面未保存请求的设置。	The desktop did not save the requested setting.
+Copy Command	拷贝命令
+Command Copied	已拷贝命令
+Bind a key to this command in the settings of your desktop.	在桌面环境的设置中将按键绑定到此命令。
+Indexes your disk for instant results. Needs Full Disk Access.	为你的文件建立索引以便即时获得结果。	Indexes your files for instant results.

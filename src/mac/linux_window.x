@@ -84,6 +84,11 @@ pub fn raised():u32 {
     return 0xffffffff
 }
 
+pub const POPUP = false
+pub const USUAL = '49|1'
+pub const SIDEBAR = 43.0
+pub const ROOT = '/'
+
 // --- the launcher's window ------------------------------------------------------------------------------------------------------
 
 pub fn panel(core.platform_native_handle_t window, string title, f32 w, f32 h, f32 radius):bool {
@@ -223,6 +228,8 @@ pub fn window(core.platform_native_handle_t made, string title, f32 w, f32 h, f3
     scale = core.platform_native_window_scale(made)
     return core.platform_native_window_valid(made)
 }
+
+pub fn window_name(string title) { core.platform_native_window_set_title(launcher, title) }
 
 // --- the windows beside it ------------------------------------------------------------------------------------------------------
 

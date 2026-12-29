@@ -384,6 +384,7 @@ pub fn icon(string path, f32 side):img_t {
         if path == ':public.folder' { return icon_named('folder', '', side) }
         return icon_named(str.sub(path, 1, path.len()), '', side)
     }
+    if path == argument(0) { return own_picture(PICTURE_NACOO, side, side) }
     if str.ends(path, '.desktop') {
         var a = app_at(path)
         if a >= 0 { return icon_named(apps_found[a].icon, 'application-x-executable', side) }
@@ -400,8 +401,17 @@ pub fn file_icon(string path, f32 side):img_t {
 
 // The picture in a file, scaled down to fit w × h points.
 pub fn picture(string path, f32 w, f32 h):img_t {
-    if str.starts(path, ':') { return img_t{} }
+    if path == ':compact' { return own_picture(PICTURE_COMPACT, w, h) }
+    if path == ':expanded' { return own_picture(PICTURE_EXPANDED, w, h) }
     var m = read_picture(path.to_cstr(), libc.roundf(w * scale) as int, libc.roundf(h * scale) as int, false)
+    m.width = m.w as f32 / scale
+    m.height = m.h as f32 / scale
+    return m
+}
+
+fn own_picture(string text, f32 w, f32 h):img_t {
+    var m = img_t{}
+    svg_draw(text.ref(), text.len(), libc.roundf(w * scale) as int, libc.roundf(h * scale) as int, 0xff000000, &m)
     m.width = m.w as f32 / scale
     m.height = m.h as f32 / scale
     return m

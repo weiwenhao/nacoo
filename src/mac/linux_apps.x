@@ -124,6 +124,18 @@ pub fn scan(string more) {
     }
     hidden.deinit()
     folders.deinit()
+    // By their names.
+    i = 1
+    for i < apps_found.len() {
+        var a = apps_found[i]
+        var k = i
+        for k > 0 && compare(a.name, apps_found[k - 1].name) < 0 {
+            apps_found[k] = apps_found[k - 1]
+            k -= 1
+        }
+        apps_found[k] = a
+        i += 1
+    }
     post(APPS, 0, '')
 }
 

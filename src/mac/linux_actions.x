@@ -13,6 +13,8 @@ pub fn can(string id):bool {
     // Plasma has its look elsewhere.
     if id == 'toggle-system-appearance' { return !desktop_is('KDE') && program('gsettings').len() > 0 }
     if id == 'quit-all-apps' { return !desktop_is('KDE') && !desktop_is('GNOME') }
+    // GNOME and Plasma have a portal that binds keys to what a program offers; elsewhere the user binds them to nacoo's command.
+    if id == 'hotkeys' { return desktop_is('KDE') || desktop_is('GNOME') }
     if id == 'toggle-bluetooth' { return exists('/sys/class/bluetooth/hci0') }
     return false
 }

@@ -56,7 +56,7 @@ fn hotkeys() {
     }
     str.clear<string>(&bound)
     var keys = store.keys('hotkey.')
-    var launcher_key = '49|4'
+    var launcher_key = mac.USUAL
     i = 0
     for i < keys.len() {
         var s = store.get(keys[i])

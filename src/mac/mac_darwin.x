@@ -550,8 +550,16 @@ fn c_app_named(anyptr bundle):anyptr
 #linkid mac_folder
 fn c_folder(i32 which):anyptr
 
-// Whether there is such a system action or entry of a menu here.
+// Whether there is such a system action, entry of a menu or row of the settings here.
 pub fn can(string id):bool { return true }
+// The system has menus and a window to choose files that a call waits for.
+pub const POPUP = true
+// How much higher the settings' sidebar begins than under a window's three buttons.
+pub const SIDEBAR = 0.0
+// What the whole disk is called.
+pub const ROOT = 'Macintosh HD'
+// The launcher's shortcut until another is chosen: ⌥ and space.
+pub const USUAL = '49|4'
 pub fn action(string id, f32 value) { c_action(z(id), value) }
 pub fn volume():(f32, bool) {
     f32 level = 0.0

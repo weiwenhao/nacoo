@@ -820,7 +820,7 @@ pub fn actions() {
     }
     menu.add(pal.KEEP, words.t('Paste and Keep Window Open'), pal.paste_symbol('macwindow'), '⌥↵')
     if c.kind == TEXT {
-        menu.add(pal.EDIT, words.t('Edit Entry'), 'pencil', '⌘E')
+        if mac.can('edit') { menu.add(pal.EDIT, words.t('Edit Entry'), 'pencil', '⌘E') }
         menu.part()
     }
     if c.pin > 0 { menu.add(pal.PIN, words.t('Unpin Entry'), 'pin.slash', '⌘.') } else { menu.add(pal.PIN, words.t('Pin Entry'), 'pin', '⌘.') }
@@ -979,7 +979,7 @@ pub fn perform(int what):bool {
         }
         follow(id)
     } else if what == pal.DELETE { delete(c) } else if what == pal.EDIT {
-        if c.kind != TEXT { return false }
+        if c.kind != TEXT || !mac.can('edit') { return false }
         edited = c.id
         str.assign(&dialog.text, c.text)
         dialog.ask(dialog.TEXT, '', words.t('Edit Entry'), words.tf('%@↵ saves.', mac.COMMAND), words.t('Save'), words.t('Cancel'), dialog.PLAIN, save)
