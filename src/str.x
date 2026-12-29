@@ -11,7 +11,7 @@ type frame_heap_t:allocatable = struct {
     int room
 }
 
-const BLOCK = 65536
+const BLOCK = 16384
 
 fn frame_heap_t.alloc(*self, int size):anyptr {
     var n = (size + 15) & ~15
@@ -63,6 +63,17 @@ pub fn at(anyptr p, int n):string {
     if n <= 0 { return '' }
     if turn { return string.alloc(&heap_b, p, n) }
     return string.alloc(&heap_a, p, n)
+}
+
+// The `n` bytes at `p` where they are, which stay and end with a zero.
+pub fn over(anyptr p, int n):string {
+    var s = ''
+    if n <= 0 { return s }
+    var h = &s as anyptr as ptr<vec_t>
+    h.data = p
+    h.length = n as i64
+    h.capacity = n as i64
+    return s
 }
 
 pub fn keep(string s):string {
