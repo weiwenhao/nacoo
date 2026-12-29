@@ -471,7 +471,7 @@ pub fn menu_for(int at, bool up, bool down) {
     menu.part()
     var to = pal.target_name()
     if to.len() == 0 { to = words.t('Paste File') } else { to = words.tf('Paste File to %@', to) }
-    menu.add(pal.PASTE_FILE, to, pal.paste_symbol('doc.on.clipboard'), '⇧⌘V')
+    if mac.can('paste') { menu.add(pal.PASTE_FILE, to, pal.paste_symbol('doc.on.clipboard'), '⇧⌘V') }
     menu.add(pal.COPY_NAME, words.t('Copy Name'), 'doc.on.clipboard', '⌥⌘C')
     menu.add(pal.COPY_PATH, words.t('Copy Path'), 'doc.on.clipboard', '⌃⌘C')
     menu.add(pal.DELETE, words.t('Move to Trash'), 'trash', '⌃X')
@@ -535,7 +535,7 @@ pub fn act(int at, int what):bool {
     } else if what == pal.COPY_ONE {
         mac.clip_files(h.path)
         hud.say(words.t('Copied file'), hud.GOOD)
-    } else if what == pal.PASTE_FILE {
+    } else if what == pal.PASTE_FILE && mac.can('paste') {
         pal.leave = 1
         if mac.clip_files(h.path) { mac.paste(80) }
     } else if what == pal.COPY_NAME {

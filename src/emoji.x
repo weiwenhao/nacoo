@@ -677,6 +677,7 @@ fn glow(int at):ink.pic_t {
 
 pub fn verb():string {
     if cells.len() == 0 { return '' }
+    if !mac.can('paste') { return words.t('Copy to Clipboard') }
     return pal.paste_name()
 }
 
@@ -699,9 +700,11 @@ pub fn actions() {
     var at = cells[pal.selection]
     var g = &glyphs[at]
     menu.begin(capitals(str.at((table + (g.name as int)) as anyptr, g.name_n as int)))
-    menu.add(pal.RUN, pal.paste_name(), pal.paste_symbol('doc.on.clipboard'), '↵')
-    menu.add(pal.SECOND, words.t('Copy to Clipboard'), 'doc.on.doc', '⌘↵')
-    menu.add(pal.KEEP, words.t('Paste and Keep Window Open'), pal.paste_symbol('macwindow'), '⌥↵')
+    if mac.can('paste') {
+        menu.add(pal.RUN, pal.paste_name(), pal.paste_symbol('doc.on.clipboard'), '↵')
+        menu.add(pal.SECOND, words.t('Copy to Clipboard'), 'doc.on.doc', '⌘↵')
+        menu.add(pal.KEEP, words.t('Paste and Keep Window Open'), pal.paste_symbol('macwindow'), '⌥↵')
+    } else { menu.add(pal.RUN, verb(), 'doc.on.doc', '↵') }
     var noun = words.t('Emoji')
     if g.kind == 6 || g.kind > 7 { noun = words.t('Symbol') }
     var pin = pinned(at)
@@ -797,6 +800,9 @@ fn use_here(int glyph) {
 pub fn perform(int what):bool {
     if cells.len() == 0 { return false }
     var at = cells[pal.selection]
+    if !mac.can('paste') {
+        if what == pal.RUN { what = pal.SECOND } else if what == pal.KEEP { return false }
+    }
     if what == pal.RUN || what == pal.SECOND {
         if what == pal.RUN { pal.leave = 1 } else { pal.leave = 2 }
         mac.clip_text(toned(at))

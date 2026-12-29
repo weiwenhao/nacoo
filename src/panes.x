@@ -492,7 +492,7 @@ fn clipboard_rows(ptr<core.ui_core_t> ui) {
     entries.of_feature(ui, 'clipboard')
     form.section(ui, 'History')
     form.pick(ui, 'clipboard.days', '90', '1\n7\n30\n90\n180\n365\n-1', times(), 'Keep history for', '')
-    form.pick(ui, 'clipboard.action', 'paste', 'paste\ncopy\nplain', also(also(words.t('Paste'), words.t('Copy to Clipboard')), words.t('Paste as Plain Text')), 'Default action', '↵ does this, and Paste takes its shortcut.')
+    if mac.can('paste') { form.pick(ui, 'clipboard.action', 'paste', 'paste\ncopy\nplain', also(also(words.t('Paste'), words.t('Copy to Clipboard')), words.t('Paste as Plain Text')), 'Default action', '↵ does this, and Paste takes its shortcut.') }
     form.section(ui, 'Excluded Applications')
     var all = store.list('clipboard.except', mac.EXCEPT)
     var list = str.split(all, 31)

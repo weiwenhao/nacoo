@@ -756,6 +756,10 @@ fn usual():int {
 
 // What ↵ (0), ⌘↵ (1) and ⌃⌘↵ (2) do; -1 for nothing. The usual action takes ↵, and Paste its key.
 fn action_of(int chord, ptr<clip_t> c):int {
+    if !mac.can('paste') {
+        if chord == 0 { return COPY }
+        return -1
+    }
     var first = usual()
     var plain = c.kind != IMAGE
     if first == PASTE_PLAIN && !plain { first = PASTE }
@@ -818,7 +822,7 @@ pub fn actions() {
         if what >= 0 { menu.add(pal.RUN + chord, action_name(what), symbol, keys) }
         chord += 1
     }
-    menu.add(pal.KEEP, words.t('Paste and Keep Window Open'), pal.paste_symbol('macwindow'), '⌥↵')
+    if mac.can('paste') { menu.add(pal.KEEP, words.t('Paste and Keep Window Open'), pal.paste_symbol('macwindow'), '⌥↵') }
     if c.kind == TEXT {
         if mac.can('edit') { menu.add(pal.EDIT, words.t('Edit Entry'), 'pencil', '⌘E') }
         menu.part()
@@ -960,6 +964,7 @@ pub fn perform(int what):bool {
         if act < 0 { return false }
         run(act, c)
     } else if what == pal.KEEP {
+        if !mac.can('paste') { return false }
         if put(c, false) { mac.paste(50) }
     } else if what == pal.PIN {
         var id = c.id

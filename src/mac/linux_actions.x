@@ -15,6 +15,8 @@ pub fn can(string id):bool {
     if id == 'quit-all-apps' { return !desktop_is('KDE') && !desktop_is('GNOME') }
     // GNOME and Plasma have a portal that binds keys to what a program offers; elsewhere the user binds them to nacoo's command.
     if id == 'hotkeys' { return desktop_is('KDE') || desktop_is('GNOME') }
+    // Not every compositor lets a program press keys.
+    if id == 'paste' { return core.platform_native_can_press_keys() }
     if id == 'toggle-bluetooth' { return exists('/sys/class/bluetooth/hci0') }
     return false
 }
