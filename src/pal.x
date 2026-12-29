@@ -199,7 +199,8 @@ pub fn window(core.app_runner_app_t app, f32 w, f32 h, bool framed):ptr<core.app
     options.width = w
     options.height = h
     options.decorations = framed
-    options.resizable = framed
+    // A compositor that tiles leaves a window with a fixed size as it is.
+    options.resizable = framed && mac.GLASS
     options.transparent = true
     options.visible = false
     var clear = render.color_hex(0xffffff).alpha(0.0)
@@ -420,7 +421,7 @@ pub fn keys(ptr<core.input_frame_t> in_, ptr<field_t> f, fn(core.shortcut_t):voi
     if !after && text.len() > 0 { typed(text) }
     var i = 0
     for i < n {
-        var s = in_.shortcuts[i]
+        var s = mac.shortcut(in_.shortcuts[i], f.caret != f.anchor)
         if s.key.kind != 0 || s.mods.cmd || s.mods.ctrl { key(s) }
         i += 1
     }
@@ -527,6 +528,7 @@ pub fn field_t.show(*self, ptr<core.ui_core_t> ui, int id, f32 x, f32 y, f32 w, 
 // Shows the caret of the field that has the keyboard, and of no other; null: there is none. The window server blinks it, so no frame is due
 // for it. `under`: it dissolves above that; `dark`: how much black lies over it all.
 pub fn lead(ptr<field_t> f, int slot, f32 under, f32 dark) {
+    blinking = f
     if f == null || f.bar.w == 0.0 {
         mac.caret(0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, 0.0)
         return
@@ -534,6 +536,25 @@ pub fn lead(ptr<field_t> f, int slot, f32 under, f32 dark) {
     var c = ink.primary()
     if f.kind >= IN_FORM { c = ink.accent() }
     mac.caret(slot as i32, f.bar.x, f.bar.y, f.bar.w, f.bar.h, ink.darker(c, dark), f.touched, under)
+}
+
+// The field whose caret is shown.
+ptr<field_t> blinking = null
+
+// Draws that caret where there is no window server to blink it. It stands still after ten seconds without a key, as GTK's does, so that
+// nothing is due then. `x` and `y`: where what the field is in lies.
+pub fn blink(ptr<core.ui_core_t> ui, f32 x, f32 y) {
+    if mac.GLASS || blinking == null || blinking.bar.w == 0.0 { return }
+    var bar = blinking.bar
+    var c = ink.primary()
+    if blinking.kind >= IN_FORM { c = ink.accent() }
+    var since = now - blinking.touched
+    if since < 10.0 {
+        var half = ((since / 0.6) as int) as f64
+        if half as int % 2 == 1 { c = c & 0xffffff }
+        due((half + 1.0) * 0.6 - since)
+    }
+    ink.spot(ui, ink.half(x + bar.x), y + bar.y, bar.w, bar.h, 1.0, c)
 }
 
 // --- a list that scrolls ----------------------------------------------------------------------------------------------------
@@ -637,7 +658,7 @@ pub fn due(f64 t) {
 
 // A key's cap; gives its width.
 pub fn cap_width(string s):f32 {
-    var w = ink.width(s, 10.0, 400) + 8.0
+    var w = ink.width(mac.cap(s), 10.0, 400) + 8.0
     if w < 18.0 { return 18.0 }
     return w
 }
@@ -656,7 +677,7 @@ pub fn grouped(int v):string {
 pub fn cap(ptr<core.ui_core_t> ui, f32 x, f32 y, string s):f32 {
     var w = cap_width(s)
     outline(ui, x, y, w, 18.0, 6.0, ink.border())
-    var p = ink.text_pic(s, 10.0, 400, 0, 0.0, ink.secondary())
+    var p = ink.text_pic(mac.cap(s), 10.0, 400, 0, 0.0, ink.secondary())
     f32 dy = 0.0
     if s == '↵' { dy = 1.1 }
     ink.put(ui, p, ink.half(x + (w - p.width) / 2.0), y + 2.5 + dy)
@@ -664,7 +685,8 @@ pub fn cap(ptr<core.ui_core_t> ui, f32 x, f32 y, string s):f32 {
 }
 
 // Caps from left to right, one for each character of `keys`; gives their width.
-pub fn caps(ptr<core.ui_core_t> ui, f32 x, f32 y, string keys):f32 {
+pub fn caps(ptr<core.ui_core_t> ui, f32 x, f32 y, string chord):f32 {
+    var keys = mac.chord(chord)
     f32 at = 0.0
     var i = 0
     for i < keys.len() {
@@ -676,7 +698,8 @@ pub fn caps(ptr<core.ui_core_t> ui, f32 x, f32 y, string keys):f32 {
     return at
 }
 
-pub fn caps_width(string keys):f32 {
+pub fn caps_width(string chord):f32 {
+    var keys = mac.chord(chord)
     f32 at = 0.0
     var i = 0
     for i < keys.len() {
@@ -805,7 +828,7 @@ pub fn key_words(int code, int mods):string {
     if (mods & mac.CTRL) != 0 { o.add('⌃') }
     if (mods & mac.OPT) != 0 { o.add('⌥') }
     if (mods & mac.SHIFT) != 0 { o.add('⇧') }
-    if (mods & mac.CMD) != 0 { o.add('⌘') }
+    if (mods & mac.CMD) != 0 { o.add(mac.SUPER) }
     o.add(mac.key_name(code))
     return o.done()
 }

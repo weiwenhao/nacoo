@@ -184,7 +184,7 @@ pub fn copied(string what) {
 
 // Whether copies are recorded, as the settings say now.
 pub fn watch() {
-    if on() { mac.clip_watch(true, store.path('pictures'), store.lines(store.list('clipboard.except', store.EXCEPT))) } else { mac.clip_watch(false, '', '') }
+    if on() { mac.clip_watch(true, store.path('pictures'), store.lines(store.list('clipboard.except', mac.EXCEPT))) } else { mac.clip_watch(false, '', '') }
     if loaded && prune() { write() }
 }
 
@@ -756,6 +756,10 @@ fn usual():int {
 
 // What ↵ (0), ⌘↵ (1) and ⌃⌘↵ (2) do; -1 for nothing. The usual action takes ↵, and Paste its key.
 fn action_of(int chord, ptr<clip_t> c):int {
+    if !mac.can('paste') {
+        if chord == 0 { return COPY }
+        return -1
+    }
     var first = usual()
     var plain = c.kind != IMAGE
     if first == PASTE_PLAIN && !plain { first = PASTE }
@@ -818,9 +822,9 @@ pub fn actions() {
         if what >= 0 { menu.add(pal.RUN + chord, action_name(what), symbol, keys) }
         chord += 1
     }
-    menu.add(pal.KEEP, words.t('Paste and Keep Window Open'), pal.paste_symbol('macwindow'), '⌥↵')
+    if mac.can('paste') { menu.add(pal.KEEP, words.t('Paste and Keep Window Open'), pal.paste_symbol('macwindow'), '⌥↵') }
     if c.kind == TEXT {
-        menu.add(pal.EDIT, words.t('Edit Entry'), 'pencil', '⌘E')
+        if mac.can('edit') { menu.add(pal.EDIT, words.t('Edit Entry'), 'pencil', '⌘E') }
         menu.part()
     }
     if c.pin > 0 { menu.add(pal.PIN, words.t('Unpin Entry'), 'pin.slash', '⌘.') } else { menu.add(pal.PIN, words.t('Pin Entry'), 'pin', '⌘.') }
@@ -828,7 +832,7 @@ pub fn actions() {
         menu.part()
         menu.add(pal.SHOW, words.t('Show in Finder'), 'folder', '⌘F')
     }
-    if looks(c) { menu.add(pal.LOOK, words.t('Quick Look'), 'eye', '⌘Y') }
+    if looks(c) && mac.can('quick-look') { menu.add(pal.LOOK, words.t('Quick Look'), 'eye', '⌘Y') }
     if c.kind == FILES {
         menu.add(pal.OPEN, words.t('Open'), 'arrow.up.forward.app', '')
         menu.add(pal.COPY_PATH, words.t('Copy Path'), 'doc.on.clipboard', '')
@@ -960,6 +964,7 @@ pub fn perform(int what):bool {
         if act < 0 { return false }
         run(act, c)
     } else if what == pal.KEEP {
+        if !mac.can('paste') { return false }
         if put(c, false) { mac.paste(50) }
     } else if what == pal.PIN {
         var id = c.id
@@ -979,10 +984,10 @@ pub fn perform(int what):bool {
         }
         follow(id)
     } else if what == pal.DELETE { delete(c) } else if what == pal.EDIT {
-        if c.kind != TEXT { return false }
+        if c.kind != TEXT || !mac.can('edit') { return false }
         edited = c.id
         str.assign(&dialog.text, c.text)
-        dialog.ask(dialog.TEXT, '', words.t('Edit Entry'), words.t('⌘↵ saves.'), words.t('Save'), words.t('Cancel'), dialog.PLAIN, save)
+        dialog.ask(dialog.TEXT, '', words.t('Edit Entry'), words.tf('%@↵ saves.', mac.COMMAND), words.t('Save'), words.t('Cancel'), dialog.PLAIN, save)
     } else if c.kind == TEXT { return false } else if what == pal.SHOW {
         if there_now(c) {
             pal.leave = 2

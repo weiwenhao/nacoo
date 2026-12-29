@@ -1,4 +1,4 @@
-// main.x: nacoo, a launcher for macOS: the loop between the system's events and the palette
+// main.x: nacoo, a launcher: the loop between the system's events and the palette
 import allocator as ac
 import cpui.src.core
 import libc
@@ -41,32 +41,36 @@ vec<string> bound = []
 // What the list of items was made with.
 string made = ''
 
-fn hotkey(int id, string s) {
+fn hotkey(int id, string s, string key, string name) {
     var bar = str.find(s, '|', 0)
-    if bar > 0 { mac.hotkey(id, str.number(s), str.number(str.sub(s, bar + 1, s.len()))) } else { mac.hotkey(id, -1, 0) }
+    if bar > 0 { mac.hotkey(id, str.number(s), str.number(str.sub(s, bar + 1, s.len())), key, name) } else { mac.hotkey(id, -1, 0, '', '') }
 }
 
 fn hotkeys() {
+    // The names come with the apps.
+    if mac.HOTKEY_NAMES && items.all.len() == 0 { return }
     var i = 0
     for i < bound.len() {
-        mac.hotkey(i + 1, -1, 0)
+        mac.hotkey(i + 1, -1, 0, '', '')
         str.drop(&bound[i])
         i += 1
     }
     str.clear<string>(&bound)
     var keys = store.keys('hotkey.')
-    var launcher_key = '49|4'
+    var launcher_key = mac.USUAL
     i = 0
     for i < keys.len() {
         var s = store.get(keys[i])
         if keys[i] == 'hotkey.launcher' { launcher_key = s } else {
-            bound.push(str.keep(str.sub(keys[i], 7, keys[i].len())))
-            hotkey(bound.len(), s)
+            var key = str.sub(keys[i], 7, keys[i].len())
+            var at = items.by_key(key)
+            bound.push(str.keep(key))
+            if at >= 0 { hotkey(bound.len(), s, key, items.all[at].name) } else { hotkey(bound.len(), s, key, key) }
         }
         i += 1
     }
     keys.deinit()
-    hotkey(0, launcher_key)
+    hotkey(0, launcher_key, 'launcher', words.t('Show Launcher'))
 }
 
 fn menu_bar() {
@@ -157,6 +161,27 @@ fn run(string key) {
     } else if e.kind == items.APP { mac.toggle(e.id) } else { mac.open(str.cat('x-apple.systempreferences:', e.key)) }
 }
 
+// One that came before the apps were known.
+string early_toggle = ''
+
+// What the program was started once more to toggle: a command of ours, or anything the launcher has, by its key.
+fn toggle(string id) {
+    if id == 'launcher' {
+        command(id, false)
+        return
+    }
+    if items.all.len() == 0 {
+        str.assign(&early_toggle, id)
+        return
+    }
+    var key = id
+    if items.by_key(key) < 0 { key = str.cat('command:', id) }
+    var at = items.by_key(key)
+    var name = items.command_name(key)
+    if at >= 0 { name = items.all[at].name }
+    if name.len() == 0 { hud.say(words.tf('nacoo knows no “%@”', id), hud.BAD) } else if at < 0 || !rank.allowed(&items.all[at]) { hud.say(words.tf('“%@” is turned off', name), hud.BAD) } else { run(key) }
+}
+
 // The entry a link from outside names, until the user says yes.
 string linked = ''
 
@@ -205,26 +230,9 @@ fn open(string s, bool outside) {
 
 // --- the settings' window, which is another process -------------------------------------------------------------------------
 
-#linkid posix_spawn
-fn spawn(ptr<i32> pid, libc.cstr path, anyptr files, anyptr how, anyptr args, anyptr env):i32
-
-#linkid waitpid
-fn wait(i32 pid, anyptr status, i32 how):i32
-
-#linkid _NSGetEnviron
-fn environment():ptr<anyptr>
-
-i32 other = 0
-
 fn open_settings(string page) {
     // It is there already: it turns to the page and comes to the front.
-    if other > 0 && wait(other, null, 1) == 0 {
-        mac.tell(str.cat('page:', page))
-        return
-    }
-    var path = mac.argument(0)
-    [anyptr; 4] args = [path.to_cstr() as anyptr, '--settings'.to_cstr() as anyptr, page.to_cstr() as anyptr, null]
-    if spawn(&other, path.to_cstr(), null, null, &args[0] as anyptr, *environment()) != 0 { other = 0 }
+    if mac.is_there() { mac.tell(str.cat('page:', page)) } else { mac.again('--settings', page) }
 }
 
 // --- the loop ---------------------------------------------------------------------------------------------------------------
@@ -242,10 +250,16 @@ fn events():bool {
         } else if e[0] == mac.CLIP {
             clips.copied(e[2])
         } else if e[0] == mac.APPS {
+            var first = items.all.len() == 0
             items.build()
+            if first && mac.HOTKEY_NAMES { hotkeys() }
             if early.len() > 0 {
                 open(early, true)
                 str.assign(&early, '')
+            }
+            if early_toggle.len() > 0 {
+                toggle(early_toggle)
+                str.assign(&early_toggle, '')
             }
         } else if e[0] == mac.RUNNING {
             launcher.look_running()
@@ -259,6 +273,11 @@ fn events():bool {
                 store.read()
                 apply()
             } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() }
+        } else if e[0] == mac.TOGGLE {
+            toggle(e[2])
+        } else if e[0] == mac.UNBOUND {
+            println('The shortcuts are not bound:', e[2])
+            hud.say(words.t('The desktop did not bind the shortcuts'), hud.BAD)
         } else if e[0] == mac.OPEN {
             open(e[2], e[1] == 1)
         } else if e[0] == mac.ACTED {
@@ -287,9 +306,9 @@ fn events():bool {
 }
 
 fn main() {
+    str.start()
     if mac.helper() { return }
     mac.warm()
-    str.start()
     ink.start()
     store.start()
     words.start()
@@ -312,14 +331,14 @@ fn main() {
     bound = vec<string>.alloc(&ac.heap, '', 0)
     words.choose(store.get('language'))
     // It looks for the apps by itself while the window is made.
-    mac.scan(store.lines(store.list('scopes', store.SCOPES)))
+    mac.scan(store.lines(store.list('scopes', mac.SCOPES)))
     mac.app(0)
     // The end of the launch is told before there is a window: AppKit would ask the window server for all of them.
     core.platform_native_pump()
     var s = nacoo_t{}
     var nat = pal.window(core.app_runner_app_for(&s), pal.W, pal.H, false)
-    if !nat.has_window || !mac.panel('nacoo', pal.W, pal.H, 26.0) {
-        println('nacoo needs the window server')
+    if !nat.has_window || !mac.panel(nat.handle, 'nacoo', pal.W, pal.H, 26.0) {
+        println(mac.NO_WINDOWS)
         return
     }
     apply()
@@ -330,16 +349,17 @@ fn main() {
         var p = mac.pool()
         pal.now = pal.seconds()
         var due = pal.again || (wake > 0.0 && pal.now >= wake)
-        if nat.pump_events() > 0 { due = true }
+        if mac.pump(nat) > 0 { due = true }
         // Keys on their way when the panel went are not for the next time it shows.
         if !palette.shown { nat.runner.ui.ctx.input.end_frame() }
         var told = events()
         due = due || pal.again
         if palette.shown && !mac.panel_visible() {
             // An app that came or went since the last time shows up in a moment.
-            mac.scan(store.lines(store.list('scopes', store.SCOPES)))
+            mac.scan(store.lines(store.list('scopes', mac.SCOPES)))
             nat.view_unhide()
             nat.window_visible = true
+            if mac.panel_open(nat) { look() }
         }
         if palette.shown && due {
             mac.together(0)
@@ -350,7 +370,7 @@ fn main() {
             wake = pal.next_due
             if wake == 0.0 || (out.has_wake && out.wake < wake) { wake = out.wake }
             if out.repaint { pal.again = true }
-            if pal.moving { mac.next_picture() }
+            if pal.moving { if mac.PACED { pal.again = true } else { mac.next_picture() } }
             if palette.settings.len() > 0 {
                 open_settings(palette.settings)
                 str.assign(&palette.settings, '')

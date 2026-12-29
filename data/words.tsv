@@ -398,4 +398,4 @@ node_modules, *.tmp or ~/Movies	node_modules、*.tmp 或 ~/Movies
 “%@” Failed	“%@”失败
 “%@” is turned off	“%@”已关闭
 ↵ does this, and Paste takes its shortcut.	↵ 将执行此操作，粘贴则使用此操作的快捷键。
-⌘↵ saves.	⌘↵ 存储。
+%@↵ saves.	%@↵ 存储。

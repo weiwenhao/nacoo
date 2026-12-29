@@ -34,7 +34,7 @@ pub fn start() {
 // --- the index --------------------------------------------------------------------------------------------------------------
 
 fn scopes():string { return store.list('files.scopes', store.FOLDERS) }
-fn ignored():string { return store.list('files.ignores', store.IGNORED) }
+fn ignored():string { return store.list('files.ignores', mac.IGNORED) }
 
 // Without leave to read all files nothing is looked for: the system would ask for one folder after the other.
 bool allowed = false
@@ -464,14 +464,14 @@ pub fn menu_for(int at, bool up, bool down) {
     menu.begin(paths.name(h.path))
     menu.add(pal.RUN, verb_for(at), symbol, '↵')
     menu.add(pal.SECOND, words.t('Show in Finder'), 'folder', '⌘↵')
-    if !h.folder && paths.previews(h.path) { menu.add(pal.LOOK, words.t('Quick Look'), 'eye', '⌘Y') }
-    menu.add(pal.SHARE, words.t('Share…'), 'square.and.arrow.up', '')
+    if !h.folder && paths.previews(h.path) && mac.can('quick-look') { menu.add(pal.LOOK, words.t('Quick Look'), 'eye', '⌘Y') }
+    if mac.can('share') { menu.add(pal.SHARE, words.t('Share…'), 'square.and.arrow.up', '') }
     menu.favorite(is_favorite(h), up, down)
     menu.add(pal.COPY_ONE, words.t('Copy File'), 'doc.on.clipboard', '⇧⌘C')
     menu.part()
     var to = pal.target_name()
     if to.len() == 0 { to = words.t('Paste File') } else { to = words.tf('Paste File to %@', to) }
-    menu.add(pal.PASTE_FILE, to, pal.paste_symbol('doc.on.clipboard'), '⇧⌘V')
+    if mac.can('paste') { menu.add(pal.PASTE_FILE, to, pal.paste_symbol('doc.on.clipboard'), '⇧⌘V') }
     menu.add(pal.COPY_NAME, words.t('Copy Name'), 'doc.on.clipboard', '⌥⌘C')
     menu.add(pal.COPY_PATH, words.t('Copy Path'), 'doc.on.clipboard', '⌃⌘C')
     menu.add(pal.DELETE, words.t('Move to Trash'), 'trash', '⌃X')
@@ -514,7 +514,7 @@ pub fn unopened(string text) {
     var path = str.sub(text, 0, tab)
     var symbol = 'doc'
     if paths.there(str.cat(path, '/.')) { symbol = 'folder' }
-    dialog.ask(dialog.NO_MORE, symbol, words.tf('Couldn’t Open %@', paths.name(path)), str.sub(text, tab + 1, text.len()), words.t('OK'), '', dialog.FAILED, dialog.nothing)
+    dialog.ask(dialog.NO_MORE, symbol, words.tf('Couldn’t Open %@', paths.name(path)), words.t(str.sub(text, tab + 1, text.len())), words.t('OK'), '', dialog.FAILED, dialog.nothing)
 }
 
 pub fn act(int at, int what):bool {
@@ -535,7 +535,7 @@ pub fn act(int at, int what):bool {
     } else if what == pal.COPY_ONE {
         mac.clip_files(h.path)
         hud.say(words.t('Copied file'), hud.GOOD)
-    } else if what == pal.PASTE_FILE {
+    } else if what == pal.PASTE_FILE && mac.can('paste') {
         pal.leave = 1
         if mac.clip_files(h.path) { mac.paste(80) }
     } else if what == pal.COPY_NAME {

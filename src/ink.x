@@ -118,6 +118,9 @@ pub fn focus():u32 { return ring }
 pub fn chosen():u32 { return chosen_line }
 // The settings' glass, for what is drawn beside it.
 pub fn bubble():u32 { return either(0xff2a2a2c, 0xffffffff) } // drawn by the system: what its glass looks like there
+// Behind the settings and their sidebar where there is no glass.
+pub fn page():u32 { return either(0xff242427, 0xfffafafb) }
+pub fn aside():u32 { return either(0xff2c2c30, 0xfff0f0f2) }
 // The line around content such as pictures, between rows of facts.
 pub fn divider():u32 { return ink(0.098, 0.098) }
 
@@ -224,8 +227,8 @@ fn pic_of(mac.img_t m):pic_t {
     if m.rgba != null {
         p.ok = true
         p.bitmap = bitmap_over(m.w as u32, m.h as u32, m.rgba)
-        p.w = (m.w as f32) / 2.0
-        p.h = (m.h as f32) / 2.0
+        p.w = (m.w as f32) / mac.scale
+        p.h = (m.h as f32) / mac.scale
         bytes += (m.w as int) * (m.h as int) * 4
     }
     return p
@@ -278,8 +281,8 @@ pub fn turned_pic(string name, f32 size, int weight, u32 color, f32 angle):pic_t
     if h > n { n = h }
     n = n * 3 / 2 * 2
     // The middle of what the symbol takes up, in pixels, at a whole or a half one: there half a turn leaves every pixel sharp.
-    var x = half(m.width - 2.0 * m.x)
-    var y = half(m.height - 2.0 * m.y) + 0.5 // drawn by the system: half a pixel below the middle
+    var x = ((m.width - 2.0 * m.x) * mac.scale + 1000.5) as int as f32 / 2.0 - 500.0
+    var y = ((m.height - 2.0 * m.y) * mac.scale + 1000.5) as int as f32 / 2.0 - 500.0 + 0.5 // drawn by the system: half a pixel below the middle
     var left = libc.floorf(x) - (n / 2) as f32
     var top = libc.floorf(y) - (n / 2) as f32
     var a = cos(angle as f64) as f32
@@ -295,7 +298,7 @@ pub fn turned_pic(string name, f32 size, int weight, u32 color, f32 angle):pic_t
         i += 1
     }
     mac.room_free(m.rgba)
-    return add(key, mac.img_t{rgba: out, w: n as i32, h: n as i32, x: m.x + left / 2.0, y: m.y + top / 2.0, width: m.width, height: m.height})
+    return add(key, mac.img_t{rgba: out, w: n as i32, h: n as i32, x: m.x + left / mac.scale, y: m.y + top / mac.scale, width: m.width, height: m.height})
 }
 
 // How much is covered between the pixels of `m`.
@@ -467,8 +470,8 @@ pub fn blurred(pic_t m, int n, f32 step, f32 sigma, f32 x, f32 y, f32 rich):(pic
     var w = (wide + b - 1) / b
     var h = (m.bitmap.height as int + b - 1) / b
     var rest = libc.sqrtf(sigma * sigma - (one * one - 1.0) / 6.0) / one
-    var across = weights(w, n, step / one, (m.width - 2.0 * m.x + x) / one, rest)
-    var down = weights(h, n, step / one, (m.height - 2.0 * m.y + y) / one, rest)
+    var across = weights(w, n, step / one, ((m.width / 2.0 - m.x) * mac.scale + x) / one, rest)
+    var down = weights(h, n, step / one, ((m.height / 2.0 - m.y) * mac.scale + y) / one, rest)
     // 4 numbers a block: the colors times how much covers it, and that.
     var blocks = vec<f32>.alloc(&ac.heap, 0.0, h * w * 4)
     var from = (&m.bitmap.rgba as anyptr as ptr<vec_t>).data as int
@@ -536,7 +539,7 @@ pub fn blurred(pic_t m, int n, f32 step, f32 sigma, f32 x, f32 y, f32 rich):(pic
     down.deinit()
     lines.deinit()
     out.deinit()
-    var side = n as f32 / 2.0
+    var side = n as f32 / mac.scale
     return (pic_t{ok: made.ok, bitmap: made.bitmap, w: side, h: side, width: side, height: side}, tint as u32)
 }
 
@@ -599,8 +602,8 @@ pub fn soft(pic_t m, f32 sigma, u32 c):pic_t {
     across.deinit()
     all.deinit()
     out.deinit()
-    var room = reach as f32 / 2.0
-    return pic_t{ok: made.ok, bitmap: made.bitmap, x: m.x - room, y: m.y - room, w: w as f32 / 2.0, h: h as f32 / 2.0, width: m.width, height: m.height}
+    var room = reach as f32 / mac.scale
+    return pic_t{ok: made.ok, bitmap: made.bitmap, x: m.x - room, y: m.y - room, w: w as f32 / mac.scale, h: h as f32 / mac.scale, width: m.width, height: m.height}
 }
 
 pub const GRAY = 0
@@ -653,7 +656,14 @@ fn tint_bottom(int t):u32 {
 
 pub fn put(ptr<core.ui_core_t> ui, pic_t p, f32 x, f32 y) {
     if !p.ok { return }
-    ui.image(p.bitmap).size(core.sizing_fixed(p.w), core.sizing_fixed(p.h)).absolute().left(x + p.x).top(y + p.y).show()
+    var left = x + p.x
+    var top = y + p.y
+    // The places are meant for two pixels to a point. With another number they are moved to whole ones, or all would be blurred.
+    if mac.scale != 2.0 {
+        left = half(left)
+        top = half(top)
+    }
+    ui.image(p.bitmap).size(core.sizing_fixed(p.w), core.sizing_fixed(p.h)).absolute().left(left).top(top).show()
 }
 
 // A text's line starts at x, or ends there for a negative `max`... see right.
@@ -695,7 +705,8 @@ pub fn center(ptr<core.ui_core_t> ui, f32 x, f32 y, string s, f32 size, int weig
     put(ui, p, half(x - p.width / 2.0), y)
 }
 
-pub fn half(f32 v):f32 { return ((v * 2.0 + 1000.5) as int) as f32 / 2.0 - 500.0 }
+// The nearest place of a whole pixel.
+pub fn half(f32 v):f32 { return ((v * mac.scale + (500.0 * mac.scale + 0.5)) as int) as f32 / mac.scale - 500.0 }
 
 // With its middle at (x, y).
 pub fn scaled(ptr<core.ui_core_t> ui, pic_t p, f32 x, f32 y, f32 by, f32 much) {
@@ -725,7 +736,9 @@ pub fn plate(ptr<core.ui_core_t> ui, f32 x, f32 y, string name) {
 }
 
 pub fn round(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, f32 radius, u32 c) {
-    if (c >> 24) != 0 { spot(ui, x, y, w, h, radius, c) }
+    if (c >> 24) == 0 { return }
+    // A line of half a point is never thinner than a pixel.
+    if mac.scale < 2.0 && h * mac.scale < 1.0 { spot(ui, x, half(y), w, 1.0 / mac.scale, radius, c) } else { spot(ui, x, y, w, h, radius, c) }
 }
 
 // The same for what comes and goes: it is there also while it is clear. The engine draws again where the n-th part of a frame is

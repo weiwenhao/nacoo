@@ -4,6 +4,7 @@ import cpui.src.core
 import cpui.src.render
 import nacoo.src.catalog
 import nacoo.src.dialog
+import nacoo.src.drop
 import nacoo.src.entries
 import nacoo.src.form
 import nacoo.src.glass
@@ -95,6 +96,7 @@ fn escape() {
 }
 
 fn key(core.shortcut_t s) {
+    if drop.key(s) { return }
     var m = s.mods
     pal.again = true
     if s.key.kind == 0 && m.cmd && !m.ctrl && !m.alt && !m.shift {
@@ -132,7 +134,7 @@ fn key(core.shortcut_t s) {
 }
 
 fn typed(string s) {
-    if form.typed != null { form.typed.put(s) }
+    if !drop.open && form.typed != null { form.typed.put(s) }
 }
 
 // --- drawing ----------------------------------------------------------------------------------------------------------------
@@ -162,22 +164,24 @@ fn bar(ptr<core.ui_core_t> ui) {
 }
 
 fn field(ptr<core.ui_core_t> ui) {
-    ink.round(ui, 18.0, 61.0, 212.0, 28.0, 14.0, ink.shade(0.07)) // drawn by the system: a sidebar's search field
-    if form.typing == 'search' { pal.border(ui, 15.0, 58.0, 218.0, 34.0, 17.0, 3.5, ink.focus()) }
-    ink.symbol(ui, 23.5, 65.0, 20.0, 20.0, 'magnifyingglass', 13.0, 400, ink.label2())
-    if query.text.len() == 0 { ink.text(ui, 46.0, 67.0, words.t('Search'), 13.0, 400, ink.shade(0.42)) } // drawn by the system: what it says
-    if pal.pressed && pal.over(18.0, 61.0, 190.0, 28.0) { form.enter('search', &query, stay) }
-    form.text(ui, 3, 'search', &query, 46.0, 67.0, 160.0, 13.0, stay)
+    ink.round(ui, 18.0, 61.0 - UP, 212.0, 28.0, 14.0, ink.shade(0.07)) // drawn by the system: a sidebar's search field
+    if form.typing == 'search' { pal.border(ui, 15.0, 58.0 - UP, 218.0, 34.0, 17.0, 3.5, ink.focus()) }
+    ink.symbol(ui, 23.5, 65.0 - UP, 20.0, 20.0, 'magnifyingglass', 13.0, 400, ink.label2())
+    if query.text.len() == 0 { ink.text(ui, 46.0, 67.0 - UP, words.t('Search'), 13.0, 400, ink.shade(0.42)) } // drawn by the system: what it says
+    if pal.pressed && pal.over(18.0, 61.0 - UP, 190.0, 28.0) { form.enter('search', &query, stay) }
+    form.text(ui, 3, 'search', &query, 46.0, 67.0 - UP, 160.0, 13.0, stay)
     if query.text.len() > 0 {
-        ink.symbol(ui, 206.5, 65.5, 20.0, 20.0, 'xmark.circle.fill', 13.0, 400, ink.label2())
-        if pal.tapped(4, 206.0, 65.0, 20.0, 20.0) {
+        ink.symbol(ui, 206.5, 65.5 - UP, 20.0, 20.0, 'xmark.circle.fill', 13.0, 400, ink.label2())
+        if pal.tapped(4, 206.0, 65.0 - UP, 20.0, 20.0) {
             query.write('')
             form.enter('search', &query, stay)
         }
     }
 }
 
-const LIST = 85.0
+// Where the window has no buttons of its own in the sidebar, all of it stands higher.
+const UP = mac.SIDEBAR
+const LIST = 85.0 - UP
 
 // A line of the sidebar, `h` high: its tile and its name, over `more` if there is any. Gives whether it was pressed.
 fn line(ptr<core.ui_core_t> ui, f32 y, f32 h, bool on, ptr<panes.page_t> of, string name, string more):bool {
@@ -246,9 +250,15 @@ fn nothing(ptr<core.ui_core_t> ui) {
     ink.put(ui, p, 24.0, y + 44.0)
 }
 
+// What is behind the page: the glass behind the engine's picture, or its own background.
+fn behind():render.color_t {
+    if mac.GLASS { return render.color_hex(0).alpha(0.0) }
+    return ink.color(ink.page())
+}
+
 fn dissolve(ptr<core.painter_t> p) {
-    p.dissolve(render.rect_new(0.0, 0.0, form.wide - 250.0, 38.0), 0.0, 0.0)
-    p.dissolve(render.rect_new(0.0, 38.0, form.wide - 250.0, 12.0), 0.0, 1.0)
+    p.dissolve(render.rect_new(0.0, 0.0, form.wide - 250.0, 38.0), 0.0, 0.0, behind())
+    p.dissolve(render.rect_new(0.0, 38.0, form.wide - 250.0, 12.0), 0.0, 1.0, behind())
 }
 
 pub type settings_t:core.app_t = struct {
@@ -263,7 +273,8 @@ pub fn settings_t.ui(*self, ptr<core.ui_core_t> ui) {
     pal.again = false
     var in_ = &ui.ctx.input
     pal.point(in_)
-    pal.blocked = dialog.open
+    pal.blocked = dialog.open || drop.open
+    if !dialog.open { drop.point(in_.scroll) }
     if !dialog.open && entries.recording.len() == 0 {
         if form.typed != null { pal.keys(in_, form.typed, key, typed) } else { pal.keys(in_, &query, key, typed) }
     }
@@ -279,14 +290,21 @@ pub fn settings_t.ui(*self, ptr<core.ui_core_t> ui) {
     form.held = false
     // Its row may be out of sight.
     if form.typed != null { form.typed.bar = render.rect_t{} }
+    if !mac.GLASS {
+        ink.round(ui, 0.0, 0.0, form.wide, form.high, 0.0, ink.page())
+        glass.sheet(ui, 8.0, 8.0, SIDE, form.high - 16.0, 18.0, ink.aside())
+    }
     form.page(ui, fn(ptr<core.ui_core_t> ui) { panes.draw(ui, panes.pages[page].id) })
     if form.list.at > 0.0 { ink.paint(ui, 250.0, 0.0, form.wide - 250.0, 50.0, dissolve) }
     form.list.bar(ui, 5, form.wide, form.BAR)
     sidebar(ui)
     field(ui)
     bar(ui)
+    nav.over(ui)
     if pal.pressed && !form.held { form.left() }
     entries.show(ui)
+    drop.show(ui)
+    panes.dialogs(ui)
     if form.typing.len() > 0 {
         var line = form.caret
         // What takes the keyboard and tells the input method where to open. It draws nothing, so it has no size.
@@ -295,6 +313,7 @@ pub fn settings_t.ui(*self, ptr<core.ui_core_t> ui) {
     }
     // The rows dissolve under the bar.
     if dialog.open { pal.lead(null, 0, 0.0, 0.0) } else { pal.lead(form.typed, 0, 50.0, 0.0) }
+    pal.blink(ui, 0.0, 0.0)
     if panes.watches(panes.pages[page].id) { pal.due(1.0) }
     pal.next_frame()
 }
@@ -356,14 +375,14 @@ pub fn run(string first) {
     items.everything = true
     words.choose(store.get('language'))
     // It looks for the apps by itself while the window is made.
-    mac.scan(store.lines(store.list('scopes', store.SCOPES)))
+    mac.scan(store.lines(store.list('scopes', mac.SCOPES)))
     mac.app(1)
     // As in main: the end of the launch, before there is a window.
     core.platform_native_pump()
     var s = settings_t{}
     var nat = pal.window(core.app_runner_app_for(&s), WIDE, HIGH, true)
-    if !nat.has_window || !mac.window('nacoo', WIDE, HIGH, SIDE) {
-        println('nacoo needs the window server')
+    if !nat.has_window || !mac.window(nat.handle, 'nacoo', WIDE, HIGH, SIDE) {
+        println(mac.NO_WINDOWS)
         return
     }
     nat.view_unhide()
@@ -377,7 +396,7 @@ pub fn run(string first) {
         var p = mac.pool()
         pal.now = pal.seconds()
         var due = pal.again || (wake > 0.0 && pal.now >= wake)
-        if nat.pump_events() > 0 { due = true }
+        if mac.pump(nat) > 0 { due = true }
         var e = mac.next()
         for e[0] != mac.NONE {
             happened(e[0], e[1], e[2])
@@ -398,13 +417,13 @@ pub fn run(string first) {
             wake = pal.next_due
             if wake == 0.0 || (out.has_wake && out.wake < wake) { wake = out.wake }
             if out.repaint { pal.again = true }
-            if pal.moving { mac.next_picture() }
+            if pal.moving { if mac.PACED { pal.again = true } else { mac.next_picture() } }
             // The release of the button that opened a menu went to the menu.
             if form.settle() { nat.runner.ui.ctx.input.down = false }
         }
         if over { break }
         var until = pal.now + 3600.0
-        if pal.again { until = pal.now } else if wake > 0.0 { until = wake }
+        if pal.again || store.version != applied { until = pal.now } else if wake > 0.0 { until = wake }
         var beat = dialog.tick()
         if beat > 0.0 && beat < until { until = beat }
         var at = nat.poll(pal.now)

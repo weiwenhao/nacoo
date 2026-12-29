@@ -334,7 +334,7 @@ pub fn actions() {
         menu.add(pal.RESTART, words.t('Restart Application'), 'arrow.clockwise', '⌘R')
         menu.part()
         menu.add(pal.QUIT, words.t('Quit Application'), 'power', '⌃⇧Q')
-        menu.add(pal.FORCE, words.t('Force Quit Application'), 'xmark.circle', '⌃⌥⇧Q')
+        if mac.can('force-quit') { menu.add(pal.FORCE, words.t('Force Quit Application'), 'xmark.circle', '⌃⌥⇧Q') }
     }
 }
 
@@ -437,7 +437,7 @@ pub fn perform(int what):bool {
         mac.restart(e.id)
         return true
     }
-    if what == pal.QUIT || what == pal.FORCE {
+    if what == pal.QUIT || (what == pal.FORCE && mac.can('force-quit')) {
         var before = mac.target()
         pal.leave = 1
         if str.ends(before, str.cat('\t', e.id)) { pal.leave = 2 }

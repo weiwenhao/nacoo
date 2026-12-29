@@ -4,6 +4,7 @@ import cpui.src.core
 import cpui.src.render
 import libc
 import nacoo.src.dialog
+import nacoo.src.drop
 import nacoo.src.entries
 import nacoo.src.form
 import nacoo.src.ink
@@ -32,9 +33,9 @@ fn page(string id, string title, string symbol, int tint, string group) { pages.
 pub fn start() {
     pages = vec<page_t>.alloc(&ac.heap, page_t{}, 0)
     page('general', 'General', 'switch.2', ink.GRAY, 'General')
-    page('permissions', 'Permissions', 'lock.shield.fill', ink.BLUE, 'General')
+    if mac.can('permissions') { page('permissions', 'Permissions', 'lock.shield.fill', ink.BLUE, 'General') }
     page('applications', 'Applications', 'square.grid.2x2.fill', ink.CYAN, 'Launcher')
-    page('system-settings', 'System Settings', 'gearshape.fill', ink.GRAY, 'Launcher')
+    if mac.can('panes') { page('system-settings', 'System Settings', 'gearshape.fill', ink.GRAY, 'Launcher') }
     page('system-actions', 'System Actions', 'bolt.fill', ink.ORANGE, 'Launcher')
     page('commands', 'Commands', 'terminal.fill', ink.GRAPHITE, 'Launcher')
     page('fallbacks', 'Fallbacks', 'arrow.turn.down.right', ink.GRAY, 'Launcher')
@@ -103,8 +104,9 @@ fn general(ptr<core.ui_core_t> ui) {
     form.known('Show Launcher', 44.0)
     if form.row(44.0) {
         form.name(ui, form.IN, 'Show Launcher', '')
-        entries.recorder(ui, 1, 'hotkey.launcher', form.end - 120.0, form.y + 10.0)
+        entries.recorder(ui, 1, 'hotkey.launcher', form.end - mac.FIELD, form.y + 10.0)
     }
+    if !mac.can('hotkeys') { form.footer(ui, words.t('Bind a key to this command in the settings of your desktop.')) }
 
     form.section(ui, 'General')
     form.pick(ui, 'language', 'system', 'system\nen\nzh-Hans', also(words.t('System'), 'English\n简体中文'), 'Language', '')
@@ -115,7 +117,7 @@ fn general(ptr<core.ui_core_t> ui) {
             if login { login = mac.login_item(0) } else { login = mac.login_item(1) }
         }
     }
-    form.turn(ui, 'menubar', true, 'Show in menu bar', 'Shortcuts still work when the menu bar icon is hidden.')
+    if mac.can('menu-bar') { form.turn(ui, 'menubar', true, 'Show in menu bar', 'Shortcuts still work when the menu bar icon is hidden.') }
     form.pick(ui, 'pop', '0', '0\n5\n15\n30\n60\n90', delays(), 'Pop to Root Search', 'After the launcher closes.')
     form.pick(ui, 'escape', 'back', 'back\nclose', also(words.t('Navigate back or close window'), words.t('Close window and pop to root')), 'Escape Key Behavior', 'When the search field is empty.')
 
@@ -123,8 +125,8 @@ fn general(ptr<core.ui_core_t> ui) {
     form.pick(ui, 'look', '0', '0\n1\n2', also(also(words.t('System'), words.t('Light')), words.t('Dark')), 'Appearance', '')
     form.turn(ui, 'motion', true, 'Show animations', '')
     window_mode(ui)
-    form.turn(ui, 'cursor.screen', true, 'Follow the cursor across displays', '')
-    form.turn(ui, 'draggable', false, 'Drag to move the launcher', 'Move the launcher by dragging the search bar.')
+    if mac.can('displays') { form.turn(ui, 'cursor.screen', true, 'Follow the cursor across displays', '') }
+    if mac.can('drag') { form.turn(ui, 'draggable', false, 'Drag to move the launcher', 'Move the launcher by dragging the search bar.') }
 
     if store.on('compact', true) { compact(ui) }
 
@@ -235,13 +237,21 @@ fn choose_button() {
         o.byte(10)
         i += 1
     }
-    var to = mac.popup(o.done(), own, slot_x, slot_y)
-    i = 0
+    keys.deinit()
+    all.deinit()
+    drop.ask(o.done(), own, slot_x, slot_y, form.wide, form.high, chose_button)
+}
+
+fn chose_button(int line) {
+    var keys = buttons()
+    var all = choices(keys, slot)
+    var to = line
+    var i = 0
     for i < all.len() && to > i {
         if works(all[i]) && i + 1 < all.len() && !works(all[i + 1]) { to -= 1 }
         i += 1
     }
-    if to >= 0 && to < all.len() {
+    if to < all.len() {
         if slot < keys.len() { keys[slot] = all[to] } else { keys.push(all[to]) }
         put_buttons(keys)
     }
@@ -365,7 +375,7 @@ fn applications(ptr<core.ui_core_t> ui) { kind(ui, items.APP, 'show.apps', 'squa
 
 fn scopes(ptr<core.ui_core_t> ui) {
     form.section(ui, 'Search Scopes')
-    folders(ui, 'scopes', store.SCOPES)
+    folders(ui, 'scopes', mac.SCOPES)
 }
 
 // The list of folders `key`, and the buttons below it.
@@ -395,7 +405,7 @@ fn folder(ptr<core.ui_core_t> ui, string key, string all, string path, int i) {
     if str.ends(real, '.app') { ink.put(ui, p, form.IN, form.y + 10.0) } else if p.ok { ui.image(p.bitmap).size(core.sizing_fixed(22.0), core.sizing_fixed(24.0)).absolute().left(form.IN + 1.5).top(form.y + 10.5).show() }
     var there = paths.there(real)
     var name = path
-    if path == '/' { name = 'Macintosh HD' }
+    if path == '/' { name = mac.ROOT }
     var c = ink.label()
     if !there { c = ink.label3() }
     f32 x = form.IN + 33.0
@@ -408,7 +418,19 @@ fn folder(ptr<core.ui_core_t> ui, string key, string all, string path, int i) {
 string adding = ''
 string adding_to = ''
 
-fn add_folders() { add_all(mac.choose(1)) }
+fn add_folders() { if mac.POPUP { add_all(mac.choose(1)) } else { folder_asked = true } }
+
+bool folder_asked = false
+
+// Where the system's window to choose files answers later: asks for it, and takes what was chosen.
+pub fn dialogs(ptr<core.ui_core_t> ui) {
+    if folder_asked {
+        folder_asked = false
+        ui.show_file_dialog('folder', core.file_dialog_open_folder().with_title(words.t('Add Folder…')))
+    }
+    var got = ui.file_dialog_result('folder')
+    if got[0] && got[1].len() > 0 { add_all(got[1][0]) }
+}
 
 // `chosen`: paths, one on a line.
 fn add_all(string chosen) {
@@ -470,18 +492,20 @@ fn clipboard_rows(ptr<core.ui_core_t> ui) {
     entries.of_feature(ui, 'clipboard')
     form.section(ui, 'History')
     form.pick(ui, 'clipboard.days', '90', '1\n7\n30\n90\n180\n365\n-1', times(), 'Keep history for', '')
-    form.pick(ui, 'clipboard.action', 'paste', 'paste\ncopy\nplain', also(also(words.t('Paste'), words.t('Copy to Clipboard')), words.t('Paste as Plain Text')), 'Default action', '↵ does this, and Paste takes its shortcut.')
+    if mac.can('paste') { form.pick(ui, 'clipboard.action', 'paste', 'paste\ncopy\nplain', also(also(words.t('Paste'), words.t('Copy to Clipboard')), words.t('Paste as Plain Text')), 'Default action', '↵ does this, and Paste takes its shortcut.') }
     form.section(ui, 'Excluded Applications')
-    var all = store.list('clipboard.except', store.EXCEPT)
+    var all = store.list('clipboard.except', mac.EXCEPT)
     var list = str.split(all, 31)
     var i = 0
     for i < list.len() && all.len() > 0 {
-        if form.row(45.0) { excluded(ui, all, list[i], i) }
+        // The usual ones are of many desktops: here only those that are installed show.
+        if (mac.POPUP || items.by_key(list[i]) >= 0) && form.row(45.0) { excluded(ui, all, list[i], i) }
         i += 1
     }
     list.deinit()
     if form.row(44.0) && form.button(ui, 1, form.IN, form.y + 10.0, words.t('Add Application…'), !form.off) {
         str.assign(&adding_to, all)
+        app_y = form.y + 38.0
         form.after(add_app)
     }
     form.footer(ui, words.t('Copies from these apps aren\'t recorded.'))
@@ -514,7 +538,37 @@ fn excluded(ptr<core.ui_core_t> ui, string all, string bundle, int i) {
 }
 
 fn add_app() {
-    var path = str.trim(mac.choose(0))
+    if mac.POPUP {
+        except(str.trim(mac.choose(0)))
+        return
+    }
+    var o = str.buf()
+    var i = 0
+    for i < items.all.len() {
+        if items.all[i].kind == items.APP {
+            o.add(items.all[i].name)
+            o.byte(9)
+            o.add(items.all[i].icon)
+            o.byte(10)
+        }
+        i += 1
+    }
+    drop.ask(o.done(), -1, form.IN, app_y, form.wide, form.high, chose_app)
+}
+
+f32 app_y = 0.0
+
+fn chose_app(int line) {
+    var i = 0
+    var k = line
+    for items.all[i].kind != items.APP || k > 0 {
+        if items.all[i].kind == items.APP { k -= 1 }
+        i += 1
+    }
+    except(items.all[i].id)
+}
+
+fn except(string path) {
     if path.len() == 0 { return }
     var i = 0
     for i < items.all.len() {
@@ -576,12 +630,16 @@ fn file_search(ptr<core.ui_core_t> ui) {
     form.feature(ui, 'files', false, 'doc.text.magnifyingglass', ink.BLUE, 'Enable File Search', 'Indexes your disk for instant results. Needs Full Disk Access.')
     var on = store.on('files', false)
     form.when(ui, on, fn(ptr<core.ui_core_t> ui) { form.turn(ui, 'files.launcher', false, 'Include file results in the launcher', '') })
+    if mac.can('permissions') { disk_access(ui) }
+    form.when(ui, on, file_rows)
+}
+
+fn disk_access(ptr<core.ui_core_t> ui) {
     form.section(ui, 'Full Disk Access')
     var more = 'nacoo can index every folder.'
     if !allowed[1] { more = 'File Search can’t index without it.' }
     access(ui, 1, '', 0, 'Full Disk Access', more, 'Required', 'Open Privacy Settings…')
     if !allowed[1] { form.footer(ui, words.t('File Search builds a private index on this Mac. In System Settings, open Privacy & Security › Full Disk Access and select nacoo. If nacoo isn’t listed, click + and choose it from Applications.')) }
-    form.when(ui, on, file_rows)
 }
 
 fn file_rows(ptr<core.ui_core_t> ui) {
@@ -601,7 +659,7 @@ fn file_rows(ptr<core.ui_core_t> ui) {
     form.turn(ui, 'files.hidden', false, 'Include hidden files', 'Files and folders whose names start with a dot, like ~/.config.')
     form.footer(ui, words.t('Only these folders and their contents are indexed. Subfolders already included do not need to be added separately.'))
     form.section(ui, 'Ignore Patterns')
-    var all = store.list('files.ignores', store.IGNORED)
+    var all = store.list('files.ignores', mac.IGNORED)
     var list = str.split(all, 31)
     var i = 0
     for i < list.len() && all.len() > 0 {
@@ -620,21 +678,21 @@ fn stay() {}
 
 fn add_pattern() {
     str.assign(&adding, 'files.ignores')
-    str.assign(&adding_to, store.list('files.ignores', store.IGNORED))
+    str.assign(&adding_to, store.list('files.ignores', mac.IGNORED))
     add_all(str.trim(pattern.text))
     pattern.write('')
 }
 
 fn add_ignored_folders() {
     str.assign(&adding, 'files.ignores')
-    str.assign(&adding_to, store.list('files.ignores', store.IGNORED))
+    str.assign(&adding_to, store.list('files.ignores', mac.IGNORED))
     add_folders()
 }
 
 fn new_pattern(ptr<core.ui_core_t> ui, string all) {
     var x = form.end
     var top = form.y + 10.0
-    if all != store.IGNORED {
+    if all != mac.IGNORED {
         x -= form.button_width(words.t('Restore Defaults'))
         if form.button(ui, 1, x, top, words.t('Restore Defaults'), !form.off) { store.put('files.ignores', '') }
         x -= 10.0

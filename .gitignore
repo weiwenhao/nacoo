@@ -4,3 +4,4 @@
 target/
 .DS_Store
 *.dylib
+/src/mac/linux_data.x

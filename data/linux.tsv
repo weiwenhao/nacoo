@@ -1,0 +1,24 @@
+Show in Finder	在文件管理器中显示	Show in Folder
+Restart your Mac?	要重新启动电脑吗？	Restart the computer?
+Shut down your Mac?	要关闭电脑吗？	Shut down the computer?
+Applications with unsaved changes may ask you to save.	未保存的更改可能会丢失。	Unsaved changes may be lost.
+A native macOS launcher built for productivity. Fast, lightweight, and open source.	为效率而生的原生 Linux 启动器。快速、轻巧且开源。	A native Linux launcher built for productivity. Fast, lightweight, and open source.
+Empty Trash	清空回收站
+Empty Trash?	要清空回收站吗？
+Open Trash	打开回收站
+Move to Trash	移到回收站
+Moved to Trash	已移到回收站
+Couldn’t Move %@ to Trash	无法将 %@ 移到回收站
+The items in the Trash will be permanently deleted.	回收站中的项目将被永久删除。
+Trash Emptied	回收站已清空
+Nothing Is Playing	没有正在播放的内容
+Some items could not be deleted.	有些项目无法删除。
+macOS did not save the requested setting.	桌面未保存请求的设置。	The desktop did not save the requested setting.
+Copy Command	拷贝命令
+Command Copied	已拷贝命令
+Bind a key to this command in the settings of your desktop.	在桌面环境的设置中将按键绑定到此命令。
+Indexes your disk for instant results. Needs Full Disk Access.	为你的文件建立索引以便即时获得结果。	Indexes your files for instant results.
+There is no application to open it.	没有可以打开它的应用。
+The file does not exist.	文件不存在。
+The desktop did not bind the shortcuts	桌面没有绑定快捷键
+nacoo knows no “%@”	nacoo 没有“%@”

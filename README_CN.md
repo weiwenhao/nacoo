@@ -63,6 +63,17 @@ make install
 
 编译只要几秒，`nacoo.app` 会装进“应用程序”。想让 nacoo 直接粘贴到其他应用，请在“系统设置 → 隐私与安全性 → 辅助功能”里打开它。
 
+### Linux
+
+需要 x86-64 的 Wayland 桌面和同样的 `nax`。用上面的命令会装进当前用户的 `~/.local`，不需要 root；`make uninstall` 卸载。
+
+- **Hyprland、sway 等**：给 `nacoo --toggle` 绑一个键，例如 Hyprland 里写
+  `bind = SUPER, SPACE, exec, ~/.local/bin/nacoo --toggle`。任何应用和操作的命令都可以在设置里复制。
+- **KDE Plasma 和 GNOME**：启动一次 nacoo 并允许它的快捷键，主界面是 <kbd>Super</kbd> <kbd>空格</kbd>。
+
+Mac 上的 <kbd>⌘</kbd> 在 Linux 上是 <kbd>Ctrl</kbd>。GNOME 不让程序看到别的程序复制了什么，所以那里没有剪贴板历史。在 GNOME 和 Plasma
+上回车只复制，要自己粘贴。
+
 ## 快捷键
 
 | | |
@@ -81,12 +92,13 @@ nacoo 用 [nax](https://github.com/naxlang/nax) 编写，界面由 [cpui-x](http
 
 ```
 src/         应用
-native/      macOS 系统层，Objective-C
+src/mac/     系统层，Linux 的部分用 nax 写
+native/      macOS 的部分，Objective-C
 data/        表情和翻译
 benchmark/   性能对比，含同一个应用的 Rust 版
 ```
 
-`make` 生成 `build/nacoo.app`。实现细节见[设计说明](docs/design.md)。
+`make` 生成 `build/nacoo.app`，在 Linux 上是 `build/nacoo`，那里可以用 `make test` 跑测试。实现细节见[设计说明](docs/design.md)。
 
 ## 许可证
 
