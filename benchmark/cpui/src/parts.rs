@@ -122,7 +122,7 @@ pub fn nothing(pen: &mut Pen<'_, '_>, (x, w): (f32, f32), symbol: &str, line: &s
         leading: 15.0,
     };
     let more = pen.ink.paragraph(more, TRAILING.with(mac::CENTER), shape, ink::TERTIARY);
-    let below = if more.bitmap.is_some() { 8.0 + more.height } else { 0.0 };
+    let below = if more.height > 0.0 { 8.0 + more.height } else { 0.0 };
     let tall = icon.height + 8.0 + 16.0 + below;
     let room = SIZE.1 - TOP - BOTTOM;
     let y = half(TOP + (room - tall) / 2.0);

@@ -2,12 +2,14 @@
 
 use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
+use std::rc::Rc;
 use std::sync::Arc;
 
-use cpui::{Bitmap, Color, FontSet, FontSystem};
+use cpui::{Bitmap, Color};
 
 use crate::items::{Entry, Icon};
 use crate::mac::{self, Font};
+use crate::own_text::{self, Laid};
 
 // --- colors -----------------------------------------------------------------------------------
 
@@ -188,6 +190,9 @@ pub struct Pic {
     pub height: f32,
     /// It is a text that ends with an ellipsis for want of room.
     pub cut: bool,
+    /// Text the engine draws, in place of a picture, and its color.
+    pub said: Option<Rc<Laid>>,
+    pub color: u32,
 }
 
 impl From<mac::Image> for Pic {
@@ -201,7 +206,19 @@ impl From<mac::Image> for Pic {
             h: h as f32 / mac::SCALE,
             width: image.width,
             height: image.height,
-            cut: false,
+            ..Pic::default()
+        }
+    }
+}
+
+impl From<Laid> for Pic {
+    fn from(laid: Laid) -> Pic {
+        Pic {
+            width: laid.width,
+            height: laid.height,
+            cut: laid.cut,
+            said: Some(Rc::new(laid)),
+            ..Pic::default()
         }
     }
 }
@@ -243,7 +260,7 @@ impl Pic {
             y: (self.height - points) / 2.0,
             w: points,
             h: points,
-            ..*self
+            ..self.clone()
         }
     }
 
@@ -285,12 +302,13 @@ impl Pic {
             y: self.y - points,
             w: w as f32 / mac::SCALE,
             h: h as f32 / mac::SCALE,
-            ..*self
+            ..self.clone()
         }
     }
 
     fn bytes(&self) -> usize {
-        self.bitmap.as_ref().map_or(0, |bitmap| bitmap.rgba().len())
+        let said = self.said.as_ref().map_or(0, |said| said.bytes());
+        self.bitmap.as_ref().map_or(said, |bitmap| bitmap.rgba().len())
     }
 }
 
@@ -299,8 +317,9 @@ struct Slot {
     used: u32,
 }
 
-/// So many bytes of pictures stay; with more, those of the last frames up to half of that.
-const KEPT: usize = 4 << 20;
+/// So many bytes of pictures stay, which only icons, symbols and emoji are; with more, those of the
+/// last frames up to half of that.
+const KEPT: usize = 2 << 20;
 
 /// A picture of a file that is being made away from the main thread.
 struct Asked {
@@ -321,7 +340,6 @@ pub struct Ink {
     bytes: usize,
     frame: u32,
     asked: Vec<Asked>,
-    fonts: Option<FontSystem>,
 }
 
 impl Ink {
@@ -362,17 +380,6 @@ impl Ink {
         self.bytes = self.seen(0);
     }
 
-    /// The engine wants fonts even where none of its text is; `all` that it draws share them.
-    pub fn share_fonts(&mut self, all: &FontSystem) {
-        self.fonts.get_or_insert_with(|| all.clone());
-    }
-
-    pub fn fonts(&mut self) -> &FontSystem {
-        self.fonts.get_or_insert_with(|| {
-            FontSystem::new(&FontSet::default()).expect("macOS has fonts")
-        })
-    }
-
     fn get<P: Into<Pic>>(&mut self, key: impl Hash, make: impl FnOnce() -> P) -> Pic {
         let slot = self.pictures.entry(hashed(key)).or_insert_with(|| {
             let pic = make().into();
@@ -389,6 +396,11 @@ impl Ink {
             return Pic::default();
         }
         let color = tone.of(self.dark);
+        if own_text::ours(s, font) {
+            let key = (8, s, font.key(), max.to_bits());
+            let pic = self.get(key, || own_text::said(s, font, max));
+            return Pic { color, ..pic };
+        }
         self.get((0, s, font.key(), max.to_bits(), color), || Pic {
             cut: max > 0.0 && mac::text_width(s, font) > max,
             ..mac::text(s, font, max, color).into()
@@ -400,6 +412,11 @@ impl Ink {
             return Pic::default();
         }
         let color = tone.of(self.dark);
+        if own_text::ours(s, font) {
+            let key = (9, s, font.key(), shape.width.to_bits(), shape.most, shape.leading.to_bits());
+            let pic = self.get(key, || own_text::said_lines(s, font, shape));
+            return Pic { color, ..pic };
+        }
         let Lines {
             width,
             most,

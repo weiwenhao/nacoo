@@ -476,7 +476,7 @@ impl Screen for Emoji {
                             let make = || Halo::of(shape.clone(), side, size, color);
                             pen.framed(&halo.get_or_insert_with(make).wash, whole, RADIUS);
                         }
-                        let pic = pen.ink.text(&shape, font, 0.0, tone);
+                        let pic = pen.ink.text(&shape, font.with(mac::NATIVE), 0.0, tone);
                         let (dx, dy) = ((side - pic.width) / 2.0, (side - pic.height) / 2.0 + 0.5);
                         pen.put(&pic, half(x + dx) - r.x, half(y + dy) - r.y);
                         if let Some(halo) = halo.as_ref().filter(|_| chosen) {

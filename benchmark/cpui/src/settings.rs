@@ -24,6 +24,7 @@ use crate::items::{self, Items};
 use crate::list::List;
 use crate::motion;
 use crate::mac::{self, Event, Font};
+use crate::own_text;
 use crate::parts::ROW;
 use crate::pen::{Pen, rect};
 use crate::store::Store;
@@ -211,6 +212,7 @@ struct Settings {
 /// Shows the settings, `page` first, until the window is closed.
 pub fn run(page: Page) -> Result<(), cpui::Error> {
     let options = Options::new(TITLE).size(SIZE.0, SIZE.1).transparent(true).visible(false);
+    let options = options.fonts(own_text::font_set());
     let inbox = Rc::<Inbox>::default();
     let store = Store::open();
     // First of all: the apps are looked for while the window is made.
@@ -780,7 +782,7 @@ impl App for Settings {
         const LOOKS_EVERY: Duration = Duration::from_secs(1);
         mac::together();
         self.ink.next_frame();
-        self.ink.share_fonts(ui.font_system());
+        own_text::share_fonts(ui.font_system());
         if self.looks != self.ink.looks {
             self.looks = self.ink.looks;
             ui.set_theme(motion::theme(self.ink.moves));

@@ -24,6 +24,7 @@ mod list;
 mod menu;
 mod motion;
 mod mac;
+mod own_text;
 mod palette;
 mod parts;
 mod paths;

@@ -26,6 +26,7 @@ use crate::list::TOP;
 use crate::menu::{self, Item, Kind, Menu, MenuView, Pick};
 use crate::motion;
 use crate::mac::{self, Acted, Caret, Event, Font, Place};
+use crate::own_text;
 use crate::parts::{self, BAR};
 use crate::pen::{Back, Pen, rect};
 use crate::screen::{Act, Ask, Browse, Core, Mode, Screen, Then};
@@ -149,14 +150,16 @@ pub struct Palette {
 
 /// Runs the launcher until it is quit.
 pub fn run(show: bool) -> Result<(), cpui::Error> {
-    let options = Options::new(TITLE)
+    let mut options = Options::new(TITLE)
         .size(SIZE.0, SIZE.1)
         .decorations(false)
         .transparent(true)
         .resizable(false)
         .visible(false)
-        .skip_taskbar(true);
+        .skip_taskbar(true)
+        .fonts(own_text::font_set());
     let core = Core::open();
+    options.early = Some(own_text::early(&core.store.path("early")));
     // First of all: the apps are looked for while the window is made.
     items::scan(&core.store);
     let palette = Palette {
@@ -513,6 +516,7 @@ impl Palette {
         self.hidden_at = Some(Instant::now());
         self.menu = None;
         self.ink.drop_large();
+        own_text::forget_lines();
         mac::quick_look(None);
         mac::panel_hide(back);
     }
@@ -1349,6 +1353,7 @@ impl App for Palette {
     }
 
     fn shows(&mut self, _: Window) -> bool {
+        own_text::early_end();
         mac::flush();
         mac::panel_show();
         // An app that is new since the last time tells of itself in a moment.
@@ -1361,7 +1366,7 @@ impl App for Palette {
     fn ui(&mut self, ui: &mut Ui<'_>) {
         mac::together();
         self.ink.next_frame();
-        self.ink.share_fonts(ui.font_system());
+        own_text::share_fonts(ui.font_system());
         self.browse.hover.moved(ui.pointer());
         if self.looks != self.ink.looks {
             self.looks = self.ink.looks;

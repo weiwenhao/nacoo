@@ -10,6 +10,8 @@ use std::sync::{Arc, LazyLock};
 use std::time::Instant;
 use std::{ptr, slice};
 
+use crate::own_text;
+
 /// The declarations as they stand in the header.
 mod ffi {
     use std::ffi::{c_char, c_void};
@@ -23,6 +25,19 @@ mod ffi {
         pub y: f32,
         pub width: f32,
         pub height: f32,
+    }
+
+    /// What a picture is asked for by, beside its name or text; see `native/early.m`.
+    #[repr(C)]
+    #[derive(Default)]
+    pub struct Ask {
+        pub kind: i32,
+        pub weight: i32,
+        pub flags: i32,
+        pub size: f32,
+        pub more: f32,
+        pub color: u32,
+        pub other: u32,
     }
 
     unsafe extern "C" {
@@ -59,6 +74,8 @@ mod ffi {
             color: u32,
             out: *mut Img,
         );
+        /// Of `mac_in.h`.
+        pub fn mac_early(a: *const Ask, s: *const c_char, n: i32, out: *mut Img) -> i32;
         pub fn mac_symbol(
             name: *const c_char,
             size: f32,
@@ -257,6 +274,8 @@ pub const MIDDLE: i32 = 8;
 pub const CENTER: i32 = 16;
 /// The user's font for plain text files.
 pub const FIXED: i32 = 256;
+/// The system draws it whatever it is.
+pub const NATIVE: i32 = 512;
 /// For symbols: the system's small ones of a font, and their lesser parts paler.
 pub const SMALL: i32 = 1;
 pub const LAYERS: i32 = 128;
@@ -306,6 +325,39 @@ fn image(make: impl FnOnce(*mut ffi::Img)) -> Image {
     }
 }
 
+/// The form of what `note` writes, which changes with it.
+const NOTE: u32 = 1;
+
+/// Writes something down in the file of the first pictures, which the library writes once the panel is
+/// there, under a `kind` that is none of its pictures.
+pub fn note(kind: i32, what: &[u8]) {
+    let ask = ffi::Ask {
+        kind,
+        other: NOTE,
+        ..ffi::Ask::default()
+    };
+    // SAFETY: the bytes are given with their length; there is no picture of this kind.
+    image(|out| unsafe {
+        ffi::mac_early(&raw const ask, what.as_ptr().cast(), what.len() as i32, out);
+    });
+}
+
+/// What `note` wrote down in the file: after 4 bytes for its form each entry is an ask, a length, so
+/// many bytes and a 0.
+pub fn noted(file: &[u8], kind: i32) -> Option<Vec<u8>> {
+    const ASK: usize = size_of::<ffi::Ask>();
+    let mut rest = file.get(4..)?;
+    loop {
+        let number = |at: usize| Some(i32::from_ne_bytes(rest.get(at..at + 4)?.try_into().ok()?));
+        let what = rest.get(ASK + 4..)?;
+        let len = usize::try_from(number(ASK)?).ok()?;
+        if number(0)? == kind && number(ASK - 4)? == NOTE as i32 {
+            return what.get(..len).map(<[u8]>::to_vec);
+        }
+        rest = what.get(len + 1..)?;
+    }
+}
+
 /// One line, cut with an ellipsis past `max` points unless that is 0.
 pub fn text(s: &str, font: Font, max: f32, color: u32) -> Image {
     let Font {
@@ -313,6 +365,7 @@ pub fn text(s: &str, font: Font, max: f32, color: u32) -> Image {
         weight,
         flags,
     } = font;
+    let flags = flags & !NATIVE;
     // SAFETY: the string is given with its length.
     image(|out| unsafe {
         ffi::mac_text(s.as_ptr().cast(), len(s), size, weight, flags, max, color, out);
@@ -320,12 +373,19 @@ pub fn text(s: &str, font: Font, max: f32, color: u32) -> Image {
 }
 
 pub fn text_width(s: &str, font: Font) -> f32 {
+    if own_text::ours(s, font) {
+        return own_text::width(s, font);
+    }
+    let flags = font.flags & !NATIVE;
     // SAFETY: the string is given with its length.
-    unsafe { ffi::mac_text_width(s.as_ptr().cast(), len(s), font.size, font.weight, font.flags) }
+    unsafe { ffi::mac_text_width(s.as_ptr().cast(), len(s), font.size, font.weight, flags) }
 }
 
 /// Where a caret stands before each byte of `s` and after the last.
 pub fn text_carets(s: &str, font: Font, out: &mut Vec<f32>) {
+    if own_text::ours(s, font) {
+        return own_text::carets(s, font, out);
+    }
     out.clear();
     out.resize(s.len() + 1, 0.0);
     // SAFETY: `out` has the n + 1 places that are written.

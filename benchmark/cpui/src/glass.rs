@@ -6,6 +6,7 @@ use cpui::{App, Context, Offscreen, Rect, Ui};
 use crate::ink::Ink;
 use crate::motion;
 use crate::mac::{self, Float};
+use crate::own_text;
 use crate::pen::Pen;
 
 /// What a part shows. Two that are equal look the same.
@@ -117,7 +118,7 @@ impl<V: View> Glass<V> {
             }
         }
         let size = (place.w, place.h);
-        let mut target = || Offscreen::sharing_fonts(size.0, size.1, mac::SCALE, ink.fonts());
+        let target = || Offscreen::sharing_fonts(size.0, size.1, mac::SCALE, &own_text::fonts());
         let drawn = match &mut self.drawn {
             Some(drawn) => {
                 if drawn.size != size {

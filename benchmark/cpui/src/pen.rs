@@ -7,6 +7,7 @@ use cpui::{Color, FillRule, Painter, Path, Rect, Response, StrokeStyle, Ui};
 
 use crate::ink::{self, Ink, Pic, Tone, half};
 use crate::mac::Font;
+use crate::own_text::{self, Laid};
 
 pub struct Pen<'p, 'a> {
     pub ui: &'p mut Ui<'a>,
@@ -97,7 +98,35 @@ impl<'a> Pen<'_, 'a> {
         if let Some(bitmap) = &pic.bitmap {
             let image = self.ui.image(bitmap).size(pic.w, pic.h).pointer_events_none();
             image.absolute().left(x + pic.x).top(y + pic.y);
+        } else if let Some(said) = &pic.said {
+            self.say(said, ink::color(pic.color), x, y);
         }
+    }
+
+    /// Text of the engine's: its first baseline goes `said.base` below y.
+    fn say(&mut self, said: &Laid, color: Color, x: f32, y: f32) {
+        let (font, fonts) = (said.font, own_text::fonts());
+        let m = fonts.metrics(font);
+        // The engine has capitals in the middle of a line.
+        let above = |line: f32| said.base - (line + m.cap_height) / 2.0;
+        if said.count == 1 && said.middle == 0.0 {
+            let text = self.ui.text(&*said.lines).font(font.kind).font_weight(font.weight);
+            let text = text.text_size(font.size).tabular_nums(font.tabular_nums).text_color(color);
+            let text = text.no_wrap().line_height(said.height);
+            text.absolute().left(x).top(y + above(said.height));
+            return;
+        }
+        // The painter's line is as high as its font.
+        let above = above(m.ascent + m.descent);
+        self.paint(rect(x, y, said.middle.max(said.width) + 1.0, said.height), |p| {
+            for (i, line) in said.lines.split('\n').enumerate() {
+                let left = match said.middle > 0.0 {
+                    true => half((said.middle - fonts.measure(font, line)) / 2.0),
+                    false => 0.0,
+                };
+                p.text(font, (left, above + said.step * i as f32), line, color);
+            }
+        });
     }
 
     /// A picture that fills a box with rounded corners, cut where it is wider or higher.
