@@ -6,7 +6,7 @@ license = "Apache-2.0"
 type = "bin"
 
 [dependencies]
-cpui = { type = "local", version = "v0.3.0", path = "../cpui-x" }
+cpui = { type = "local", version = "v0.1.0", path = "../cpui-x" }
 
 [links]
 mac = { darwin_arm64 = "native/build/libmac.a", darwin_amd64 = "native/build/libmac.a" }
