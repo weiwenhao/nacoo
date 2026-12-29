@@ -563,6 +563,8 @@ pub const POPUP = true
 pub const SIDEBAR = 0.0
 // What the whole disk is called.
 pub const ROOT = 'Macintosh HD'
+// How many pixels `v` points have.
+pub fn pixels(f32 v):i32 { return (v * 2.0) as i32 }
 // The launcher's shortcut until another is chosen: ⌥ and space.
 pub const USUAL = '49|4'
 pub fn action(string id, f32 value) { c_action(z(id), value) }

@@ -281,8 +281,8 @@ pub fn turned_pic(string name, f32 size, int weight, u32 color, f32 angle):pic_t
     if h > n { n = h }
     n = n * 3 / 2 * 2
     // The middle of what the symbol takes up, in pixels, at a whole or a half one: there half a turn leaves every pixel sharp.
-    var x = libc.floorf((m.width - 2.0 * m.x) * mac.scale + 0.5) / 2.0
-    var y = libc.floorf((m.height - 2.0 * m.y) * mac.scale + 0.5) / 2.0 + 0.5 // drawn by the system: half a pixel below the middle
+    var x = ((m.width - 2.0 * m.x) * mac.scale + 1000.5) as int as f32 / 2.0 - 500.0
+    var y = ((m.height - 2.0 * m.y) * mac.scale + 1000.5) as int as f32 / 2.0 - 500.0 + 0.5 // drawn by the system: half a pixel below the middle
     var left = libc.floorf(x) - (n / 2) as f32
     var top = libc.floorf(y) - (n / 2) as f32
     var a = cos(angle as f64) as f32
@@ -706,7 +706,7 @@ pub fn center(ptr<core.ui_core_t> ui, f32 x, f32 y, string s, f32 size, int weig
 }
 
 // The nearest place of a whole pixel.
-pub fn half(f32 v):f32 { return ((v * mac.scale + 500.0 * mac.scale + 0.5) as int) as f32 / mac.scale - 500.0 }
+pub fn half(f32 v):f32 { return ((v * mac.scale + (500.0 * mac.scale + 0.5)) as int) as f32 / mac.scale - 500.0 }
 
 // With its middle at (x, y).
 pub fn scaled(ptr<core.ui_core_t> ui, pic_t p, f32 x, f32 y, f32 by, f32 much) {
@@ -736,8 +736,9 @@ pub fn plate(ptr<core.ui_core_t> ui, f32 x, f32 y, string name) {
 }
 
 pub fn round(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, f32 radius, u32 c) {
-    // A line is never thinner than a pixel.
-    if h * mac.scale < 1.0 { spot(ui, x, half(y), w, 1.0 / mac.scale, radius, c) } else if (c >> 24) != 0 { spot(ui, x, y, w, h, radius, c) }
+    if (c >> 24) == 0 { return }
+    // A line of half a point is never thinner than a pixel.
+    if mac.scale < 2.0 && h * mac.scale < 1.0 { spot(ui, x, half(y), w, 1.0 / mac.scale, radius, c) } else { spot(ui, x, y, w, h, radius, c) }
 }
 
 // The same for what comes and goes: it is there also while it is clear. The engine draws again where the n-th part of a frame is

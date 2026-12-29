@@ -77,7 +77,7 @@ pub fn part_t.show(*self, u64 key, f32 x, f32 y, f32 w, f32 h, f32 radius) {
     } else if !sized {
         self.runner.width = w
         self.runner.height = h
-        self.target.target.resize_surface((w * mac.scale + 0.5) as i32, (h * mac.scale + 0.5) as i32, mac.scale)
+        self.target.target.resize_surface(mac.pixels(w), mac.pixels(h), mac.scale)
     }
     self.target.frame(self.runner, pal.now)
     var s = self.target.snapshot()

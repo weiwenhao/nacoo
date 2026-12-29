@@ -92,6 +92,8 @@ pub const FIELD = 150.0
 // They make room for the cross at its end.
 pub const CROSS = 9.0
 pub const ROOT = '/'
+// How many pixels `v` points have.
+pub fn pixels(f32 v):i32 { return (v * scale + 0.5) as i32 }
 
 // --- the launcher's window ------------------------------------------------------------------------------------------------------
 
