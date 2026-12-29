@@ -37,8 +37,6 @@ pub fn part_t.ui(*self, ptr<core.ui_core_t> ui) { self.draw(ui) }
 pub fn part_t.hide(*self) {
     if !self.shown { return }
     self.shown = false
-    // Until it is drawn anew the system may have its pixels: the window has a copy.
-    if self.target != null { self.target.target.rest() }
     if self.window { mac.floater(self.slot as i32, 0, 0.0, 0.0, 0.0) } else if mac.GLASS { mac.glass(self.slot as i32, 0, 0.0, 0.0, 0.0, 0.0, 0.0) }
 }
 
@@ -84,6 +82,8 @@ pub fn part_t.show(*self, u64 key, f32 x, f32 y, f32 w, f32 h, f32 radius) {
     var s = self.target.snapshot()
     var px = &s.pixels[0] as anyptr
     if self.window { mac.float_pixels(self.slot as i32, px, s.width as i32, s.height as i32) } else { mac.glass_pixels(self.slot as i32, px, s.width as i32, s.height as i32) }
+    // Until it is drawn anew the system may have its pixels: the layer has a copy.
+    self.target.target.rest()
 }
 
 // --- where the system has no glass ------------------------------------------------------------------------------------------
