@@ -7,6 +7,7 @@ mod mac
 import allocator as ac
 import cpui.src.core
 import cpui.src.font as fonts
+import cpui.src.render
 import libc
 import nacoo.src.str
 
@@ -43,6 +44,49 @@ pub fn font_set():fonts.font_set_t {
     o.add(stack(SF, 590))
     o.add(stack(MENLO, 400))
     return o
+}
+
+// The glyphs of the first frame, as the start before wrote them down: they are made on another thread while the system makes the
+// window, as its own pictures are (native/early.m). What does not fit any more is made when it is asked for.
+const GLYPHS = 0x676c7031
+string early_file = ''
+
+pub fn fonts_early(string file):ptr<core.fonts_early_t> {
+    early_file = str.keep(file)
+    render.glyphs_note()
+    var asks = vec<render.glyph_ask_t>.alloc(&ac.heap, render.glyph_ask_t{}, 0)
+    var got = str.read_file(file)
+    var b = got[1]
+    var one = @sizeof(render.glyph_ask_t)
+    if b.len() > 4 && (b.len() - 4) % one == 0 {
+        var form = 0 as u32
+        libc.memcpy(&form as anyptr, b.ref(), 4)
+        if form == GLYPHS as u32 {
+            var n = (b.len() - 4) / one
+            asks.deinit()
+            asks = vec<render.glyph_ask_t>.alloc(&ac.heap, render.glyph_ask_t{}, n)
+            libc.memcpy(&asks[0] as anyptr, (b.ref() as int + 4) as anyptr, (n * one) as u64)
+        }
+    }
+    b.b.deinit()
+    return core.fonts_load_early(font_set(), asks)
+}
+
+// The first frame is on the screen.
+pub fn fonts_early_end() {
+    if early_file.len() == 0 { return }
+    var asks = render.glyphs_noted()
+    var o = str.buf()
+    var form = GLYPHS as u32
+    o.add(str.at(&form as anyptr, 4))
+    if asks.len() > 0 { o.add(str.at(&asks[0] as anyptr, asks.len() * @sizeof(render.glyph_ask_t))) }
+    var got = str.read_file(early_file)
+    var b = got[1]
+    if b.len() != o.len() || libc.memcmp(b.ref(), o.ref(), o.len() as u64) != 0 { str.write_file(early_file, o.ref(), o.len()) }
+    b.b.deinit()
+    o.b.deinit()
+    asks.deinit()
+    str.drop(&early_file)
 }
 
 // Those of the window, which all other pictures share.

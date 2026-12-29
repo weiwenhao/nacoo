@@ -293,6 +293,8 @@ pub const OWN = false
 pub const PICTURES = 4194304
 pub ptr<fonts.font_system_t> engine = null
 pub fn font_set():fonts.font_set_t { return fonts.font_set_default() }
+pub fn fonts_early(string file):ptr<core.fonts_early_t> { return null }
+pub fn fonts_early_end() {}
 pub fn ours(string s, int flags):bool { return false }
 pub type laid_t = struct {
     string lines

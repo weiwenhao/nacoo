@@ -331,13 +331,14 @@ fn main() {
     palette.start()
     bound = vec<string>.alloc(&ac.heap, '', 0)
     words.choose(store.get('language'))
+    var early_fonts = mac.fonts_early(store.path('glyphs'))
     // It looks for the apps by itself while the window is made.
     mac.scan(store.lines(store.list('scopes', mac.SCOPES)))
     mac.app(0)
     // The end of the launch is told before there is a window: AppKit would ask the window server for all of them.
     core.platform_native_pump()
     var s = nacoo_t{}
-    var nat = pal.window(core.app_runner_app_for(&s), pal.W, pal.H, false)
+    var nat = pal.window(core.app_runner_app_for(&s), pal.W, pal.H, false, early_fonts)
     if !nat.has_window || !mac.panel(nat.handle, 'nacoo', pal.W, pal.H, 26.0) {
         println(mac.NO_WINDOWS)
         return
@@ -379,6 +380,7 @@ fn main() {
             if palette.shown && !mac.panel_visible() {
                 mac.panel_show()
                 mac.flush()
+                mac.fonts_early_end()
             }
         } else if told { str.next_frame() }
         if !palette.shown && nat.window_visible {
