@@ -209,7 +209,7 @@ pub fn window(core.app_runner_app_t app, f32 w, f32 h, bool framed):ptr<core.app
     options.theme_dark = options.theme_light
     if mac.OWN { options.fonts = mac.font_set() }
     var nat = core.app_runner_native_new_options(app, options, false)
-    if mac.OWN { mac.system = &nat.font_system }
+    if mac.OWN { mac.engine = &nat.font_system }
     return nat
 }
 

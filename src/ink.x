@@ -20,7 +20,7 @@ pub type pic_t = struct {
     f32 width
     f32 height
     // Text the engine draws, in place of a picture, and its color.
-    ptr<mac.said_t> said
+    ptr<mac.laid_t> said
     u32 color
 }
 
@@ -238,9 +238,9 @@ fn pic_of(mac.img_t m):pic_t {
 }
 
 // What a text the engine draws takes here, about.
-fn room_of(ptr<mac.said_t> d):int { return 256 + d.lines.len() }
+fn room_of(ptr<mac.laid_t> d):int { return 256 + d.lines.len() }
 
-fn add_said(u64 key, ptr<mac.said_t> d, u32 color):pic_t {
+fn add_said(u64 key, ptr<mac.laid_t> d, u32 color):pic_t {
     var p = pic_t{said: d, width: d.width, height: d.height}
     bytes += room_of(d)
     index.insert(key, slots.len())
@@ -690,7 +690,7 @@ fn tint_bottom(int t):u32 {
 // Text of the engine's: its first baseline goes `said.base` below y.
 fn say(ptr<core.ui_core_t> ui, pic_t p, f32 x, f32 y) {
     var d = p.said
-    var m = mac.system.metrics(d.font)
+    var m = mac.engine.metrics(d.font)
     // The box of a line is as high as it is wide open: any height does, as the place is worked out from it.
     var tall = d.height
     if d.count > 1 { tall = d.step }
@@ -712,7 +712,7 @@ fn say(ptr<core.ui_core_t> ui, pic_t p, f32 x, f32 y) {
             if end < 0 { end = d.lines.len() }
             var line = str.sub(d.lines, from, end)
             f32 left = 0.0
-            if d.middle > 0.0 { left = libc.roundf((d.middle - mac.system.measure(d.font, line)) / 2.0 * mac.scale) / mac.scale }
+            if d.middle > 0.0 { left = libc.roundf((d.middle - mac.engine.measure(d.font, line)) / 2.0 * mac.scale) / mac.scale }
             c.text(d.font, left, above + d.step * i as f32, line, color(p.color))
             from = end + 1
             i += 1

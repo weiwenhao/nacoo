@@ -73,7 +73,7 @@ pub fn part_t.show(*self, u64 key, f32 x, f32 y, f32 w, f32 h, f32 radius) {
         self.runner = ac.new(core.app_runner_new_theme(core.app_runner_app_for(self), w, h, theme))
         // Its text comes as pictures, or is drawn with the window's fonts.
         self.target = ac.new(core.offscreen_with_preload(w, h, mac.scale, clear, core.font_preload_t{}).transparent(true))
-        if mac.OWN { self.target.set_font_system(mac.system) }
+        if mac.OWN { self.target.set_font_system(mac.engine) }
         self.runner.start()
     } else if !sized {
         self.runner.width = w

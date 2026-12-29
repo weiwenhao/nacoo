@@ -3,14 +3,14 @@ mod mac
 
 // own_text.x: text drawn by the engine, with the system's fonts as the system sets them: San Francisco with the weights and the
 // tracking that its sizes have, PingFang behind it for Chinese. No picture is kept of it; glyphs are the engine's to keep.
-// What has emoji in it, and what is asked for with SYSTEM, is left to the system (mac_text).
+// What has emoji in it, and what is asked for with NATIVE, is left to the system (mac_text).
 import allocator as ac
 import cpui.src.core
 import cpui.src.font as fonts
 import libc
 import nacoo.src.str
 
-// Whether text comes as `said_t`.
+// Whether text comes as `laid_t`.
 pub const OWN = true
 // So many bytes of pictures are kept (ink.x): only icons, symbols and emoji are.
 pub const PICTURES = 2097152
@@ -46,7 +46,7 @@ pub fn font_set():fonts.font_set_t {
 }
 
 // Those of the window, which all other pictures share.
-pub ptr<fonts.font_system_t> system = null
+pub ptr<fonts.font_system_t> engine = null
 
 fn font_of(f32 size, int weight, int flags):fonts.font_t {
     var f = fonts.font_ui(size)
@@ -70,7 +70,7 @@ fn up(f32 v):f32 { return libc.ceilf(v * scale - 0.001) / scale }
 
 // Whether the engine draws it.
 pub fn ours(string s, int flags):bool {
-    if system == null || (flags & (SYSTEM | ROUNDED | SERIF)) != 0 { return false }
+    if engine == null || (flags & (NATIVE | ROUNDED | SERIF)) != 0 { return false }
     var i = 0
     for i < s.len() {
         var c = s[i] as int
@@ -86,7 +86,7 @@ pub fn ours(string s, int flags):bool {
 }
 
 // A text as it is drawn: its lines, each up to a line end.
-pub type said_t = struct {
+pub type laid_t = struct {
     string lines
     int count
     fonts.font_t font
@@ -99,12 +99,12 @@ pub type said_t = struct {
     f32 height
 }
 
-pub fn said_t.free(*self) {
+pub fn laid_t.free(*self) {
     str.drop(&self.lines)
     libc.free(self as anyptr)
 }
 
-fn own_width(string s, f32 size, int weight, int flags):f32 { return up(system.measure(font_of(size, weight, flags), s)) }
+fn own_width(string s, f32 size, int weight, int flags):f32 { return up(engine.measure(font_of(size, weight, flags), s)) }
 
 // As much of `s` as fits into `max` points with an ellipsis, which stands at its end or in its middle.
 fn shortened(string s, fonts.font_t f, f32 max, int flags):string {
@@ -118,7 +118,7 @@ fn shortened(string s, fonts.font_t f, f32 max, int flags):string {
         i += 1
     }
     var n = starts.len() - 1
-    var room = max - system.measure(f, '…')
+    var room = max - engine.measure(f, '…')
     var k = n - 1
     for k > 0 {
         var wide = starts[k]
@@ -130,7 +130,7 @@ fn shortened(string s, fonts.font_t f, f32 max, int flags):string {
     starts.deinit()
     // Side by side with the ellipsis they may be a little wider.
     var out = elided(s, n, k, flags)
-    for k > 0 && up(system.measure(f, out)) > max {
+    for k > 0 && up(engine.measure(f, out)) > max {
         k -= 1
         out = elided(s, n, k, flags)
     }
@@ -157,20 +157,20 @@ fn line_of(string s):string {
     return o.done()
 }
 
-pub fn said(string s, f32 size, int weight, int flags, f32 max):ptr<said_t> {
+pub fn said(string s, f32 size, int weight, int flags, f32 max):ptr<laid_t> {
     var f = font_of(size, weight, flags)
     var shown = line_of(s)
-    var wide = up(system.measure(f, shown))
+    var wide = up(engine.measure(f, shown))
     if max > 0.0 && wide > max {
         shown = shortened(shown, f, max, flags)
-        wide = up(system.measure(f, shown))
+        wide = up(engine.measure(f, shown))
     }
-    return ac.new(said_t{lines: str.keep(shown), count: 1, font: f, base: ascent(size, flags), width: wide, height: line_height(size, flags)})
+    return ac.new(laid_t{lines: str.keep(shown), count: 1, font: f, base: ascent(size, flags), width: wide, height: line_height(size, flags)})
 }
 
 // `out` has s.len() + 1 numbers.
 fn carets_of(string s, fonts.font_t f, ptr<vec<f32>> out) {
-    var all = system.clusters(f, s, -1)
+    var all = engine.clusters(f, s, -1)
     f32 end = 0.0
     var i = 0
     for i < all.len() {
@@ -194,9 +194,9 @@ fn carets_of(string s, fonts.font_t f, ptr<vec<f32>> out) {
 
 type measuring_t = struct { fonts.font_t f }
 
-fn width_in(anyptr p, string s, int from, int to):f32 { return system.measure_in((p as ptr<measuring_t>).f, s, from, to) }
+fn width_in(anyptr p, string s, int from, int to):f32 { return engine.measure_in((p as ptr<measuring_t>).f, s, from, to) }
 
-pub fn said_lines(string s, f32 size, int weight, int flags, f32 width, int lines, f32 leading):ptr<said_t> {
+pub fn said_lines(string s, f32 size, int weight, int flags, f32 width, int lines, f32 leading):ptr<laid_t> {
     var f = font_of(size, weight, flags)
     var m = measuring_t{f: f}
     var ranges = vec<core.text_wrap_range_t>.alloc(&ac.heap, core.text_wrap_range_t{}, 0)
@@ -209,7 +209,7 @@ pub fn said_lines(string s, f32 size, int weight, int flags, f32 width, int line
         last = str.sub(s, ranges[n - 1].start, s.len())
         var end = str.find(last, '\n', 0)
         if end >= 0 { last = str.cat(str.sub(last, 0, end), '…') }
-        if system.measure(f, last) > width { last = shortened(last, f, width, flags) }
+        if engine.measure(f, last) > width { last = shortened(last, f, width, flags) }
     }
     var o = str.buf()
     f32 widest = 0.0
@@ -223,7 +223,7 @@ pub fn said_lines(string s, f32 size, int weight, int flags, f32 width, int line
             }
             line = str.sub(s, ranges[i].start, end)
         }
-        widest = libc.fmaxf(widest, system.measure(f, line))
+        widest = libc.fmaxf(widest, engine.measure(f, line))
         if i > 0 { o.byte(10) }
         o.add(line)
         i += 1
@@ -233,5 +233,5 @@ pub fn said_lines(string s, f32 size, int weight, int flags, f32 width, int line
     if step <= 0.0 { step = line_height(size, flags) }
     f32 middle = 0.0
     if (flags & CENTER) != 0 { middle = width }
-    return ac.new(said_t{lines: str.keep(o.done()), count: n, font: f, base: ascent(size, flags), step: step, middle: middle, width: up(widest), height: step * libc.fmaxf(n as f32, 1.0)})
+    return ac.new(laid_t{lines: str.keep(o.done()), count: n, font: f, base: ascent(size, flags), step: step, middle: middle, width: up(widest), height: step * libc.fmaxf(n as f32, 1.0)})
 }

@@ -191,7 +191,7 @@ fn z(string s):anyptr { return s.to_cstr() as anyptr }
 
 pub fn text(string s, f32 size, int weight, int flags, f32 max, u32 color):img_t {
     var o = img_t{}
-    c_text(s.ref(), s.len() as i32, size, weight as i32, (flags & ~SYSTEM) as i32, max, color, &o)
+    c_text(s.ref(), s.len() as i32, size, weight as i32, (flags & ~NATIVE) as i32, max, color, &o)
     return o
 }
 
