@@ -207,7 +207,10 @@ pub fn window(core.app_runner_app_t app, f32 w, f32 h, bool framed):ptr<core.app
     options.theme_light.background = clear
     options.theme_light.ring = clear
     options.theme_dark = options.theme_light
-    return core.app_runner_native_new_options(app, options, false)
+    if mac.OWN { options.fonts = mac.font_set() }
+    var nat = core.app_runner_native_new_options(app, options, false)
+    if mac.OWN { mac.system = &nat.font_system }
+    return nat
 }
 
 pub field_t query = field_t{}

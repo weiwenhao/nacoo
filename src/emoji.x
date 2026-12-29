@@ -629,7 +629,7 @@ fn cell(ptr<core.ui_core_t> ui, int n, f32 at_x, f32 at_y) {
     // What is not a picture has the color of a text.
     var c = ink.primary()
     if glyphs[cells[n]].kind > 7 { c = ink.label() }
-    var pic = ink.text_pic(toned(cells[n]), glyph_size(), 400, 0, 0.0, c)
+    var pic = ink.text_pic(toned(cells[n]), glyph_size(), 400, mac.SYSTEM, 0.0, c)
     ink.put(ui, pic, ink.half(at_x + (side() - pic.width) / 2.0), ink.half(at_y + (side() - pic.height) / 2.0 + 0.5))
     var much = motion.hover(1000 + n, near)
     if chosen {
@@ -662,7 +662,7 @@ fn glow(int at):ink.pic_t {
     glow_key = key
     if glow_pic.ok { glow_pic.bitmap.rgba.deinit() }
     // The picture the cell shows.
-    var pic = ink.text_pic(s, glyph_size(), 400, 0, 0.0, ink.primary())
+    var pic = ink.text_pic(s, glyph_size(), 400, mac.SYSTEM, 0.0, ink.primary())
     glow_pic = ink.pic_t{}
     if !pic.ok { return glow_pic }
     // The numbers are those that come nearest to SwiftUI's blur of the emoji at 1.6 times the cell, in pixels of the emoji.

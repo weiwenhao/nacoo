@@ -1,6 +1,7 @@
 // main.x: nacoo, a launcher: the loop between the system's events and the palette
 import allocator as ac
 import cpui.src.core
+import cpui.src.render
 import libc
 import nacoo.src.actions
 import nacoo.src.clips
@@ -384,6 +385,8 @@ fn main() {
             nat.view_hide()
             nat.window_visible = false
             ink.drop_large()
+            // Lines are shaped again when they are drawn again.
+            if mac.OWN { render.text_layout_cache_clear() }
             wake = 0.0
             pal.again = false
         }

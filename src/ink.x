@@ -19,6 +19,9 @@ pub type pic_t = struct {
     // What is drawn in it.
     f32 width
     f32 height
+    // Text the engine draws, in place of a picture, and its color.
+    ptr<mac.said_t> said
+    u32 color
 }
 
 type slot_t = struct {
@@ -32,7 +35,7 @@ core.id_index_t index = core.id_index_t{}
 int frame = 0
 int bytes = 0
 // So many bytes of pictures stay; with more, those of the last frames up to half of that.
-const KEPT = 4194304
+const KEPT = mac.PICTURES
 // Only the preview of a file has larger ones.
 const LARGE = 262144
 
@@ -150,7 +153,7 @@ fn seen(int since):int {
     var sum = 0
     var i = 0
     for i < slots.len() {
-        if slots[i].used >= since && slots[i].pic.ok { sum += slots[i].pic.bitmap.rgba.len() }
+        if slots[i].used >= since && slots[i].pic.said != null { sum += room_of(slots[i].pic.said) } else if slots[i].used >= since && slots[i].pic.ok { sum += slots[i].pic.bitmap.rgba.len() }
         i += 1
     }
     return sum
@@ -169,13 +172,13 @@ fn keep(int since, int most) {
     index.clear()
     for i < slots.len() {
         var size = 0
-        if slots[i].pic.ok { size = slots[i].pic.bitmap.rgba.len() }
+        if slots[i].pic.said != null { size = room_of(slots[i].pic.said) } else if slots[i].pic.ok { size = slots[i].pic.bitmap.rgba.len() }
         if slots[i].used >= since && (most == 0 || size < most) {
             slots[n] = slots[i]
             index.insert(slots[n].key, n)
             bytes += size
             n += 1
-        } else if slots[i].pic.ok { slots[i].pic.bitmap.rgba.deinit() }
+        } else if slots[i].pic.said != null { slots[i].pic.said.free() } else if slots[i].pic.ok { slots[i].pic.bitmap.rgba.deinit() }
         i += 1
     }
     str.cut<slot_t>(&slots, n)
@@ -234,8 +237,28 @@ fn pic_of(mac.img_t m):pic_t {
     return p
 }
 
+// What a text the engine draws takes here, about.
+fn room_of(ptr<mac.said_t> d):int { return 256 + d.lines.len() }
+
+fn add_said(u64 key, ptr<mac.said_t> d, u32 color):pic_t {
+    var p = pic_t{said: d, width: d.width, height: d.height}
+    bytes += room_of(d)
+    index.insert(key, slots.len())
+    slots.push(slot_t{key: key, used: frame, pic: p})
+    p.color = color
+    return p
+}
+
 pub fn text_pic(string s, f32 size, int weight, int flags, f32 max, u32 color):pic_t {
     if s.len() == 0 { return pic_t{} }
+    if mac.OWN && mac.ours(s, flags) {
+        var own = mix(mix(mix(str.hash(s), (size * 16.0) as u64), ((weight << 10) | flags) as u64), (max * 2.0) as u64) ^ 12
+        var at = found(own)
+        if at < 0 { return add_said(own, mac.said(s, size, weight, flags, max), color) }
+        var p = slots[at].pic
+        p.color = color
+        return p
+    }
     var key = mix(mix(mix(str.hash(s), (size * 16.0) as u64), ((weight << 8) | flags) as u64), ((max * 2.0) as u64) << 32 | (color as u64))
     var i = found(key)
     if i >= 0 { return slots[i].pic }
@@ -245,6 +268,8 @@ pub fn text_pic(string s, f32 size, int weight, int flags, f32 max, u32 color):p
 // How wide text_pic is without `max`; measured once, as the system shapes the text for it each time.
 pub fn width(string s, f32 size, int weight):f32 {
     if s.len() == 0 { return 0.0 }
+    // The engine keeps what it measured.
+    if mac.OWN && mac.ours(s, 0) { return mac.text_width(s, size, weight, 0) }
     var key = mix(mix(str.hash(s), (size * 16.0) as u64), weight as u64) ^ 9
     var i = found(key)
     if i >= 0 { return slots[i].pic.width }
@@ -253,6 +278,14 @@ pub fn width(string s, f32 size, int weight):f32 {
 
 pub fn para_pic(string s, f32 size, int weight, int flags, f32 width, int lines, f32 leading, u32 color):pic_t {
     if s.len() == 0 { return pic_t{} }
+    if mac.OWN && mac.ours(s, flags) {
+        var own = mix(mix(mix(str.hash(s), (size * 16.0 + leading * 65536.0) as u64), ((weight << 10) | flags) as u64), ((width * 2.0) as u64) << 16 | (lines as u64)) ^ 13
+        var at = found(own)
+        if at < 0 { return add_said(own, mac.said_lines(s, size, weight, flags, width, lines, leading), color) }
+        var p = slots[at].pic
+        p.color = color
+        return p
+    }
     var key = mix(mix(mix(str.hash(s), (size * 16.0 + leading * 65536.0) as u64), ((weight << 8) | flags) as u64), ((width * 2.0) as u64) << 40 | (lines as u64) << 32 | (color as u64)) ^ 1
     var i = found(key)
     if i >= 0 { return slots[i].pic }
@@ -654,7 +687,44 @@ fn tint_bottom(int t):u32 {
 
 // --- putting ---------------------------------------------------------------------------------------------------------------
 
+// Text of the engine's: its first baseline goes `said.base` below y.
+fn say(ptr<core.ui_core_t> ui, pic_t p, f32 x, f32 y) {
+    var d = p.said
+    var m = mac.system.metrics(d.font)
+    // The box of a line is as high as it is wide open: any height does, as the place is worked out from it.
+    var tall = d.height
+    if d.count > 1 { tall = d.step }
+    var top = y + d.base - core.paint_baseline_in(m, tall)
+    if d.count == 1 && d.middle == 0.0 {
+        var t = ui.text(d.lines)
+        t.spec.font = d.font
+        t.spec.color = color(p.color)
+        t.no_wrap().line_height(tall).absolute().left(x).top(top).show()
+        return
+    }
+    paint(ui, x, y, libc.fmaxf(d.middle, d.width) + 1.0, d.height, fn(ptr<core.painter_t> c) {
+        var from = 0
+        var i = 0
+        // The painter's line is as high as its font.
+        var above = d.base - core.paint_baseline_in(m, m.ascent + m.descent)
+        for i < d.count {
+            var end = str.find(d.lines, '\n', from)
+            if end < 0 { end = d.lines.len() }
+            var line = str.sub(d.lines, from, end)
+            f32 left = 0.0
+            if d.middle > 0.0 { left = libc.roundf((d.middle - mac.system.measure(d.font, line)) / 2.0 * mac.scale) / mac.scale }
+            c.text(d.font, left, above + d.step * i as f32, line, color(p.color))
+            from = end + 1
+            i += 1
+        }
+    })
+}
+
 pub fn put(ptr<core.ui_core_t> ui, pic_t p, f32 x, f32 y) {
+    if mac.OWN && p.said != null {
+        if mac.scale != 2.0 { say(ui, p, half(x), half(y)) } else { say(ui, p, x, y) }
+        return
+    }
     if !p.ok { return }
     var left = x + p.x
     var top = y + p.y

@@ -191,12 +191,13 @@ fn z(string s):anyptr { return s.to_cstr() as anyptr }
 
 pub fn text(string s, f32 size, int weight, int flags, f32 max, u32 color):img_t {
     var o = img_t{}
-    c_text(s.ref(), s.len() as i32, size, weight as i32, flags as i32, max, color, &o)
+    c_text(s.ref(), s.len() as i32, size, weight as i32, (flags & ~SYSTEM) as i32, max, color, &o)
     return o
 }
 
 pub fn text_width(string s, f32 size, int weight, int flags):f32 {
     if s.len() == 0 { return 0.0 }
+    if ours(s, flags) { return own_width(s, size, weight, flags) }
     return c_text_width(s.ref(), s.len() as i32, size, weight as i32, flags as i32)
 }
 
@@ -207,6 +208,10 @@ pub fn text_carets(string s, f32 size, int weight, int flags, ptr<vec<f32>> out)
     for i <= s.len() {
         out.push(0.0)
         i += 1
+    }
+    if s.len() > 0 && ours(s, flags) {
+        carets_of(s, font_of(size, weight, flags), out)
+        return
     }
     if s.len() > 0 { c_text_carets(s.ref(), s.len() as i32, size, weight as i32, flags as i32, &(*out)[0] as anyptr) }
 }

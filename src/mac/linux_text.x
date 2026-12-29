@@ -287,3 +287,23 @@ fn part_of(string s, core.text_wrap_range_t r, string last, bool at_end):string 
     }
     return str.sub(s, r.start, end)
 }
+
+// All text here is pictures: what own_text.x has instead.
+pub const OWN = false
+pub const PICTURES = 4194304
+pub ptr<fonts.font_system_t> system = null
+pub fn font_set():fonts.font_set_t { return fonts.font_set_default() }
+pub fn ours(string s, int flags):bool { return false }
+pub type said_t = struct {
+    string lines
+    int count
+    fonts.font_t font
+    f32 base
+    f32 step
+    f32 middle
+    f32 width
+    f32 height
+}
+pub fn said_t.free(*self) {}
+pub fn said(string s, f32 size, int weight, int flags, f32 max):ptr<said_t> { return null }
+pub fn said_lines(string s, f32 size, int weight, int flags, f32 width, int lines, f32 leading):ptr<said_t> { return null }

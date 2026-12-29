@@ -23,6 +23,8 @@ pub const SERIF = 32
 pub const PLAIN_BREAK = 64
 pub const LAYERS = 128
 pub const FIXED = 256
+// Drawn by the system also where other text is not.
+pub const SYSTEM = 512
 
 // The windows that are not the engine's.
 pub const DIALOG = 0

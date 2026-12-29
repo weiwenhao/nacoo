@@ -1,0 +1,237 @@
+#!target darwin
+mod mac
+
+// own_text.x: text drawn by the engine, with the system's fonts as the system sets them: San Francisco with the weights and the
+// tracking that its sizes have, PingFang behind it for Chinese. No picture is kept of it; glyphs are the engine's to keep.
+// What has emoji in it, and what is asked for with SYSTEM, is left to the system (mac_text).
+import allocator as ac
+import cpui.src.core
+import cpui.src.font as fonts
+import libc
+import nacoo.src.str
+
+// Whether text comes as `said_t`.
+pub const OWN = true
+// So many bytes of pictures are kept (ink.x): only icons, symbols and emoji are.
+pub const PICTURES = 2097152
+
+const SF = '/System/Library/Fonts/SFNS.ttf'
+// Has ↵, which San Francisco has not.
+const LUCIDA = '/System/Library/Fonts/LucidaGrande.ttc'
+const MENLO = '/System/Library/Fonts/Menlo.ttc'
+
+// The stacks of `font_set`: AppKit's medium and semibold are 510 and 590 on the font's axis.
+const MEDIUM = 0
+const SEMIBOLD = 1
+const PLAIN = 2
+
+fn stack(string first, u16 weight):fonts.font_stack_t {
+    var s = fonts.font_stack_proportional()
+    if first == MENLO { s = fonts.font_stack_monospaced() }
+    s.add(fonts.font_spec_path(first))
+    if first == SF { s.add(fonts.font_spec_path(LUCIDA)) }
+    return s.with_weight(weight)
+}
+
+// The fonts a window is to have.
+pub fn font_set():fonts.font_set_t {
+    var o = fonts.font_set_default()
+    o.native = true
+    o.ui.push(fonts.font_spec_path(SF))
+    o.ui.push(fonts.font_spec_path(LUCIDA))
+    o.add(stack(SF, 510))
+    o.add(stack(SF, 590))
+    o.add(stack(MENLO, 400))
+    return o
+}
+
+// Those of the window, which all other pictures share.
+pub ptr<fonts.font_system_t> system = null
+
+fn font_of(f32 size, int weight, int flags):fonts.font_t {
+    var f = fonts.font_ui(size)
+    if (flags & MONO) != 0 { f = fonts.font_mono(size) } else if (flags & FIXED) != 0 { f = fonts.font_custom(PLAIN, size) } else if weight == 500 { f = fonts.font_custom(MEDIUM, size) } else if weight == 600 { f = fonts.font_custom(SEMIBOLD, size) } else { f = f.with_weight(weight as u16) }
+    if (flags & DIGITS) != 0 { f = f.with_tabular_nums() }
+    return f
+}
+
+// How far the baseline is below the top of a line, and how high the line is: as AppKit has them of San Francisco and of Menlo.
+fn ascent(f32 size, int flags):f32 {
+    if (flags & FIXED) != 0 { return libc.roundf(size * 0.9282) }
+    return libc.roundf(size * 0.9668)
+}
+fn line_height(f32 size, int flags):f32 {
+    if (flags & FIXED) != 0 { return ascent(size, flags) + libc.ceilf(size * 0.2358) }
+    return ascent(size, flags) + libc.ceilf(size * 0.2109)
+}
+
+// Up to a whole pixel.
+fn up(f32 v):f32 { return libc.ceilf(v * scale - 0.001) / scale }
+
+// Whether the engine draws it.
+pub fn ours(string s, int flags):bool {
+    if system == null || (flags & (SYSTEM | ROUNDED | SERIF)) != 0 { return false }
+    var i = 0
+    for i < s.len() {
+        var c = s[i] as int
+        if c >= 0xf0 { return false }
+        if c == 0xe2 && i + 2 < s.len() {
+            var cp = (c & 15) << 12 | (s[i + 1] as int & 63) << 6 | (s[i + 2] as int & 63)
+            if cp == 0x200d || (cp >= 0x2600 && cp < 0x27c0) || (cp >= 0x2b00 && cp < 0x2c00) || cp == 0x231a || cp == 0x231b { return false }
+        }
+        if c == 0xef && i + 2 < s.len() && s[i + 1] as int == 0xb8 && s[i + 2] as int == 0x8f { return false }
+        i += 1
+    }
+    return true
+}
+
+// A text as it is drawn: its lines, each up to a line end.
+pub type said_t = struct {
+    string lines
+    int count
+    fonts.font_t font
+    // Of the first baseline below the top, and from one to the next.
+    f32 base
+    f32 step
+    // The lines stand in the middle of so many points; 0: they start at the left.
+    f32 middle
+    f32 width
+    f32 height
+}
+
+pub fn said_t.free(*self) {
+    str.drop(&self.lines)
+    libc.free(self as anyptr)
+}
+
+fn own_width(string s, f32 size, int weight, int flags):f32 { return up(system.measure(font_of(size, weight, flags), s)) }
+
+// As much of `s` as fits into `max` points with an ellipsis, which stands at its end or in its middle.
+fn shortened(string s, fonts.font_t f, f32 max, int flags):string {
+    // Where each character starts, to count with: what is left out of a text is not shaped again and again to find that out.
+    var at = vec<f32>.alloc(&ac.heap, 0.0, s.len() + 1)
+    carets_of(s, f, &at)
+    var starts = vec<f32>.alloc(&ac.heap, 0.0, 0)
+    var i = 0
+    for i <= s.len() {
+        if i == s.len() || ((s[i] as int) & 0xc0) != 0x80 { starts.push(at[i]) }
+        i += 1
+    }
+    var n = starts.len() - 1
+    var room = max - system.measure(f, '…')
+    var k = n - 1
+    for k > 0 {
+        var wide = starts[k]
+        if (flags & MIDDLE) != 0 { wide = starts[(k + 1) / 2] + starts[n] - starts[n - k / 2] }
+        if wide <= room { break }
+        k -= 1
+    }
+    at.deinit()
+    starts.deinit()
+    // Side by side with the ellipsis they may be a little wider.
+    var out = elided(s, n, k, flags)
+    for k > 0 && up(system.measure(f, out)) > max {
+        k -= 1
+        out = elided(s, n, k, flags)
+    }
+    return out
+}
+
+// The first `k` of the `n` characters of `s`, or half of them from each end.
+fn elided(string s, int n, int k, int flags):string {
+    if (flags & MIDDLE) == 0 { return str.cat(str.trim(str.runes(s, k)), '…') }
+    var head = str.runes(s, (k + 1) / 2)
+    var skipped = str.runes(s, n - k / 2)
+    return str.cat3(head, '…', str.sub(s, skipped.len(), s.len()))
+}
+
+// Text with line ends has them as spaces in a line.
+fn line_of(string s):string {
+    if !str.has(s, '\n') { return s }
+    var o = str.buf()
+    var i = 0
+    for i < s.len() {
+        if s[i] == 10 { o.byte(32) } else { o.byte(s[i] as int) }
+        i += 1
+    }
+    return o.done()
+}
+
+pub fn said(string s, f32 size, int weight, int flags, f32 max):ptr<said_t> {
+    var f = font_of(size, weight, flags)
+    var shown = line_of(s)
+    var wide = up(system.measure(f, shown))
+    if max > 0.0 && wide > max {
+        shown = shortened(shown, f, max, flags)
+        wide = up(system.measure(f, shown))
+    }
+    return ac.new(said_t{lines: str.keep(shown), count: 1, font: f, base: ascent(size, flags), width: wide, height: line_height(size, flags)})
+}
+
+// `out` has s.len() + 1 numbers.
+fn carets_of(string s, fonts.font_t f, ptr<vec<f32>> out) {
+    var all = system.clusters(f, s, -1)
+    f32 end = 0.0
+    var i = 0
+    for i < all.len() {
+        var c = all[i]
+        // The characters that are drawn as one share its width.
+        var n = str.count(str.sub(s, c.start, c.end))
+        var k = c.start
+        var at = -1
+        for k < c.end {
+            if ((s[k] as int) & 0xc0) != 0x80 { at += 1 }
+            var part = c.width * at as f32 / n as f32
+            if c.rtl { (*out)[k] = c.x + c.width - part } else { (*out)[k] = c.x + part }
+            k += 1
+        }
+        if c.x + c.width > end { end = c.x + c.width }
+        i += 1
+    }
+    all.deinit()
+    (*out)[s.len()] = end
+}
+
+type measuring_t = struct { fonts.font_t f }
+
+fn width_in(anyptr p, string s, int from, int to):f32 { return system.measure_in((p as ptr<measuring_t>).f, s, from, to) }
+
+pub fn said_lines(string s, f32 size, int weight, int flags, f32 width, int lines, f32 leading):ptr<said_t> {
+    var f = font_of(size, weight, flags)
+    var m = measuring_t{f: f}
+    var ranges = vec<core.text_wrap_range_t>.alloc(&ac.heap, core.text_wrap_range_t{}, 0)
+    core.text_wrap_break_lines_into(&ranges, s, width, core.text_wrap_measure_custom(&m as anyptr, width_in))
+    var n = ranges.len()
+    var last = ''
+    if lines > 0 && n > lines {
+        n = lines
+        // What is left goes on one line, up to its first break, and is cut there.
+        last = str.sub(s, ranges[n - 1].start, s.len())
+        var end = str.find(last, '\n', 0)
+        if end >= 0 { last = str.cat(str.sub(last, 0, end), '…') }
+        if system.measure(f, last) > width { last = shortened(last, f, width, flags) }
+    }
+    var o = str.buf()
+    f32 widest = 0.0
+    var i = 0
+    for i < n {
+        var line = last
+        if i < n - 1 || last.len() == 0 {
+            var end = ranges[i].end
+            for end > ranges[i].start && str.blank(s[end - 1] as int) {
+                end -= 1
+            }
+            line = str.sub(s, ranges[i].start, end)
+        }
+        widest = libc.fmaxf(widest, system.measure(f, line))
+        if i > 0 { o.byte(10) }
+        o.add(line)
+        i += 1
+    }
+    ranges.deinit()
+    var step = leading
+    if step <= 0.0 { step = line_height(size, flags) }
+    f32 middle = 0.0
+    if (flags & CENTER) != 0 { middle = width }
+    return ac.new(said_t{lines: str.keep(o.done()), count: n, font: f, base: ascent(size, flags), step: step, middle: middle, width: up(widest), height: step * libc.fmaxf(n as f32, 1.0)})
+}
