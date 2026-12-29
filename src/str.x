@@ -59,6 +59,14 @@ pub fn next_frame() {
     if turn { heap_b.reset() } else { heap_a.reset() }
 }
 
+// Room for `n` bytes and a zero after them, for the frame.
+fn place(int n):int {
+    var p = 0
+    if turn { p = heap_b.alloc(n + 1) as int } else { p = heap_a.alloc(n + 1) as int }
+    *((p + n) as anyptr as ptr<u8>) = 0
+    return p
+}
+
 pub fn at(anyptr p, int n):string {
     if n <= 0 { return '' }
     if turn { return string.alloc(&heap_b, p, n) }
@@ -204,19 +212,14 @@ pub fn insert<T>(ptr<vec<T>> v, int i, T x) {
 pub fn cat(string a, string b):string {
     if a.len() == 0 { return b }
     if b.len() == 0 { return a }
-    var o = buf()
-    o.add(a)
-    o.add(b)
-    return o.done()
+    var n = a.len() + b.len()
+    var p = place(n)
+    libc.memcpy(p as anyptr, a.ref(), a.len() as u64)
+    libc.memcpy((p + a.len()) as anyptr, b.ref(), b.len() as u64)
+    return over(p as anyptr, n)
 }
 
-pub fn cat3(string a, string b, string c):string {
-    var o = buf()
-    o.add(a)
-    o.add(b)
-    o.add(c)
-    return o.done()
-}
+pub fn cat3(string a, string b, string c):string { return cat(cat(a, b), c) }
 
 pub fn of(int v):string {
     var o = buf()
