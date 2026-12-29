@@ -1,7 +1,6 @@
 // text.m: the system's text, as its own views draw it
 #import <AppKit/AppKit.h>
 #import <CoreText/CoreText.h>
-#import <mach/mach.h>
 #import <sys/mman.h>
 #include <pthread.h>
 #import "mac.h"
@@ -11,21 +10,9 @@
 
 void mac_free(void *p) { free(p); }
 
-// Before the pixels stands how much was mapped for them, 0 for memory of malloc.
-void *mac_room(size_t n) {
-    size_t mapped = n + 16 > vm_page_size ? round_page(n + 16) : 0;
-    size_t *p = mapped ? mmap(0, mapped, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0) : calloc(1, n + 16);
-    if (!p || p == MAP_FAILED) return 0;
-    *p = mapped;
-    return p + 2;
-}
+void *mac_room(size_t n) { return calloc(1, n); }
 
-void mac_room_free(void *p) {
-    if (!p) return;
-    size_t *start = (size_t *)p - 2;
-    if (*start) munmap(start, *start);
-    else free(start);
-}
+void mac_room_free(void *p) { free(p); }
 
 static CGFloat weight_of(int32_t w) {
     if (w <= 100) return NSFontWeightUltraLight;

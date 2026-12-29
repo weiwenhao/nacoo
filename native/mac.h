@@ -19,8 +19,7 @@ typedef struct {
 } mac_img;
 
 void mac_free(void *p);
-// Room for `n` bytes of pixels, clear. What takes more than a page goes back to the system as soon as it is free: of what `free`
-// gets, macOS 26 leaves the pages with the program.
+// Room for `n` bytes of pixels, clear.
 void *mac_room(size_t n);
 void mac_room_free(void *p);
 
