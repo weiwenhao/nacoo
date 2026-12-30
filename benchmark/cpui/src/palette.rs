@@ -274,7 +274,7 @@ impl Palette {
         if !store.on("menubar", true) {
             return mac::menu_bar(None);
         }
-        let mut lines = format!("{}\t\tnacoo://command/launcher\n", t("Open nacoo"));
+        let mut lines = format!("{}\t\tnacoo://command/launcher\n", tf("Open %@", &["nacoo"]));
         if store.on("clipboard", true) {
             let line = format!("{}\t\tnacoo://command/clipboard-history\n", t("Clipboard History"));
             lines.push_str(&line);

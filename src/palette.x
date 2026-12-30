@@ -280,7 +280,7 @@ fn open_app() {
     menu.add(pal.TO_QUIT, words.t('Quit nacoo'), 'rectangle.portrait.and.arrow.right', '')
     menu.part()
     menu.danger()
-    menu.show(menu.APP, 0, 276.0)
+    menu.show(menu.APP, 0, 320.0)
 }
 
 fn picked(int what) {
