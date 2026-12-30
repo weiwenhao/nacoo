@@ -11,7 +11,7 @@ import nacoo.src.str
 
 // Whether the system lays glass and the caret over the engine's picture.
 pub const GLASS = false
-pub const NO_WINDOWS = 'nacoo needs a Wayland compositor'
+pub const NO_WINDOWS = 'Nacoo needs a Wayland compositor'
 
 core.platform_native_handle_t launcher = core.platform_native_handle_t{}
 bool launcher_shown = false

@@ -430,7 +430,7 @@ pub fn login_item(int on):bool {
     var path = str.cat(dir, '/dev.nacoo.desktop')
     if on == 1 {
         make_folder(dir)
-        var text = str.cat3('[Desktop Entry]\nType=Application\nName=nacoo\nIcon=dev.nacoo\nExec="', own_path(), '"\n')
+        var text = str.cat3('[Desktop Entry]\nType=Application\nName=Nacoo\nIcon=dev.nacoo\nExec="', own_path(), '"\n')
         str.write_file(path, text.ref(), text.len())
     } else if on == 0 { libc.unlink(path.to_cstr()) }
     return exists(path)

@@ -121,9 +121,9 @@ pub fn start() {
     if mac.can('paste') { command('command:paste-sequentially', 'Paste Sequentially', 'arrow.right.doc.on.clipboard', ink.INDIGO, 'clipboard') }
     command('command:search-emoji', 'Search Emoji & Symbols', 'face.smiling.inverse', ink.ORANGE, 'emoji')
     command('command:search-files', 'Search Files', 'doc.text.magnifyingglass', ink.BLUE, 'files')
-    command('command:settings', 'nacoo Settings', 'gearshape.fill', ink.GRAY, '')
-    command('command:about', 'About nacoo', 'info.circle.fill', ink.GRAY, '')
-    command('command:quit', 'Quit nacoo', 'power', ink.RED, '')
+    command('command:settings', 'Nacoo Settings', 'gearshape.fill', ink.GRAY, '')
+    command('command:about', 'About Nacoo', 'info.circle.fill', ink.GRAY, '')
+    command('command:quit', 'Quit Nacoo', 'power', ink.RED, '')
 }
 
 fn lower(int c):bool { return c >= 97 && c <= 122 }

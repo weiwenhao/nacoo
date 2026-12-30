@@ -15,7 +15,8 @@ app:
 	sh tools/app/bundle.sh build/nacoo dev.nacoo.nax
 
 install: app
-	ditto build/nacoo.app /Applications/nacoo.app
+	rm -rf /Applications/Nacoo.app
+	ditto build/Nacoo.app /Applications/Nacoo.app
 else
 # The emoji, the words and the like are built into the program.
 app:
@@ -43,4 +44,4 @@ rust:
 	sh tools/app/bundle.sh $(RUST)/nacoo dev.nacoo.rs
 
 clean:
-	rm -rf build/nacoo build/nacoo.app native/build
+	rm -rf build/nacoo build/Nacoo.app native/build

@@ -8,7 +8,7 @@ import nacoo.src.str
 
 // Whether the system lays glass and the caret over the engine's picture.
 pub const GLASS = true
-pub const NO_WINDOWS = 'nacoo needs the window server'
+pub const NO_WINDOWS = 'Nacoo needs the window server'
 // ⌘ as it is written in a sentence.
 pub const COMMAND = '⌘'
 

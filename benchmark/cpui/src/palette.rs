@@ -40,7 +40,7 @@ const FIELD: (f32, f32) = (50.0, 16.0);
 const FIELD_HIGH: f32 = 24.0;
 /// The menu's glass, which lies in a window of its own.
 const SHEET: i32 = 2;
-const TITLE: &str = "nacoo";
+const TITLE: &str = "Nacoo";
 /// ⌘ held for so long numbers the favorites.
 const NUMBERS_AFTER: Duration = Duration::from_millis(400);
 
@@ -274,13 +274,13 @@ impl Palette {
         if !store.on("menubar", true) {
             return mac::menu_bar(None);
         }
-        let mut lines = format!("{}\t\tnacoo://command/launcher\n", tf("Open %@", &["nacoo"]));
+        let mut lines = format!("{}\t\tnacoo://command/launcher\n", tf("Open %@", &["Nacoo"]));
         if store.on("clipboard", true) {
             let line = format!("{}\t\tnacoo://command/clipboard-history\n", t("Clipboard History"));
             lines.push_str(&line);
         }
         lines += &format!("-\n{}\t,\tnacoo://command/settings\n", t("Settings…"));
-        lines += &format!("-\n{}\t\tnacoo://command/quit\n", t("Quit nacoo"));
+        lines += &format!("-\n{}\t\tnacoo://command/quit\n", t("Quit Nacoo"));
         mac::menu_bar(Some(&lines));
     }
 
@@ -315,7 +315,7 @@ impl Palette {
             None => false,
         };
         if !known {
-            self.core.say(t("nacoo can’t open this link"), Mood::Bad);
+            self.core.say(t("Nacoo can’t open this link"), Mood::Bad);
         }
     }
 
@@ -744,13 +744,13 @@ impl Palette {
         if self.menu.take().is_some_and(|menu| menu.kind == Kind::App) {
             return;
         }
-        let version = concat!("nacoo v", env!("CARGO_PKG_VERSION"));
+        let version = concat!("Nacoo v", env!("CARGO_PKG_VERSION"));
         let then = |then| Pick::Then(then);
         let quit = "rectangle.portrait.and.arrow.right";
         let items = vec![
-            Item::new(then(Then::Settings(Page::About)), t("About nacoo"), "info.circle"),
+            Item::new(then(Then::Settings(Page::About)), t("About Nacoo"), "info.circle"),
             Item::new(then(Then::Settings(Page::General)), t("Settings"), "gearshape").keys("⌘,"),
-            Item::new(then(Then::Quit), t("Quit nacoo"), quit).section().danger(),
+            Item::new(then(Then::Quit), t("Quit Nacoo"), quit).section().danger(),
         ];
         self.menu = Some(Menu::new(Kind::App, version, items, menu::WIDTH));
     }

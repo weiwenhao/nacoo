@@ -286,7 +286,7 @@ void mac_menu_bar(const char *items) {
             item = [NSStatusBar.systemStatusBar statusItemWithLength:NSSquareStatusItemLength];
             item.button.image = mac_mark("logo");
             item.button.image.template = YES;
-            item.button.image.accessibilityDescription = @"nacoo";
+            item.button.image.accessibilityDescription = @"Nacoo";
             target = [NacooMenu new];
         }
         NSMenu *m = [NSMenu new];

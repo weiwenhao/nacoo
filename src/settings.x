@@ -381,7 +381,7 @@ pub fn run(string first) {
     core.platform_native_pump()
     var s = settings_t{}
     var nat = pal.window(core.app_runner_app_for(&s), WIDE, HIGH, true, null)
-    if !nat.has_window || !mac.window(nat.handle, 'nacoo', WIDE, HIGH, SIDE) {
+    if !nat.has_window || !mac.window(nat.handle, 'Nacoo', WIDE, HIGH, SIDE) {
         println(mac.NO_WINDOWS)
         return
     }

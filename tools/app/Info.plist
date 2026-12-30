@@ -18,7 +18,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>nacoo</string>
+	<string>Nacoo</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -55,8 +55,8 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 weiwenhao · Apache-2.0</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>nacoo uses automation for system actions you run.</string>
+	<string>Nacoo uses automation for system actions you run.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>nacoo uses Bluetooth access only when you run the Toggle Bluetooth action.</string>
+	<string>Nacoo uses Bluetooth access only when you run the Toggle Bluetooth action.</string>
 </dict>
 </plist>

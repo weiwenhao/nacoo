@@ -853,14 +853,14 @@ impl Desk {
         form.section("Full Disk Access");
         let reads = self.allowed[Leave::Files as usize];
         let more = if reads {
-            t("nacoo can index every folder.")
+            t("Nacoo can index every folder.")
         } else {
             t("File Search can’t index without it.")
         };
         let ask = (t("Required"), t("Open Privacy Settings…"));
         self.access(form, Leave::Files, None, "Full Disk Access", more, ask);
         if !reads {
-            form.footer(t("File Search builds a private index on this Mac. In System Settings, open Privacy & Security › Full Disk Access and select nacoo. If nacoo isn’t listed, click + and choose it from Applications."));
+            form.footer(t("File Search builds a private index on this Mac. In System Settings, open Privacy & Security › Full Disk Access and select Nacoo. If Nacoo isn’t listed, click + and choose it from Applications."));
         }
         form.when(on, |form| {
             form.section("Index");
@@ -1123,7 +1123,7 @@ fn about(form: &mut Form<'_, '_, '_>) {
         tile.rounded(16.0).shadow(24.0, 6.0, Color::hex(0).alpha(0.35));
         let icon = pen.ink.icon(paths::own(), 88.0);
         pen.put(&icon, middle - 44.0, y + 20.0);
-        pen.center(middle, y + 120.0, "nacoo", NAME, ink::LABEL);
+        pen.center(middle, y + 120.0, "Nacoo", NAME, ink::LABEL);
         let version = tf("Version %@ (%@)", &[env!("CARGO_PKG_VERSION"), BUILD]);
         let version = pen.ink.text(&version, NUMBER, 0.0, ink::LABEL_2);
         let wide = version.width + 20.0;

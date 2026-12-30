@@ -24,13 +24,13 @@ def value(entry, lang):
 
 
 def line(s):
-    return s.replace("Tinycast", "nacoo").replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t")
+    return s.replace("Tinycast", "Nacoo").replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t")
 
 
 strings = json.load(open(sys.argv[1]))["strings"]
 out = []
 for key, entry in sorted(strings.items()):
-    ours = key.replace("Tinycast", "nacoo")
+    ours = key.replace("Tinycast", "Nacoo")
     if ours not in used:
         continue
     zh = value(entry, "zh-Hans") or key

@@ -30,7 +30,7 @@ use crate::pen::{Pen, rect};
 use crate::store::Store;
 use crate::words::{self, t};
 
-const TITLE: &str = "nacoo";
+const TITLE: &str = "Nacoo";
 const SIZE: (f32, f32) = (900.0, 700.0);
 
 /// A page of the settings.
@@ -248,7 +248,7 @@ fn question(ask: Ask) -> Question {
         Ask::Ranking => (
             "arrow.counterclockwise",
             t("Reset learned launcher ranking?"),
-            t("nacoo will relearn your preferred results as you use the launcher."),
+            t("Nacoo will relearn your preferred results as you use the launcher."),
             t("Reset Ranking"),
         ),
         Ask::History => (

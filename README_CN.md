@@ -1,5 +1,5 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt=""></p>
-<h1 align="center">nacoo</h1>
+<h1 align="center">Nacoo</h1>
 <p align="center">只有 4 MB 的 macOS 启动器。快，不联网，开源。</p>
 <p align="center"><a href="README.md">English</a> · 简体中文</p>
 
@@ -37,17 +37,18 @@
 
 ## 性能
 
-在 Mac mini M4 上和 [Tinycast](https://github.com/abue-ammar/tinycast)（用 Swift 写的原生启动器）对比：
+在 Mac mini M4 上对比：Rust+CPUI 是用 Rust 和 [CPUI](https://github.com/DEEIX-AI/cpui) 写的同一个应用，[Tinycast](https://github.com/abue-ammar/tinycast)
+是用 Swift 写的原生启动器。
 
-| | nacoo | Tinycast |
-|---|---:|---:|
-| 按快捷键到出现 | **34 毫秒** | 72 毫秒 |
-| 启动到出现 | **121 毫秒** | 359 毫秒 |
-| 打开时的内存 | **12 MB** | 57 MB |
-| 往下翻 100 行用的 CPU 时间 | **0.32 秒** | 1.12 秒 |
-| 程序大小 | **3.7 MB** | 20.7 MB |
+| | Nacoo | Rust+CPUI | Tinycast |
+|---|---:|---:|---:|
+| 按快捷键到出现 | **34 毫秒** | 36 毫秒 | 72 毫秒 |
+| 启动到出现 | **121 毫秒** | 125 毫秒 | 359 毫秒 |
+| 打开时的内存 | **12 MB** | 17 MB | 57 MB |
+| 往下翻 100 行用的 CPU 时间 | **0.32 秒** | 0.42 秒 | 1.12 秒 |
+| 程序大小 | **3.7 MB** | 4.9 MB | 20.7 MB |
 
-Tinycast 的功能比 nacoo 多。测试时多出的功能都关掉了，但仍算在它的程序大小里。[完整数据](benchmark)
+Tinycast 的功能比 Nacoo 多。测试时多出的功能都关掉了，但仍算在它的程序大小里。[完整数据](benchmark)
 
 ## 安装
 
@@ -61,7 +62,7 @@ cd nacoo
 make install
 ```
 
-编译只要几秒，`nacoo.app` 会装进“应用程序”。想让 nacoo 直接粘贴到其他应用，请在“系统设置 → 隐私与安全性 → 辅助功能”里打开它。
+编译只要几秒，`Nacoo.app` 会装进“应用程序”。想让 Nacoo 直接粘贴到其他应用，请在“系统设置 → 隐私与安全性 → 辅助功能”里打开它。
 
 ### Linux
 
@@ -69,7 +70,7 @@ make install
 
 - **Hyprland、sway 等**：给 `nacoo --toggle` 绑一个键，例如 Hyprland 里写
   `bind = SUPER, SPACE, exec, ~/.local/bin/nacoo --toggle`。任何应用和操作的命令都可以在设置里复制。
-- **KDE Plasma 和 GNOME**：启动一次 nacoo 并允许它的快捷键，主界面是 <kbd>Super</kbd> <kbd>空格</kbd>。
+- **KDE Plasma 和 GNOME**：启动一次 Nacoo 并允许它的快捷键，主界面是 <kbd>Super</kbd> <kbd>空格</kbd>。
 
 Mac 上的 <kbd>⌘</kbd> 在 Linux 上是 <kbd>Ctrl</kbd>。GNOME 不让程序看到别的程序复制了什么，所以那里没有剪贴板历史。在 GNOME 和 Plasma
 上回车只复制，要自己粘贴。
@@ -88,17 +89,17 @@ Mac 上的 <kbd>⌘</kbd> 在 Linux 上是 <kbd>Ctrl</kbd>。GNOME 不让程序�
 
 ## 开发
 
-nacoo 用 [nax](https://github.com/naxlang/nax) 编写，界面由 [cpui-x](https://github.com/weiwenhao/cpui-x) 绘制。
+Nacoo 用 [nax](https://github.com/naxlang/nax) 编写，界面由 [CPUI-X](https://github.com/weiwenhao/cpui-x) 绘制。
 
 ```
 src/         应用
 src/mac/     系统层，Linux 的部分用 nax 写
 native/      macOS 的部分，Objective-C
 data/        表情和翻译
-benchmark/   性能对比，含同一个应用的 Rust 版
+benchmark/   性能对比，含用 Rust 和 CPUI 写的同一个应用
 ```
 
-`make` 生成 `build/nacoo.app`，在 Linux 上是 `build/nacoo`，那里可以用 `make test` 跑测试。实现细节见[设计说明](docs/design.md)。
+`make` 生成 `build/Nacoo.app`，在 Linux 上是 `build/nacoo`，那里可以用 `make test` 跑测试。实现细节见[设计说明](docs/design.md)。
 
 ## 许可证
 

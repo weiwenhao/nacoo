@@ -101,7 +101,7 @@ sy, ti, na = cases(part(act, 'func symbol(for', 'func tint(for')), cases(part(ac
 for c in sy: want[na[c]] = (sy[c], ti[c])
 sy, ti, na = cases(part(cmd, 'var sfSymbol', 'var tint')), cases(part(cmd, 'var tint', 'init(_ action')), cases(part(cmd, 'var name', 'var sfSymbol') if 'var name' in cmd else cmd)
 for c in sy:
-    if c in ti and c in na: want[na[c].replace('Tinycast', 'nacoo')] = (sy[c], ti[c])
+    if c in ti and c in na: want[na[c].replace('Tinycast', 'Nacoo')] = (sy[c], ti[c])
 tabs = {}
 sy, ti = cases(part(tab, 'var systemImage', 'var tint')), cases(part(tab, 'var tint', 'enum SettingsSection'))
 for c in sy: tabs[re.sub(r'([A-Z])', lambda m: '-' + m[1].lower(), c)] = (sy[c], ti[c])

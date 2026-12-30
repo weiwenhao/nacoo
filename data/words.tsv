@@ -9,7 +9,7 @@
 A lower value allows less exact matches.	值越低，允许的匹配越宽松。
 A native macOS launcher built for productivity. Fast, lightweight, and open source.	为效率而生的原生 macOS 启动器。快速、轻巧且开源。
 About	关于
-About nacoo	关于 nacoo
+About Nacoo	关于 Nacoo
 Accessibility	辅助功能
 Actions	操作
 Activity	活动
@@ -30,7 +30,7 @@ All Categories	所有类别
 All Types	所有类型
 Allows File Search and finding protected app leftovers.	允许文件搜索和查找受保护的应用残留文件。
 Allows pasting and window management.	允许粘贴内容和管理窗口。
-An app or web page asked nacoo to run this. Allow only links you trust.	某个应用或网页请求 nacoo 运行此项。请只允许你信任的链接。
+An app or web page asked Nacoo to run this. Allow only links you trust.	某个应用或网页请求 Nacoo 运行此项。请只允许你信任的链接。
 Animals & Nature	动物与自然
 Appearance	外观
 Application	App
@@ -120,7 +120,7 @@ Favorites	个人收藏
 Features	功能
 File	文件
 File Search	文件搜索
-File Search builds a private index on this Mac. In System Settings, open Privacy & Security › Full Disk Access and select nacoo. If nacoo isn’t listed, click + and choose it from Applications.	文件搜索会在此 Mac 上创建私有索引。请在“系统设置”中打开“隐私与安全性”›“完全磁盘访问权限”，然后选择 nacoo。如果列表中没有 nacoo，请点按 +，然后从“应用程序”中选取 nacoo。
+File Search builds a private index on this Mac. In System Settings, open Privacy & Security › Full Disk Access and select Nacoo. If Nacoo isn’t listed, click + and choose it from Applications.	文件搜索会在此 Mac 上创建私有索引。请在“系统设置”中打开“隐私与安全性”›“完全磁盘访问权限”，然后选择 Nacoo。如果列表中没有 Nacoo，请点按 +，然后从“应用程序”中选取 Nacoo。
 File Search can’t index without it.	没有它，文件搜索无法建立索引。
 File index	文件索引
 File is no longer available	文件已不可用
@@ -255,7 +255,7 @@ Pinned	已置顶
 Play / Pause	播放 / 暂停
 Pop to Root Search	返回主搜索
 Press another key	添加密钥
-Press ↵ to open Privacy & Security, then select nacoo under Full Disk Access.	按 ↵ 打开“隐私与安全性”，然后在“完全磁盘访问权限”中选择 nacoo。
+Press ↵ to open Privacy & Security, then select Nacoo under Full Disk Access.	按 ↵ 打开“隐私与安全性”，然后在“完全磁盘访问权限”中选择 Nacoo。
 Previous Track	上一首
 Quick Look	快速查看
 Quit %@	退出 %@
@@ -263,7 +263,7 @@ Quit %lld applications?	要退出 %lld 个 App 吗？
 Quit All	全部退出
 Quit All Applications	退出所有 App
 Quit Application	退出 App
-Quit nacoo	退出 nacoo
+Quit Nacoo	退出 Nacoo
 Rebuild Index	重建索引
 Recent	最近
 Record Hotkey	录制快捷键
@@ -352,10 +352,10 @@ This Week	本周
 This can't be undone.	此操作无法撤销。
 This macOS version does not expose Bluetooth power control.	此 macOS 版本不提供蓝牙电源控制。
 This macOS version does not expose screen locking.	此 macOS 版本不提供屏幕锁定功能。
-nacoo Settings	nacoo 设置
-nacoo can index every folder.	nacoo 可以为每个文件夹建立索引。
-nacoo can’t open this link	nacoo 无法打开此链接
-nacoo will relearn your preferred results as you use the launcher.	随着你使用启动器，nacoo 会重新学习你偏好的结果。
+Nacoo Settings	Nacoo 设置
+Nacoo can index every folder.	Nacoo 可以为每个文件夹建立索引。
+Nacoo can’t open this link	Nacoo 无法打开此链接
+Nacoo will relearn your preferred results as you use the launcher.	随着你使用启动器，Nacoo 会重新学习你偏好的结果。
 Today	今天
 Toggle Bluetooth	切换蓝牙
 Toggle Hidden Files	切换隐藏文件显示

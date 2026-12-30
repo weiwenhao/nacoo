@@ -399,9 +399,9 @@ pub const COMMANDS: [Own; 7] = [
     ),
     ("command:search-emoji", "Search Emoji & Symbols", "face.smiling.inverse", Tint::Orange),
     ("command:search-files", "Search Files", "doc.text.magnifyingglass", Tint::Blue),
-    ("command:settings", "nacoo Settings", "gearshape.fill", Tint::Gray),
-    ("command:about", "About nacoo", "info.circle.fill", Tint::Gray),
-    ("command:quit", "Quit nacoo", "power", Tint::Red),
+    ("command:settings", "Nacoo Settings", "gearshape.fill", Tint::Gray),
+    ("command:about", "About Nacoo", "info.circle.fill", Tint::Gray),
+    ("command:quit", "Quit Nacoo", "power", Tint::Red),
 ];
 
 pub const ACTIONS: [Own; 32] = [

@@ -137,7 +137,7 @@ fn general(ptr<core.ui_core_t> ui) {
     if form.row(52.0) {
         form.name(ui, form.IN, 'Learned ranking', words.t('Learned privately from the results you pick.'))
         if last_button(ui, words.t('Reset…'), 6.0, rank.used()) {
-            dialog.ask(dialog.NO_MORE, 'arrow.counterclockwise', words.t('Reset learned launcher ranking?'), words.t('nacoo will relearn your preferred results as you use the launcher.'), words.t('Reset Ranking'), words.t('Cancel'), dialog.GRAVE, forget)
+            dialog.ask(dialog.NO_MORE, 'arrow.counterclockwise', words.t('Reset learned launcher ranking?'), words.t('Nacoo will relearn your preferred results as you use the launcher.'), words.t('Reset Ranking'), words.t('Cancel'), dialog.GRAVE, forget)
         }
     }
 }
@@ -636,10 +636,10 @@ fn file_search(ptr<core.ui_core_t> ui) {
 
 fn disk_access(ptr<core.ui_core_t> ui) {
     form.section(ui, 'Full Disk Access')
-    var more = 'nacoo can index every folder.'
+    var more = 'Nacoo can index every folder.'
     if !allowed[1] { more = 'File Search can’t index without it.' }
     access(ui, 1, '', 0, 'Full Disk Access', more, 'Required', 'Open Privacy Settings…')
-    if !allowed[1] { form.footer(ui, words.t('File Search builds a private index on this Mac. In System Settings, open Privacy & Security › Full Disk Access and select nacoo. If nacoo isn’t listed, click + and choose it from Applications.')) }
+    if !allowed[1] { form.footer(ui, words.t('File Search builds a private index on this Mac. In System Settings, open Privacy & Security › Full Disk Access and select Nacoo. If Nacoo isn’t listed, click + and choose it from Applications.')) }
 }
 
 fn file_rows(ptr<core.ui_core_t> ui) {
@@ -803,7 +803,7 @@ fn about(ptr<core.ui_core_t> ui) {
         // The tile casts the shadow, not the box it stands in.
         ui.stack().absolute().left(mid - 35.5).top(form.y + 28.5).w_px(71.0).h_px(71.0).rounded(16.0).box_shadow(core.box_shadow_new(24.0, ink.color(0x59000000)).with_offset(0.0, 6.0)).show()
         ink.put(ui, app, mid - 44.0, form.y + 20.0)
-        ink.center(ui, mid, form.y + 120.0, 'nacoo', 22.0, 700, ink.label())
+        ink.center(ui, mid, form.y + 120.0, 'Nacoo', 22.0, 700, ink.label())
         var v = ink.text_pic(words.fill2(words.t('Version %@ (%@)'), VERSION, BUILD), 12.0, 400, mac.DIGITS, 0.0, ink.label2())
         var w = v.width + 20.0
         var x = ink.half(mid - w / 2.0)

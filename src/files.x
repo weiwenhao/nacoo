@@ -261,7 +261,7 @@ fn empty(ptr<core.ui_core_t> ui, string symbol, string text, string more) { pal.
 pub fn draw(ptr<core.ui_core_t> ui) {
     if found.len() == 0 {
         if !allowed {
-            empty(ui, 'lock.shield', words.t('Full Disk Access required'), words.t('Press ↵ to open Privacy & Security, then select nacoo under Full Disk Access.'))
+            empty(ui, 'lock.shield', words.t('Full Disk Access required'), words.t('Press ↵ to open Privacy & Security, then select Nacoo under Full Disk Access.'))
         } else if made.len() > 0 && !disk.there() && failed {
             empty(ui, 'exclamationmark.triangle', words.t('Couldn’t build the file index'), words.t('Try Rebuild Index in Settings ▸ File Search.'))
         } else if made.len() > 0 && !disk.there() {

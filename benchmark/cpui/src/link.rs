@@ -64,7 +64,7 @@ pub fn asks(entry: &Entry) -> bool {
 }
 
 pub fn question(entry: &Entry) -> Question {
-    let trust = "An app or web page asked nacoo to run this. Allow only links you trust.";
+    let trust = "An app or web page asked Nacoo to run this. Allow only links you trust.";
     Question {
         symbol: "link",
         title: tf("Run “%@” from a link?", &[&entry.name]).into(),

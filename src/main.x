@@ -80,7 +80,7 @@ fn menu_bar() {
         return
     }
     var o = str.buf()
-    o.add(words.tf('Open %@', 'nacoo'))
+    o.add(words.tf('Open %@', 'Nacoo'))
     o.add('\t\tnacoo://command/launcher\n')
     if store.on('clipboard', true) {
         o.add(words.t('Clipboard History'))
@@ -89,7 +89,7 @@ fn menu_bar() {
     o.add('-\n')
     o.add(words.t('Settings…'))
     o.add('\t,\tnacoo://command/settings\n-\n')
-    o.add(words.tf('Quit %@', 'nacoo'))
+    o.add(words.tf('Quit %@', 'Nacoo'))
     o.add('\t\tnacoo://command/quit\n')
     mac.menu_bar(o.done())
 }
@@ -184,7 +184,7 @@ fn toggle(string id) {
     var at = items.by_key(key)
     var name = items.command_name(key)
     if at >= 0 { name = items.all[at].name }
-    if name.len() == 0 { hud.say(words.tf('nacoo knows no “%@”', id), hud.BAD) } else if at < 0 || !rank.allowed(&items.all[at]) { hud.say(words.tf('“%@” is turned off', name), hud.BAD) } else { run(key) }
+    if name.len() == 0 { hud.say(words.tf('Nacoo knows no “%@”', id), hud.BAD) } else if at < 0 || !rank.allowed(&items.all[at]) { hud.say(words.tf('“%@” is turned off', name), hud.BAD) } else { run(key) }
 }
 
 // The entry a link from outside names, until the user says yes.
@@ -208,7 +208,7 @@ fn from_outside(int kind, string key):bool {
         command(str.sub(key, 8, key.len()), true)
     } else if !dialog.open {
         str.assign(&linked, key)
-        dialog.ask(dialog.NO_MORE, 'link', words.tf('Run “%@” from a link?', name), words.t('An app or web page asked nacoo to run this. Allow only links you trust.'), words.t('Run Once'), words.t('Cancel'), dialog.WARY, run_linked)
+        dialog.ask(dialog.NO_MORE, 'link', words.tf('Run “%@” from a link?', name), words.t('An app or web page asked Nacoo to run this. Allow only links you trust.'), words.t('Run Once'), words.t('Cancel'), dialog.WARY, run_linked)
     }
     return true
 }
@@ -230,7 +230,7 @@ fn open(string s, bool outside) {
     if to[0] == link.LAUNCHER || to[1] == 'command:launcher' { command('launcher', true) } else if to[0] == link.SETTINGS && panes.find(to[1]) >= 0 { open_settings(to[1]) } else if !outside {
         // From the menu in the menu bar, which has commands only.
         command(str.sub(to[1], 8, to[1].len()), true)
-    } else if to[0] > items.COMMAND || to[0] < 0 || !from_outside(to[0], to[1]) { hud.say(words.t('nacoo can’t open this link'), hud.BAD) }
+    } else if to[0] > items.COMMAND || to[0] < 0 || !from_outside(to[0], to[1]) { hud.say(words.t('Nacoo can’t open this link'), hud.BAD) }
 }
 
 // --- the settings' window, which is another process -------------------------------------------------------------------------
@@ -351,7 +351,7 @@ fn main() {
     core.platform_native_pump()
     var s = nacoo_t{}
     var nat = pal.window(core.app_runner_app_for(&s), pal.W, pal.H, false, early_fonts)
-    if !nat.has_window || !mac.panel(nat.handle, 'nacoo', pal.W, pal.H, 26.0) {
+    if !nat.has_window || !mac.panel(nat.handle, 'Nacoo', pal.W, pal.H, 26.0) {
         println(mac.NO_WINDOWS)
         return
     }

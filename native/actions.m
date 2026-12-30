@@ -38,7 +38,7 @@ static NSAppleEventDescriptor *script(NSString *source) {
     NSDictionary *e = nil;
     NSAppleEventDescriptor *r = [[[NSAppleScript alloc] initWithSource:source] executeAndReturnError:&e];
     if (r && !e) return r;
-    if ([e[NSAppleScriptErrorNumber] intValue] == -1743) fail(@"Allow nacoo to control the requested app in Automation settings, then try again.", nil);
+    if ([e[NSAppleScriptErrorNumber] intValue] == -1743) fail(@"Allow Nacoo to control the requested app in Automation settings, then try again.", nil);
     fail(@"%@", e[NSAppleScriptErrorMessage] ?: @"?");
     return nil;
 }
@@ -158,7 +158,7 @@ static float step(float v, BOOL up) {
 // --- others ----------------------------------------------------------------------------------------------------------------
 
 static void media(int key) {
-    if (!mac_allowed(0, 1)) fail(@"Allow nacoo in Accessibility settings, then try again.", nil);
+    if (!mac_allowed(0, 1)) fail(@"Allow Nacoo in Accessibility settings, then try again.", nil);
     for (int state = 0xA; state <= 0xB; state++) {
         NSEvent *e = [NSEvent otherEventWithType:NSEventTypeSystemDefined location:NSZeroPoint modifierFlags:0 timestamp:0 windowNumber:0 context:nil subtype:8
                                            data1:(key << 16) | (state << 8) data2:-1];
@@ -203,7 +203,7 @@ static AXUIElementRef notification(AXUIElementRef e, int depth) {
 static int dismiss(void) {
     NSRunningApplication *a = [NSRunningApplication runningApplicationsWithBundleIdentifier:@"com.apple.notificationcenterui"].firstObject;
     if (!a) return 0;
-    if (!mac_allowed(0, 1)) fail(@"Allow nacoo in Accessibility settings, then try again.", nil);
+    if (!mac_allowed(0, 1)) fail(@"Allow Nacoo in Accessibility settings, then try again.", nil);
     AXUIElementRef root = AXUIElementCreateApplication(a.processIdentifier);
     int n = 0;
     for (; n < 100; n++) {
@@ -216,7 +216,7 @@ static int dismiss(void) {
             if (!act && ([s hasPrefix:@"Name:Close\n"] || [s hasPrefix:@"Name:Clear All\n"])) act = s;
         if (act) AXUIElementPerformAction(e, (__bridge CFStringRef)act);
         CFRelease(e);
-        if (!act) fail(@"This version of Notification Center exposes no dismiss control nacoo can use.", nil);
+        if (!act) fail(@"This version of Notification Center exposes no dismiss control Nacoo can use.", nil);
         usleep(150000);
     }
     CFRelease(root);
@@ -236,7 +236,7 @@ static BOOL bluetooth(void) {
         usleep(100000);
         if (get() == want) return want;
     }
-    fail(@"Bluetooth did not change state. Check nacoo’s Bluetooth permission.", nil);
+    fail(@"Bluetooth did not change state. Check Nacoo’s Bluetooth permission.", nil);
     return NO;
 }
 

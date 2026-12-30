@@ -98,7 +98,7 @@ other apps. A switch writes `settings` and tells the other process at once (`mac
 
 `nacoo://command/<id>`, `nacoo://system-action/<id>`, `nacoo://settings/<pane>`. Any web page can hold one, so one from outside (`MAC_OPEN`
 with value 1) may open a screen, a pane or the settings, and asks before it does anything else ("Run “…” from a link?", Run Once). An
-action that asks by itself still does so afterwards. A link that names nothing here says "nacoo can’t open this link".
+action that asks by itself still does so afterwards. A link that names nothing here says "Nacoo can’t open this link".
 
 ## File search
 

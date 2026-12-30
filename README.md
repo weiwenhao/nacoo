@@ -1,5 +1,5 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt=""></p>
-<h1 align="center">nacoo</h1>
+<h1 align="center">Nacoo</h1>
 <p align="center">The 4 MB launcher for macOS. Fast, private, open source.</p>
 <p align="center">English · <a href="README_CN.md">简体中文</a></p>
 
@@ -37,17 +37,18 @@ And also:
 
 ## Performance
 
-Compared with [Tinycast](https://github.com/abue-ammar/tinycast), a native launcher written in Swift, on a Mac mini M4:
+On a Mac mini M4, compared with the same app written in Rust with [CPUI](https://github.com/DEEIX-AI/cpui) and with
+[Tinycast](https://github.com/abue-ammar/tinycast), a native launcher written in Swift:
 
-| | nacoo | Tinycast |
-|---|---:|---:|
-| Shortcut to screen | **34 ms** | 72 ms |
-| Launch to screen | **121 ms** | 359 ms |
-| Memory while open | **12 MB** | 57 MB |
-| CPU time to scroll 100 rows | **0.32 s** | 1.12 s |
-| Executable size | **3.7 MB** | 20.7 MB |
+| | Nacoo | Rust+CPUI | Tinycast |
+|---|---:|---:|---:|
+| Shortcut to screen | **34 ms** | 36 ms | 72 ms |
+| Launch to screen | **121 ms** | 125 ms | 359 ms |
+| Memory while open | **12 MB** | 17 MB | 57 MB |
+| CPU time to scroll 100 rows | **0.32 s** | 0.42 s | 1.12 s |
+| Executable size | **3.7 MB** | 4.9 MB | 20.7 MB |
 
-Tinycast has more features than nacoo. They were turned off for the test, but still count towards its size. See the [full benchmark](benchmark).
+Tinycast has more features than Nacoo. They were turned off for the test, but still count towards its size. See the [full benchmark](benchmark).
 
 ## Install
 
@@ -61,17 +62,17 @@ cd nacoo
 make install
 ```
 
-Building takes a few seconds and puts `nacoo.app` in `/Applications`. To let nacoo paste into other apps, turn it on in
+Building takes a few seconds and puts `Nacoo.app` in `/Applications`. To let Nacoo paste into other apps, turn it on in
 System Settings → Privacy & Security → Accessibility.
 
 ### Linux
 
-You need a Wayland desktop on x86-64 and the same `nax`. The three steps above put nacoo in `~/.local` for your user, without root;
+You need a Wayland desktop on x86-64 and the same `nax`. The three steps above put Nacoo in `~/.local` for your user, without root;
 `make uninstall` takes it away again.
 
 - **Hyprland, sway and similar**: bind a key to `nacoo --toggle`, in Hyprland for example
   `bind = SUPER, SPACE, exec, ~/.local/bin/nacoo --toggle`. The settings copy such a command for any app or action.
-- **KDE Plasma and GNOME**: start nacoo once and allow its shortcuts, <kbd>Super</kbd> <kbd>Space</kbd> for the launcher.
+- **KDE Plasma and GNOME**: start Nacoo once and allow its shortcuts, <kbd>Super</kbd> <kbd>Space</kbd> for the launcher.
 
 <kbd>Ctrl</kbd> does what <kbd>⌘</kbd> does on the Mac. GNOME doesn't let programs see what others copy, so there is no clipboard history
 there. On GNOME and Plasma an entry is copied for you to paste.
@@ -80,7 +81,7 @@ there. On GNOME and Plasma an entry is copied for you to paste.
 
 | | |
 |---|---|
-| <kbd>⌥</kbd> <kbd>Space</kbd> | Show or hide nacoo |
+| <kbd>⌥</kbd> <kbd>Space</kbd> | Show or hide Nacoo |
 | <kbd>↩</kbd> | Open or paste the selected item |
 | <kbd>⌘</kbd> <kbd>K</kbd> | More actions for the selected item |
 | <kbd>⇥</kbd> | Switch between the launcher and clipboard history |
@@ -90,17 +91,17 @@ there. On GNOME and Plasma an entry is copied for you to paste.
 
 ## Development
 
-nacoo is written in [nax](https://github.com/naxlang/nax) and draws its interface with [cpui-x](https://github.com/weiwenhao/cpui-x).
+Nacoo is written in [nax](https://github.com/naxlang/nax) and draws its interface with [CPUI-X](https://github.com/weiwenhao/cpui-x).
 
 ```
 src/         the app
 src/mac/     the system layer; for Linux, in nax
 native/      the macOS part of it, in Objective-C
 data/        emoji and translations
-benchmark/   benchmark, with the same app written in Rust
+benchmark/   benchmark, with the same app written in Rust with CPUI
 ```
 
-`make` builds `build/nacoo.app`, or `build/nacoo` on Linux, where `make test` runs the tests. The [design notes](docs/design.md) describe how it works.
+`make` builds `build/Nacoo.app`, or `build/nacoo` on Linux, where `make test` runs the tests. The [design notes](docs/design.md) describe how it works.
 
 ## License
 

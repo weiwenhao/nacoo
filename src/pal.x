@@ -195,7 +195,7 @@ pub type field_t = struct {
 // its caller, whose frame, there as long as the program runs, would else hold the parts it is made of.
 #inline never
 pub fn window(core.app_runner_app_t app, f32 w, f32 h, bool framed, ptr<core.fonts_early_t> early):ptr<core.app_runner_native_t> {
-    var options = core.options_new('nacoo')
+    var options = core.options_new('Nacoo')
     // The panel shows no title, and for one AppKit would load all that it has for fonts: mac.panel names it.
     if !framed && mac.GLASS { options.title = '' }
     options.width = w

@@ -296,7 +296,7 @@ fn draw_nothing(pen: &mut Pen<'_, '_>, state: State, browse: &Browse) {
         State::Locked => (
             "lock.shield",
             "Full Disk Access required",
-            "Press ↵ to open Privacy & Security, then select nacoo under Full Disk Access.",
+            "Press ↵ to open Privacy & Security, then select Nacoo under Full Disk Access.",
         ),
         State::Building => ("externaldrive", "Indexing your disk…", ""),
         State::Failed => (

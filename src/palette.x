@@ -274,10 +274,10 @@ fn open_app() {
         menu.close()
         return
     }
-    menu.begin('nacoo v0.1.0')
-    menu.add(pal.TO_ABOUT, words.t('About nacoo'), 'info.circle', '')
+    menu.begin('Nacoo v0.1.0')
+    menu.add(pal.TO_ABOUT, words.t('About Nacoo'), 'info.circle', '')
     menu.add(pal.TO_SETTINGS, words.t('Settings'), 'gearshape', '⌘,')
-    menu.add(pal.TO_QUIT, words.t('Quit nacoo'), 'rectangle.portrait.and.arrow.right', '')
+    menu.add(pal.TO_QUIT, words.t('Quit Nacoo'), 'rectangle.portrait.and.arrow.right', '')
     menu.part()
     menu.danger()
     menu.show(menu.APP, 0, 320.0)
