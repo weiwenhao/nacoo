@@ -275,11 +275,17 @@ pub fn no_menu_bar() { c_menu_bar(null) }
 #linkid mac_data
 fn c_data(i32 which, ptr<i64> n):anyptr
 
+#linkid mac_language
+fn c_language(anyptr name)
+
 #linkid mac_languages
 fn c_languages():anyptr
 
 #linkid mac_fold
 fn c_fold(anyptr s, i32 n):anyptr
+
+#linkid mac_fold_name
+fn c_fold_name(anyptr s, i32 n):anyptr
 
 #linkid mac_latin
 fn c_latin(anyptr s, i32 n):anyptr
@@ -307,6 +313,9 @@ pub fn data(int which):(anyptr, int) {
 
 pub fn languages():string { return took(c_languages()) }
 
+// The one the settings ask for, which the system's dates come in as well.
+pub fn language(string name) { c_language(z(name)) }
+
 fn is_ascii(string s):bool {
     var i = 0
     for i < s.len() && s[i] < 128 {
@@ -318,6 +327,12 @@ fn is_ascii(string s):bool {
 pub fn fold(string s):string {
     if is_ascii(s) { return str.lower(s) }
     return took(c_fold(s.ref(), s.len() as i32))
+}
+
+// The same for the names of files, which keep their width.
+pub fn fold_name(string s):string {
+    if is_ascii(s) { return str.lower(s) }
+    return took(c_fold_name(s.ref(), s.len() as i32))
 }
 
 pub fn latin(string s):string {
@@ -439,7 +454,7 @@ fn c_argc():ptr<i32>
 #linkid _NSGetArgv
 fn c_argv():ptr<anyptr>
 
-// First thing in main: true when this process was only started to list the files, and has.
+// First thing in main: true when this process has done what it was started for: to list the files, or to have the nacoo that runs show itself.
 pub fn helper():bool { return c_helper(*c_argc(), *c_argv()) != 0 }
 
 pub fn argument(int i):string {
@@ -448,11 +463,23 @@ pub fn argument(int i):string {
     return str.at(p, libc.strlen(p as libc.cstr) as int)
 }
 
-#linkid mac_walk
-fn c_walk(anyptr roots, anyptr ignores, i32 hidden, anyptr out)
+#linkid mac_index
+fn c_index(anyptr roots, anyptr ignores, i32 hidden, anyptr out)
 
-#linkid mac_watch
-fn c_watch(anyptr roots, anyptr ignores, i32 hidden, anyptr out)
+#linkid mac_index_anew
+pub fn index_anew()
+
+#linkid mac_index_count
+pub fn index_count()
+
+#linkid mac_index_hold
+pub fn index_hold()
+
+#linkid mac_index_part
+fn c_index_part(i32 part, ptr<i64> n):anyptr
+
+#linkid mac_index_release
+pub fn index_release()
 
 #linkid mac_map
 fn c_map(anyptr path, ptr<i64> n):anyptr
@@ -481,19 +508,25 @@ fn c_share(anyptr path, f32 x, f32 y, f32 w, f32 h)
 #linkid mac_drag_out
 fn c_drag_out(anyptr paths)
 
-pub fn walk(string roots, string ignores, bool hidden, string out) {
-    if hidden { c_walk(z(roots), z(ignores), 1, z(out)) } else { c_walk(z(roots), z(ignores), 0, z(out)) }
+pub fn index(string roots, string ignores, bool hidden, string out) { c_index(z(roots), z(ignores), one(hidden), z(out)) }
+pub fn no_index(string out) { c_index(null, null, 0, z(out)) }
+pub fn index_part(int part):anyptr {
+    i64 n = 0
+    return c_index_part(part as i32, &n)
 }
-pub fn watch(string roots, string ignores, bool hidden, string out) {
-    if hidden { c_watch(z(roots), z(ignores), 1, z(out)) } else { c_watch(z(roots), z(ignores), 0, z(out)) }
-}
-pub fn no_watch() { c_watch(null, null, 0, null) }
 pub fn mapped(string path):(anyptr, int) {
     i64 n = 0
     var p = c_map(z(path), &n)
     return (p, n as int)
 }
 pub fn unmap(anyptr p, int n) { c_unmap(p, n as i64) }
+
+#linkid mac_real
+fn c_real(anyptr path):anyptr
+
+// The path as the disk has it, '' when nothing is there.
+pub fn real(string path):string { return took(c_real(z(path))) }
+
 pub fn facts(string path):string { return took(c_facts(z(path))) }
 pub fn thumb(string path, f32 w, f32 h, bool own) { c_thumb(z(path), w, h, one(own)) }
 pub fn thumb_take(string path):(bool, img_t) {

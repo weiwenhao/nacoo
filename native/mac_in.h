@@ -3,8 +3,12 @@
 #import "mac.h"
 
 char *mac_give(NSString *s);
+NSString *mac_folded(NSString *s); // as mac_fold has it
 void mac_post(int32_t kind, int32_t value, NSString *text);
 void mac_wake(void);
+void mac_listen_again(void); // for when the program is opened again; after finishLaunching, which puts AppKit's own in its place
+void mac_speak(void); // makes the process speak the language of the settings; before the system is asked for a text
+int mac_second(void); // 1: a launcher with the same files runs already, and was told to show itself
 NSRunningApplication *mac_before(void); // the app used before the panel came
 NSImage *mac_mark(const char *name); // "logo", "github"
 void mac_pixels(CGImageRef i, mac_img *out);
@@ -19,6 +23,7 @@ void mac_layer_pixels(CALayer *to, const uint32_t *px, int32_t w, int32_t h); //
 extern BOOL mac_moves;
 void mac_running_known(void); // waits until mac_running has been told for the first time
 extern int mac_shown; // how often the panel came
+void mac_index_open(int open); // the panel came, or went
 void mac_follow_motion(NSWindow *w); // the panel, its menu and the dialog: AppKit animates them as document windows
 void mac_floats_motion(void);
 // What a picture is asked for by, beside its name or text; see early.m.

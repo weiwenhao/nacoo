@@ -1,13 +1,11 @@
-//! The index of the files on the disk, which `mac::walk` writes, and the search in it. How it is
-//! laid out is told in `native/mac.h`.
+//! The search in the index of the files on the disk, which `mac::index` keeps. How it is laid out
+//! is told in `native/mac.h`.
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
-use std::fs;
-use std::path::Path;
 
 use crate::link::decoded;
-use crate::mac::{self, Mapped};
+use crate::mac;
 
 /// A file or a folder that was found.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -34,15 +32,20 @@ impl Hit {
     }
 }
 
-// --- the file ---------------------------------------------------------------------------------
+// --- the two parts ----------------------------------------------------------------------------
 
-/// The file stays mapped, so its pages belong to the system and are read as they are needed.
-pub struct Index {
-    file: Mapped,
+/// The file and what came since it was made, which have the same form. An entry of the second is
+/// told from one of the first by a number that is higher than all of those.
+pub struct Index<'a> {
+    file: Parts<'a>,
+    came: Option<Parts<'a>>,
+    /// When the file was made, in seconds since 1970.
+    pub made: f64,
 }
 
-/// The parts of the file.
 struct Parts<'a> {
+    /// The number of the first entry.
+    first: usize,
     /// Where each name begins in `text` and in `folded`.
     name_at: &'a [u32],
     fold_at: &'a [u32],
@@ -60,6 +63,8 @@ const HEAD: usize = 32;
 const FOLDER: u8 = 1;
 /// Set for a file that is the user's own.
 const OWN: u8 = 4;
+/// Not to be found: it is gone, or here only for what is in it.
+const AWAY: u8 = 128;
 
 /// Takes `count` numbers off the front of `bytes`.
 fn numbers<'a, T>(bytes: &mut &'a [u8], count: usize) -> Option<&'a [T]> {
@@ -71,7 +76,7 @@ fn numbers<'a, T>(bytes: &mut &'a [u8], count: usize) -> Option<&'a [T]> {
 }
 
 impl<'a> Parts<'a> {
-    fn of(file: &'a [u8]) -> Option<Parts<'a>> {
+    fn of(file: &'a [u8], first: usize) -> Option<Parts<'a>> {
         let mut rest = file.get(HEAD..)?;
         let head: &[u32] = numbers(&mut &file[..HEAD], HEAD / 4)?;
         let [magic, names, entries, text, folded] = head[..5] else {
@@ -83,6 +88,7 @@ impl<'a> Parts<'a> {
         let (names, entries) = (names as usize, entries as usize);
         let rest = &mut rest;
         Some(Parts {
+            first,
             name_at: numbers(rest, names + 1)?,
             fold_at: numbers(rest, names + 1)?,
             masks: numbers(rest, names)?,
@@ -135,14 +141,19 @@ impl<'a> Parts<'a> {
         }
     }
 
-    /// Whether the entry is one of those a filter leaves: 1 folders, then documents, images,
+    /// Whether the entry can be found and is one of those a filter leaves: 1 folders, then documents, images,
     /// audio, video and archives.
     fn passes(&self, entry: usize, filter: usize) -> bool {
-        match filter {
-            0 => true,
-            1 => self.is_folder(entry),
-            _ => usize::from(self.flags[entry] >> 3) == filter - 1,
-        }
+        self.flags[entry] & AWAY == 0 && fits(self.flags[entry], filter)
+    }
+}
+
+/// To this a package is no folder, but it may be a document. 7 is a document that is an image.
+fn fits(flags: u8, filter: usize) -> bool {
+    match filter {
+        0 => true,
+        1 => flags & FOLDER != 0 && flags >> 3 == 0,
+        _ => usize::from(flags >> 3) == filter - 1 || flags >> 3 == 7 && filter <= 3,
     }
 }
 
@@ -253,7 +264,7 @@ struct Query {
 pub fn terms(query: &str) -> Vec<String> {
     let query = if query == "~" { "" } else { query.strip_prefix("~/").unwrap_or(query) };
     let words = query.split(|c: char| c == '/' || c.is_whitespace());
-    words.filter(|word| !word.is_empty()).map(mac::fold).collect()
+    words.filter(|word| !word.is_empty()).map(mac::fold_name).collect()
 }
 
 impl Query {
@@ -322,10 +333,10 @@ impl Best {
     }
 
     /// The best first, and of those alike the one with the shorter path.
-    fn give(self, parts: &Parts<'_>, out: &mut Vec<Hit>) {
+    fn give(self, index: &Index<'_>, out: &mut Vec<Hit>) {
         let mut hits: Vec<(Reverse<i32>, usize, Hit)> = (self.kept.into_iter())
             .map(|Reverse((score, Reverse(entry)))| {
-                let hit = parts.hit(entry as usize);
+                let hit = index.hit(entry as usize);
                 (Reverse(score), hit.path.chars().count(), hit)
             })
             .collect();
@@ -339,40 +350,45 @@ impl Best {
 const MOST: usize = 200;
 const NEWEST: usize = 20;
 
-impl Index {
-    /// `None` when there is no such file or it is not a whole one.
-    pub fn open(path: &Path) -> Option<Index> {
-        let file = Mapped::open(path)?;
-        Parts::of(&file)?;
-        Some(Index { file })
-    }
-
-    fn parts(&self) -> Parts<'_> {
-        Parts::of(&self.file).expect("it was a whole one when it was opened")
-    }
-
-    /// How many files and folders are in it.
-    pub fn count(&self) -> usize {
-        self.parts().names.len()
-    }
-
-    /// When it was made, in seconds since 1970.
-    pub fn made(&self) -> f64 {
+impl<'a> Index<'a> {
+    /// Of the file, then what came since if there is something; `None` when there is no file or it
+    /// is not a whole one.
+    pub fn of(mut parts: impl Iterator<Item = &'a [u8]>) -> Option<Index<'a>> {
         const AT: usize = 24;
-        f64::from_le_bytes(self.file[AT..HEAD].try_into().expect("eight bytes"))
+        let bytes = parts.next()?;
+        let file = Parts::of(bytes, 0)?;
+        let came = parts.next().and_then(|came| Parts::of(came, file.names.len()));
+        let made = f64::from_le_bytes(bytes[AT..HEAD].try_into().ok()?);
+        Some(Index { file, came, made })
+    }
+
+    /// How many files and folders are in the file. The first are the scopes themselves.
+    pub fn count(&self) -> usize {
+        let entries = self.file.names.len();
+        entries - (0..entries).take_while(|&entry| self.file.is_root(entry)).count()
+    }
+
+    fn parts(&self) -> impl Iterator<Item = &Parts<'a>> {
+        std::iter::once(&self.file).chain(&self.came)
+    }
+
+    fn hit(&self, entry: usize) -> Hit {
+        let part = self.came.as_ref().filter(|came| entry >= came.first).unwrap_or(&self.file);
+        part.hit(entry - part.first)
     }
 
     /// The files of the user that changed last.
     pub fn newest(&self, filter: usize) -> Vec<Hit> {
-        let parts = &self.parts();
         let mut best = Best::new(NEWEST);
-        for (entry, (&flags, &changed)) in parts.flags.iter().zip(parts.changed).enumerate() {
-            if flags & (OWN | FOLDER) == OWN && parts.passes(entry, filter) {
-                best.add(changed.min(i32::MAX as u32) as i32, entry);
+        for parts in self.parts() {
+            for (entry, (&flags, &changed)) in parts.flags.iter().zip(parts.changed).enumerate() {
+                if flags & (OWN | FOLDER) == OWN && parts.passes(entry, filter) {
+                    best.add(changed.min(i32::MAX as u32) as i32, parts.first + entry);
+                }
             }
         }
         let mut out = Vec::new();
-        best.give(parts, &mut out);
+        best.give(self, &mut out);
         out
     }
 
@@ -383,18 +399,25 @@ impl Index {
         if query.terms.is_empty() {
             return out;
         }
-        let parts = &self.parts();
-        by_name(parts, query, filter, &mut out);
+        let mut best = Best::new(MOST);
+        for parts in self.parts() {
+            by_name(parts, query, filter, &mut best);
+        }
+        best.give(self, &mut out);
         // Some of the words may be in the names of the folders above.
         if (2..=8).contains(&query.terms.len()) && out.len() < MOST {
-            through_folders(parts, query, filter, &mut out);
+            let mut best = Best::new(MOST - out.len());
+            for parts in self.parts() {
+                through_folders(parts, query, filter, &mut best);
+            }
+            best.give(self, &mut out);
         }
         out
     }
 }
 
 /// Entries whose names have all the terms. Each name is there once, so it is judged once.
-fn by_name(parts: &Parts<'_>, query: &Query, filter: usize, out: &mut Vec<Hit>) {
+fn by_name(parts: &Parts<'_>, query: &Query, filter: usize, best: &mut Best) {
     const NO: i32 = 0;
     /// Makes all scores more than that.
     const LIFT: i32 = 1 << 20;
@@ -411,14 +434,12 @@ fn by_name(parts: &Parts<'_>, query: &Query, filter: usize, out: &mut Vec<Hit>) 
     if !some {
         return;
     }
-    let mut best = Best::new(MOST);
     for (entry, &id) in parts.names.iter().enumerate() {
         let score = scores[id as usize];
         if score != NO && parts.passes(entry, filter) && !parts.is_root(entry) {
-            best.add(score - LIFT + parts.likely(entry), entry);
+            best.add(score - LIFT + parts.likely(entry), parts.first + entry);
         }
     }
-    best.give(parts, out);
 }
 
 /// Which terms a name has, a bit each, and which of them begin a word of it.
@@ -429,7 +450,7 @@ struct Holds {
 }
 
 /// Entries whose names have some of the terms, and the folders above them the others.
-fn through_folders(parts: &Parts<'_>, query: &Query, filter: usize, out: &mut Vec<Hit>) {
+fn through_folders(parts: &Parts<'_>, query: &Query, filter: usize, best: &mut Best) {
     let holds: Vec<Holds> = (parts.masks.iter().enumerate())
         .map(|(id, &mask)| {
             let mut holds = Holds::default();
@@ -450,7 +471,6 @@ fn through_folders(parts: &Parts<'_>, query: &Query, filter: usize, out: &mut Ve
     let every = every.wrapping_sub(1);
     // What the names from the root down to a folder begin; folders come before what is in them.
     let mut above = vec![0_u8; parts.names.len()];
-    let mut best = Best::new(MOST - out.len());
     for (entry, &id) in parts.names.iter().enumerate() {
         if parts.is_root(entry) {
             continue;
@@ -467,30 +487,20 @@ fn through_folders(parts: &Parts<'_>, query: &Query, filter: usize, out: &mut Ve
             let at = find(name.folded, term, 0).unwrap_or(0);
             let whole = name.folded.len() == term.len();
             let score = name.lead(term, at) + if whole { 4000 } else { 0 };
-            best.add(score + parts.likely(entry), entry);
+            best.add(score + parts.likely(entry), parts.first + entry);
         }
     }
-    best.give(parts, out);
 }
 
 /// Puts what the query names itself, if it is there, before all others.
 pub fn put_place(path: &str, filter: usize, out: &mut Vec<Hit>) {
-    let Ok(real) = fs::canonicalize(path) else {
+    let Some(path) = mac::real(path) else {
         return;
     };
-    let path = real.to_string_lossy();
-    let folder = mac::facts(&path).what == Some('d');
-    let found = out.iter().position(|hit| *hit.path == *path);
-    // Of what kind a file is, the index knows.
-    let passes = match filter {
-        0 => true,
-        1 => folder,
-        _ => found.is_some(),
-    };
-    if passes {
-        if let Some(at) = found {
-            out.remove(at);
-        }
+    let facts = mac::facts(&path);
+    let folder = facts.what == Some('d');
+    if facts.what.is_some() && fits(facts.flags, filter) {
+        out.retain(|hit| *hit.path != path);
         out.truncate(MOST - 1);
         out.insert(0, Hit { path: path.into(), folder });
     }
@@ -500,7 +510,7 @@ pub fn put_place(path: &str, filter: usize, out: &mut Vec<Hit>) {
 mod tests {
     use super::*;
 
-    /// An index as `mac::walk` writes it, of paths below a root; folders end with a slash.
+    /// An index as `mac::index` has it, of paths below a root; folders end with a slash.
     fn file(root: &str, paths: &[&str]) -> Vec<u8> {
         let mut entries = vec![(root.to_owned(), 0_u32, FOLDER)];
         let mut known = vec![String::new()];
@@ -515,7 +525,7 @@ mod tests {
         let mut names: Vec<String> = entries.iter().map(|entry| entry.0.clone()).collect();
         names.sort();
         names.dedup();
-        let folded: Vec<String> = names.iter().map(|name| mac::fold(name)).collect();
+        let folded: Vec<String> = names.iter().map(|name| mac::fold_name(name)).collect();
         let bytes = |texts: &[String]| texts.iter().map(String::len).sum::<usize>() as u32;
         let head = [u32::from_le_bytes(*b"NKI1"), names.len() as u32, entries.len() as u32];
         let mut out: Vec<u32> = head.into();
@@ -545,15 +555,54 @@ mod tests {
         out
     }
 
-    /// Searches such an index, from a place that numbers can be read from.
-    fn found(paths: &[&str], query: &str) -> Vec<String> {
-        let file = file("/home", paths);
-        let path = std::env::temp_dir().join(format!("nacoo_index_{query}").replace(['/', ' '], "_"));
-        std::fs::write(&path, file).unwrap();
-        let index = Index::open(&path).expect("a whole index");
-        std::fs::remove_file(path).unwrap();
-        let hits = index.search(query, 0);
+    /// Moves such an index to a place that numbers can be read from.
+    fn aligned(bytes: &[u8]) -> Vec<u64> {
+        let words = bytes.chunks(8).map(|chunk| {
+            let mut word = [0; 8];
+            word[..chunk.len()].copy_from_slice(chunk);
+            u64::from_ne_bytes(word)
+        });
+        words.collect()
+    }
+
+    fn bytes(words: &[u64]) -> &[u8] {
+        // SAFETY: any number is eight bytes.
+        unsafe { words.align_to::<u8>().1 }
+    }
+
+    fn names(hits: &[Hit]) -> Vec<String> {
         hits.iter().map(|hit| hit.path.strip_prefix("/home/").unwrap().to_owned()).collect()
+    }
+
+    fn found(paths: &[&str], query: &str) -> Vec<String> {
+        let file = aligned(&file("/home", paths));
+        let index = Index::of([bytes(&file)].into_iter()).expect("a whole index");
+        names(&index.search(query, 0))
+    }
+
+    /// The index with these entries not to be found.
+    fn without(mut file: Vec<u8>, entries: &[usize]) -> Vec<u8> {
+        let head = |at: usize| u32::from_le_bytes(file[at..at + 4].try_into().unwrap()) as usize;
+        let (names, count) = (head(4), head(8));
+        let flags = HEAD + 8 * (names + 1) + 8 * names + 12 * count;
+        for entry in entries {
+            file[flags + entry] |= AWAY;
+        }
+        file
+    }
+
+    #[test]
+    fn what_came_since_is_found_too() {
+        // `dev/` is entry 1, `old report` 2; of the second part `dev/` is there only for the new.
+        let first = aligned(&without(file("/home", &["dev/", "dev/old report"]), &[2]));
+        let came = file("/home", &["dev/", "dev/report", "dev/tiny/", "dev/tiny/app"]);
+        let came = aligned(&without(came, &[1]));
+        let index = Index::of([bytes(&first), bytes(&came)].into_iter()).expect("a whole index");
+        assert_eq!(names(&index.search("report", 0)), ["dev/report"]);
+        assert_eq!(names(&index.search("dev", 0)), ["dev"]);
+        assert_eq!(names(&index.search("dev app", 0)), ["dev/tiny/app"]);
+        assert_eq!(names(&index.newest(0)).len(), 2);
+        assert_eq!(index.count(), 2);
     }
 
     #[test]

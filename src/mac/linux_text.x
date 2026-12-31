@@ -140,27 +140,62 @@ pub fn text_width(string s, f32 size, int weight, int flags):f32 {
     return up(canvas().fonts().measure(font_of(size, weight, flags), s))
 }
 
-// As much of `s` as fits into `max` points with an ellipsis, which stands at its end or in its middle.
+// As much of `s` as fits into `max` points with an ellipsis, which stands at its end or in its middle. There, as in SwiftUI,
+// what is before it takes half of the width at most, what is after it all that is left, and no space is beside it.
 fn shortened(string s, fonts.font_t f, f32 max, int flags):string {
     var measure = canvas().fonts()
-    var n = str.count(s)
-    var low = 0
-    var high = n - 1
-    // The most characters that fit.
-    for low < high {
-        var mid = (low + high + 1) / 2
-        if up(measure.measure(f, elided(s, n, mid, flags))) <= max { low = mid } else { high = mid - 1 }
+    // Where each character starts, to count with: what is left out of a text is not shaped again and again to find that out.
+    var at = vec<f32>.alloc(&ac.heap, 0.0, s.len() + 1)
+    carets_of(s, f, &at)
+    var starts = vec<f32>.alloc(&ac.heap, 0.0, 0)
+    var i = 0
+    for i <= s.len() {
+        if i == s.len() || ((s[i] as int) & 0xc0) != 0x80 { starts.push(at[i]) }
+        i += 1
     }
-    return elided(s, n, low, flags)
+    var n = starts.len() - 1
+    var share = 1.0 as f32
+    if (flags & MIDDLE) != 0 { share = 0.5 }
+    var room = max - measure.measure(f, '…')
+    var head = 0
+    for head < n - 1 && starts[head + 1] <= room * share { head += 1 }
+    // The ellipsis is wider after some characters.
+    var before = str.trim_end(str.runes(s, head))
+    room = max - measure.measure(f, dots_after(before))
+    for head > 0 && starts[head] > room * share {
+        head -= 1
+        before = str.trim_end(str.runes(s, head))
+        room = max - measure.measure(f, dots_after(before))
+    }
+    head = str.count(before)
+    // What is left out goes up to the end, or up to the first character that is shown again.
+    var tail = n
+    if (flags & MIDDLE) != 0 {
+        for tail > head + 1 && starts[n] - starts[tail - 1] <= room - starts[head] { tail -= 1 }
+    }
+    at.deinit()
+    starts.deinit()
+    var out = elided(s, head, tail)
+    // Side by side with the ellipsis they may be a little wider.
+    for (tail < n || head > 0) && up(measure.measure(f, out)) > max {
+        if tail < n { tail += 1 } else { head -= 1 }
+        out = elided(s, head, tail)
+    }
+    return out
 }
 
-// The first `k` of the `n` characters of `s`, or half of them from each end.
-fn elided(string s, int n, int k, int flags):string {
-    if (flags & MIDDLE) == 0 { return str.cat(str.trim(str.runes(s, k)), '…') }
-    var head = str.runes(s, (k + 1) / 2)
-    var skipped = str.runes(s, n - k / 2)
-    return str.cat3(head, '…', str.sub(s, skipped.len(), s.len()))
+// What `text` shows of a line that is too long.
+pub fn shortened_text(string s, f32 size, int weight, int flags, f32 max):string { return shortened(line_of(s), font_of(size, weight, flags), max, flags) }
+
+// `s` without its characters from the one at `head` up to the one at `tail`.
+fn elided(string s, int head, int tail):string {
+    var before = str.trim_end(str.runes(s, head))
+    var skipped = str.runes(s, tail)
+    return str.cat3(before, dots_after(before), str.trim(str.sub(s, skipped.len(), s.len())))
 }
+
+// The ellipsis for what is left out after `before`.
+pub fn dots_after(string before):string { return '…' }
 
 pub fn text(string s, f32 size, int weight, int flags, f32 max, u32 color):img_t {
     var f = font_of(size, weight, flags)
@@ -198,10 +233,13 @@ pub fn text_carets(string s, f32 size, int weight, int flags, ptr<vec<f32>> out)
         out.push(0.0)
         i += 1
     }
-    if s.len() == 0 { return }
-    var all = canvas().fonts().clusters(font_of(size, weight, flags), s, -1)
+    if s.len() > 0 { carets_of(s, font_of(size, weight, flags), out) }
+}
+
+fn carets_of(string s, fonts.font_t f, ptr<vec<f32>> out) {
+    var all = canvas().fonts().clusters(f, s, -1)
     f32 end = 0.0
-    i = 0
+    var i = 0
     for i < all.len() {
         var c = all[i]
         // The characters that are drawn as one share its width.
@@ -243,7 +281,7 @@ pub fn paragraph(string s, f32 size, int weight, int flags, f32 width, int lines
         // What is left goes on one line, up to its first break, and is cut there.
         var rest = str.sub(s, ranges[n - 1].start, s.len())
         var end = str.find(rest, '\n', 0)
-        if end >= 0 { rest = str.cat(str.sub(rest, 0, end), '…') }
+        if end >= 0 { rest = str.cat(str.sub(rest, 0, end), dots_after(str.sub(rest, 0, end))) }
         last = rest
         if m.system.measure(f, rest) > width { last = shortened(rest, f, width, flags) }
     }

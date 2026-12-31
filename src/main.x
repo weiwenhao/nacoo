@@ -277,7 +277,7 @@ fn events():bool {
             if e[2] == 'settings' {
                 store.read()
                 apply()
-            } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() }
+            } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'count' { mac.index_count() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() }
         } else if e[0] == mac.TOGGLE {
             toggle(e[2])
         } else if e[0] == mac.UNBOUND {
@@ -288,10 +288,15 @@ fn events():bool {
         } else if e[0] == mac.ACTED {
             actions.ended(e[1], e[2])
         } else if e[0] == mac.INDEXED {
-            files.indexed(e[1], palette.shown)
+            files.indexed(e[1])
             if e[1] < 0 { mac.tell('unindexed') } else { mac.tell('indexed') }
         } else if e[0] == mac.CHANGED {
-            files.changed(palette.shown)
+            files.changed()
+        } else if e[0] == mac.COUNT {
+            if e[1] < 0 {
+                files.seen(-1 - e[1])
+                mac.tell(str.cat('seen:', str.of(-1 - e[1])))
+            } else { mac.tell(str.cat('items:', str.of(e[1]))) }
         } else if e[0] == mac.READY {
             ink.ready(e[2], e[1] != 0)
             // One that was asked for before the panel went.

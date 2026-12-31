@@ -159,7 +159,8 @@ pub fn width(s: &str, font: Font) -> f32 {
 }
 
 /// As much of `s` as fits into `max` points with an ellipsis, which stands at its end or in its
-/// middle.
+/// middle. There, as in SwiftUI, what is before it takes half of the width at most, what is after it
+/// all that is left, and no space is beside it.
 fn shortened(fonts: &FontSystem, s: &str, face: Face, max: f32, middle: bool) -> String {
     // Where each character starts, to count with: what is left out of a text is not shaped again
     // and again to find that out.
@@ -168,24 +169,47 @@ fn shortened(fonts: &FontSystem, s: &str, face: Face, max: f32, middle: bool) ->
     let ends: Vec<usize> = s.char_indices().map(|(i, _)| i).chain([s.len()]).collect();
     let start = |i: usize| at[ends[i]];
     let n = ends.len() - 1;
-    let room = max - fonts.measure(face, "…");
-    let wide = |k: usize| match middle {
-        true => start(k.div_ceil(2)) + start(n) - start(n - k / 2),
-        false => start(k),
+    let share = if middle { 0.5 } else { 1.0 };
+    let before = |head: usize| s[..ends[head]].trim_end_matches(blank);
+    let room = |before: &str| max - fonts.measure(face, dots_after(before));
+    let most = room("") * share;
+    let mut head = (1..n).take_while(|&k| start(k) <= most).count();
+    // The ellipsis is wider after some characters.
+    while head > 0 && start(head) > room(before(head)) * share {
+        head -= 1;
+    }
+    head = before(head).chars().count();
+    // What is left out goes up to the end, or up to the first character that is shown again.
+    let mut tail = n;
+    if middle {
+        let left = room(before(head)) - start(head);
+        tail -= (head + 1..n).rev().take_while(|&k| start(n) - start(k) <= left).count();
+    }
+    let elided = |head: usize, tail: usize| {
+        let (before, after) = (before(head), s[ends[tail]..].trim_matches(blank));
+        format!("{before}{}{after}", dots_after(before))
     };
-    // The first `k` characters, or half of them from each end.
-    let elided = |k: usize| match middle {
-        true => format!("{}…{}", &s[..ends[k.div_ceil(2)]], &s[ends[n - k / 2]..]),
-        false => format!("{}…", s[..ends[k]].trim_matches(blank)),
-    };
-    let mut k = (1..n).rev().find(|&k| wide(k) <= room).unwrap_or(0);
+    let mut out = elided(head, tail);
     // Side by side with the ellipsis they may be a little wider.
-    let mut out = elided(k);
-    while k > 0 && up(fonts.measure(face, &out)) > max {
-        k -= 1;
-        out = elided(k);
+    while (tail < n || head > 0) && up(fonts.measure(face, &out)) > max {
+        if tail < n {
+            tail += 1;
+        } else {
+            head -= 1;
+        }
+        out = elided(head, tail);
     }
     out
+}
+
+/// The ellipsis for what is left out after `before`. The system takes it from the font of the
+/// character before it. That of `PingFang` is wider than San Francisco's, with the same dots, so
+/// after Chinese it is made of dots with hair spaces between them.
+pub fn dots_after(before: &str) -> &'static str {
+    match before.chars().next_back() {
+        Some('\u{3000}'..) => ".\u{200a}.\u{200a}.",
+        _ => "…",
+    }
 }
 
 fn blank(c: char) -> bool {
@@ -250,7 +274,7 @@ pub fn said_lines(s: &str, font: Font, shape: Lines) -> Laid {
         // What is left goes on one line, up to its first break, and is cut there.
         let rest = &s[ranges[most - 1].start..];
         let mut line = match rest.split_once('\n') {
-            Some((line, _)) => format!("{line}…"),
+            Some((line, _)) => format!("{line}{}", dots_after(line)),
             None => rest.to_owned(),
         };
         if fonts.measure(face, &line) > width {

@@ -525,11 +525,7 @@ fn row(ptr<core.ui_core_t> ui, ptr<clip_t> c, int slot, f32 y) {
     if slot >= 0 && slot < 10 && pal.held {
         end -= pal.chord(ui, 274.0, y + 10.0, slot)
     }
-    var t = first_line(c)
-    // A line that was cut sits half a point lower in the model.
-    f32 low = 11.0
-    if str.ends(t, '…') || ink.width(t, 13.0, 400) > end - 52.0 { low = 11.5 }
-    ink.cut(ui, 52.0, y + low, end - 52.0, t, 13.0, 400, ink.label())
+    ink.cut(ui, 52.0, y + 11.0, end - 52.0, first_line(c), 13.0, 400, ink.label())
 }
 
 pub fn draw(ptr<core.ui_core_t> ui) {

@@ -42,14 +42,14 @@ pub fn set_language(setting: &str) {
         _ => mac::languages().starts_with("zh"),
     };
     CHINESE.store(chinese, Ordering::Relaxed);
+    mac::language(setting);
 }
 
 pub fn chinese() -> bool {
     CHINESE.load(Ordering::Relaxed)
 }
 
-/// So much further apart lines of text of 13 points are when their font has Chinese letters. A
-/// line that is cut stands lower by as much, as its ellipsis comes from there.
+/// So much further apart lines of text of 13 points are when their font has Chinese letters.
 pub fn sinks() -> f32 {
     if chinese() { 0.5 } else { 0.0 }
 }

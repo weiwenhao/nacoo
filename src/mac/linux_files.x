@@ -279,7 +279,7 @@ pub fn kind(string path):string {
     return text
 }
 
-// d (folder), f (file) or - (nothing there), tab, bytes, tab, when made, tab, when changed, tab, what kind.
+// d (folder), f (file) or - (nothing there), tab, bytes, tab, when made, tab, when changed, tab, what kind, tab, its flags in the index.
 pub fn facts(string path):string {
     var s = stat_of(path)
     var o = str.buf()
@@ -293,6 +293,8 @@ pub fn facts(string path):string {
     o.num(s.number(STAT_CHANGED))
     o.byte(9)
     o.add(kind(path))
+    o.byte(9)
+    if s.is_folder() { o.byte(49) } else { o.num(kind_of(path) << 3) }
     return o.done()
 }
 

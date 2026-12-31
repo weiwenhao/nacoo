@@ -23,7 +23,7 @@ use crate::reader::{Reader, Style};
 use crate::screen::{Act, Ask, Browse, Core, Screen, Then};
 use crate::store::Store;
 use crate::usage::now;
-use crate::words::{self, chinese, grouped, t, tf};
+use crate::words::{chinese, grouped, t, tf};
 
 const HIGH: f32 = 38.0;
 const INSET: f32 = 8.0;
@@ -364,7 +364,7 @@ pub fn question(core: &Core, ask: &Ask) -> Option<Question> {
         Ask::EditClip(id) => Some(Question {
             symbol: "",
             title: t("Edit Entry").into(),
-            message: t("⌘↵ saves.").into(),
+            message: tf("%@↵ saves.", &["⌘"]).into(),
             yes: t("Save"),
             no: t("Cancel"),
             style: dialog::Style::Plain,
@@ -679,17 +679,15 @@ fn dragged(clip: &Clip) -> DragOut {
 fn draw_row(pen: &mut Pen<'_, '_>, clip: &Clip, number: Option<Slot>) {
     const TEXT: f32 = 44.0;
     const THUMB: f32 = 32.0;
-    const GAP: f32 = 12.0;
+    const GAP: f32 = 10.0;
     draw_icon(pen, clip, THUMB);
     // Two gaps are kept free before the place of the number, there or not.
     let mut room = ROW_WIDTH - INSET - TEXT - 2.0 * GAP;
     if number.is_some() {
         room -= parts::trailing(pen, ROW_WIDTH - INSET, "", number);
     }
-    let line = first_line(clip);
-    let text = pen.ink.text(&line, ROW, room, ink::LABEL);
-    let low = text.cut || line.ends_with('…');
-    pen.put(&text, TEXT, 11.0 + if low { words::sinks() } else { 0.0 });
+    let text = pen.ink.text(&first_line(clip), ROW, room, ink::LABEL);
+    pen.put(&text, TEXT, 11.0);
 }
 
 fn draw_icon(pen: &mut Pen<'_, '_>, clip: &Clip, side: f32) {

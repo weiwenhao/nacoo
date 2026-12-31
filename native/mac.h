@@ -151,8 +151,11 @@ void mac_menu_bar(const char *items);
 
 // What is built into the library, not to be freed: 0 the interface's words in each language, 1 the emoji and their names.
 const char *mac_data(int32_t which, int64_t *n);
+void mac_language(const char *name);         // the one the settings ask for, "" or "system" for the system's: dates, sizes, kinds of files and
+                                             // the order of names go by it at once, why something failed when the program starts again
 char *mac_languages(void);                    // the user's, the preferred first, one on a line
 char *mac_fold(const char *s, int32_t n);     // without case, accents and width, for comparing
+char *mac_fold_name(const char *s, int32_t n); // the same for the names of files, which keep their width
 char *mac_latin(const char *s, int32_t n);    // how it reads in latin letters, folded; empty when it is in them already
 int32_t mac_compare(const char *a, int32_t na, const char *b, int32_t nb);       // in the order Finder lists names, 25 before 100
 int32_t mac_compare_plain(const char *a, int32_t na, const char *b, int32_t nb); // the same without reading numbers, as entries are listed
@@ -171,14 +174,16 @@ enum {
     MAC_OPEN,     // the program was opened again, or with a link: text; value: 1 when the link is from outside (a web page may open it)
     MAC_ACTED,    // an action ended: value 0 well, 1 nothing to do, 2 failed, 3 volume, 4 microphone; text: a line of mac_data's words, then what goes in it
     MAC_KEY,      // while mac_record: value: key code | modifiers << 16; text: its name
-    MAC_INDEXED,  // mac_walk ended; value: how many
+    MAC_INDEXED,  // all was read anew for mac_index; value: how many, -1 when that failed
     MAC_READY,    // a picture asked for with mac_thumb is there; text: its path
-    MAC_CHANGED,  // files changed below the folders of mac_watch
+    MAC_CHANGED,  // the index has something new since it was last held
     MAC_PRESS,    // a key in the dialog; value: 0 Esc, 1 Return, 2 Tab, 3 ⇧Tab, 4 less (← ↓), 5 more (→ ↑)
     MAC_POINT,    // the pointer in the dialog; value: 0 moved, 1 pressed, 2 dragged, 3 released, 4 left; text: x, a space, y
     MAC_UNOPENED, // what mac_open was given did not open; text: its path, tab, the system's words for why
     MAC_MOVED,    // the panel was dragged; value: 0 to a place, 1 back to its usual one (nothing to keep), 2 to the middle; text: the display, x, y
-    MAC_PICTURE   // what mac_next_picture was called for
+    MAC_PICTURE,  // what mac_next_picture was called for
+    // 19 and 20 are the nax version's on Linux.
+    MAC_COUNT = 21 // asked for with mac_index_count; value: how many files and folders there are, or while all is read -1 - how many were seen
 };
 // The next event, 0 when there is none; `text` is for the caller to free, null when there is none.
 int32_t mac_next(int32_t *value, char **text);
@@ -207,29 +212,37 @@ char *mac_why(void);             // the system's words for why the last mac_tras
 
 // --- files ----------------------------------------------------------------------------------------------------------------
 
-// First thing in main: does the work and returns 1 when this process was started by mac_walk to read the disk, else 0.
+// First thing in main: 1 when this process has done what it was started for, else 0. That is a second launcher with the same files: the first
+// is told MAC_OPEN in its place.
 int32_t mac_helper(int32_t argc, char **argv);
-// Has another process list what is below `roots` (one on a line, "~" is home) in the file `out`; MAC_INDEXED tells when it is
-// there, value -1 when it failed. `ignores` one on a line: a name, "*.ext", or a path. The file, little endian:
-//   "NKI1", names u32, entries u32, bytes of names u32, bytes of folded names u32, u32 of mac_walk's own, made f64 (seconds since 1970)
+// Keeps an index of what is below `roots` (one on a line, "~" is home), from now on; `ignores` one on a line: a name, "*.ext", or a path.
+// The file `out` has it as it was when all was read, which FileIndexHelper does, a process of its own; MAC_INDEXED tells when. That is
+// done when there is no such file or it is of other arguments, and when more happened than can be told one by one. What comes and goes
+// after that, also while the program does not run, is kept in memory; MAC_CHANGED tells. Null `roots`: no more, and the file goes.
+void mac_index(const char *roots, const char *ignores, int32_t hidden, const char *out);
+void mac_index_anew(void); // reads all again
+void mac_index_count(void); // MAC_COUNT tells, if there is an index or one is made, or MAC_INDEXED again that there is none
+// To search: hold it, take part 0, the file, and part 1, what came since (null: there is none), and let go soon. Little endian:
+//   "NKI1", names u32, entries u32, bytes of names u32, bytes of folded names u32, u32 of its own, made f64 (seconds since 1970)
 //   name_at u32[names + 1], fold_at u32[names + 1]   where each name begins in the two blocks of text at the end
 //   mask u64[names]      a bit for each letter (a–z 0–25), digit (26–35), other ASCII (36 + c % 12), and beyond ASCII (48 + c % 16)
 //   name u32[entries], parent u32[entries], mtime u32[entries], flags u8[entries] + 0–3 zeros
-//   the names, the folded names, and something of mac_walk's own
+//   the names, the folded names, and 8 bytes of its own
 // Each name is there once. Entries come after their parents; the parent of a root is itself and its name is its whole path.
-// flags: 1 a folder (a package is a file), 2 | 4 how likely it is meant (0 system, 1 elsewhere, 2 the user's own) << 1,
-// 8–64 what it is: 0 other, 1 document, 2 image, 3 audio, 4 video, 5 archive << 3.
-void mac_walk(const char *roots, const char *ignores, int32_t hidden, const char *out);
-// Later mac_walk with the same arguments reads only the folders that changed, if mac_watch saw it all.
-// MAC_CHANGED after files came or went where mac_walk looked; one is told until the next mac_walk. Nothing needs to be done until someone
-// wants to search: then call mac_walk. Changes from before this start are told too. Null `roots`: no more.
-void mac_watch(const char *roots, const char *ignores, int32_t hidden, const char *out);
-// A file's bytes without reading them in; null when there is none. mac_unmap when done.
+// flags: 1 a folder, 2 | 4 how likely it is meant (0 system, 1 elsewhere, 2 the user's own) << 1,
+// 8–32 what it is: 0 other, 1 document, 2 image, 3 audio, 4 video, 5 archive, 6 another package, 7 a document that is an image << 3, 128 not to be found: it is gone, or a folder of the file
+// that part 1 has once more for what came in it.
+void mac_index_hold(void);
+const uint8_t *mac_index_part(int32_t part, int64_t *n);
+void mac_index_release(void);
+// A file's bytes without reading them in; null when there are none or they are only in the cloud. mac_unmap when done.
 const uint8_t *mac_map(const char *path, int64_t *n);
 void mac_unmap(const uint8_t *p, int64_t n);
-// What is known of a file: d (folder), f (file), p (package) or - (nothing there), tab, bytes, tab, when made, tab, when changed
-// (seconds since 1970), tab, what kind in the user's language.
+// What is known of a file: d (folder), f (file) or - (nothing there), tab, bytes, tab, when made, tab, when changed
+// (seconds since 1970), tab, what kind in the user's language, tab, its flags as the index has them, but for how likely it is.
 char *mac_facts(const char *path);
+// The path as the disk has it; a link in the end of it stays what it is. Empty when nothing is there.
+char *mac_real(const char *path);
 // The picture Quick Look has of a file, at most w × h points, or with `own` the picture that the file is, one that nacoo wrote; it is
 // made away from the main thread. MAC_READY tells when.
 void mac_thumb(const char *path, float w, float h, int32_t own);

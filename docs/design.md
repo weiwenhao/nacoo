@@ -24,8 +24,11 @@ that only serves one of these is left out. Tinycast's name is written nacoo.
   only when it changed. Dialogs and messages are the same with `mac_float`.
 - The caret is no part of a picture: `mac_caret` lays it over the field, and the window server blinks it as it does the system's own, fade and all. So an
   open launcher that nobody touches draws nothing.
-- The settings are a second process of the same program, `--settings [pane]`; the two talk with `mac_tell`.
+- The settings are a second process of the same program, `--settings [pane]`; the two talk with `mac_tell`. It ends when the launcher does,
+  however that came about.
 - Hidden, the program draws nothing and sleeps.
+- One launcher runs for each data folder: a second one has the first show itself and ends (`mac_helper`). Opened again, by the system or from its
+  own list, the launcher comes.
 
 ## Files
 
@@ -68,7 +71,8 @@ field `\\`, `\n`, `\t` stand for backslash, line end, tab. Lists inside a value 
 - `usage`: what was opened: key, when its score is down to 1, when it was opened last, the terms it was found by.
 - `clips`: id, seconds, `T`/`F`/`I`, bundle id copied from, pinned (order, 0 not), text or paths or the picture's path. Newest last.
 - `emoji`: glyph, uses, last use, pinned (order, 0 not).
-- `index`: what `mac_walk` writes, described in mac.h. Not there while file search is off.
+- `index`: what `FileIndexHelper` writes, described in mac.h. Not there while file search is off.
+- `lock`: empty; the launcher that runs holds a lock on it.
 - `early`: what the launcher's first frame asked for; `drawn`: pictures that take the system long, up to 24 MB. Both can be deleted; see native/early.m
   and native/kept.m.
 
@@ -102,16 +106,41 @@ action that asks by itself still does so afterwards. A link that names nothing h
 
 ## File search
 
-One index file, mapped; a search goes over all names whose mask has the query's letters. Every term must be in the name, folded.
+As in Tinycast, a process of its own, `Contents/Helpers/FileIndexHelper`, reads the disk into one index file and ends, so that its memory
+goes with it. It runs when there is no index yet, after "Rebuild Index", when the scopes or patterns change, and when more happened than is
+worth taking one by one: over 4000 folders since the file was made while Nacoo did not run, over 50,000 new files, a scope that was moved,
+or events the system lost. All else the launcher takes in itself (`mac_index` in native/files.m): the system tells which folders changed,
+also those from before this start; they are read again, one level each, and compared. What is gone is marked in the mapped file, in pages
+of our own, and what came is kept in memory in the form of the file (native/index.m). A search goes over both. While the launcher is
+closed the folders are only noted, and read when it comes up; Tinycast reads them at once. On Linux nothing tells of changes: a process
+asks the folders when the launcher comes up and writes the file again (src/mac/linux_walk.x).
+
+When patterns change, what there was is searched until the new file is there; when the scopes change it is not. When no scope can be read
+the build has failed and the file goes. `FileIndexHelper` says ten times a second how many entries it has seen. The settings ask for the
+number each second, ten times a second while all is read (`count`), and the launcher answers `items:` or `seen:` with it, or `unindexed`.
+
+The file is mapped; a search goes over all names whose mask has the query's letters. Every term must be in the name, folded.
 Score: 1500 × likelihood − 4 × bytes of the name; whole name equal +4000; terms in the query's order +1500; the first term at the
 name's start +2000, at the start of a word or hump +1000; a term that ends a word +500. Equal scores: the shorter path. 2–8 terms may
 also be met by the names of the folders above; those come after. `/` parts terms like a space, a leading `~/` is dropped. A query that is
-the path of something there puts that first. 200 results; without a query the 20 newest with likelihood 2; in the launcher 5, from 3 letters.
+the path of something there, or a `file://` link to it, puts that first. 200 results; without a query the 20 newest with likelihood 2; in
+the launcher 5, from 3 letters.
 Ignored: `node_modules`, `.git`, `.build`, `build`, `dist`, `target`, `DerivedData`, `Pods`, `.next`, `.venv`, `*.photoslibrary`,
 `~/.Trash`, `~/.cache`, `~/.npm`, `~/Library/{Application Support,Caches,Containers,Developer,Group Containers,Mail}`,
-`/Library/Caches`, `/private/var/folders`, and `**/.claude/worktrees` and the like (`FileSearchIgnoreList`). After changes on disk (`mac_watch`, `MAC_CHANGED`) `mac_walk` is
-called when the launcher comes up; it reads only the folders that changed.
+`/Library/Caches`, `/private/var/folders`, and `**/.claude/worktrees` and the like (`FileSearchIgnoreList`).
+
+A package, such as an app, is a folder here; the filter for folders leaves it out. A file may be of two kinds: an SVG is a picture and a
+document.
+
+A name too long for its row is cut in its middle as SwiftUI does: what is before the ellipsis takes half of the width at most, what is after
+it all that is left. After Chinese the system's ellipsis is PingFang's, which is wider; ours is made of dots and hair spaces
+(`dots_after`).
 
 ## Words
 
 `data/words.tsv`: the English text as it stands in Tinycast's sources is the key; `tools/words.py` takes the keys that stand as literals in `src/*.x`, `benchmark/cpui/src/*.rs` and `native/*.m` from Tinycast's catalog. English and Simplified Chinese.
+
+What the system says follows the chosen language too: dates, sizes, kinds of files, the order of names. Each process reads `language` from the settings
+before anything else and sets `AppleLanguages` for itself, as if it had been started with it (`mac_speak`). A process keeps the language it was started
+with, so after a change `mac_language` has these asked for with a locale of their own; only the system's reasons for a failure wait for the next start.
+Sizes are written as Swift's `byteCount` style writes them.

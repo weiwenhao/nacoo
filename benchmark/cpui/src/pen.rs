@@ -113,7 +113,8 @@ impl<'a> Pen<'_, 'a> {
             let text = self.ui.text(&*said.lines).font(font.kind).font_weight(font.weight);
             let text = text.text_size(font.size).tabular_nums(font.tabular_nums).text_color(color);
             let text = text.no_wrap().line_height(said.height);
-            text.absolute().left(x).top(y + above(said.height));
+            // Of a width of its own: else the engine cuts it to the room in what it stands in.
+            text.w(said.width + 0.5).absolute().left(x).top(y + above(said.height));
             return;
         }
         // The painter's line is as high as its font.

@@ -56,6 +56,7 @@ pub bool dark = false
 // Those the user can choose in the system's settings.
 u32 tint = 0
 u32 chosen_line = 0
+u32 resting_line = 0
 u32 ring = 0
 u32 marked = 0
 
@@ -64,6 +65,7 @@ pub fn look() {
     dark = mac.dark()
     tint = mac.color('controlAccentColor')
     chosen_line = mac.color('selectedContentBackgroundColor')
+    resting_line = mac.color('unemphasizedSelectedContentBackgroundColor')
     ring = mac.color('keyboardFocusIndicatorColor')
     marked = mac.color('selectedTextBackgroundColor')
     forget()
@@ -118,7 +120,9 @@ pub fn knob(bool on):u32 {
 }
 // Around the field that has the keyboard, and the chosen line of the sidebar.
 pub fn focus():u32 { return ring }
+// Behind the chosen line of a list: of one that has the keyboard, and of another.
 pub fn chosen():u32 { return chosen_line }
+pub fn resting():u32 { return resting_line }
 // The settings' glass, for what is drawn beside it.
 pub fn bubble():u32 { return either(0xff2a2a2c, 0xffffffff) } // drawn by the system: what its glass looks like there
 // Behind the settings and their sidebar where there is no glass.
@@ -274,6 +278,30 @@ pub fn width(string s, f32 size, int weight):f32 {
     var i = found(key)
     if i >= 0 { return slots[i].pic.width }
     return add(key, mac.img_t{width: mac.text_width(s, size, weight, 0)}).width
+}
+
+// How wide `up` is in `up` + `name`, a line of 13 points that is cut in its middle past `max`. The ellipsis goes with what is before it.
+pub fn first_width(string up, string name, f32 max):f32 {
+    var whole = str.cat(up, name)
+    if width(whole, 13.0, 400) <= max { return width(up, 13.0, 400) }
+    var key = mix(mix(str.hash(whole), up.len() as u64), (max * 2.0) as u64) ^ 14
+    var i = found(key)
+    if i >= 0 { return slots[i].pic.width }
+    var shown = mac.shortened_text(whole, 13.0, 400, mac.MIDDLE, max)
+    var end = 0
+    for end < up.len() && shown[end] == up[end] {
+        end += 1
+    }
+    // The ellipsis may begin with a byte of what it stands for.
+    for end > 0 && ((shown[end] as int) & 0xc0) == 0x80 {
+        end -= 1
+    }
+    if end < up.len() {
+        end += mac.dots_after(str.sub(shown, 0, end)).len()
+        // What follows may begin before the name does.
+        if shown.len() - name.len() > end { end = shown.len() - name.len() }
+    }
+    return add(key, mac.img_t{width: mac.text_width(str.sub(shown, 0, end), 13.0, 400, 0)}).width
 }
 
 pub fn para_pic(string s, f32 size, int weight, int flags, f32 width, int lines, f32 leading, u32 color):pic_t {
@@ -815,6 +843,11 @@ pub fn round(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, f32 radius, u32
 // another than the n-th of the frame before, so one that is missing would have all after it drawn again.
 pub fn spot(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, f32 radius, u32 c) {
     ui.stack().absolute().left(x).top(y).w_px(w).h_px(h).rounded(radius).bg(color(c)).show()
+}
+
+// Draws in a box, from its top left and cut at its edges.
+pub fn within(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, fn(ptr<core.ui_core_t>):void draw) {
+    ui.stack().absolute().left(x).top(y).w_px(w).h_px(h).overflow_hidden().children(draw)
 }
 
 // What `draw` paints in a box of its own, which the pointer passes.

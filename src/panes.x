@@ -585,20 +585,32 @@ fn except(string path) {
 
 // --- file search ------------------------------------------------------------------------------------------------------------
 
-// What the index on disk says of itself: how many entries and when it was made; 0 while there is none.
-int indexed = 0
+// How many files and folders the index has, -1 while there is none, and when it was made.
+int indexed = -1
 f64 indexed_at = 0.0
-// The launcher makes it anew, or could not.
+// The launcher makes it anew and has seen so many, or it could not.
 bool walking = false
+int walked_by = 0
 bool failed = false
+f64 counted_at = 0.0
 
+// What the file says of itself; the launcher knows what came and went since.
 fn read_index() {
     var m = mac.mapped(store.path('index'))
-    indexed = 0
+    indexed = -1
     if m[0] == null { return }
+    var at = m[0] as int
     if m[1] >= 32 {
-        indexed = *((m[0] as int + 8) as anyptr as ptr<u32>) as int
-        indexed_at = *((m[0] as int + 24) as anyptr as ptr<f64>)
+        var names = *((at + 4) as anyptr as ptr<u32>) as int
+        var n = *((at + 8) as anyptr as ptr<u32>) as int
+        // The first are the scopes themselves, each its own parent.
+        var parent = at + 32 + 8 * (names + 1) + 8 * names + 4 * n
+        var roots = 0
+        for roots < n && parent + 4 * n <= at + m[1] && *((parent + 4 * roots) as anyptr as ptr<u32>) as int == roots {
+            roots += 1
+        }
+        indexed = n - roots
+        indexed_at = *((at + 24) as anyptr as ptr<f64>)
     }
     mac.unmap(m[0], m[1])
 }
@@ -606,20 +618,59 @@ fn read_index() {
 // The launcher is through with the disk.
 pub fn walked(bool well) {
     walking = false
+    walked_by = 0
     failed = !well
     read_index()
+}
+
+pub fn counted(int n) { if !walking && indexed >= 0 { indexed = n } }
+
+pub fn seen(int n) {
+    walking = true
+    failed = false
+    walked_by = n
+}
+
+// The index is made now.
+fn reading():bool { return store.on('files', false) && allowed[1] && !failed && (walking || indexed < 0) && scoped() }
+
+fn scoped():bool { return store.list('files.scopes', store.FOLDERS).len() > 0 }
+
+// Asks the launcher how many there are; it answers with one of the two above.
+pub fn count() {
+    var each = 1.0
+    if reading() { each = TURNS }
+    if !store.on('files', false) || !allowed[1] || pal.now < counted_at + each - 0.01 { return }
+    counted_at = pal.now
+    mac.tell('count')
 }
 
 fn index_state():string {
     if !store.on('files', false) { return words.t('Not indexed') }
     if !allowed[1] { return words.t('Waiting for Full Disk Access') }
+    if !scoped() { return str.trim(words.fill2(words.t('%@ items · Built %@'), '0', mac.date(pal.clock(), 2))) }
     if failed { return words.t('The last build failed') }
-    if walking || indexed == 0 {
-        // How far it has come is not known.
-        var s = words.t('Indexing… %@ items')
-        return str.sub(s, 0, str.find(s, '…', 0) + 3)
-    }
+    if reading() { return words.fill(words.t('Indexing… %@ items'), pal.grouped(walked_by)) }
     return str.trim(words.fill2(words.t('%@ items · Built %@'), pal.grouped(indexed), mac.date(indexed_at, 2)))
+}
+
+const TURNS = 0.1
+
+// The system's small one: a step to the right each time, and each part paler than the one it follows.
+fn spinner(ptr<core.ui_core_t> ui, f32 x, f32 y) {
+    var step = (pal.now / TURNS) as int
+    ink.paint(ui, x, y, 10.0, 10.0, fn(ptr<core.painter_t> p) {
+        [f32; 8] tones = [0.51, 0.44, 0.37, 0.335, 0.305, 0.235, 0.17, 0.10]
+        [f32; 8] across = [0.0, 0.7071, 1.0, 0.7071, 0.0, -0.7071, -1.0, -0.7071]
+        var i = 0
+        for i < 8 {
+            var a = across[i]
+            var b = across[(i + 6) % 8]
+            p.line(5.0 + a * 2.0, 5.0 + b * 2.0, 5.0 + a * 5.0, 5.0 + b * 5.0, 1.0, ink.color(ink.shade(tones[(step - i) & 7])))
+            i += 1
+        }
+    })
+    pal.due(TURNS)
 }
 
 // What is typed for the list of what to leave out.
@@ -646,9 +697,16 @@ fn file_rows(ptr<core.ui_core_t> ui) {
     form.section(ui, 'Index')
     if form.row(54.0) {
         form.titled(ui, form.IN, 'Indexed Items', 400, form.y + 10.0)
-        ink.put(ui, ink.text_pic(index_state(), 13.0, 400, mac.DIGITS, form.end - form.IN - 60.0, ink.label2()), form.IN, form.y + 28.0)
-        if last_button(ui, words.t('Rebuild Index'), 6.0, !form.off && allowed[1] && !walking && (failed || indexed > 0)) {
+        f32 x = form.IN
+        if reading() {
+            spinner(ui, x, form.y + 30.5)
+            x += 14.0
+        }
+        ink.put(ui, ink.text_pic(index_state(), 13.0, 400, mac.DIGITS, form.end - x - 60.0, ink.label2()), x, form.y + 28.0)
+        if last_button(ui, words.t('Rebuild Index'), 6.0, !form.off && allowed[1] && !reading()) {
             walking = true
+            walked_by = 0
+            failed = false
             mac.tell('rebuild')
         }
     }

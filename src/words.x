@@ -114,6 +114,7 @@ pub fn choose(string language) {
     var first = language
     if first.len() == 0 || first == 'system' { first = mac.languages() }
     chinese = str.starts(first, 'zh')
+    mac.language(language)
 }
 
 // The word for `key`, which is its English one.

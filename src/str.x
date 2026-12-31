@@ -339,6 +339,14 @@ pub fn runes(string s, int n):string {
 
 pub fn blank(int c):bool { return c == 32 || (c >= 9 && c <= 13) }
 
+pub fn trim_end(string s):string {
+    var end = s.len()
+    for end > 0 && blank(s[end - 1] as int) {
+        end -= 1
+    }
+    return sub(s, 0, end)
+}
+
 pub fn trim(string s):string {
     var a = 0
     var b = s.len()

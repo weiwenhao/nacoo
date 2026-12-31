@@ -330,7 +330,12 @@ impl Settings {
                 "unindexed" => self.desk.walked(false),
                 "quit" => app.quit(),
                 what => {
-                    if let Some(page) = what.strip_prefix(CALL).and_then(Page::find) {
+                    let number = |of: &str| what.strip_prefix(of)?.parse().ok();
+                    if let Some(count) = number("items:") {
+                        self.desk.counted(count);
+                    } else if let Some(count) = number("seen:") {
+                        self.desk.seen(count);
+                    } else if let Some(page) = what.strip_prefix(CALL).and_then(Page::find) {
                         self.visit(page);
                         mac::panel_show();
                     }
@@ -800,6 +805,11 @@ impl App for Settings {
                 mac::tell("allowed");
             }
             ui.request_repaint_after(LOOKS_EVERY);
+        }
+        if self.page == Page::FileSearch
+            && let Some(soon) = self.desk.count()
+        {
+            ui.request_repaint_after(soon);
         }
 
         self.desk.struck = false;

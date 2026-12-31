@@ -375,7 +375,12 @@ impl Palette {
                 self.core.files.indexed(well);
                 mac::tell(if well { "indexed" } else { "unindexed" });
             }
-            Event::Changed => self.core.files.changed(self.shown),
+            Event::Changed => self.core.files.changed(),
+            Event::Count(count) => mac::tell(&format!("items:{count}")),
+            Event::Seen(count) => {
+                self.core.files.seen = count;
+                mac::tell(&format!("seen:{count}"));
+            }
             // The program was opened again.
             Event::Open(link, _) if link.is_empty() => self.bring(Mode::Launcher, app),
             Event::Open(link, outside) if self.core.items.all.is_empty() => {
@@ -417,6 +422,7 @@ impl Palette {
             }
             "allowed" => self.core.files.apply(&self.core.store),
             "rebuild" => self.core.files.rebuild(),
+            "count" => mac::index_count(),
             "clear" => {
                 self.core.clips.load(&self.core.store);
                 self.core.clips.clear();

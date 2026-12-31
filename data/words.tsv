@@ -1,5 +1,7 @@
 	
+%@ items so far. Results appear when it finishes.	目前已有 %@ 个项目。完成后将显示结果。
 %@ items · Built %@	%@ 个项目 · 构建于 %@	%1$@ items · Built %2$@
+%@↵ saves.	%@↵ 存储。
 1 Day	1 天
 1 Month	1 个月
 1 Week	1 周
@@ -28,6 +30,8 @@ Aliases and shortcuts	别名和快捷键
 All Apps Unhidden	已显示所有 App
 All Categories	所有类别
 All Types	所有类型
+Allow Nacoo in Accessibility settings, then try again.	请在“辅助功能”设置中允许 Nacoo，然后重试。
+Allow Nacoo to control the requested app in Automation settings, then try again.	请在“自动化”设置中允许 Nacoo 控制所请求的 App，然后重试。
 Allows File Search and finding protected app leftovers.	允许文件搜索和查找受保护的应用残留文件。
 Allows pasting and window management.	允许粘贴内容和管理窗口。
 An app or web page asked Nacoo to run this. Allow only links you trust.	某个应用或网页请求 Nacoo 运行此项。请只允许你信任的链接。
@@ -41,8 +45,10 @@ Archives	归档
 Are you sure you want to delete all clipboard history entries? Pinned entries are kept.	确定要删除所有剪贴板历史记录条目吗？已置顶的条目会被保留。
 Arrows	箭头
 Audio	音频
+Bind a key to this command in the settings of your desktop.	请在桌面环境的设置中为这个命令绑定按键。
 Bluetooth Off	蓝牙已关闭
 Bluetooth On	蓝牙已打开
+Bluetooth did not change state. Check Nacoo’s Bluetooth permission.	蓝牙状态未改变。请检查 Nacoo 的蓝牙权限。
 Built once, then kept current as files change. Indexing uses extra memory only while it runs.	构建一次，之后随文件变化保持最新。仅在运行时，索引才会占用额外内存。
 CJK Symbols	中日韩符号
 Cancel	取消
@@ -345,6 +351,7 @@ That image is no longer available.	该图像已不可用。
 The current audio output does not support software volume.	当前音频输出不支持软件音量控制。
 The current audio output volume is controlled externally.	当前音频输出的音量由外部控制。
 The current microphone does not support software mute.	当前麦克风不支持软件静音。
+The desktop did not bind the shortcuts	桌面没有绑定这些快捷键
 The items in the Trash will be permanently deleted.	废纸篓中的项目将被永久删除。
 The last build failed	上次构建失败
 This Month	本月
@@ -352,9 +359,11 @@ This Week	本周
 This can't be undone.	此操作无法撤销。
 This macOS version does not expose Bluetooth power control.	此 macOS 版本不提供蓝牙电源控制。
 This macOS version does not expose screen locking.	此 macOS 版本不提供屏幕锁定功能。
+This version of Notification Center exposes no dismiss control Nacoo can use.	此版本的通知中心未提供 Nacoo 可用的清除控制。
 Nacoo Settings	Nacoo 设置
 Nacoo can index every folder.	Nacoo 可以为每个文件夹建立索引。
 Nacoo can’t open this link	Nacoo 无法打开此链接
+Nacoo knows no “%@”	Nacoo 没有“%@”这个命令
 Nacoo will relearn your preferred results as you use the launcher.	随着你使用启动器，Nacoo 会重新学习你偏好的结果。
 Today	今天
 Toggle Bluetooth	切换蓝牙
@@ -365,6 +374,7 @@ Toggle Stage Manager	切换台前调度
 Toggle System Appearance	切换系统外观
 Too long to save. Keep it under %@ characters.	太长，无法存储。请保持在 %@ 个字符以内。
 Trash Emptied	废纸篓已清倒
+Trash Is Already Empty	废纸篓已经是空的
 Travel & Places	旅行与地点
 Try Rebuild Index in Settings ▸ File Search.	请尝试在设置 ▸ 文件搜索中重建索引。
 Turn Volume Down	降低音量
@@ -398,4 +408,3 @@ node_modules, *.tmp or ~/Movies	node_modules、*.tmp 或 ~/Movies
 “%@” Failed	“%@”失败
 “%@” is turned off	“%@”已关闭
 ↵ does this, and Paste takes its shortcut.	↵ 将执行此操作，粘贴则使用此操作的快捷键。
-%@↵ saves.	%@↵ 存储。

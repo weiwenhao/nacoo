@@ -3,6 +3,7 @@
 use std::borrow::Cow;
 use std::path::Path;
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 use cpui::{Color, FillRule, Rect, Response};
 
@@ -17,12 +18,12 @@ use crate::finder;
 use crate::inbox::Inbox;
 use crate::ink::{self, Ink, Tint, Tone, half};
 use crate::items::{self, Icon, Items, Kind};
-use crate::mac::{self, Caret, Dated, Event, Files, Font, Leave};
+use crate::mac::{self, Caret, Dated, Event, Files, Font, Leave, Mapped};
 use crate::parts::ROW;
 use crate::paths;
 use crate::pen::{Pen, rect};
 use crate::store::Store;
-use crate::usage::Usage;
+use crate::usage::{Usage, now};
 use crate::words::{grouped, t, tf};
 
 /// A field that can have the keyboard.
@@ -116,11 +117,13 @@ pub struct Desk {
     /// What the system says; asked when a page comes and, for what it allows, while it is there.
     login: bool,
     allowed: [bool; 2],
-    /// Of the index of the files: how much is in it, and when it was made.
+    /// How many files and folders the index has, and when it was made.
     index: Option<(usize, f64)>,
-    /// The launcher makes the index anew, or could not.
+    /// The launcher makes it anew and has seen so many, or it could not.
     walking: bool,
+    seen: usize,
     failed: bool,
+    counted: Option<Instant>,
 }
 
 const LANGUAGE: Choice = Choice {
@@ -208,7 +211,9 @@ impl Desk {
             allowed: [false; 2],
             index: None,
             walking: false,
+            seen: 0,
             failed: false,
+            counted: None,
             store,
         }
     }
@@ -807,17 +812,59 @@ impl Desk {
 
     // --- files --------------------------------------------------------------------------------
 
-    /// What the index on the disk says of itself.
+    /// What the index on the disk says of itself; the launcher knows what came and went since.
     fn read_index(&mut self) {
-        let index = Index::open(&self.store.path("index"));
-        self.index = index.map(|index| (index.count(), index.made()));
+        let file = Mapped::open(&self.store.path("index"));
+        let index = file.as_ref().and_then(|file| Index::of([&**file].into_iter()));
+        self.index = index.map(|index| (index.count(), index.made));
     }
 
     /// The launcher is through with the disk.
     pub fn walked(&mut self, well: bool) {
         self.walking = false;
+        self.seen = 0;
         self.failed = !well;
         self.read_index();
+    }
+
+    pub fn counted(&mut self, count: usize) {
+        if let Some(index) = self.index.as_mut().filter(|_| !self.walking) {
+            index.0 = count;
+        }
+    }
+
+    pub fn seen(&mut self, count: usize) {
+        self.walking = true;
+        self.failed = false;
+        self.seen = count;
+    }
+
+    fn searches_files(&self) -> bool {
+        self.store.on("files", false) && self.allowed[Leave::Files as usize]
+    }
+
+    fn has_scopes(&self) -> bool {
+        !self.store.list_or(FILES.key, FILES.usual).is_empty()
+    }
+
+    /// The index is made now.
+    fn reading(&self) -> bool {
+        let made = self.walking || self.index.is_none();
+        self.searches_files() && !self.failed && made && self.has_scopes()
+    }
+
+    /// Asks the launcher how many there are; it answers with one of the two above. Gives when to
+    /// draw again if the index is made now.
+    pub fn count(&mut self) -> Option<Duration> {
+        const EVERY: Duration = Duration::from_secs(1);
+        let reading = self.reading();
+        let every = if reading { TURNS } else { EVERY };
+        let due = self.counted.is_none_or(|at| at.elapsed() + Duration::from_millis(10) >= every);
+        if due && self.searches_files() {
+            self.counted = Some(Instant::now());
+            mac::tell("count");
+        }
+        reading.then_some(TURNS)
     }
 
     fn index_state(&self) -> Cow<'static, str> {
@@ -825,18 +872,10 @@ impl Desk {
         match self.index {
             _ if !self.store.on("files", false) => t("Not indexed").into(),
             _ if !reads => t("Waiting for Full Disk Access").into(),
+            _ if !self.has_scopes() => built(0, now()),
             _ if self.failed => t("The last build failed").into(),
-            Some((count, made)) if !self.walking => {
-                let made = mac::date(made, Dated::Ago);
-                let state = tf("%@ items · Built %@", &[&grouped(count), &made]);
-                state.trim().to_owned().into()
-            }
-            _ => {
-                // How far it has come is not known.
-                let state = t("Indexing… %@ items");
-                let end = state.find('…').map_or(state.len(), |at| at + '…'.len_utf8());
-                state[..end].into()
-            }
+            Some((count, made)) if !self.walking => built(count, made),
+            _ => tf("Indexing… %@ items", &[&grouped(self.seen)]).into(),
         }
     }
 
@@ -865,11 +904,17 @@ impl Desk {
         form.when(on, |form| {
             form.section("Index");
             if let Some(row) = form.row(54.0) {
-                let state = self.index_state();
-                form.named(row, IN, ("Indexed Items", ROW), (&state, ROW));
-                let live = reads && !self.walking && (self.failed || self.index.is_some());
-                if form.last_button(row, 6.0, t("Rebuild Index"), live) {
-                    self.walking = true;
+                let (reading, state) = (self.reading(), self.index_state());
+                form.titled(IN, row.y + 10.0, "Indexed Items", ROW);
+                let mut x = IN;
+                if reading {
+                    spinner(form.pen, x, row.y + 30.5);
+                    x += 14.0;
+                }
+                let font = ROW.with(mac::DIGITS);
+                form.pen.cut(x, row.y + 28.0, form.end - x - 60.0, &state, font, ink::LABEL_2);
+                if form.last_button(row, 6.0, t("Rebuild Index"), reads && !reading) {
+                    self.seen(0);
                     mac::tell("rebuild");
                 }
             }
@@ -1062,6 +1107,31 @@ fn draw_button(
 }
 
 /// A folder in a list; gives whether it is to go from there.
+fn built(count: usize, made: f64) -> Cow<'static, str> {
+    let made = mac::date(made, Dated::Ago);
+    tf("%@ items · Built %@", &[&grouped(count), &made]).trim().to_owned().into()
+}
+
+/// How long the spinner stays as it is.
+const TURNS: Duration = Duration::from_millis(100);
+
+/// The system's small one: a step to the right each time, and each part paler than the one it
+/// follows.
+fn spinner(pen: &mut Pen<'_, '_>, x: f32, y: f32) {
+    const TONES: [f32; 8] = [0.51, 0.44, 0.37, 0.335, 0.305, 0.235, 0.17, 0.10];
+    const HALF: f32 = std::f32::consts::FRAC_1_SQRT_2;
+    const ACROSS: [f32; 8] = [0.0, HALF, 1.0, HALF, 0.0, -HALF, -1.0, -HALF];
+    let step = (now() / TURNS.as_secs_f64()) as usize;
+    let tones = TONES.map(|share| ink::color(ink::PRIMARY.fade(share).of(pen.ink.dark)));
+    pen.paint(rect(x, y, 10.0, 10.0), |p| {
+        for (i, across) in ACROSS.into_iter().enumerate() {
+            let down = ACROSS[(i + 6) % 8];
+            let at = |far: f32| (5.0 + across * far, 5.0 + down * far);
+            p.line(at(2.0), at(5.0), 1.0, tones[(step + 8 - i) % 8]);
+        }
+    });
+}
+
 fn draw_folder(form: &mut Form<'_, '_, '_>, row: Row, path: &str) -> bool {
     let full = paths::full(path);
     let pic = form.pen.ink.icon(&full, 25.0);

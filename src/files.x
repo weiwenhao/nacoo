@@ -39,79 +39,64 @@ fn ignored():string { return store.list('files.ignores', mac.IGNORED) }
 // Without leave to read all files nothing is looked for: the system would ask for one folder after the other.
 bool allowed = false
 bool failed = false
-// Something came or went on disk since it was read.
-bool stale = false
-// The disk is being read; `live`: only for what came and went, which leaves the list of a query as it is.
-bool walking = false
-bool live = false
 // What the index is made of, '' while there is none.
 string made = ''
 
 fn index():string { return store.path('index') }
 
-fn walk(bool only_changes) {
-    live = only_changes
-    walking = true
-    stale = false
-    failed = false
-    mac.walk(store.lines(scopes()), store.lines(ignored()), store.on('files.hidden', false), index())
-}
-
-fn drop_index() {
-    if made.len() == 0 { return }
-    str.assign(&made, '')
-    mac.no_watch()
-    disk.close()
-    libc.remove(index().to_cstr())
-    again()
-}
-
-// Has the index made as the settings say now.
+// Has the index as the settings say now.
 pub fn apply() {
     allowed = mac.allowed(1, false)
     if !store.on('files', false) || !allowed || scopes().len() == 0 {
-        drop_index()
+        // One may be left from when this program did not run.
+        mac.no_index(index())
+        if made.len() == 0 { return }
+        str.assign(&made, '')
+        disk.there = false
+        again()
         return
     }
     var now = str.cat3(scopes(), '\n', str.cat3(ignored(), '\n', store.get('files.hidden')))
     if now == made { return }
-    var first = made.len() == 0
     str.assign(&made, now)
-    mac.watch(store.lines(scopes()), store.lines(ignored()), store.on('files.hidden', false), index())
-    // The one of last time will do; what happened since is told.
-    if first && disk.open(index()) { again() } else { walk(false) }
+    failed = false
+    mac.index(store.lines(scopes()), store.lines(ignored()), store.on('files.hidden', false), index())
 }
 
-// The palette comes: now is the time to read what has changed.
-pub fn coming() {
-    if !store.on('files', false) { return }
-    if mac.allowed(1, false) != allowed { apply() }
-    refresh()
-}
-
-fn refresh() {
-    if stale && !walking && made.len() > 0 { walk(true) }
-}
-
-pub fn changed(bool shown) {
-    stale = true
-    if shown { refresh() }
-}
+// The palette comes: the leave to read all files may have been given or taken.
+pub fn coming() { if store.on('files', false) && mac.allowed(1, false) != allowed { apply() } }
 
 pub fn rebuild() {
-    if made.len() == 0 { return }
-    libc.remove(index().to_cstr())
-    walk(false)
+    failed = false
+    if made.len() > 0 { mac.index_anew() }
 }
 
-pub fn indexed(int count, bool shown) {
-    walking = false
-    if made.len() == 0 { return }
-    failed = count < 0
-    if !failed { disk.open(index()) }
-    if !live || asked.len() == 0 { again() }
-    if shown { refresh() }
+// How many files were seen, while all are read.
+int so_far = 0
+f64 counted_at = 0.0
+
+pub fn seen(int n) { so_far = n }
+
+// Has the system layer say how many: `seen` gets it.
+fn count_seen() {
+    const EVERY = 0.1
+    if pal.now >= counted_at + EVERY - 0.01 {
+        counted_at = pal.now
+        mac.index_count()
+    }
+    pal.due(EVERY)
 }
+
+// All was read anew, or that failed.
+pub fn indexed(int count) {
+    if made.len() == 0 || (failed && count < 0) { return }
+    failed = count < 0
+    so_far = 0
+    again()
+}
+
+// Something came or went. What was found for words stays as it is until they change: a list does not move under the pointer.
+pub fn changed() { if made.len() > 0 && (asked.len() == 0 || !disk.there) { again() } }
 
 // --- what is found ----------------------------------------------------------------------------------------------------------
 
@@ -178,7 +163,7 @@ pub fn look_near(string query) {
     var terms = disk.terms(q)
     var i = 0
     for i < favored.len() && terms.len() > 0 && near.len() < 5 {
-        var name = mac.fold(paths.name(favored[i].path))
+        var name = mac.fold_name(paths.name(favored[i].path))
         var k = 0
         for k < terms.len() && str.has(name, terms[k]) {
             k += 1
@@ -187,7 +172,7 @@ pub fn look_near(string query) {
         i += 1
     }
     // Less than three letters are in too many names.
-    if store.on('files.launcher', false) && (str.count(q) >= 3 || (disk.is_place(q) && terms.len() == 0)) {
+    if store.on('files.launcher', false) && (str.count(q) >= 3 || (terms.len() == 0 && disk.place(q).len() > 0)) {
         ask(q, 0)
         i = 0
         for i < found.len() && near.len() < 5 {
@@ -226,6 +211,9 @@ pub fn reveal() {
     if pal.selection == 0 { pal.list.at = 0.0 } else { pal.list.reveal(y, y + 38.0) }
 }
 
+// What a letter has beyond its place still shows at the ends.
+const OVER = 4.0
+
 // A row at (x, y): in the launcher with where the file is and what.
 pub fn row(ptr<core.ui_core_t> ui, int at, f32 x, f32 y, f32 w, bool launcher) {
     var h = hit(at)
@@ -245,13 +233,16 @@ pub fn row(ptr<core.ui_core_t> ui, int at, f32 x, f32 y, f32 w, bool launcher) {
     f32 left = x + 44.0
     // Half the folders found are some `src`: they are named with what they are in.
     var up = paths.folder(h.path)
-    if h.folder && up != '/' {
-        var p = ink.text_pic(str.cat(paths.name(up), '/'), 13.0, 400, mac.MIDDLE, room - 40.0, ink.label2())
-        ink.put(ui, p, left, y + 11.0)
-        left += p.width
-        room -= p.width
+    if !h.folder || up == '/' {
+        ink.put(ui, ink.text_pic(name, 13.0, 400, mac.MIDDLE, room, ink.label()), left, y + 11.0)
+        return
     }
-    ink.put(ui, ink.text_pic(name, 13.0, 400, mac.MIDDLE, room, ink.label()), left, y + 11.0)
+    // One line in two tones: it is set twice, and each shows on its side.
+    up = str.cat(paths.name(up), '/')
+    var whole = str.cat(up, name)
+    var side = ink.first_width(up, name, room)
+    ink.within(ui, left - OVER, y, OVER + side, 38.0, fn(ptr<core.ui_core_t> ui) { ink.put(ui, ink.text_pic(whole, 13.0, 400, mac.MIDDLE, room, ink.label2()), OVER, 11.0) })
+    ink.within(ui, left + side, y, room - side + OVER, 38.0, fn(ptr<core.ui_core_t> ui) { ink.put(ui, ink.text_pic(whole, 13.0, 400, mac.MIDDLE, room, ink.label()), 0.0 - side, 11.0) })
 }
 
 pub fn pull(int at) { mac.drag_out(hit(at).path) }
@@ -262,10 +253,11 @@ pub fn draw(ptr<core.ui_core_t> ui) {
     if found.len() == 0 {
         if !allowed {
             empty(ui, 'lock.shield', words.t('Full Disk Access required'), words.t('Press ↵ to open Privacy & Security, then select Nacoo under Full Disk Access.'))
-        } else if made.len() > 0 && !disk.there() && failed {
+        } else if made.len() > 0 && !disk.there && failed {
             empty(ui, 'exclamationmark.triangle', words.t('Couldn’t build the file index'), words.t('Try Rebuild Index in Settings ▸ File Search.'))
-        } else if made.len() > 0 && !disk.there() {
-            empty(ui, 'externaldrive', words.t('Indexing your disk…'), '')
+        } else if made.len() > 0 && !disk.there {
+            empty(ui, 'externaldrive', words.t('Indexing your disk…'), words.tf('%@ items so far. Results appear when it finishes.', pal.grouped(so_far)))
+            count_seen()
         } else if asked.len() == 0 { empty(ui, 'magnifyingglass', words.t('Type to search files and folders'), '') } else { empty(ui, 'magnifyingglass', none(pal.filter), '') }
         return
     }
@@ -319,17 +311,21 @@ fn look(ptr<disk.hit_t> h) {
     about.at = 0.0
     page.begin()
     str.assign(&size, '')
+    str.assign(&created, '')
+    str.assign(&modified, '')
     var f = str.split(mac.facts(h.path), 9)
-    if f.len() >= 5 {
-        if f[0] == 'f' || f[0] == 'p' { str.assign(&size, mac.bytes(str.number(f[1]))) }
+    if f.len() >= 5 && f[0] != '-' {
+        if f[0] == 'f' { str.assign(&size, mac.bytes(str.number(f[1]))) }
         str.assign(&created, mac.date(str.number(f[2]) as f64, 1))
         str.assign(&modified, mac.date(str.number(f[3]) as f64, 1))
-        str.assign(&sort, str.capital(mac.kind(h.path)))
     }
-    f.deinit()
+    str.assign(&sort, str.capital(mac.kind(h.path)))
+    if sort.len() == 0 { if folder { str.assign(&sort, words.t('Folder')) } else { str.assign(&sort, words.t('File')) } }
     str.assign(&head, '')
-    is_text = false
-    if folder || !paths.may_be_text(h.path) { return }
+    // There is nothing to read in an empty one.
+    is_text = !folder && paths.may_be_text(h.path) && f.len() > 1 && f[0] == 'f' && f[1] == '0'
+    f.deinit()
+    if folder || is_text || !paths.may_be_text(h.path) { return }
     var m = mac.mapped(h.path)
     if m[0] == null { return }
     var n = m[1]
@@ -364,7 +360,7 @@ fn stage(ptr<core.ui_core_t> ui, string path) {
     f32 y = pal.TOP + 12.0
     f32 h = STAGE - 12.0
     if folder {
-        ink.layers(ui, 303.0, y, 435.0, h, 'folder', 26.0, 400, ink.tertiary())
+        ink.layers(ui, 303.0, y, 435.0, h - 1.0, 'folder', 26.0, 400, ink.label3())
         return
     }
     if is_text {

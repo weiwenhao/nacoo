@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 """words.py <Localizable.xcstrings>: data/words.tsv, the interface's words in Simplified Chinese.
 
-The catalog is Tinycast's. Taken are the keys that stand as a literal in the sources here; the key is the English text."""
+The catalog is Tinycast's. Taken are the keys that stand as a literal in the sources here; the key is the English text. A line that was
+added by hand, of a text that the catalog has not, stays as long as the sources have the text."""
 import json, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 literal = re.compile(r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\"")
 used = set()
-for p in [*root.glob("src/*.x"), *root.glob("benchmark/cpui/src/**/*.rs"), *root.glob("native/*.m")]:
+for p in [*root.glob("src/**/*.x"), *root.glob("benchmark/cpui/src/**/*.rs"), *root.glob("native/**/*.m")]:
     for m in literal.finditer(p.read_text()):
         s = m.group(1) if m.group(1) is not None else m.group(2)
+        # What stands there is mostly what Linux calls things.
+        if p.parent.name == "mac" and " " not in s:
+            continue
         used.add(s.replace("\\n", "\n").replace("\\'", "'").replace('\\"', '"').replace("\\t", "\t"))
 
 
@@ -28,6 +32,8 @@ def line(s):
 
 
 strings = json.load(open(sys.argv[1]))["strings"]
+table = root / "data/words.tsv"
+known = {line(key) for key in strings}
 out = []
 for key, entry in sorted(strings.items()):
     ours = key.replace("Tinycast", "Nacoo")
@@ -36,5 +42,8 @@ for key, entry in sorted(strings.items()):
     zh = value(entry, "zh-Hans") or key
     en = value(entry, "en") or key
     out.append("\t".join([line(key), line(zh)] + ([line(en)] if en != key else [])))
-(root / "data/words.tsv").write_text("\n".join(out) + "\n")
+ours = {line(s) for s in used}
+out += [l for l in table.read_text().splitlines() if l.split("\t")[0] in ours and l.split("\t")[0] not in known]
+out.sort(key=lambda l: l.split("\t")[0].replace("Nacoo", "Tinycast"))
+table.write_text("\n".join(out) + "\n")
 print(len(out), "words")

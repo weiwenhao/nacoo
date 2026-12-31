@@ -67,7 +67,8 @@ fn at_home(string s):string {
     return s
 }
 
-fn real(string path):string {
+// The path as the disk has it, '' when nothing is there.
+pub fn real(string path):string {
     [u8; 4097] to = []
     if real_path(path.to_cstr(), &to[0] as anyptr) == null { return '' }
     return str.at(&to[0] as anyptr, libc.strlen(&to[0] as anyptr as libc.cstr) as int)
@@ -77,11 +78,14 @@ fn under(string root, string path):bool { return root == '/' || (str.starts(path
 
 fn plain_name(string s):bool { return !str.has(s, '*') && !str.has(s, '?') && !str.has(s, '[') && !str.has(s, '\\') }
 
+// What a list is made of; the 2 tells it from those of before, which had no pictures that are documents too.
+fn hash_of(string roots, string ignores, bool hidden):u32 { return str.hash(str.cat3(roots, '\x02', str.cat3(ignores, '\x01', said_as(hidden)))) as u32 }
+
 fn rules_for(string roots, string ignores, bool hidden):rules_t {
     var p = rules_t{hidden: hidden, home: str.keep(real(home()))}
     p.rules = vec<leave_t>.alloc(&ac.heap, leave_t{}, 0)
     p.roots = vec<string>.alloc(&ac.heap, '', 0)
-    p.hash = str.hash(str.cat3(roots, '\x01', str.cat3(ignores, '\x01', said_as(hidden)))) as u32
+    p.hash = hash_of(roots, ignores, hidden)
     var each = str.split(ignores, 10)
     var i = 0
     for i < each.len() {
@@ -327,6 +331,22 @@ type todo_t = struct {
 
 vec<todo_t> todo = []
 int busy = 0
+// Where it is said how many were found, until the file itself is written there, and how many were when it was said last; '' while only what
+// changed is read.
+string say_in = ''
+int say_last = 0
+
+const SAY_EVERY = 20000
+
+fn say_seen(int n) {
+    say_last = n
+    var f = libc.fopen(say_in.to_cstr(), 'wb'.to_cstr())
+    if f == (0 as libc.fileptr) { return }
+    u32 now = n as u32
+    file_put(f, &now as anyptr, 4)
+    libc.fclose(f)
+}
+
 // What the threads wait with for each other.
 anyptr sync = null
 rules_t policy = rules_t{}
@@ -367,6 +387,7 @@ fn reader(anyptr with):anyptr {
         }
         libc.free(t.path)
         busy -= 1
+        if say_in.len() > 0 && files.name.len() - say_last >= SAY_EVERY { say_seen(files.name.len()) }
         if folders || busy == 0 { render.parallel_sync_signal_job(sync) }
     }
     render.parallel_sync_signal_job(sync)
@@ -425,7 +446,7 @@ fn mask_of(string s):u64 {
     return m
 }
 
-// What kind the names with one ending are: 1 document, 2 image, 3 audio, 4 video, 5 archive.
+// What kind the names with one ending are: 1 document, 2 image, 3 audio, 4 video, 5 archive, 7 both 1 and 2.
 type ending_t = struct {
     u64 hash
     int kind
@@ -438,7 +459,7 @@ fn kind_of(string name):int {
     for dot > 0 && name[dot] != 46 {
         dot -= 1
     }
-    if dot <= 0 || name.len() - dot > 14 { return 0 }
+    if dot <= 0 || name.len() - dot > 30 { return 0 }
     var h = str.hash(str.lower(str.sub(name, dot, name.len())))
     var i = 0
     for i < endings.len() {
@@ -451,7 +472,10 @@ fn kind_of(string name):int {
 }
 
 fn kind_of_mime(string m):int {
-    if str.starts(m, 'image/') { return 2 }
+    if str.starts(m, 'image/') {
+        if mime_is(m, 'text/plain', 0) { return 7 }
+        return 2
+    }
     if str.starts(m, 'audio/') { return 3 }
     if str.starts(m, 'video/') { return 4 }
     if mime_is(m, 'text/plain', 0) || m == 'application/pdf' || str.starts(m, 'application/vnd.oasis.opendocument') || str.starts(m, 'application/vnd.openxml') || str.starts(m, 'application/vnd.ms-') || m == 'application/msword' || m == 'application/rtf' || m == 'application/epub+zip' || m == 'application/postscript' { return 1 }
@@ -731,6 +755,8 @@ fn walked():int {
             todo.push(todo_t{id: files.entry(files.name_id(path, root.len(), hash_name(path, root.len())), NOBODY, s.number(STAT_CHANGED) as u32, flags), path: path})
         }
         if todo.len() == 0 { return 3 }
+        say_in = str.keep(str.cat(out, '.part'))
+        say_seen(0)
         read_all()
     }
     if save(out, begun) { return 0 }
@@ -749,26 +775,124 @@ fn seconds():f64 {
 // --- the program's side ------------------------------------------------------------------------------------------------------
 
 string walk_out = ''
+string walk_roots = ''
+string walk_ignores = ''
+bool walk_hidden = false
+bool walk_on = false
 // The last process, by a number: what an earlier one ends with is no news.
 int walk_at = 0
 bool walk_runs = false
+// It reads all, not only what changed.
+bool walk_whole = false
+int walk_seen = 0
+// The last one was, and nothing has come of it.
+bool walk_failed = false
 i32 walk_pid = 0
-bool walk_watched = false
 int walk_ended = 0
+// The file as it is searched.
+anyptr index_at = null
+int index_size = 0
 
-pub fn walk(string roots, string ignores, bool hidden, string out) {
-    if walk_runs { c_kill(walk_pid, 15) }
+pub fn index(string roots, string ignores, bool hidden, string out) {
     str.assign(&walk_out, out)
+    // What was found is of other folders.
+    if walk_on && roots != walk_roots {
+        drop_index()
+        post(CHANGED, 0, '')
+    }
+    str.assign(&walk_roots, roots)
+    str.assign(&walk_ignores, ignores)
+    walk_hidden = hidden
+    // The one of last time will do until the launcher comes.
+    var there = !walk_on && take_index()
+    walk_on = true
+    walk_failed = false
+    if there { post(CHANGED, 0, '') } else { walk(true) }
+}
+
+pub fn no_index(string out) {
+    if walk_runs { c_kill(walk_pid, 15) }
+    walk_runs = false
+    walk_at += 1
+    walk_on = false
+    drop_index()
+    libc.remove(out.to_cstr())
+}
+
+pub fn index_anew() {
+    libc.remove(walk_out.to_cstr())
+    walk(true)
+}
+
+pub fn index_count() {
+    if walk_runs && walk_whole {
+        var (at, n) = mapped(str.cat(walk_out, '.part'))
+        if at == null { return }
+        if n == 4 { walk_seen = u32_at(at as int, 0) as int }
+        unmap(at, n)
+        post(COUNT, -1 - walk_seen, '')
+    } else if walk_failed {
+        post(INDEXED, -1, '')
+    } else if index_at != null {
+        var names = u32_at(index_at as int, 1) as int
+        var n = u32_at(index_at as int, 2) as int
+        var parent = index_at as int + 32 + 8 * (names + 1) + 8 * names + 4 * n
+        var roots = 0
+        for roots < n && u32_at(parent, roots) as int == roots {
+            roots += 1
+        }
+        post(COUNT, n - roots, '')
+    }
+}
+
+// Nothing changes it but the program itself: there is nothing to hold.
+pub fn index_hold() {}
+pub fn index_release() {}
+pub fn index_part(int part):anyptr {
+    if part == 0 { return index_at }
+    return null
+}
+
+fn drop_index() {
+    if index_at != null { unmap(index_at, index_size) }
+    index_at = null
+}
+
+fn take_index():bool {
+    var (at, n) = mapped(walk_out)
+    if at == null { return false }
+    // One of other folders is of no use.
+    if n < 40 || u32_at(at as int, 0) != 0x31494b4e || of_index(at as int) != n || u32_at(at as int, 5) != hash_of(walk_roots, walk_ignores, walk_hidden) {
+        unmap(at, n)
+        return false
+    }
+    drop_index()
+    index_at = at
+    index_size = n
+    return true
+}
+
+// How long an index is by what it says itself.
+fn of_index(int at):int {
+    var names = u32_at(at, 1) as int
+    var n = u32_at(at, 2) as int
+    return 32 + 8 * (names + 1) + 8 * names + 12 * n + (n + 3) / 4 * 4 + u32_at(at, 3) as int + u32_at(at, 4) as int + 8
+}
+
+fn walk(bool whole) {
+    if walk_runs { c_kill(walk_pid, 15) }
+    walk_whole = whole
+    walk_seen = 0
     walk_at += 1
     var words = vec<string>.alloc(&ac.heap, '', 0)
     words.push('/proc/self/exe')
     words.push('--walk')
-    words.push(out)
-    words.push(said_as(hidden))
-    words.push(roots)
-    words.push(ignores)
+    words.push(walk_out)
+    words.push(said_as(walk_hidden))
+    words.push(walk_roots)
+    words.push(walk_ignores)
     walk_runs = run(words, '', str.of(walk_at), walk_over)
-    if walk_runs { walk_pid = children[children.len() - 1].pid } else { post(INDEXED, -1, '') }
+    if walk_runs { walk_pid = children[children.len() - 1].pid } else { walk_fails() }
     words.deinit()
 }
 
@@ -776,19 +900,23 @@ fn walk_over(string what, int status) {
     if str.number(what) != walk_at { return }
     walk_runs = false
     walk_ended = milliseconds()
-    var count = -1
-    if status == 0 {
-        var (at, n) = mapped(walk_out)
-        if at != null {
-            count = u32_at(at as int, 2) as int
-            unmap(at, n)
-        }
+    // No folder of them is there.
+    if status == 3 {
+        drop_index()
+        libc.remove(walk_out.to_cstr())
     }
-    post(INDEXED, count, '')
+    if status != 0 || !take_index() {
+        walk_fails()
+        return
+    }
+    walk_failed = false
+    if walk_whole { post(INDEXED, u32_at(index_at as int, 2) as int, '') } else { post(CHANGED, 0, '') }
 }
 
-pub fn watch(string roots, string ignores, bool hidden, string out) { walk_watched = true }
-pub fn no_watch() { walk_watched = false }
+fn walk_fails() {
+    walk_failed = true
+    post(INDEXED, -1, '')
+}
 
 // The launcher comes: files may have changed since the last time.
-fn look_at_files() { if walk_watched && !walk_runs && milliseconds() - walk_ended > 2000 { post(CHANGED, 0, '') } }
+fn look_at_files() { if walk_on && !walk_runs && milliseconds() - walk_ended > 2000 { walk(false) } }

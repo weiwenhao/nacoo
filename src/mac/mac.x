@@ -56,6 +56,8 @@ pub const PICTURE = 18
 pub const TOGGLE = 19
 // The desktop did not bind the shortcuts, and why.
 pub const UNBOUND = 20
+// What index_count asked for: how many files and folders the index has, or while all is read -1 - how many were seen.
+pub const COUNT = 21
 
 // The keys held with a shortcut.
 pub const CMD = 1

@@ -11,20 +11,21 @@ use cpui::{DragEnd, DragOut, Rect};
 
 use crate::dialog::{self, More, Question};
 use crate::disk::Hit;
-use crate::finder::State;
+use crate::finder::{Finder, SEEN_EVERY, State};
 use crate::hud::Mood;
 use crate::ink::{self, half};
 use crate::launcher::{back, section};
 use crate::list::{BOTTOM, List, TOP};
 use crate::menu::{self, Item, Menu};
 use crate::mac::{self, Dated, Font, Leave};
+use crate::own_text;
 use crate::palette::SIZE;
 use crate::parts::{self, LEFT, LIST, RIGHT, ROW, SECTION, Slot, TRAILING, WIDE};
 use crate::paths;
 use crate::pen::{Pen, rect};
 use crate::reader::{Reader, Style};
 use crate::screen::{Act, Browse, Core, Screen, Then};
-use crate::words::{self, t, tf};
+use crate::words::{grouped, t, tf};
 
 const HIGH: f32 = 38.0;
 const INSET: f32 = 8.0;
@@ -204,7 +205,7 @@ fn put_cut(
     tone: ink::Tone,
 ) -> f32 {
     let pic = pen.ink.text(s, font.with(mac::MIDDLE), max, tone);
-    pen.put(&pic, x, y + if pic.cut { words::sinks() } else { 0.0 });
+    pen.put(&pic, x, y);
     pic.width
 }
 
@@ -225,6 +226,7 @@ impl Screen for Files {
     fn update(&mut self, core: &mut Core, browse: &mut Browse) {
         self.hits = core.files.ask(browse.query.text(), browse.filter);
         browse.selection = browse.selection.min(self.hits.len().saturating_sub(1));
+        core.files.count_seen();
     }
 
     fn count(&self) -> usize {
@@ -279,7 +281,7 @@ impl Screen for Files {
 
     fn draw(&mut self, pen: &mut Pen<'_, '_>, core: &Core, browse: &mut Browse) -> Option<Act> {
         if self.hits.is_empty() {
-            draw_nothing(pen, core.files.state(), browse);
+            draw_nothing(pen, &core.files, browse);
             return None;
         }
         let asked = self.draw_list(pen, browse);
@@ -291,14 +293,20 @@ impl Screen for Files {
     }
 }
 
-fn draw_nothing(pen: &mut Pen<'_, '_>, state: State, browse: &Browse) {
-    let (symbol, line, more) = match state {
+fn draw_nothing(pen: &mut Pen<'_, '_>, files: &Finder, browse: &Browse) {
+    let (symbol, line, more) = match files.state() {
         State::Locked => (
             "lock.shield",
             "Full Disk Access required",
             "Press ↵ to open Privacy & Security, then select Nacoo under Full Disk Access.",
         ),
-        State::Building => ("externaldrive", "Indexing your disk…", ""),
+        State::Building => {
+            pen.ui.request_repaint_after(SEEN_EVERY);
+            let more = "%@ items so far. Results appear when it finishes.";
+            let more = tf(more, &[&grouped(files.seen)]);
+            parts::nothing(pen, (0.0, SIZE.0), "externaldrive", t("Indexing your disk…"), &more);
+            return;
+        }
         State::Failed => (
             "exclamationmark.triangle",
             "Couldn’t build the file index",
@@ -373,17 +381,30 @@ fn draw_row(pen: &mut Pen<'_, '_>, hit: &Hit) {
     let whole = format!("{above}{name}");
     let pale = pen.ink.text(&whole, font, ROOM, ink::LABEL_2);
     let dark = pen.ink.text(&whole, font, ROOM, ink::LABEL);
-    let mut side = mac::text_width(&above, ROW);
-    if pale.cut && side > ROOM / 2.0 {
-        side = (pale.width - mac::text_width(name, ROW)).max(ROOM / 2.0);
-    }
-    let y = 11.0 + if pale.cut { words::sinks() } else { 0.0 };
+    let side = match &pale.said {
+        Some(said) if pale.cut => first_width(&said.lines, &above, name),
+        _ if pale.cut => first_width(&own_text::said(&whole, font, ROOM).lines, &above, name),
+        _ => mac::text_width(&above, ROW),
+    };
     // What a letter has beyond its place still shows at the ends.
     const OVER: f32 = 4.0;
     let first = rect(TEXT - OVER, 0.0, OVER + side, HIGH);
-    pen.within(first, 0.0, |pen| pen.put(&pale, OVER, y));
+    pen.within(first, 0.0, |pen| pen.put(&pale, OVER, 11.0));
     let rest = rect(TEXT + side, 0.0, pale.width - side + OVER, HIGH);
-    pen.within(rest, 0.0, |pen| pen.put(&dark, -side, y));
+    pen.within(rest, 0.0, |pen| pen.put(&dark, -side, 11.0));
+}
+
+/// How wide the part of `above` is in `shown`, which is it and `name` cut in the middle. The ellipsis
+/// goes with what is before it.
+fn first_width(shown: &str, above: &str, name: &str) -> f32 {
+    let same = shown.chars().zip(above.chars()).take_while(|(a, b)| a == b);
+    let mut end: usize = same.map(|(c, _)| c.len_utf8()).sum();
+    if end < above.len() {
+        // What follows may begin before the name does.
+        let dots = own_text::dots_after(&shown[..end]);
+        end = (end + dots.len()).max(shown.len().saturating_sub(name.len()));
+    }
+    mac::text_width(&shown[..end], ROW)
 }
 
 // --- the selected file ------------------------------------------------------------------------

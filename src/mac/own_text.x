@@ -170,7 +170,8 @@ pub fn laid_t.free(*self) {
 
 fn own_width(string s, f32 size, int weight, int flags):f32 { return up(engine.measure(font_of(size, weight, flags), s)) }
 
-// As much of `s` as fits into `max` points with an ellipsis, which stands at its end or in its middle.
+// As much of `s` as fits into `max` points with an ellipsis, which stands at its end or in its middle. There, as in SwiftUI,
+// what is before it takes half of the width at most, what is after it all that is left, and no space is beside it.
 fn shortened(string s, fonts.font_t f, f32 max, int flags):string {
     // Where each character starts, to count with: what is left out of a text is not shaped again and again to find that out.
     var at = vec<f32>.alloc(&ac.heap, 0.0, s.len() + 1)
@@ -182,31 +183,54 @@ fn shortened(string s, fonts.font_t f, f32 max, int flags):string {
         i += 1
     }
     var n = starts.len() - 1
+    var share = 1.0 as f32
+    if (flags & MIDDLE) != 0 { share = 0.5 }
     var room = max - engine.measure(f, '…')
-    var k = n - 1
-    for k > 0 {
-        var wide = starts[k]
-        if (flags & MIDDLE) != 0 { wide = starts[(k + 1) / 2] + starts[n] - starts[n - k / 2] }
-        if wide <= room { break }
-        k -= 1
+    var head = 0
+    for head < n - 1 && starts[head + 1] <= room * share { head += 1 }
+    // The ellipsis is wider after some characters.
+    var before = str.trim_end(str.runes(s, head))
+    room = max - engine.measure(f, dots_after(before))
+    for head > 0 && starts[head] > room * share {
+        head -= 1
+        before = str.trim_end(str.runes(s, head))
+        room = max - engine.measure(f, dots_after(before))
+    }
+    head = str.count(before)
+    // What is left out goes up to the end, or up to the first character that is shown again.
+    var tail = n
+    if (flags & MIDDLE) != 0 {
+        for tail > head + 1 && starts[n] - starts[tail - 1] <= room - starts[head] { tail -= 1 }
     }
     at.deinit()
     starts.deinit()
+    var out = elided(s, head, tail)
     // Side by side with the ellipsis they may be a little wider.
-    var out = elided(s, n, k, flags)
-    for k > 0 && up(engine.measure(f, out)) > max {
-        k -= 1
-        out = elided(s, n, k, flags)
+    for (tail < n || head > 0) && up(engine.measure(f, out)) > max {
+        if tail < n { tail += 1 } else { head -= 1 }
+        out = elided(s, head, tail)
     }
     return out
 }
 
-// The first `k` of the `n` characters of `s`, or half of them from each end.
-fn elided(string s, int n, int k, int flags):string {
-    if (flags & MIDDLE) == 0 { return str.cat(str.trim(str.runes(s, k)), '…') }
-    var head = str.runes(s, (k + 1) / 2)
-    var skipped = str.runes(s, n - k / 2)
-    return str.cat3(head, '…', str.sub(s, skipped.len(), s.len()))
+// What `said` shows of a line that is too long.
+pub fn shortened_text(string s, f32 size, int weight, int flags, f32 max):string { return shortened(line_of(s), font_of(size, weight, flags), max, flags) }
+
+// `s` without its characters from the one at `head` up to the one at `tail`.
+fn elided(string s, int head, int tail):string {
+    var before = str.trim_end(str.runes(s, head))
+    var skipped = str.runes(s, tail)
+    return str.cat3(before, dots_after(before), str.trim(str.sub(s, skipped.len(), s.len())))
+}
+
+// The ellipsis for what is left out after `before`. The system takes it from the font of the character before it. That of
+// PingFang is wider than San Francisco's, with the same dots, so after Chinese it is made of dots with hair spaces between them.
+pub fn dots_after(string before):string {
+    var i = before.len() - 1
+    for i > 0 && ((before[i] as int) & 0xc0) == 0x80 { i -= 1 }
+    // From U+3000 on.
+    if i >= 0 && before[i] as int >= 0xe3 { return '.\xe2\x80\x8a.\xe2\x80\x8a.' }
+    return '…'
 }
 
 // Text with line ends has them as spaces in a line.
@@ -272,7 +296,7 @@ pub fn said_lines(string s, f32 size, int weight, int flags, f32 width, int line
         // What is left goes on one line, up to its first break, and is cut there.
         last = str.sub(s, ranges[n - 1].start, s.len())
         var end = str.find(last, '\n', 0)
-        if end >= 0 { last = str.cat(str.sub(last, 0, end), '…') }
+        if end >= 0 { last = str.cat(str.sub(last, 0, end), dots_after(str.sub(last, 0, end))) }
         if engine.measure(f, last) > width { last = shortened(last, f, width, flags) }
     }
     var o = str.buf()

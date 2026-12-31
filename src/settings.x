@@ -183,15 +183,18 @@ fn field(ptr<core.ui_core_t> ui) {
 const UP = mac.SIDEBAR
 const LIST = 85.0 - UP
 
+// The window has the keyboard.
+bool front = true
+
 // A line of the sidebar, `h` high: its tile and its name, over `more` if there is any. Gives whether it was pressed.
 fn line(ptr<core.ui_core_t> ui, f32 y, f32 h, bool on, ptr<panes.page_t> of, string name, string more):bool {
     var c = ink.primary()
     var c2 = ink.label2()
-    if on {
+    if on && front && form.typing.len() == 0 {
         ink.round(ui, 18.0, y, 212.0, h, 8.0, ink.chosen())
         c = 0xffffffff
         c2 = 0xbfffffff // drawn by the system: what is less important in a chosen line
-    }
+    } else if on { ink.round(ui, 18.0, y, 212.0, h, 8.0, ink.resting()) }
     ink.put(ui, ink.tile_pic(of.symbol, of.tint, 20.0, 1.0), 24.0, ink.half(y + h / 2.0 - 10.0))
     if more.len() > 0 {
         ink.cut(ui, 52.0, y + 4.0, 172.0, name, 13.0, 400, c)
@@ -241,13 +244,22 @@ fn sidebar(ptr<core.ui_core_t> ui) {
     side.limit()
 }
 
-// As the system says that a search found nothing.
+// As the system says that a search found nothing: the words, the places and the sizes are its own.
 fn nothing(ptr<core.ui_core_t> ui) {
-    f32 mid = 8.0 + SIDE / 2.0
-    var y = ink.half((LIST + form.high - 8.0) / 2.0 - 44.0)
-    ink.symbol(ui, mid - 24.0, y - 8.0, 48.0, 40.0, 'magnifyingglass', 34.0, 400, ink.label3())
-    var p = ink.para_pic(words.tf('No matches for “%@”.', str.trim(query.text)), 13.0, 600, mac.CENTER, SIDE - 32.0, 3, 16.0, ink.label())
-    ink.put(ui, p, 24.0, y + 44.0)
+    f32 left = 40.0
+    f32 wide = SIDE - 64.0
+    var title = 'No Results for “%@”'
+    var more = 'Check the spelling or try a new search.'
+    if words.chinese {
+        title = '未找到“%@”的相关结果'
+        more = '检查拼写或尝试新搜索词。'
+    }
+    var a = ink.para_pic(words.fill(title, str.trim(query.text)), 26.0, 700, mac.CENTER, wide, 0, 32.0, ink.label2())
+    var b = ink.para_pic(more, 13.0, 400, mac.CENTER, wide, 0, 16.0, ink.label2())
+    var y = ink.half((form.high + 2.0 - a.height - b.height) / 2.0)
+    ink.symbol(ui, left, y, wide, 43.0, 'magnifyingglass', 36.0, 400, ink.label3())
+    ink.put(ui, a, left, y + 63.5)
+    ink.put(ui, b, left, y + 74.5 + a.height)
 }
 
 // What is behind the page: the glass behind the engine's picture, or its own background.
@@ -356,7 +368,7 @@ fn happened(int what, int value, string text) {
 
 // What the launcher says.
 fn told(string text) {
-    if text == 'settings' { store.read() } else if text == 'indexed' { panes.walked(true) } else if text == 'unindexed' { panes.walked(false) } else if text == 'quit' { over = true } else if str.starts(text, 'page:') {
+    if text == 'settings' { store.read() } else if text == 'indexed' { panes.walked(true) } else if text == 'unindexed' { panes.walked(false) } else if str.starts(text, 'items:') { panes.counted(str.number(str.sub(text, 6, text.len()))) } else if str.starts(text, 'seen:') { panes.seen(str.number(str.sub(text, 5, text.len()))) } else if text == 'quit' { over = true } else if str.starts(text, 'page:') {
         visit(panes.find(str.sub(text, 5, text.len())))
         mac.panel_show()
     }
@@ -404,7 +416,12 @@ pub fn run(string first) {
         }
         if store.version != applied { apply() }
         if panes.watches(panes.pages[page].id) && panes.ask() { mac.tell('allowed') }
+        if panes.pages[page].id == 'file-search' { panes.count() }
         if !nat.runner.window_focused { entries.stop() }
+        if front != nat.runner.window_focused {
+            front = !front
+            pal.again = true
+        }
         if due || pal.again {
             form.wide = nat.runner.width
             form.high = nat.runner.height

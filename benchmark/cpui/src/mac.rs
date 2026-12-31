@@ -129,8 +129,10 @@ mod ffi {
         pub fn mac_menu_bar(items: *const c_char);
 
         pub fn mac_data(which: i32, n: *mut i64) -> *const c_char;
+        pub fn mac_language(name: *const c_char);
         pub fn mac_languages() -> *mut c_char;
         pub fn mac_fold(s: *const c_char, n: i32) -> *mut c_char;
+        pub fn mac_fold_name(s: *const c_char, n: i32) -> *mut c_char;
         pub fn mac_latin(s: *const c_char, n: i32) -> *mut c_char;
         pub fn mac_compare(a: *const c_char, na: i32, b: *const c_char, nb: i32) -> i32;
         pub fn mac_compare_plain(a: *const c_char, na: i32, b: *const c_char, nb: i32) -> i32;
@@ -154,21 +156,21 @@ mod ffi {
 
         pub fn mac_helper(argc: i32, argv: *const *const c_char) -> i32;
         pub fn mac_warm();
-        pub fn mac_walk(
+        pub fn mac_index(
             roots: *const c_char,
             ignores: *const c_char,
             hidden: i32,
             out: *const c_char,
         );
-        pub fn mac_watch(
-            roots: *const c_char,
-            ignores: *const c_char,
-            hidden: i32,
-            out: *const c_char,
-        );
+        pub fn mac_index_anew();
+        pub fn mac_index_count();
+        pub fn mac_index_hold();
+        pub fn mac_index_part(part: i32, n: *mut i64) -> *const u8;
+        pub fn mac_index_release();
         pub fn mac_map(path: *const c_char, n: *mut i64) -> *const u8;
         pub fn mac_unmap(p: *const u8, n: i64);
         pub fn mac_facts(path: *const c_char) -> *mut c_char;
+        pub fn mac_real(path: *const c_char) -> *mut c_char;
         pub fn mac_thumb(path: *const c_char, w: f32, h: f32, own: i32);
         pub fn mac_thumb_take(path: *const c_char, out: *mut Img) -> i32;
         pub fn mac_quick_look(path: *const c_char);
@@ -749,6 +751,13 @@ pub fn languages() -> String {
     owned(unsafe { ffi::mac_languages() })
 }
 
+/// The one the settings ask for, which the system's dates come in as well.
+pub fn language(name: &str) {
+    let name = c(name);
+    // SAFETY: the string ends with a zero.
+    unsafe { ffi::mac_language(name.as_ptr()) }
+}
+
 /// Without case, accents and width, for comparing.
 pub fn fold(s: &str) -> String {
     if s.is_ascii() {
@@ -756,6 +765,15 @@ pub fn fold(s: &str) -> String {
     }
     // SAFETY: the string is given with its length.
     owned(unsafe { ffi::mac_fold(s.as_ptr().cast(), len(s)) })
+}
+
+/// The same for the names of files, which keep their width.
+pub fn fold_name(s: &str) -> String {
+    if s.is_ascii() {
+        return s.to_ascii_lowercase();
+    }
+    // SAFETY: the string is given with its length.
+    owned(unsafe { ffi::mac_fold_name(s.as_ptr().cast(), len(s)) })
 }
 
 /// How it reads in latin letters, folded; `None` when it is in them already.
@@ -808,10 +826,14 @@ pub enum Event {
     Acted(Acted, String),
     /// A key while `record` is on: its code, or that of no key when only the modifiers changed.
     Key(Option<i32>, i32),
-    /// The index of the files was made, or that failed.
+    /// The index of the files was made anew, or that failed.
     Indexed(bool),
-    /// Files came or went where the index looks.
+    /// The index has something new since it was last held.
     Changed,
+    /// How many files and folders the index has.
+    Count(usize),
+    /// The disk is being read: how many were seen so far.
+    Seen(usize),
     /// The picture of the file at this path is there, or there is none.
     Ready(String),
     /// A key in the dialog.
@@ -928,6 +950,10 @@ pub fn next() -> Option<Event> {
                 };
                 Event::Moved(display, (value != 1).then_some(place))
             }
+            21 => match usize::try_from(value) {
+                Ok(count) => Event::Count(count),
+                Err(_) => Event::Seen(value.unsigned_abs() as usize - 1),
+            },
             _ => continue,
         });
     }
@@ -1056,7 +1082,8 @@ pub fn restart(path: &str) {
     unsafe { ffi::mac_restart(path.as_ptr()) }
 }
 
-/// First thing in main: true when this process was started to read the disk, and has done it.
+/// First thing in main: true when this process has done what it was started for: to read the disk,
+/// or to have the launcher that runs show itself.
 pub fn helper() -> bool {
     let args: Vec<CString> = std::env::args().map(|arg| c(&arg)).collect();
     let mut argv: Vec<*const c_char> = args.iter().map(|arg| arg.as_ptr()).collect();
@@ -1083,26 +1110,62 @@ pub struct Scope {
     pub index: String,
 }
 
-/// Has another process read the disk into the index; `Event::Indexed` tells when it is there.
-/// The next time only what `watch` saw change is read.
-pub fn walk(scope: &Scope) {
+/// Keeps the index as `scope` says, from now on. When all has to be read another process does
+/// that, and `Event::Indexed` tells; `Event::Changed` tells what came or went since.
+pub fn index(scope: &Scope) {
     let (roots, ignores, index) = (c(&scope.roots), c(&scope.ignores), c(&scope.index));
     let hidden = scope.hidden.into();
     // SAFETY: the strings end with a zero.
-    unsafe { ffi::mac_walk(roots.as_ptr(), ignores.as_ptr(), hidden, index.as_ptr()) }
+    unsafe { ffi::mac_index(roots.as_ptr(), ignores.as_ptr(), hidden, index.as_ptr()) }
 }
 
-/// `Event::Changed` tells when files came or went there; once until the next walk.
-pub fn watch(scope: &Scope) {
-    let (roots, ignores, index) = (c(&scope.roots), c(&scope.ignores), c(&scope.index));
-    let hidden = scope.hidden.into();
-    // SAFETY: the strings end with a zero.
-    unsafe { ffi::mac_watch(roots.as_ptr(), ignores.as_ptr(), hidden, index.as_ptr()) }
+/// No index any more, and not the file either.
+pub fn no_index(index: &Path) {
+    let index = c(&index.to_string_lossy());
+    // SAFETY: the string ends with a zero; null ends it.
+    unsafe { ffi::mac_index(ptr::null(), ptr::null(), 0, index.as_ptr()) }
 }
 
-pub fn no_watch() {
-    // SAFETY: null ends it.
-    unsafe { ffi::mac_watch(ptr::null(), ptr::null(), 0, ptr::null()) }
+/// Reads all again.
+pub fn index_anew() {
+    // SAFETY: nothing is given.
+    unsafe { ffi::mac_index_anew() }
+}
+
+/// `Event::Count` tells how many there are, if there is an index or one is made.
+pub fn index_count() {
+    // SAFETY: nothing is given.
+    unsafe { ffi::mac_index_count() }
+}
+
+/// The index, which stays as it is while this is there.
+pub struct Held(());
+
+impl Held {
+    /// Only one at a time.
+    pub fn new() -> Held {
+        // SAFETY: nothing is given, and it is released when this is dropped.
+        unsafe { ffi::mac_index_hold() }
+        Held(())
+    }
+
+    /// The file and what came since; no file, no index.
+    pub fn parts(&self) -> impl Iterator<Item = &[u8]> {
+        (0..2).filter_map(|part| {
+            let mut n = 0;
+            // SAFETY: the place is there to be written.
+            let start = unsafe { ffi::mac_index_part(part, &raw mut n) };
+            // SAFETY: so many bytes are there, and nobody writes to them until it is released.
+            (!start.is_null()).then(|| unsafe { slice::from_raw_parts(start, n as usize) })
+        })
+    }
+}
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        // SAFETY: held by `new`, and nobody has the bytes any more.
+        unsafe { ffi::mac_index_release() }
+    }
 }
 
 /// The bytes of a file, which are read only where they are looked at.
@@ -1142,7 +1205,7 @@ impl Drop for Mapped {
 /// What is known of a file.
 #[derive(Default)]
 pub struct Facts {
-    /// `d` a folder, `f` a file, `p` a package; none when nothing is there.
+    /// `d` a folder, `f` a file; none when nothing is there.
     pub what: Option<char>,
     pub bytes: i64,
     /// Seconds since 1970.
@@ -1150,6 +1213,8 @@ pub struct Facts {
     pub changed: f64,
     /// In the user's language.
     pub kind: String,
+    /// As the index has them, but for how likely it is.
+    pub flags: u8,
 }
 
 pub fn facts(path: &str) -> Facts {
@@ -1164,7 +1229,15 @@ pub fn facts(path: &str) -> Facts {
         made: next().parse().unwrap_or(0.0),
         changed: next().parse().unwrap_or(0.0),
         kind: next().to_owned(),
+        flags: next().parse().unwrap_or(0),
     }
+}
+
+/// The path as the disk has it; a link in the end of it stays what it is.
+pub fn real(path: &str) -> Option<String> {
+    let path = c(path);
+    // SAFETY: the path ends with a zero.
+    Some(owned(unsafe { ffi::mac_real(path.as_ptr()) })).filter(|path| !path.is_empty())
 }
 
 /// What kind of file it is, as the user's language names its type.

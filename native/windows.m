@@ -150,10 +150,14 @@ void mac_app(int32_t role) {
     [NSApp setActivationPolicy:role == MAC_LAUNCHER ? NSApplicationActivationPolicyAccessory : NSApplicationActivationPolicyRegular];
     // The engine does this with its first window on the screen, which for the launcher comes late.
     if (role == MAC_LAUNCHER) [NSApp finishLaunching];
+    if (role == MAC_LAUNCHER) mac_listen_again();
     if (role == MAC_LAUNCHER) mac_early_read();
-    // The settings go with the launcher, also when the system ends it.
-    if (role == MAC_LAUNCHER)
-        [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationWillTerminateNotification object:nil queue:nil usingBlock:^(NSNotification *n) { mac_tell("quit"); }];
+    if (role == MAC_LAUNCHER) return;
+    // The settings go with the launcher that started them, however that ends.
+    static dispatch_source_t launcher;
+    launcher = dispatch_source_create(DISPATCH_SOURCE_TYPE_PROC, getppid(), DISPATCH_PROC_EXIT, dispatch_get_main_queue());
+    dispatch_source_set_event_handler(launcher, ^{ mac_post(MAC_TOLD, 0, @"quit"); });
+    dispatch_resume(launcher);
 }
 
 static void round_off(CALayer *l, CGFloat radius) {
@@ -307,6 +311,7 @@ void mac_panel_show(void) {
     [g_panel makeFirstResponder:g_panel.contentView];
     new_shadow(g_panel);
     mac_early_end();
+    mac_index_open(1);
 }
 
 void mac_flush(void) { [CATransaction flush]; }
@@ -347,6 +352,7 @@ void mac_panel_hide(int32_t give_back) {
     if (!g_panel.isVisible) return;
     menu_away();
     [g_panel orderOut:nil];
+    mac_index_open(0);
     if (give_back) [g_before activateWithOptions:0];
 }
 

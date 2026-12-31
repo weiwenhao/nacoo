@@ -23,7 +23,7 @@ fn digit(int c):int {
 }
 
 // `s` with its %20 and the like as the letters they stand for; false when they stand for none.
-fn decoded(string s):(bool, string) {
+pub fn decoded(string s):(bool, string) {
     var o = str.buf()
     var well = true
     var i = 0

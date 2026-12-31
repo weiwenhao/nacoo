@@ -1,10 +1,11 @@
 //! File search as the screens see it: the index is kept as the settings want it, and asked.
 
+use std::path::Path;
 use std::rc::Rc;
-use std::{fs, path::Path};
+use std::time::{Duration, Instant};
 
 use crate::disk::{self, Hit, Index};
-use crate::mac::{self, Leave, Scope};
+use crate::mac::{self, Held, Leave, Scope};
 use crate::paths;
 use crate::store::Store;
 
@@ -45,6 +46,9 @@ pub const IGNORES: [&str; 29] = [
     "**/conductor/workspaces",
 ];
 
+/// How often it is asked how far the first index has come.
+pub const SEEN_EVERY: Duration = Duration::from_millis(100);
+
 /// Why there may be nothing to find.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum State {
@@ -62,16 +66,18 @@ pub struct Finder {
     allowed: bool,
     /// What the index is made of, while file search is on.
     scope: Option<Scope>,
-    index: Option<Index>,
+    /// There was an index at the last question.
+    there: bool,
     failed: bool,
-    /// Something came or went on the disk since it was read.
-    stale: bool,
+    /// How many files were seen, while all are read, and when that was asked.
+    pub seen: usize,
+    counted: Option<Instant>,
     /// The last question, with its filter, and what was found.
     asked: Option<(String, usize)>,
     found: Rc<[Hit]>,
-    /// Went to the trash since the index was made.
+    /// Went to the trash, which the index may not know yet.
     gone: Vec<Hit>,
-    /// Counts the indexes: another one may give other answers.
+    /// Counts the changes of the index: it may give other answers.
     pub version: u32,
 }
 
@@ -99,77 +105,60 @@ impl Finder {
         let was = self.scope.take();
         self.scope = scope(store).filter(|_| self.allowed);
         let Some(scope) = &self.scope else {
+            // One may be left from when this program did not run.
+            mac::no_index(&store.path("index"));
             if was.is_some() {
-                mac::no_watch();
-                self.index = None;
+                self.there = false;
                 self.renew();
             }
-            // Maybe one is left from when this program did not run. Often there is none.
-            let _ = fs::remove_file(store.path("index"));
             return;
         };
-        if was.as_ref() == Some(scope) {
-            return;
+        if was.as_ref() != Some(scope) {
+            self.failed = false;
+            mac::index(scope);
         }
-        mac::watch(scope);
-        if was.is_none() {
-            // The one of last time will do until the palette comes.
-            self.index = Index::open(Path::new(&scope.index));
-            self.stale = self.index.is_some();
-        }
-        if !self.stale {
-            self.walk();
-        }
-        self.renew();
     }
 
-    /// The palette comes, so what has changed is read now.
+    /// The palette comes: the leave to read all files may have been given or taken.
     pub fn coming(&mut self, store: &Store) {
         if store.on("files", false) && mac::allowed(Leave::Files, false) != self.allowed {
             self.apply(store);
-        }
-        if self.stale {
-            self.walk();
-        }
-    }
-
-    /// Files came or went. Nobody needs to know before the palette is there.
-    pub fn changed(&mut self, shown: bool) {
-        self.stale = true;
-        if shown {
-            self.walk();
         }
     }
 
     /// Reads the whole disk again.
     pub fn rebuild(&mut self) {
-        if let Some(scope) = &self.scope {
-            let _ = fs::remove_file(&scope.index);
-            self.walk();
-        }
-    }
-
-    fn walk(&mut self) {
-        (self.stale, self.failed) = (false, false);
-        if let Some(scope) = &self.scope {
-            mac::walk(scope);
+        self.failed = false;
+        if self.scope.is_some() {
+            mac::index_anew();
         }
     }
 
     /// The disk was read, or that failed.
     pub fn indexed(&mut self, well: bool) {
-        let Some(scope) = &self.scope else {
-            return;
-        };
-        self.failed = !well;
-        let first = self.index.is_none();
-        if well {
-            self.index = Index::open(Path::new(&scope.index));
-            self.gone.clear();
+        if self.scope.is_some() && (well || !self.failed) {
+            self.failed = !well;
+            self.seen = 0;
+            self.renew();
         }
+    }
+
+    /// While the disk is read: has the system layer say how much of it was; `Event::Seen` has that.
+    pub fn count_seen(&mut self) {
+        let due = self.counted.is_none_or(|at| at.elapsed() >= SEEN_EVERY);
+        if due && self.state() == State::Building {
+            self.counted = Some(Instant::now());
+            mac::index_count();
+        }
+    }
+
+    /// Files came or went.
+    pub fn changed(&mut self) {
+        self.gone.retain(|hit| !Path::new(&*hit.path).exists());
         // What was found for words stays as it is until they change: a list does not move under
         // the pointer.
-        if first || self.asked.as_ref().is_none_or(|(query, _)| query.is_empty()) {
+        let blank = self.asked.as_ref().is_none_or(|(query, _)| query.is_empty());
+        if self.scope.is_some() && (blank || !self.there) {
             self.renew();
         }
     }
@@ -180,10 +169,10 @@ impl Finder {
     }
 
     pub fn state(&self) -> State {
-        match &self.index {
+        match self.there {
             _ if !self.allowed => State::Locked,
-            None if self.failed => State::Failed,
-            None if self.scope.is_some() => State::Building,
+            false if self.failed => State::Failed,
+            false if self.scope.is_some() => State::Building,
             _ => State::Ready,
         }
     }
@@ -193,12 +182,20 @@ impl Finder {
         let query = query.trim();
         if self.asked.as_ref().is_none_or(|(old, of)| old != query || *of != filter) {
             self.asked = Some((query.to_owned(), filter));
-            let mut found = match &self.index {
-                Some(index) if query.is_empty() => index.newest(filter),
-                Some(index) => index.search(query, filter),
-                None => Vec::new(),
-            };
-            if let Some(place) = disk::place(query).filter(|_| self.index.is_some()) {
+            let mut found = Vec::new();
+            {
+                let held = Held::new();
+                let index = Index::of(held.parts());
+                self.there = index.is_some() && self.scope.is_some();
+                if let Some(index) = index.filter(|_| self.there) {
+                    found = if query.is_empty() {
+                        index.newest(filter)
+                    } else {
+                        index.search(query, filter)
+                    };
+                }
+            }
+            if let Some(place) = disk::place(query).filter(|_| self.scope.is_some()) {
                 disk::put_place(&place, filter, &mut found);
             }
             found.retain(|hit| !self.gone.contains(hit));
@@ -216,7 +213,7 @@ impl Finder {
         let query = query.trim();
         let terms = disk::terms(query);
         let named = |hit: &Hit| {
-            let name = mac::fold(paths::name(&hit.path));
+            let name = mac::fold_name(paths::name(&hit.path));
             terms.iter().all(|term| name.contains(term))
         };
         let mut near = Vec::new();

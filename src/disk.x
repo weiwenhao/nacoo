@@ -1,7 +1,8 @@
-// disk.x: the index of the files on disk, which mac_walk writes (its form is in ../native/mac.h), and the search in it
+// disk.x: the search in the index of the files on disk, which mac_index keeps (its form is in ../native/mac.h)
 import allocator as ac
 import libc
 import nacoo.src.fuzzy
+import nacoo.src.link
 import nacoo.src.mac
 import nacoo.src.str
 
@@ -21,13 +22,10 @@ pub fn clear(ptr<vec<hit_t>> v) {
     str.clear<hit_t>(v)
 }
 
-// --- the file ---------------------------------------------------------------------------------------------------------------
+// --- the two parts ----------------------------------------------------------------------------------------------------------
 
-// It is mapped, not read: its pages belong to the system. These are where its parts begin.
-anyptr data = null
-int size = 0
-pub int entries = 0
-pub f64 made = 0.0
+// The file and what came since it was made have the same form. These are where the parts begin of the one that `look` was called for last.
+int entries = 0
 int names = 0
 int name_at = 0
 int fold_at = 0
@@ -38,49 +36,37 @@ int mtime = 0
 int flags = 0
 int text = 0
 int folded = 0
+// Its first entry among those of both.
+int first = 0
+int of_file = 0
+
+// There was an index at the last search.
+pub bool there = false
 
 const HEAD = 32
+const PARTS = 2
 
 fn byte(int at):int { return *(at as anyptr as ptr<u8>) as int }
 fn word(int at, int i):int { return *((at + i * 4) as anyptr as ptr<u32>) as int }
 
-pub fn there():bool { return data != null }
-
-pub fn close() {
-    if data == null { return }
-    mac.unmap(data, size)
-    data = null
-    entries = 0
-}
-
-// The file as it is now; false when there is none that can be used.
-pub fn open(string path):bool {
-    close()
-    var got = mac.mapped(path)
-    if got[0] == null { return false }
-    var at = got[0] as int
-    if got[1] >= HEAD && word(at, 0) == 0x31494b4e {
-        names = word(at, 1)
-        var n = word(at, 2)
-        name_at = at + HEAD
-        fold_at = name_at + 4 * (names + 1)
-        mask = fold_at + 4 * (names + 1)
-        name = mask + 8 * names
-        parent = name + 4 * n
-        mtime = parent + 4 * n
-        flags = mtime + 4 * n
-        text = flags + (n + 3) / 4 * 4
-        folded = text + word(at, 3)
-        if folded + word(at, 4) + 8 == at + got[1] {
-            data = got[0]
-            size = got[1]
-            entries = n
-            made = *((at + 24) as anyptr as ptr<f64>)
-            return true
-        }
-    }
-    mac.unmap(got[0], got[1])
-    return false
+fn look(int part):bool {
+    var p = mac.index_part(part)
+    if p == null { return false }
+    var at = p as int
+    names = word(at, 1)
+    entries = word(at, 2)
+    name_at = at + HEAD
+    fold_at = name_at + 4 * (names + 1)
+    mask = fold_at + 4 * (names + 1)
+    name = mask + 8 * names
+    parent = name + 4 * entries
+    mtime = parent + 4 * entries
+    flags = mtime + 4 * entries
+    text = flags + (entries + 3) / 4 * 4
+    folded = text + word(at, 3)
+    first = 0
+    if part == 0 { of_file = entries } else { first = of_file }
+    return true
 }
 
 fn bits(int i):u64 { return *((mask + i * 8) as anyptr as ptr<u64>) }
@@ -139,7 +125,7 @@ pub fn terms(string query):vec<string> {
         if q[i] == 47 { o.byte(32) } else { o.byte(q[i] as int) }
         i += 1
     }
-    return str.words(mac.fold(o.done()))
+    return str.words(mac.fold_name(o.done()))
 }
 
 fn prepare(string query):query_t {
@@ -161,8 +147,23 @@ fn query_t.done(*self) {
     self.masks.deinit()
 }
 
-// Whether `name` is a path, as from where to look rather than for what.
-pub fn is_place(string query):bool { return str.starts(query, '/') || query == '~' || str.starts(query, '~/') }
+// The path a query is, '' if it is none: it says where something is, not what it is called.
+pub fn place(string query):string {
+    if str.starts(query, '/') { return query }
+    if query == '~' || str.starts(query, '~/') { return str.cat(mac.folder(1), str.sub(query, 1, query.len())) }
+    if str.lower(str.sub(query, 0, 5)) != 'file:' { return '' }
+    var path = str.sub(query, 5, query.len())
+    if str.starts(path, '//') {
+        path = str.sub(path, 2, path.len())
+        var end = str.find(path, '/', 0)
+        if end < 0 || (end > 0 && str.lower(str.sub(path, 0, end)) != 'localhost') { return '' }
+        path = str.sub(path, end, path.len())
+    }
+    if !str.starts(path, '/') || str.starts(path, '//') || str.has(path, '?') || str.has(path, '#') || str.has(str.lower(path), '%2f') { return '' }
+    var (well, plain) = link.decoded(path)
+    if !well { return '' }
+    return plain
+}
 
 // --- how well a name answers ------------------------------------------------------------------------------------------------
 
@@ -257,7 +258,8 @@ fn best_t.give(*self, ptr<vec<hit_t>> out) {
         var score = self.v[i] >> 32
         if score != last { from = out.len() }
         last = score
-        var h = hit(path_of(entry), is_folder(entry))
+        if entry < of_file { look(0) } else { look(1) }
+        var h = hit(path_of(entry - first), is_folder(entry - first))
         var k = out.len()
         out.push(h)
         for k > from && sooner(h.path, (*out)[k - 1].path) {
@@ -281,40 +283,63 @@ const MOST = 200
 const NEWEST = 20
 const LIKELY = 1500
 
-// 0 all, 1 folders, then by what they are: documents, images, audio, video, archives.
+// 0 all, 1 folders, then by what they are: documents, images, audio, video, archives. What is gone passes none.
 fn passes(int entry, int filter):bool {
+    return (byte(flags + entry) & 128) == 0 && fits(byte(flags + entry), filter)
+}
+
+// To this a package is no folder, but it may be a document. 7 is a document that is an image.
+fn fits(int of, int filter):bool {
     if filter == 0 { return true }
-    if filter == 1 { return is_folder(entry) }
-    return byte(flags + entry) >> 3 == filter - 1
+    if filter == 1 { return (of & 1) != 0 && of >> 3 == 0 }
+    return of >> 3 == filter - 1 || (of >> 3 == 7 && filter <= 3)
 }
 
 // What answers `query`, the best first; without one the files of the user that changed last.
 pub fn search(string query, int filter, ptr<vec<hit_t>> out) {
     clear(out)
     var q = prepare(query)
+    mac.index_hold()
+    there = mac.index_part(0) != null
     if q.terms.len() == 0 {
-        if query.len() == 0 && there() { newest(filter, out) }
-    } else if there() {
+        if query.len() == 0 && there { newest(filter, out) }
+    } else if there {
         by_name(&q, filter, out)
         // The rest of the words may stand in the names of the folders above.
         if q.terms.len() >= 2 && q.terms.len() <= 8 && out.len() < MOST { by_folder(&q, filter, out) }
     }
-    if is_place(query) { place(query, filter, out) }
+    mac.index_release()
+    var path = place(query)
+    if path.len() > 0 { put_place(path, filter, out) }
     q.done()
 }
 
 fn newest(int filter, ptr<vec<hit_t>> out) {
     var top = best(NEWEST)
-    var i = 0
-    for i < entries {
-        if (byte(flags + i) & 7) == 4 && passes(i, filter) { top.add(word(mtime, i), i) }
-        i += 1
+    var part = 0
+    for part < PARTS && look(part) {
+        var i = 0
+        for i < entries {
+            if (byte(flags + i) & 7) == 4 && passes(i, filter) { top.add(word(mtime, i), first + i) }
+            i += 1
+        }
+        part += 1
+    }
+    top.give(out)
+}
+
+fn by_name(ptr<query_t> q, int filter, ptr<vec<hit_t>> out) {
+    var top = best(MOST)
+    var part = 0
+    for part < PARTS && look(part) {
+        named_so(q, filter, &top)
+        part += 1
     }
     top.give(out)
 }
 
 // Each name is judged once, then the entries that have it.
-fn by_name(ptr<query_t> q, int filter, ptr<vec<hit_t>> out) {
+fn named_so(ptr<query_t> q, int filter, ptr<best_t> top) {
     var scores = libc.malloc((names * 4) as u64)
     var some = false
     var i = 0
@@ -327,15 +352,13 @@ fn by_name(ptr<query_t> q, int filter, ptr<vec<hit_t>> out) {
         *((scores as int + i * 4) as anyptr as ptr<i32>) = s as i32
         i += 1
     }
-    var top = best(MOST)
     i = 0
     for some && i < entries {
         var s = *((scores as int + word(name, i) * 4) as anyptr as ptr<i32>) as int
-        if s != NO && passes(i, filter) && word(parent, i) != i { top.add(s + LIKELY * likely(i), i) }
+        if s != NO && passes(i, filter) && word(parent, i) != i { top.add(s + LIKELY * likely(i), first + i) }
         i += 1
     }
     libc.free(scores)
-    top.give(out)
 }
 
 // Which terms a name has, a bit each, and above them which of these begin a word of it.
@@ -359,6 +382,16 @@ fn holds(ptr<query_t> q, int i):int {
 }
 
 fn by_folder(ptr<query_t> q, int filter, ptr<vec<hit_t>> out) {
+    var top = best(MOST - out.len())
+    var part = 0
+    for part < PARTS && look(part) {
+        placed_so(q, filter, &top)
+        part += 1
+    }
+    top.give(out)
+}
+
+fn placed_so(ptr<query_t> q, int filter, ptr<best_t> top) {
     var held = libc.malloc((names * 2) as u64)
     var i = 0
     for i < names {
@@ -368,7 +401,6 @@ fn by_folder(ptr<query_t> q, int filter, ptr<vec<hit_t>> out) {
     // What the names from the root down to a folder have. Folders come before what is in them.
     var above = libc.calloc(entries as u64, 1 as u64)
     var every = (1 << q.terms.len()) - 1
-    var top = best(MOST - out.len())
     i = 0
     for i < entries {
         var up = word(parent, i)
@@ -387,27 +419,24 @@ fn by_folder(ptr<query_t> q, int filter, ptr<vec<hit_t>> out) {
                 var at = fuzzy.find(q.terms[k], n.at, n.n, 0)
                 var s = n.lead(q.terms[k], at) + LIKELY * likely(i)
                 if at == 0 && n.n == q.terms[k].len() { s += 4000 }
-                top.add(s, i)
+                top.add(s, first + i)
             }
         }
         i += 1
     }
     libc.free(held)
     libc.free(above)
-    top.give(out)
 }
 
 // What the query names itself, if it is there, before all others.
-fn place(string query, int filter, ptr<vec<hit_t>> out) {
-    var path = query
-    if query[0] == 126 { path = str.cat(mac.folder(1), str.sub(query, 1, query.len())) }
-    for path.len() > 1 && path[path.len() - 1] == 47 {
-        path = str.sub(path, 0, path.len() - 1)
-    }
-    var facts = mac.facts(path)
-    if facts[0] == 45 { return }
-    var folder = facts[0] == 100
-    if (filter == 1 && !folder) || filter > 1 || (!folder && str.ends(query, '/')) { return }
+fn put_place(string named, int filter, ptr<vec<hit_t>> out) {
+    var path = mac.real(named)
+    if path.len() == 0 { return }
+    var facts = str.split(mac.facts(path), 9)
+    var there = facts.len() > 5 && fits(str.number(facts[5]), filter)
+    var folder = facts[0] == 'd'
+    facts.deinit()
+    if !there { return }
     var i = 0
     for i < out.len() && (*out)[i].path != path {
         i += 1

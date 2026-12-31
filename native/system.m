@@ -9,6 +9,7 @@
 #import "mac_in.h"
 #include <fcntl.h>
 #include <os/lock.h>
+#include <sys/file.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/sysctl.h>
@@ -36,32 +37,8 @@ const char *mac_data(int32_t which, int64_t *n) {
     return a;
 }
 
-char *mac_give(NSString *s) { return strdup(s.UTF8String ?: ""); }
-
 static NSString *string(const char *s, int32_t n) {
     return [[NSString alloc] initWithBytes:s length:n encoding:NSUTF8StringEncoding] ?: @"";
-}
-
-static NSString *fold(NSString *s) {
-    BOOL plain = YES;
-    for (NSUInteger i = 0; i < s.length && plain; i++) {
-        unichar c = [s characterAtIndex:i];
-        plain = c < 0xAD || (c >= 0x4E00 && c <= 0x9FFF); // Chinese has nothing to fold
-    }
-    if (plain) return s.lowercaseString;
-    NSMutableString *t = [NSMutableString string];
-    NSString *c = s.precomposedStringWithCanonicalMapping;
-    static NSCharacterSet *format;
-    if (!format) format = [NSCharacterSet characterSetWithCharactersInString:@"\u00ad\u200b\u200c\u200d\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2060\u2066\u2067\u2068\u2069\ufeff"];
-    for (NSUInteger i = 0; i < c.length; i++) {
-        unichar u = [c characterAtIndex:i];
-        if (![format characterIsMember:u]) [t appendString:[NSString stringWithCharacters:&u length:1]];
-    }
-    return [t stringByFoldingWithOptions:NSCaseInsensitiveSearch | NSDiacriticInsensitiveSearch | NSWidthInsensitiveSearch locale:nil];
-}
-
-char *mac_fold(const char *s, int32_t n) {
-    @autoreleasepool { return mac_give(fold(string(s, n))); }
 }
 
 static BOOL within(UTF32Char c, const UTF32Char *r) {
@@ -159,20 +136,12 @@ static NSString *latin(NSString *s) {
     NSMutableArray *words = [NSMutableArray array];
     for (NSString *w in [r componentsSeparatedByCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet])
         if (w.length) [words addObject:w];
-    r = fold([words componentsJoinedByString:@" "]);
-    return [r isEqualToString:fold(s)] ? @"" : r;
+    r = mac_folded([words componentsJoinedByString:@" "]);
+    return [r isEqualToString:mac_folded(s)] ? @"" : r;
 }
 
 char *mac_latin(const char *s, int32_t n) {
     @autoreleasepool { return mac_give(latin(string(s, n))); }
-}
-
-int32_t mac_compare(const char *a, int32_t na, const char *b, int32_t nb) {
-    @autoreleasepool { return (int32_t)[string(a, na) localizedStandardCompare:string(b, nb)]; }
-}
-
-int32_t mac_compare_plain(const char *a, int32_t na, const char *b, int32_t nb) {
-    @autoreleasepool { return (int32_t)[string(a, na) localizedCaseInsensitiveCompare:string(b, nb)]; }
 }
 
 // What the user prefers for the system, whatever the program itself was set to.
@@ -180,6 +149,81 @@ static NSArray<NSString *> *languages(void) {
     CFArrayRef a = CFPreferencesCopyValue(CFSTR("AppleLanguages"), kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
     NSArray *l = CFBridgingRelease(a);
     return l.count ? l : NSLocale.preferredLanguages;
+}
+
+// The one the settings ask for, nil for the system's, and what the system's texts are asked for with. The process keeps the language it was
+// started with, so after a change they have to be told.
+static NSString *g_language;
+static NSLocale *g_locale;
+static BOOL g_changed;
+static os_unfair_lock g_speaks = OS_UNFAIR_LOCK_INIT;
+
+void mac_language(const char *name) {
+    @autoreleasepool {
+        os_unfair_lock_lock(&g_speaks);
+        g_language = *name && strcmp(name, "system") ? @(name) : nil;
+        g_locale = nil;
+        os_unfair_lock_unlock(&g_speaks);
+    }
+}
+
+static NSLocale *locale(void) {
+    os_unfair_lock_lock(&g_speaks);
+    if (!g_locale) {
+        g_locale = NSLocale.currentLocale;
+        NSString *name = g_language ?: [NSBundle preferredLocalizationsFromArray:@[ @"en", @"zh-Hans" ] forPreferences:languages()].firstObject, *land = g_locale.countryCode;
+        g_changed = ![name hasPrefix:g_locale.languageCode ?: @""];
+        if (g_changed) g_locale = [NSLocale localeWithLocaleIdentifier:land ? [NSString stringWithFormat:@"%@_%@", name, land] : name];
+    }
+    NSLocale *l = g_locale;
+    os_unfair_lock_unlock(&g_speaks);
+    return l;
+}
+
+// What a type is called; in a language it was not started with from macOS 15.4 on.
+static NSString *called(UTType *t) {
+    NSLocale *l = locale();
+    if (g_changed && t && [NSBundle instancesRespondToSelector:@selector(localizedStringForKey:value:table:localizations:)]) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        NSString *id = t.identifier;
+        NSString *key = ((NSDictionary *)CFBridgingRelease(UTTypeCopyDeclaration((__bridge CFStringRef)id)))[@"UTTypeDescription"];
+        NSURL *by = CFBridgingRelease(UTTypeCopyDeclaringBundleURL((__bridge CFStringRef)id));
+#pragma clang diagnostic pop
+        NSString *name = by && [key isKindOfClass:NSString.class] ? [[NSBundle bundleWithURL:by] localizedStringForKey:key value:nil table:@"InfoPlist" localizations:@[ [l.languageCode isEqual:@"zh"] ? @"zh-Hans" : l.languageCode ]] : nil;
+        if (name.length) return name;
+    }
+    return t.localizedDescription ?: @"";
+}
+
+// As localizedStandardCompare and localizedCaseInsensitiveCompare.
+static int32_t compare(NSString *a, NSString *b, NSStringCompareOptions how) { return (int32_t)[a compare:b options:how range:NSMakeRange(0, a.length) locale:locale()]; }
+
+int32_t mac_compare(const char *a, int32_t na, const char *b, int32_t nb) {
+    @autoreleasepool { return compare(string(a, na), string(b, nb), NSCaseInsensitiveSearch | NSNumericSearch | NSWidthInsensitiveSearch | NSForcedOrderingSearch); }
+}
+
+int32_t mac_compare_plain(const char *a, int32_t na, const char *b, int32_t nb) {
+    @autoreleasepool { return compare(string(a, na), string(b, nb), NSCaseInsensitiveSearch); }
+}
+
+void mac_speak(void) {
+    @autoreleasepool {
+        char *folder = mac_folder(0);
+        NSString *all = [NSString stringWithContentsOfFile:[@(folder) stringByAppendingPathComponent:@"settings"] encoding:NSUTF8StringEncoding error:nil], *key = @"language=";
+        mac_free(folder);
+        for (NSString *line in [all componentsSeparatedByString:@"\n"]) {
+            if (![line hasPrefix:key]) continue;
+            NSString *name = [line substringFromIndex:key.length];
+            if (!name.length || [name isEqual:@"system"] || [languages().firstObject hasPrefix:name]) return;
+            // As if it had been started with -AppleLanguages.
+            NSUserDefaults *d = NSUserDefaults.standardUserDefaults;
+            NSMutableDictionary *a = [[d volatileDomainForName:NSArgumentDomain] mutableCopy] ?: [NSMutableDictionary dictionary];
+            a[@"AppleLanguages"] = @[ name ];
+            [d setVolatileDomain:a forName:NSArgumentDomain];
+            return;
+        }
+    }
 }
 
 char *mac_languages(void) {
@@ -243,13 +287,31 @@ void mac_tell(const char *what) {
     }
 }
 
+// What a second launcher says to the first.
+static NSString *const AGAIN = @"again";
+
+int mac_second(void) {
+    @autoreleasepool {
+        char *folder = mac_folder(0);
+        // The lock goes with the process, however that ends; those it starts do not get it.
+        int f = open([@(folder) stringByAppendingPathComponent:@"lock"].fileSystemRepresentation, O_RDONLY | O_CREAT | O_CLOEXEC, 0600);
+        mac_free(folder);
+        // Where there can be no lock it starts all the same.
+        if (f < 0 || !flock(f, LOCK_EX | LOCK_NB) || errno != EWOULDBLOCK) return 0;
+        mac_tell(AGAIN.UTF8String);
+        return 1;
+    }
+}
+
 static void look_running(void);
 
 @interface NacooDelegate : NSObject
 @end
 @implementation NacooDelegate
 - (void)told:(NSNotification *)n {
-    if ([n.userInfo[@"from"] intValue] != getpid()) mac_post(MAC_TOLD, 0, n.object);
+    if ([n.userInfo[@"from"] intValue] == getpid()) return;
+    if ([n.object isEqual:AGAIN]) mac_post(MAC_OPEN, 0, @"");
+    else mac_post(MAC_TOLD, 0, n.object);
 }
 - (void)look:(NSNotification *)n {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 100 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
@@ -264,19 +326,22 @@ static void look_running(void);
 - (void)again:(NSAppleEventDescriptor *)e with:(NSAppleEventDescriptor *)r { mac_post(MAC_OPEN, 0, @""); }
 @end
 
+static NacooDelegate *g_listens;
+
 void mac_listen(void) {
-    static NacooDelegate *d;
-    if (d) return;
-    d = [NacooDelegate new];
+    if (g_listens) return;
+    NacooDelegate *d = g_listens = [NacooDelegate new];
     NSDistributedNotificationCenter *c = NSDistributedNotificationCenter.defaultCenter;
     [c addObserver:d selector:@selector(told:) name:told_name() object:nil suspensionBehavior:NSNotificationSuspensionBehaviorDeliverImmediately];
     [c addObserver:d selector:@selector(look:) name:@"AppleInterfaceThemeChangedNotification" object:nil];
     [NSNotificationCenter.defaultCenter addObserver:d selector:@selector(look:) name:NSSystemColorsDidChangeNotification object:nil];
     // The notifications of launches and ends leave out the apps without a Dock icon.
     [NSWorkspace.sharedWorkspace addObserver:d forKeyPath:@"runningApplications" options:0 context:0];
-    NSAppleEventManager *m = NSAppleEventManager.sharedAppleEventManager;
-    [m setEventHandler:d andSelector:@selector(link:with:) forEventClass:kInternetEventClass andEventID:kAEGetURL];
-    [m setEventHandler:d andSelector:@selector(again:with:) forEventClass:kCoreEventClass andEventID:kAEReopenApplication];
+    [NSAppleEventManager.sharedAppleEventManager setEventHandler:d andSelector:@selector(link:with:) forEventClass:kInternetEventClass andEventID:kAEGetURL];
+}
+
+void mac_listen_again(void) {
+    [NSAppleEventManager.sharedAppleEventManager setEventHandler:g_listens andSelector:@selector(again:with:) forEventClass:kCoreEventClass andEventID:kAEReopenApplication];
 }
 
 // --- apps ------------------------------------------------------------------------------------------------------------------
@@ -513,7 +578,7 @@ static NSArray<NSString *> *names(NSString *bundle, NSString *base, NSString *re
     NSMutableArray *out = [NSMutableArray array];
     NSMutableSet *seen = [NSMutableSet set];
     void (^add)(NSString *) = ^(NSString *n) {
-        NSString *k = fold(n);
+        NSString *k = mac_folded(n);
         if ([seen containsObject:k]) return;
         [seen addObject:k];
         [out addObject:n];
@@ -660,7 +725,7 @@ static NSString *scan(NSArray<NSString *> *folders) {
             else first[id_] = e;
         }
         [found addObject:e];
-        NSString *k = fold(n[0]);
+        NSString *k = mac_folded(n[0]);
         if (!same[k]) same[k] = [NSMutableArray array];
         [same[k] addObject:e];
     }
@@ -846,6 +911,13 @@ int32_t mac_open(const char *what) {
         if (!u) return 0;
         if (u.fileURL && [w.pathExtension isEqualToString:@"app"]) {
             if (![NSFileManager.defaultManager fileExistsAtPath:w]) return 0;
+            // This program itself, or a copy, for which the system would take this one. The system's word would come before the panel has gone,
+            // which then stays away. So it is told here, in the next turn: after the MAC_RESIGN of the panel that goes in this one.
+            NSDictionary *info = CFBridgingRelease(CFBundleCopyInfoDictionaryInDirectory((__bridge CFURLRef)u));
+            if ([info[@"CFBundleIdentifier"] isEqual:NSBundle.mainBundle.bundleIdentifier]) {
+                dispatch_async(dispatch_get_main_queue(), ^{ mac_post(MAC_OPEN, 0, @""); });
+                return 1;
+            }
             NSWorkspaceOpenConfiguration *c = [NSWorkspaceOpenConfiguration configuration];
             [NSWorkspace.sharedWorkspace openApplicationAtURL:u configuration:c completionHandler:nil];
             return 1;
@@ -1154,6 +1226,7 @@ static NSString *ago(NSDate *when, NSDate *now) {
     else o.second = lround(away);
     NSRelativeDateTimeFormatter *f = [NSRelativeDateTimeFormatter new];
     f.dateTimeStyle = NSRelativeDateTimeFormatterStyleNamed;
+    f.locale = locale();
     return [f localizedStringFromDateComponents:o];
 }
 
@@ -1161,8 +1234,10 @@ char *mac_date(double when, int32_t style) {
     @autoreleasepool {
         if (style == 2) return mac_give(ago([NSDate dateWithTimeIntervalSince1970:when], NSDate.date));
         static NSDateFormatter *f[2];
-        if (!f[style]) {
+        static NSLocale *of[2];
+        if (!f[style] || of[style] != locale()) {
             f[style] = [NSDateFormatter new];
+            f[style].locale = of[style] = locale();
             f[style].dateStyle = NSDateFormatterMediumStyle;
             f[style].timeStyle = style ? NSDateFormatterShortStyle : NSDateFormatterMediumStyle;
             f[style].doesRelativeDateFormatting = YES;
@@ -1173,10 +1248,19 @@ char *mac_date(double when, int32_t style) {
 
 char *mac_bytes(int64_t n) {
     @autoreleasepool {
-        // As Swift's byteCount style, which the model uses, writes it.
-        NSString *s = [NSByteCountFormatter stringFromByteCount:n == 999 ? 1000 : n countStyle:NSByteCountFormatterCountStyleFile];
-        s = [s stringByReplacingOccurrencesOfString:@"KB" withString:@"kB"];
-        return mac_give([s stringByReplacingOccurrencesOfString:@" 字节" withString:@"字节"]);
+        // As Swift's byteCount style, which the model uses, writes it. What has words is not left to the formatter: it has no language to be told.
+        BOOL zh = [locale().languageCode isEqual:@"zh"];
+        if (!n) return mac_give(zh ? @"0 kB" : @"Zero kB");
+        if (n < 999) return mac_give([NSString stringWithFormat:zh ? @"%lld字节" : n == 1 ? @"%lld byte" : @"%lld bytes", n]);
+        // The formatter rounds a half up, Swift to the even one: kB has no decimals, MB one, what is larger two.
+        static const int64_t next[] = {999499, 999949999, 999994999999, 999994999999999};
+        int64_t step = 1000;
+        for (int i = 0; i < 4 && n >= next[i]; i++) step *= i < 2 ? 100 : 1000;
+        int64_t whole = n / step, rest = n % step * 2;
+        n = (whole + (rest > step || (rest == step && whole % 2))) * step;
+        NSString *s = [NSByteCountFormatter stringFromByteCount:n countStyle:NSByteCountFormatterCountStyleFile];
+        for (NSString *space in @[ @"\u00a0", @"\u2006" ]) s = [s stringByReplacingOccurrencesOfString:space withString:@" "];
+        return mac_give([s stringByReplacingOccurrencesOfString:@"KB" withString:@"kB"]);
     }
 }
 
@@ -1184,7 +1268,7 @@ char *mac_kind(const char *path) {
     @autoreleasepool {
         UTType *t = nil;
         [[NSURL fileURLWithPath:@(path)] getResourceValue:&t forKey:NSURLContentTypeKey error:0];
-        NSString *d = t.localizedDescription ?: @"";
+        NSString *d = called(t);
         if (d.length) d = [[d substringToIndex:1].localizedUppercaseString stringByAppendingString:[d substringFromIndex:1]];
         return mac_give(d);
     }

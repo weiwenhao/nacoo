@@ -25,7 +25,21 @@ pub fn languages():string {
     return o.done()
 }
 
-fn in_chinese():bool { return str.starts(languages(), 'zh') }
+var spoken = false // the one of the settings is known
+var chinese = false
+
+fn in_chinese():bool {
+    if !spoken { language('') }
+    return chinese
+}
+
+// The one the settings ask for, which dates and sizes come in as well.
+pub fn language(string name) {
+    var first = name
+    if first.len() == 0 || first == 'system' { first = languages() }
+    chinese = str.starts(first, 'zh')
+    spoken = true
+}
 
 // --- folding ----------------------------------------------------------------------------------------------------------------
 
@@ -75,6 +89,8 @@ pub fn fold(string s):string {
     }
     return o.done()
 }
+
+pub fn fold_name(string s):string { return fold(s) }
 
 // --- comparing ----------------------------------------------------------------------------------------------------------------
 
