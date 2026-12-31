@@ -6,6 +6,6 @@ GenericName[zh_CN]=启动器
 Comment=Find apps, files, emoji and what you copied
 Comment[zh_CN]=查找应用、文件、表情和复制过的内容
 Exec="PROGRAM" --show %u
-Icon=dev.nacoo
+Icon=com.nacoo.app
 Categories=Utility;
 MimeType=x-scheme-handler/nacoo;

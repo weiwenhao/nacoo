@@ -52,8 +52,17 @@ Tinycast 的功能比 Nacoo 多。测试时多出的功能都关掉了，但仍�
 
 ## 安装
 
-需要 Apple 芯片的 Mac、macOS 14 或更新版本、Xcode 命令行工具，以及用 `master` 分支编译的 [nax](https://github.com/naxlang/nax)
-（`weekly.2026.52` 及更早的发布版太旧，编不了）。
+需要 Apple 芯片的 Mac 和 macOS 14 或更新版本。从 [Releases](https://github.com/weiwenhao/nacoo/releases/latest) 下载 `.dmg`，打开后把 Nacoo
+拖进“应用程序”。
+
+Nacoo 会用到两项权限，都在“系统设置 → 隐私与安全性”里，不给也能用：
+
+- **辅助功能**：直接粘贴到其他应用。
+- **完全磁盘访问权限**：搜索文件。
+
+### 自己编译
+
+需要 Xcode 命令行工具和 [nax](https://github.com/naxlang/nax) `weekly.2026.53` 或更新版本。
 
 ```sh
 git clone https://github.com/weiwenhao/cpui-x
@@ -62,7 +71,7 @@ cd nacoo
 make install
 ```
 
-编译只要几秒，`Nacoo.app` 会装进“应用程序”。想让 Nacoo 直接粘贴到其他应用，请在“系统设置 → 隐私与安全性 → 辅助功能”里打开它。
+编译只要几秒，`Nacoo.app` 会装进“应用程序”。
 
 ### Linux
 

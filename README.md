@@ -52,8 +52,17 @@ Tinycast has more features than Nacoo. They were turned off for the test, but st
 
 ## Install
 
-You need a Mac with Apple silicon, macOS 14 or later, the Xcode command line tools, and [nax](https://github.com/naxlang/nax) built from `master`
-(releases up to `weekly.2026.52` are too old).
+You need a Mac with Apple silicon and macOS 14 or later. Download the `.dmg` from
+[Releases](https://github.com/weiwenhao/nacoo/releases/latest), open it and drag Nacoo into Applications.
+
+Nacoo asks for two permissions, both in System Settings → Privacy & Security, and works without them:
+
+- **Accessibility**, to paste into other apps.
+- **Full Disk Access**, for file search.
+
+### Build it yourself
+
+You need the Xcode command line tools and [nax](https://github.com/naxlang/nax) `weekly.2026.53` or later.
 
 ```sh
 git clone https://github.com/weiwenhao/cpui-x
@@ -62,12 +71,11 @@ cd nacoo
 make install
 ```
 
-Building takes a few seconds and puts `Nacoo.app` in `/Applications`. To let Nacoo paste into other apps, turn it on in
-System Settings → Privacy & Security → Accessibility.
+Building takes a few seconds and puts `Nacoo.app` in `/Applications`.
 
 ### Linux
 
-You need a Wayland desktop on x86-64 and the same `nax`. The three steps above put Nacoo in `~/.local` for your user, without root;
+You need a Wayland desktop on x86-64 and the same `nax`. The commands above put Nacoo in `~/.local` for your user, without root;
 `make uninstall` takes it away again.
 
 - **Hyprland, sway and similar**: bind a key to `nacoo --toggle`, in Hyprland for example

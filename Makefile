@@ -4,7 +4,7 @@ FRAMEWORKS = AppKit QuartzCore CoreText ImageIO UniformTypeIdentifiers Carbon Co
 LDFLAGS = -s -no_exported_symbols $(addprefix -framework ,$(FRAMEWORKS)) -lcompression
 RUST = benchmark/cpui/target/release
 endif
-.PHONY: app install rust clean
+.PHONY: app install release rust clean
 
 ifeq ($(shell uname),Darwin)
 app:
@@ -12,11 +12,15 @@ app:
 	npkg sync
 	mkdir -p build
 	nax build --ldflags "$(LDFLAGS)" -o build/nacoo src/main.x
-	sh tools/app/bundle.sh build/nacoo dev.nacoo.nax
+	sh tools/app/bundle.sh build/nacoo com.nacoo.app
 
 install: app
 	rm -rf /Applications/Nacoo.app
 	ditto build/Nacoo.app /Applications/Nacoo.app
+
+# A dmg for others, signed and notarized; tools/app/release.sh says what that needs.
+release: app
+	sh tools/app/release.sh build/Nacoo.app
 else
 # The emoji, the words and the like are built into the program.
 app:
@@ -41,7 +45,7 @@ endif
 # The same program in Rust, for the benchmark.
 rust:
 	cd benchmark/cpui && cargo build --release
-	sh tools/app/bundle.sh $(RUST)/nacoo dev.nacoo.rs
+	sh tools/app/bundle.sh $(RUST)/nacoo com.nacoo.rs
 
 clean:
 	rm -rf build/nacoo build/Nacoo.app native/build

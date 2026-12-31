@@ -75,7 +75,7 @@ pressed -1
 pressed 0
 Space F1 A .
 not bound Taken by another program"
-same "what the portal is asked" "$(cat "$T/said")" "Register dev.nacoo
+same "what the portal is asked" "$(cat "$T/said")" "Register com.nacoo.app
 CreateSession
 bound launcher LOGO+space Show Launcher
 bound command:search-emoji CTRL+SHIFT+period Search Emoji
@@ -187,10 +187,10 @@ rm "$T/opened"
 asks --toggle zebra
 same "an app that is toggled" "$(cat "$T/opened")" "a b|"
 : >"$T/program"
-same "what is installed" "$("${own[@]}" sh tools/app/install.sh "$T/program"; desktop-file-validate "$T/home/.local/share/applications/dev.nacoo.desktop"; grep Exec "$T/home/.local/share/applications/dev.nacoo.desktop"; cd "$T/home/.local"; find bin share -name '*nacoo*' | sort)" "$T/home/.local/bin/nacoo
+same "what is installed" "$("${own[@]}" sh tools/app/install.sh "$T/program"; desktop-file-validate "$T/home/.local/share/applications/com.nacoo.app.desktop"; grep Exec "$T/home/.local/share/applications/com.nacoo.app.desktop"; cd "$T/home/.local"; find bin share -name '*nacoo*' | sort)" "$T/home/.local/bin/nacoo
 Exec=\"$T/home/.local/bin/nacoo\" --show %u
 bin/nacoo
-share/applications/dev.nacoo.desktop
-share/icons/hicolor/scalable/apps/dev.nacoo.svg"
+share/applications/com.nacoo.app.desktop
+share/icons/hicolor/scalable/apps/com.nacoo.app.svg"
 same "what is taken away again" "$("${own[@]}" sh tools/app/install.sh; cd "$T/home/.local"; find bin share -name '*nacoo*')" ""
 exit $failed

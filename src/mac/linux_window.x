@@ -22,7 +22,7 @@ i32 chosen_look = 0
 int looked = 0
 
 pub fn app(i32 role) {
-    core.platform_native_set_app_id('dev.nacoo')
+    core.platform_native_set_app_id('com.nacoo.app')
     ask_settings()
     tell_start(role != 0)
 }

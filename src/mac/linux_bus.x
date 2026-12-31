@@ -136,7 +136,7 @@ fn ask_settings() {
     settings_asked = true
     // Who asks: the portal wants to know before anything else, and calls the program so when it shows the shortcuts.
     if can('hotkeys') {
-        var app = words_of('dev.nacoo', '')
+        var app = words_of('com.nacoo.app', '')
         core.dbus_array_end(&app, core.dbus_array_begin(&app, 8), 8)
         session.call(PORTAL, PORTAL_PATH, 'org.freedesktop.host.portal.Registry', 'Register', 'sa{sv}', app, unheard)
     }

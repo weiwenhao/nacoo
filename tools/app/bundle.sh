@@ -16,6 +16,6 @@ cp "$at/../../native/build/FileIndexHelper" "$app/Contents/Helpers/"
 cp "$at/nacoo.icns" "$at/../../LICENSE" "$at/../../NOTICE" "$app/Contents/Resources/"
 sed "s/IDENTIFIER/$2/" "$at/Info.plist" > "$app/Contents/Info.plist"
 sh "$at/stamp.sh" "$app/Contents/MacOS/nacoo"
-codesign -f -s "${NACOO_SIGN:--}" -i FileIndexHelper "$app/Contents/Helpers/FileIndexHelper" 2>/dev/null
+codesign -f -s "${NACOO_SIGN:--}" -i "$2.FileIndexHelper" "$app/Contents/Helpers/FileIndexHelper" 2>/dev/null
 codesign -f -s "${NACOO_SIGN:--}" "$app" 2>/dev/null
 echo "$app"

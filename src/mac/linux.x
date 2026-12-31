@@ -427,10 +427,10 @@ fn own_path():string {
 // takes it away, -1 only tells.
 pub fn login_item(int on):bool {
     var dir = str.cat(env_or('XDG_CONFIG_HOME', str.cat(home(), '/.config')), '/autostart')
-    var path = str.cat(dir, '/dev.nacoo.desktop')
+    var path = str.cat(dir, '/com.nacoo.app.desktop')
     if on == 1 {
         make_folder(dir)
-        var text = str.cat3('[Desktop Entry]\nType=Application\nName=Nacoo\nIcon=dev.nacoo\nExec="', own_path(), '"\n')
+        var text = str.cat3('[Desktop Entry]\nType=Application\nName=Nacoo\nIcon=com.nacoo.app\nExec="', own_path(), '"\n')
         str.write_file(path, text.ref(), text.len())
     } else if on == 0 { libc.unlink(path.to_cstr()) }
     return exists(path)
