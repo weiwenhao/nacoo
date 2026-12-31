@@ -159,7 +159,7 @@ static void run(NSArray<NSString *> *a) {
         static NSDictionary *mods; mods = @{@"cmd": @(NSEventModifierFlagCommand), @"shift": @(NSEventModifierFlagShift), @"alt": @(NSEventModifierFlagOption), @"ctrl": @(NSEventModifierFlagControl), @"fn": @(NSEventModifierFlagFunction | NSEventModifierFlagNumericPad)};
         NSUInteger m = 0; for (NSString *x in [arg(3) componentsSeparatedByString:@","]) m |= [mods[x] unsignedIntegerValue];
         int code = arg(1).intValue; unichar ch = 0;
-        switch (code) { case 125: ch = NSDownArrowFunctionKey; break; case 126: ch = NSUpArrowFunctionKey; break; case 123: ch = NSLeftArrowFunctionKey; break; case 124: ch = NSRightArrowFunctionKey; break; case 53: ch = 27; break; case 36: ch = 13; break; case 48: ch = 9; break; case 51: ch = 127; break; default: ch = arg(2).length ? [arg(2) characterAtIndex:0] : 0; }
+        switch (code) { case 125: ch = NSDownArrowFunctionKey; break; case 126: ch = NSUpArrowFunctionKey; break; case 123: ch = NSLeftArrowFunctionKey; break; case 124: ch = NSRightArrowFunctionKey; break; case 53: ch = 27; break; case 36: ch = 13; break; case 48: ch = 9; break; case 51: ch = 127; break; case 49: ch = 32; break; default: ch = arg(2).length ? [arg(2) characterAtIndex:0] : 0; }
         if (code >= 123 && code <= 126) m |= NSEventModifierFlagFunction | NSEventModifierFlagNumericPad;
         NSString *s = [NSString stringWithCharacters:&ch length:1]; NSInteger n = (NSApp.keyWindow ?: window(@"")).windowNumber;
         for (int up = 0; up < 2; up++) [NSApp postEvent:[NSEvent keyEventWithType:up ? NSEventTypeKeyUp : NSEventTypeKeyDown location:NSZeroPoint modifierFlags:m timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:n context:nil characters:s charactersIgnoringModifiers:s isARepeat:NO keyCode:code] atStart:NO];
@@ -250,6 +250,9 @@ static void *serve(void *x) {
 
 __attribute__((constructor)) static void start(void) {
     if (!getenv("PROBE_IN") || !getenv("PROBE_OUT")) return;
+    // Started from a shell nacoo throws that shell's variables away, and with them those of the tests. $PROBE_SHELL lets it.
+    if (!getenv("PROBE_SHELL")) unsetenv("SHLVL");
+    static char first[256]; snprintf(first, sizeof first, "%s", getenv("PROBE_FIRST") ?: "");
     // Programs it starts are left alone, but for the settings of Tinycast, which are the same program again: they get a
     // pipe of their own, with ".s" at the end.
     // With $NACOO_BOARD the program sees that pasteboard instead of the user's.
@@ -268,7 +271,7 @@ __attribute__((constructor)) static void start(void) {
     }];
     [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationDidFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
         // Behind what the program itself does when it hears of it.
-        dispatch_async(dispatch_get_main_queue(), ^{ ready = age(); const char *first = settings ? NULL : getenv("PROBE_FIRST"); if (first) run([@(first) componentsSeparatedByString:@" "]); });
+        dispatch_async(dispatch_get_main_queue(), ^{ ready = age(); if (!settings && first[0]) run([@(first) componentsSeparatedByString:@" "]); });
     }];
     pthread_t t; pthread_create(&t, 0, serve, 0);
 }

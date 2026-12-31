@@ -142,7 +142,18 @@ NSRunningApplication *mac_before(void) { return g_panel.isVisible ? g_before : i
 }
 @end
 
+// Every app that this one opens gets its environment. Started from a shell that is the shell's, and an Electron app that finds
+// ELECTRON_RUN_AS_NODE there ends at once without a word. So of a shell's only what an app has from the Dock stays.
+static void leave_shell(void) {
+    if (!getenv("SHLVL")) return;
+    NSSet *stay = [NSSet setWithObjects:@"HOME", @"USER", @"LOGNAME", @"SHELL", @"TMPDIR", @"SSH_AUTH_SOCK", @"COMMAND_MODE", nil];
+    for (NSString *name in NSProcessInfo.processInfo.environment)
+        if (![stay containsObject:name] && ![name hasPrefix:@"NACOO_"] && ![name hasPrefix:@"XPC_"] && ![name hasPrefix:@"__CF"]) unsetenv(name.UTF8String);
+    setenv("PATH", "/usr/bin:/bin:/usr/sbin:/sbin", 1);
+}
+
 void mac_app(int32_t role) {
+    leave_shell();
     [NSApplication sharedApplication];
     // Not NSApp.class: that does not tell of the class the system puts there when it observes the object, which must stay.
     if (object_getClass(NSApp) == NSApplication.class) object_setClass(NSApp, NacooApp.class);
