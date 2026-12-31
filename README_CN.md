@@ -1,7 +1,13 @@
 <p align="center"><img src="docs/images/icon.png" width="128" alt=""></p>
 <h1 align="center">Nacoo</h1>
 <p align="center">只有 4 MB 的 macOS 启动器。快，不联网，开源。</p>
-<p align="center"><a href="README.md">English</a> · 简体中文</p>
+<p align="center">
+<a href="https://github.com/weiwenhao/nacoo/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/release/weiwenhao/nacoo.svg?variant=ghost&amp;font=geist-mono&amp;padX=0&amp;mode=dark&amp;label=RELEASE&amp;logo=lu:Tag&amp;valueColor=60A5FA"><img alt="Latest release" src="https://shieldcn.dev/github/release/weiwenhao/nacoo.svg?variant=ghost&amp;font=geist-mono&amp;padX=0&amp;mode=light&amp;label=RELEASE&amp;logo=lu:Tag&amp;valueColor=2563EB"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="https://github.com/weiwenhao/nacoo/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/downloads/weiwenhao/nacoo.svg?variant=ghost&amp;font=geist-mono&amp;padX=0&amp;mode=dark&amp;label=DOWNLOADS&amp;logo=lu:CloudDownload&amp;valueColor=A78BFA"><img alt="Total downloads" src="https://shieldcn.dev/github/downloads/weiwenhao/nacoo.svg?variant=ghost&amp;font=geist-mono&amp;padX=0&amp;mode=light&amp;label=DOWNLOADS&amp;logo=lu:CloudDownload&amp;valueColor=7C3AED"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="#安装"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/MACOS-14%2B.svg?variant=ghost&amp;font=geist-mono&amp;padX=0&amp;mode=dark&amp;logo=apple"><img alt="macOS 14 or later" src="https://shieldcn.dev/badge/MACOS-14%2B.svg?variant=ghost&amp;font=geist-mono&amp;padX=0&amp;mode=light&amp;logo=apple"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/LICENSE-Apache--2.0.svg?variant=ghost&amp;font=geist-mono&amp;padX=0&amp;mode=dark&amp;logo=lu:Scale"><img alt="License: Apache-2.0" src="https://shieldcn.dev/badge/LICENSE-Apache--2.0.svg?variant=ghost&amp;font=geist-mono&amp;padX=0&amp;mode=light&amp;logo=lu:Scale"></picture></a>&nbsp;&nbsp;&nbsp;
+<a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/English.svg?variant=ghost&amp;font=geist-mono&amp;padX=0&amp;mode=dark&amp;logo=lu:Languages"><img alt="English" src="https://shieldcn.dev/badge/English.svg?variant=ghost&amp;font=geist-mono&amp;padX=0&amp;mode=light&amp;logo=lu:Languages"></picture></a>
+</p>
 
 <p align="center"><img src="docs/images/launcher.jpg" width="870" alt="主界面"></p>
 

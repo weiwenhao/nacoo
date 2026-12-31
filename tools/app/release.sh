@@ -1,5 +1,5 @@
 #!/bin/sh
-# release.sh <Nacoo.app>: makes Nacoo-<version>.dmg beside the app, signed and notarized, so that it opens on any Mac.
+# release.sh <Nacoo.app>: makes Nacoo-<version>-arm64.dmg beside the app, signed and notarized, so that it opens on any Mac.
 # It needs, once:
 # - a "Developer ID Application" certificate in the keychain;
 # - the login of Apple's notary service, kept in the keychain as "nacoo". The key is made in App Store Connect, under Users and
@@ -9,7 +9,7 @@ set -e
 at=$(cd "$(dirname "$0")" && pwd)
 app=$1
 version=$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")
-dmg=$(dirname "$app")/Nacoo-$version.dmg
+dmg=$(dirname "$app")/Nacoo-$version-arm64.dmg
 sign=$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)
 [ -n "$sign" ] || { echo "no Developer ID Application certificate in the keychain" >&2; exit 1; }
 
