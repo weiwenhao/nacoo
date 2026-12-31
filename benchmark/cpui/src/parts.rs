@@ -115,19 +115,19 @@ pub fn nothing(pen: &mut Pen<'_, '_>, (x, w): (f32, f32), symbol: &str, line: &s
     use crate::list::{BOTTOM, TOP};
     const WIDTH: f32 = 360.0;
     const SYMBOL: Font = Font::new(26.0, 400).with(mac::LAYERS);
-    let icon = pen.ink.symbol(symbol, SYMBOL, ink::TERTIARY);
+    let icon = pen.ink.symbol(symbol, SYMBOL, ink::LABEL_3);
     let shape = Lines {
         width: WIDTH,
         most: 0,
         leading: 15.0,
     };
-    let more = pen.ink.paragraph(more, TRAILING.with(mac::CENTER), shape, ink::TERTIARY);
+    let more = pen.ink.paragraph(more, TRAILING.with(mac::CENTER), shape, ink::LABEL_3);
     let below = if more.height > 0.0 { 8.0 + more.height } else { 0.0 };
     let tall = icon.height + 8.0 + 16.0 + below;
     let room = SIZE.1 - TOP - BOTTOM;
     let y = half(TOP + (room - tall) / 2.0);
     let middle = x + w / 2.0;
     pen.put(&icon, half(middle - icon.width / 2.0), y);
-    pen.center(middle, y + icon.height + 8.0, line, ROW, ink::SECONDARY);
+    pen.center(middle, y + icon.height + 8.0, line, ROW, ink::LABEL_2);
     pen.put(&more, half(middle - WIDTH / 2.0), y + icon.height + 32.0);
 }

@@ -4,10 +4,12 @@ import cpui.src.core
 import cpui.src.render
 import libc
 import nacoo.src.actions
+import nacoo.src.card
 import nacoo.src.clips
 import nacoo.src.dialog
 import nacoo.src.emoji
 import nacoo.src.files
+import nacoo.src.history
 import nacoo.src.hud
 import nacoo.src.ink
 import nacoo.src.items
@@ -149,7 +151,7 @@ fn list_items() {
 
 fn command(string id, bool only_show) {
     var mode = -1
-    if id == 'launcher' { mode = pal.LAUNCHER } else if id == 'clipboard-history' { mode = pal.CLIPS } else if id == 'search-emoji' { mode = pal.EMOJI } else if id == 'search-files' { mode = pal.FILES }
+    if id == 'launcher' { mode = pal.LAUNCHER } else if id == 'clipboard-history' { mode = pal.CLIPS } else if id == 'search-emoji' { mode = pal.EMOJI } else if id == 'search-files' { mode = pal.FILES } else if id == 'calculator-history' { mode = pal.SUMS }
     if mode >= 0 {
         if only_show && palette.shown && pal.mode == mode { return }
         palette.toggle(mode)
@@ -333,6 +335,8 @@ fn main() {
     }
     menu.start()
     launcher.start()
+    card.start()
+    history.start()
     clips.start()
     emoji.start()
     files.start()

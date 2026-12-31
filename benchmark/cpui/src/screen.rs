@@ -5,6 +5,7 @@ use std::sync::LazyLock;
 
 use cpui::{Bitmap, Rect};
 
+use crate::card::Card;
 use crate::clips::History;
 use crate::dialog::Question;
 use crate::field::Field;
@@ -17,6 +18,7 @@ use crate::mac;
 use crate::pen::{Pen, contains};
 use crate::settings::Page;
 use crate::store::Store;
+use crate::sums::Sums;
 use crate::usage::Usage;
 use crate::words::{self, t, tf};
 
@@ -26,6 +28,8 @@ pub enum Mode {
     Clips,
     Emoji,
     Files,
+    /// What was calculated before.
+    Sums,
 }
 
 /// What a row can be asked to do, by keys or from its menu.
@@ -35,6 +39,8 @@ pub enum Act {
     /// ⌘↵, ⌃⌘↵ and ⌥↵.
     Second,
     Third,
+    /// ⇧⌘↵: a calculation with its answer.
+    CopySum,
     Keep,
     /// Its menu.
     Menu,
@@ -77,6 +83,7 @@ pub enum Ask {
     /// The new text of the copy with this number.
     EditClip(u32),
     ClearClips,
+    ClearSums,
     /// Whether to do a system action.
     Action(&'static Own),
     /// Whether to run the entry with this key, which a link names.
@@ -95,6 +102,8 @@ pub enum Then {
     /// Hide, and make the app used before active again or not.
     Leave { back: bool },
     Enter(Mode),
+    /// Another query, in the same screen.
+    Put(String),
     /// Looks for the query with another screen.
     Search(Mode),
     /// The settings at a page.
@@ -111,6 +120,8 @@ pub struct Core {
     pub usage: Usage,
     pub clips: History,
     pub files: Finder,
+    pub card: Card,
+    pub sums: Sums,
     /// The paths of the apps that run.
     running: Vec<String>,
     /// The app a paste goes to: its name and path.
@@ -130,6 +141,8 @@ impl Core {
             usage: Usage::open(store.path("usage")),
             clips: History::new(&store),
             files: Finder::default(),
+            card: Card::new(),
+            sums: Sums::new(&store),
             running: Vec::new(),
             target: None,
             said: None,
@@ -145,6 +158,11 @@ impl Core {
         self.items.build(&self.store);
         self.clips.watch(&self.store);
         self.files.apply(&self.store);
+    }
+
+    /// Has the calculator answer what is typed.
+    pub fn ask(&mut self, query: &Field) {
+        self.card.ask(&self.store, query.text());
     }
 
     /// Tells what did not work in a dialog, where nothing else is asked.
@@ -241,8 +259,13 @@ pub trait Screen {
     fn count(&self) -> usize;
 
     /// Whether ↵ does something: with a row, or also without one.
-    fn acts(&self, _: &Core) -> bool {
+    fn acts(&self, _: &Core, _: &Browse) -> bool {
         self.count() > 0
+    }
+
+    /// Whether the selected row has a menu.
+    fn has_menu(&self, core: &Core, browse: &Browse) -> bool {
+        self.count() > 0 && self.acts(core, browse)
     }
 
     /// The row that is selected when the rows are others.

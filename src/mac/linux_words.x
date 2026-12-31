@@ -9,6 +9,7 @@ import nacoo.src.str
 // Where the words (0) and the emoji (1) lie, and how many bytes.
 pub fn data(int which):(anyptr, int) {
     if which == 0 { return (WORDS.ref(), WORDS.len()) }
+    if which == 2 { return (CALCULATOR.ref(), CALCULATOR.len()) }
     return (EMOJI.ref(), EMOJI.len())
 }
 
@@ -322,6 +323,9 @@ fn ago(int seconds):string {
     return str.cat3(str.of(n), str.cat(' ', unit), ' ago')
 }
 
+// Twelve hours where the clock of the locale has them.
+fn twelve():bool { return str.starts(env_or('LC_ALL', env_or('LC_TIME', env('LANG'))), 'en_US') }
+
 // 0 today's as a word and the time to a second, 1 the same to a minute, 2 how long ago.
 pub fn date(f64 when, int style):string {
     var now = now_seconds()
@@ -350,18 +354,17 @@ pub fn date(f64 when, int style):string {
         o.num(t.tm_year as int + 1900)
         o.add(' at ')
     }
-    // Twelve hours where the clock of the locale has them.
-    var twelve = str.starts(env_or('LC_ALL', env_or('LC_TIME', env('LANG'))), 'en_US')
+    var half = twelve()
     var hour = t.tm_hour as int
-    if twelve { hour = (hour + 11) % 12 + 1 }
-    if twelve { o.num(hour) } else { o.pad2(hour) }
+    if half { hour = (hour + 11) % 12 + 1 }
+    if half { o.num(hour) } else { o.pad2(hour) }
     o.byte(58)
     o.pad2(t.tm_min as int)
     if style == 0 {
         o.byte(58)
         o.pad2(t.tm_sec as int)
     }
-    if twelve && t.tm_hour >= 12 { o.add(' PM') } else if twelve { o.add(' AM') }
+    if half && t.tm_hour >= 12 { o.add(' PM') } else if half { o.add(' AM') }
     return o.done()
 }
 

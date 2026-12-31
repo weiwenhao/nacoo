@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""words.py <Localizable.xcstrings>: data/words.tsv, the interface's words in Simplified Chinese.
+"""words.py <Localizable.xcstrings>...: data/words.tsv, the interface's words in Simplified Chinese.
 
-The catalog is Tinycast's. Taken are the keys that stand as a literal in the sources here; the key is the English text. A line that was
-added by hand, of a text that the catalog has not, stays as long as the sources have the text."""
+The catalogs are Tinycast's: that of the app and that of its calculator. Taken are the keys that stand as a literal in the sources
+here; the key is the English text. A line that was added by hand, of a text that the catalogs have not, stays as long as the sources
+have the text."""
 import json, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -15,6 +16,12 @@ for p in [*root.glob("src/**/*.x"), *root.glob("benchmark/cpui/src/**/*.rs"), *r
         if p.parent.name == "mac" and " " not in s:
             continue
         used.add(s.replace("\\n", "\n").replace("\\'", "'").replace('\\"', '"').replace("\\t", "\t"))
+
+
+# A unit's symbol, not the height in the catalog.
+used.discard("H")
+# Quantities, which the catalog has as a region, as going faster and as doing something by force.
+better = {"Area": "面积", "Acceleration": "加速度", "Force": "力"}
 
 
 def value(entry, lang):
@@ -31,7 +38,9 @@ def line(s):
     return s.replace("Tinycast", "Nacoo").replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t")
 
 
-strings = json.load(open(sys.argv[1]))["strings"]
+strings = {}
+for catalog in reversed(sys.argv[1:]):
+    strings.update(json.load(open(catalog))["strings"])
 table = root / "data/words.tsv"
 known = {line(key) for key in strings}
 out = []
@@ -39,7 +48,7 @@ for key, entry in sorted(strings.items()):
     ours = key.replace("Tinycast", "Nacoo")
     if ours not in used:
         continue
-    zh = value(entry, "zh-Hans") or key
+    zh = better.get(key) or value(entry, "zh-Hans") or key
     en = value(entry, "en") or key
     out.append("\t".join([line(key), line(zh)] + ([line(en)] if en != key else [])))
 ours = {line(s) for s in used}

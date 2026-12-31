@@ -20,6 +20,7 @@ pub const LAUNCHER = 0
 pub const CLIPS = 1
 pub const EMOJI = 2
 pub const FILES = 3
+pub const SUMS = 4
 
 // What a row can be asked to do, from its menu or by keys.
 pub const RUN = 1
@@ -51,6 +52,7 @@ pub const BIGGER = 26
 pub const SMALLER = 27
 pub const ACTUAL = 28
 pub const CONFIGURE = 29
+pub const COPY_SUM = 30
 pub const SLOT = 100 // and which favorite
 
 pub int mode = LAUNCHER
@@ -752,12 +754,12 @@ pub fn border(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, f32 radius, f3
 
 // "Nothing here", in the middle of what the list would take.
 pub fn nothing(ptr<core.ui_core_t> ui, f32 x, f32 w, f32 top, f32 bottom, string symbol, string text, string more) {
-    var p = ink.symbol_pic(symbol, 26.0, 400, mac.LAYERS, 0.0, ink.tertiary())
-    var a = ink.text_pic(text, 13.0, 400, 0, 0.0, ink.secondary())
+    var p = ink.symbol_pic(symbol, 26.0, 400, mac.LAYERS, 0.0, ink.label3())
+    var a = ink.text_pic(text, 13.0, 400, 0, 0.0, ink.label2())
     var tall = p.height + 8.0 + 16.0
     var b = ink.pic_t{}
     if more.len() > 0 {
-        b = ink.para_pic(more, 12.0, 400, mac.CENTER, 360.0, 0, 15.0, ink.tertiary())
+        b = ink.para_pic(more, 12.0, 400, mac.CENTER, 360.0, 0, 15.0, ink.label3())
         tall += 8.0 + b.height
     }
     var y = ink.half(top + (bottom - top - tall) / 2.0)
@@ -798,7 +800,10 @@ pub const TO_QUIT = 7
 pub const TO_FALLBACKS = 8
 pub const TO_ACTIONS = 9 // open the menu of the selected row
 pub const TO_FIND = 10 // look for files with the query
+pub const TO_SUMS = 11
+pub const TO_ASK = 12 // put `query_to_be` in the search field
 pub int wish = 0
+pub string query_to_be = ''
 // The system action to run, by its id.
 pub string action = ''
 

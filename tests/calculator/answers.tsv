@@ -1,0 +1,829 @@
+@1784852280	UTC	en_US	.	,	3	0	1	1
+1+	=	1+	Expression	Result	1	1	c
+100 usd to eur	-
+10 km to mi	=	10 km	Kilometers	Miles	6.213711922 mi	6.213711922 mi	c
+1m	=	1 m	Meters	Feet	3 feet 3.37007874 inches	3 feet 3.37007874 inches	c
+255 to hex	=	255	Decimal	Hexadecimal	0xFF	0xFF	c
+145 mins to timespan	=	145 min	Minutes	Timespan	2 hr 25 min	2 hr 25 min	c
+20% off 500	=	20% off 500	Expression	Discounted	400	400	c
+now + 90 min	=	now + 90 min	Friday, 24 July at 12:18 AM	Friday	24 July at 1:48 AM	24 July at 1:48 AM	t
+today	=	today	Friday, 24 July	Friday	24 July	24 July	t
+time	=	time	Friday, 24 July	UTC	12:18 AM	12:18 AM	t
+time in Tokyo	=	12:18 AM	UTC	Tokyo	9:18 AM	9:18 AM	t
+3pm London in Tokyo	=	3:00 PM	London	Tokyo	11:00 PM	11:00 PM	t
+5 > 3	=	5 > 3	Expression	Boolean	true	true	
+ratio of 1920 to 1080	=	ratio of 1920 to 1080	Expression	Ratio	16 : 9	16 : 9	
+1,024	-
+square root of 25m2	=	square root of 25 m²	Expression	Meters	5 m	5 m	c
+0.430886938	-
+1µs to ns	=	1 µs	Microseconds	Nanoseconds	1,000 ns	1000 ns	c
+1,000 ns	-
+10 colón to usd	-
+No exchange rate for CRC.	-
+0x1	=	0x1	Hexadecimal	Decimal	1	1	c
+13,000,000	-
+13 million idr to usd	-
+720.10 USD	-
+1.5 million idr to sgd	-
+112.17 SGD	-
+2 * million	-
+(2 + 3) million	-
+13 millions	-
+13 million2	-
+1e308 billion	-
+10 milliseconds to s	=	10 ms	Milliseconds	Seconds	0.01 s	0.01 s	c
+0.01 s	=	0.01 s	Seconds	Milliseconds	10 ms	10 ms	c
+1.500.000	-
+10em	=	10 em	EM	Pixels	160 px	160px	c
+160 px	=	160 px	Pixels	REM	10 rem	10rem	c
+562,949,953,421,312	-
+1,125,899,906,842,624	-
+2(3)kg	=	2 (3) kg	Expression	Kilograms	6 kg	6 kg	c
+6 kg	=	6 kg	Kilograms	Pounds	13.22773573 lb	13.22773573 lb	c
+20,000,000,000	-
+0.003106855961 mi	=	0.003106855961 mi	Miles	Kilometers	0.005 km	0.005 km	c
+1e400	-
+1e308k	-
+-1e308k	-
+1e308k to hex	-
+1e308 * 2 > 1	-
+1e308m + 1e308m > 0m	-
+1e308m == 1e308km	-
+(1e308 * 2) ^ 0	-
+1e5e5	-
+10 mod 0	-
+15% 80	-
+10%3	-
+10 % 3%	-
+10% 20%	-
+molar mass of H99999999999999999999	-
+15% decrease from 813	=	15% decrease from 813	Expression	Decreased	691.05	691.05	c
+(25% off $60) split 3	=	(25% off $60) split 3	Expression	Per Person	15.00 USD	15.00 USD	c
+(c4 to hz) * 2	=	(c4 to hz) × 2	Expression	Hertz	523.2511306 Hz	523.2511306 Hz	c
+523.2511306 Hz	-
+(µs)	-
+1000 usd in eur / (2 +)	-
+15% increase on 813	=	15% increase on 813	Expression	Increased	934.95	934.95	c
+0b1010	=	0b1010	Binary	Decimal	10	10	c
+0o17	=	0o17	Octal	Decimal	15	15	c
+1.00000000004m to pm +	=	1.00000000004m to pm +	Meters	Picometers	1,000,000,000,040 pm	1000000000040 pm	c
+255 to binary	=	255	Decimal	Binary	0b11111111	0b11111111	c
+255 to octal	=	255	Decimal	Octal	0o377	0o377	c
+10km to	-
+10 to mi	-
+sqrt()	-
+2.5!	-
+min(1km,999m)	=	min(1 km, 999 m)	Expression	Kilometers	0.999 km	0.999 km	c
+min(1km,1hr)	!	min(1km,1hr)			Cannot compare values with different dimensions.		c
+Cannot compare values with different dimensions.	-
+gcd(1.5,2)	-
+lcm(9223372036854775807,2)	-
+1 << 64	-
+1 << -1	-
+9007199254740993 & 1	-
+0x20000000000001 & 1	-
+(1 == 1)kg	-
+-(1 == 1)	-
+sqrt(1 == 1)	-
+100 C to F	=	100 °C	Celsius	Fahrenheit	212 °F	212 °F	c
+10kg + 500g +	=	10 kg + 500 g +	Expression	Grams	10,500 g	10500 g	c
+10,500 g	=	10,500 g	Grams	Ounces	370.3766005 oz	370.3766005 oz	c
+10 + nonsense	-
+10 + (	-
+33.00 EUR	-
+1 hr 15 min	=	1 hr 15 min	Expression	Hours	1.25 hr	1.25 hr	c
+$120 to eur split 4	-
+Per Person	-
+50 as % of 200	=	50 as % of 200	Expression	Percentage	25%	25%	c
+10 sec to min	=	10 s	Seconds	Minutes	0.1666666667 min	0.1666666667 min	c
+0.1666666667 min	=	0.1666666667 min	Minutes	Seconds	10 s	10 s	c
+30 sec + 1 min	=	30 s + 1 min	Expression	Minutes	1.5 min	1.5 min	c
+15% tip on 42	=	15% tip on 42	Expression	Tip	6.3	6.3	c
+30 is 20% of what	=	30 is 20% of what	Expression	Total	150	150	c
+3 : 5	-
+average of 10, 20, 30	=	average of 10, 20, 30	Expression	Average	20	20	c
+sum of 10, 20, 30	=	sum of 10, 20, 30	Expression	Sum	60	60	c
+max of 4, 9, 2	=	max of 4, 9, 2	Expression	Maximum	9	9	c
+min of 4, 9, 2	=	min of 4, 9, 2	Expression	Minimum	2	2	c
+round 47 to nearest 5	=	round 47 to nearest 5	Expression	Rounded	45	45	c
+average of 5	-
+round is next round to	-
+: from to at sf	-
+round 5 to	-
+: at sf	-
+is what % of	-
+Asia/Shanghai	-
+America/Los_Angeles	-
+no exchange rate	-
+en_US	-
+)))	-
+5 usd per gallon	-
+5 USD/gal to GBP/gal	-
+1 euro to dollars	-
+50 GBP in euros	-
+100 dollars to yen	-
+15,700.00 JPY	-
+2*50 usd to eur	-
+€20 gbp	-
+17.17 GBP	-
+5 usd npr	-
+Exchange rates unavailable — check your connection.	-
+10 kg + 5 usd to eur	!	10 kg + 5 usd to eur			Cannot add Weight and Currency.		c
+£50 in dollars	-
+400K xof in €	-
+West African CFA Franc	-
+100 xofx to eur	-
+10 pounds to kilograms	=	10 lb	Pounds	Kilograms	4.5359237 kg	4.5359237 kg	c
+10 usd to kg	!	10 usd to kg			Cannot convert Currency to Weight.		c
+10 kg to usd	!	10 kg to usd			Cannot convert Weight to Currency.		c
+1 cup to ml	=	1 cup	Cups	Milliliters	236.5882365 mL	236.5882365 mL	c
+236.5882365 mL	=	236.5882365 mL	Milliliters	Fluid Ounces	8 fl oz	8 fl oz	c
+(10km to mi) * 2	=	(10 km to mi) × 2	Expression	Miles	12.42742384 mi	12.42742384 mi	c
+(1hr + 30min to s) * 2	=	(1 hr + 30 min to s) × 2	Expression	Seconds	10,800 s	10800 s	c
+10in in cm / 2	=	10 in in cm ÷ 2	Expression	Centimeters	12.7 cm	12.7 cm	c
+12.7 cm	=	12.7 cm	Centimeters	Inches	5 in	5 in	c
+500 Mbps in MBps / 2	=	500 Mbps in MBps ÷ 2	Expression	Megabytes per Second	31.25 MBps	31.25 MBps	c
+31.25 MBps	=	31.25 MBps	Megabytes per Second	Megabits per Second	250 Mbps	250 Mbps	c
+20 celsius to fahrenheit / 2	=	20 °C to °F ÷ 2	Expression	Fahrenheit	34 °F	34 °F	c
+34 °F	=	34 °F	Fahrenheit	Celsius	1.111111111 °C	1.111111111 °C	c
+10 celsius + 20 fahrenheit in celsius + 5 celsius	=	10 °C + 20 °F in °C + 5 °C	Expression	Celsius	8.333333333 °C	8.333333333 °C	c
+100km/h in m/s / 2	=	100 km/h in m/s ÷ 2	Expression	Meters per Second	13.88888889 m/s	13.88888889 m/s	c
+13.88888889 m/s	=	13.88888889 m/s	Meters per Second	Kilometers per Hour	50 km/h	50 km/h	c
+10,000 cm²	=	10,000 cm²	Square Centimeters	Square Inches	1,550.0031 in²	1550.0031 in²	c
+2m * 3m to cm2 + 1 cm2	=	2 m × 3 m to cm² + 1 cm²	Expression	Square Centimeters	60,001 cm²	60001 cm²	c
+min(10 kg to lb, 30 lb)	=	min(10 kg to lb, 30 lb)	Expression	Pounds	22.04622622 lb	22.04622622 lb	c
+max(1.000 usd in eur; 900 eur)	-
+1000 usd in eur & 3	-
+1000 usd in eur)	-
+10 kg to lb to oz	-
+1000 usd in eur / 0	-
+1000 usd in eur / 0%	-
+100km/h in kg/s / 2	!	100km/h in kg/s / 2			Cannot convert Speed to Compound Units.		c
+$10 + 5kg	!	$10 + 5kg			Cannot add Currency and Weight.		c
+1 btc to sats	=	1 BTC	Bitcoin	Satoshi	100,000,000.00 SATS	100000000.00 SATS	c
+100,000,000.00 SATS	-
+10000 sats to btc	=	10,000 SATS	Satoshi	Bitcoin	0.0001 BTC	0.0001 BTC	c
+0.0001 BTC	-
+10 usd to usd	=	10 USD	US Dollar	US Dollar	10.00 USD	10.00 USD	c
+501.00 INR	-
+hrs till 9am	=	hrs till 9am	12:18 AM	9:00 AM	8.7 hours	8.7 hours	t
+8.7 hours	=	8.7 hr	Hours	Minutes	522 min	522 min	c
+days till 9april	=	days till 9april	Friday, 24 July	Friday, 9 April, 2027	259 days	259 days	t
+259 days	=	259 day	Days	Hours	6,216 hr	6216 hr	c
+days until tomorrow	=	days until tomorrow	Friday, 24 July	Saturday, 25 July	1 day	1 day	t
+10 in in cm	=	10 in	Inches	Centimeters	25.4 cm	25.4 cm	c
+days since halloween	=	days since halloween	Friday, 31 October, 2025	Friday, 24 July	266 days	266 days	t
+week number	=	week number	Friday, 24 July, 2026	Week of the Year	30	30	t
+day of year	=	day of year	Friday, 24 July, 2026	Day of the Year	205	205	t
+age 1990-05-03	=	age 1990-05-03	Thursday, 3 May, 1990	Age	36 years	36 years	t
+36 years	=	36 yr	Years	Days	13,148.73 day	13148.73 day	c
+37 weeks	=	37 week	Weeks	Days	259 day	259 day	c
+(today - 1.1.2026 + 3) / 2	=	(today - 1.1.2026 + 3) ÷ 2	Expression	Days	103.5 day	103.5 day	ct
+(15:00 - 9:30) / 2	=	(15:00 - 9:30) ÷ 2	Expression	Hours	2.75 hr	2.75 hr	ct
+week 44 2026	=	week 44 2026	2026	Week of the Year	Sun, 25 Oct – Sat, 31 Oct, 2026	Sun, 25 Oct – Sat, 31 Oct, 2026	t
+1970-01-01T00:00:00Z to unix	=	1970-01-01T00:00:00Z to unix	Date	Unix Seconds	0	0	t
+1970-01-01T00:00:00.125Z to unix ms	=	1970-01-01T00:00:00.125Z to unix ms	Date	Unix Milliseconds	125	125	t
+19.2.27 + 3	=	19.2.27 + 3	Friday, 19 February, 2027	Monday	22 February, 2027	22 February, 2027	t
+3:45pm + 5 - 2	=	3:45pm + 5 - 2	Friday, 24 July at 3:45 PM	Friday	24 July at 6:45 PM	24 July at 6:45 PM	t
+hours since yesterday at noon	=	hours since yesterday at noon	12:00 PM	12:18 AM	12.3 hours	12.3 hours	t
+next monday at 9:30 - next monday at 7:00	=	next monday at 9:30 - next monday at 7:00	Monday, 27 July at 9:30 AM	Monday, 27 July at 7:00 AM	2 hr 30 min	2 hr 30 min	t
+next monday at 9:30 - next monday at 7:00 to minutes	=	next monday at 9:30 - next monday at 7:00 to minutes	Monday, 27 July at 9:30 AM	Minutes	150 min	150 min	t
+today at 9:30 - today at 7:00 to hours	=	today at 9:30 - today at 7:00 to hours	Friday, 24 July at 9:30 AM	Hours	2.5 hr	2.5 hr	t
+2:30am vienna in london	=	2:30 AM	Vienna	London	1:30 AM	1:30 AM	t
+55h in workdays	=	55 hr	Hours	Workdays	6.875 workdays	6.875 workdays	c
+6.875 workdays	=	6.875 workdays	Workdays	Hours	55 hr	55 hr	c
+1,5km to m	=	15 km	Kilometers	Meters	15,000 m	15000 m	c
+7:30 - 13:30	=	7:30 - 13:30	Friday, 24 July at 7:30 AM	Friday, 24 July at 1:30 PM	-6 hr	-6 hr	t
+5/16" in mm	=	0.3125 in	Inches	Millimeters	7.9375 mm	7.9375 mm	c
+7.9375 mm	=	7.9375 mm	Millimeters	Inches	0.3125 in	0.3125 in	c
+2 1/4 lb to g	=	2.25 lb	Pounds	Grams	1,020.582833 g	1020.582833 g	c
+2 nautical miles to km	=	2 nmi	Nautical Miles	Kilometers	3.704 km	3.704 km	c
+250 sq ft to m2	=	250 ft²	Square Feet	Square Meters	23.22576 m²	23.22576 m²	c
+23.22576 m²	=	23.22576 m²	Square Meters	Square Feet	250 ft²	250 ft²	c
+3 cubic feet to l	=	3 ft³	Cubic Feet	Liters	84.95053978 L	84.95053978 L	c
+84.95053978 L	=	84.95053978 L	Liters	Gallons	22.44155844 gal	22.44155844 gal	c
+10 l/min * 30 s	=	10 L/min × 30 s	Expression	Liters	5 L	5 L	c
+45 is what % off 50	=	45 is what % off 50	Expression	Percent Change	10%	10%	c
+0.625 as fraction	=	0.625 as fraction	Expression	Fraction	5/8	5/8	c
+$2,000 after 5 years at 4%	=	$2,000 after 5 years at 4%	Expression	Future Value	2,433.31 USD	2433.31 USD	c
+interest on $2,000 after 5 years at 4%	=	interest on $2,000 after 5 years at 4%	Expression	Interest	433.31 USD	433.31 USD	c
+monthly payment on $20,000 over 5 years at 6%	=	monthly payment on $20,000 over 5 years at 6%	Expression	Monthly Payment	386.66 USD	386.66 USD	c
+total payment on $20,000 over 5 years at 6%	=	total payment on $20,000 over 5 years at 6%	Expression	Total Payment	23,199.36 USD	23199.36 USD	c
+2.75 hours in hours and minutes	=	2.75 hr	Hours	Timespan	2 hr 45 min	2 hr 45 min	c
+1.5 weeks in days and hours	=	1.5 week	Weeks	Timespan	10 day 12 hr	10 day 12 hr	c
+10 day 12 hr	=	10 day 12 hr	Expression	Days	10.5 day	10.5 day	c
+200 s in minutes and seconds	=	200 s	Seconds	Timespan	3 min 20 s	3 min 20 s	c
+10pm to 2am	=	10pm to 2am	Friday, 24 July at 10:00 PM	Saturday, 25 July at 2:00 AM	4 hr	4 hr	t
+weekday on 1 january 2030	=	weekday on 1 january 2030	1 January, 2030	Day of the Week	Tuesday	Tuesday	t
+days in february 2028	=	days in february 2028	February 2028	Total	29 days	29 days	t
+time in sf	=	12:18 AM	UTC	Los Angeles	5:18 PM (yesterday)	5:18 PM	t
+what time is it in london	=	12:18 AM	UTC	London	1:18 AM	1:18 AM	t
+time in kolkata	=	12:18 AM	UTC	Kolkata	5:48 AM	5:48 AM	t
+time in utc	=	12:18 AM	UTC	UTC	12:18 AM	12:18 AM	t
+5pm london in sf	=	5:00 PM	London	Los Angeles	9:00 AM	9:00 AM	t
+9:30am in nyc	=	9:30 AM	UTC	New York	5:30 AM	5:30 AM	t
+oct 28 at 1pm et	=	Wednesday, 28 October at 1:00 PM	New York	UTC	Wednesday, 28 October at 5:00 PM	Wednesday, 28 October at 5:00 PM	t
+oct 28 1pm et in pst	=	Wednesday, 28 October at 1:00 PM	New York	Los Angeles	Wednesday, 28 October at 10:00 AM	Wednesday, 28 October at 10:00 AM	t
+oct 28 1pm new york in tokyo	=	Wednesday, 28 October at 1:00 PM	New York	Tokyo	Thursday, 29 October at 2:00 AM	Thursday, 29 October at 2:00 AM	t
+tomorrow 3pm pst	=	Friday, 24 July at 3:00 PM	Los Angeles	UTC	Friday, 24 July at 10:00 PM	Friday, 24 July at 10:00 PM	t
+10am utc+5	=	10:00 AM	UTC+5	UTC	5:00 AM	5:00 AM	t
+9am gmt-5 in tokyo	=	9:00 AM	UTC-5	Tokyo	11:00 PM	11:00 PM	t
+10am utc+5:30 in london	=	10:00 AM	UTC+5:30	London	5:30 AM	5:30 AM	t
+9am-5pm et in cet	=	9:00 AM – 5:00 PM	New York	Paris	3:00 PM – 11:00 PM	3:00 PM – 11:00 PM	t
+oct 28 9am-5pm et in london	=	Wednesday, 28 October, 9:00 AM – 5:00 PM	New York	London	Wednesday, 28 October, 1:00 PM – 9:00 PM	Wednesday, 28 October, 1:00 PM – 9:00 PM	t
+1pm et in london, tokyo, sydney	=	1:00 PM	New York	London · Tokyo · Sydney	6:00 PM · 2:00 AM (tomorrow) · 3:00 AM (tomorrow)	London 6:00 PM, Tokyo 2:00 AM, Sydney 3:00 AM	t
+time in london, tokyo and sydney	=	12:18 AM	UTC	London · Tokyo · Sydney	1:18 AM · 9:18 AM · 10:18 AM	London 1:18 AM, Tokyo 9:18 AM, Sydney 10:18 AM	t
+5:30 am SF to London	=	5:30 AM	Los Angeles	London	1:30 PM	1:30 PM	t
+time in cet	=	12:18 AM	UTC	Paris	2:18 AM	2:18 AM	t
+time in vie	=	12:18 AM	UTC	Vienna	2:18 AM	2:18 AM	t
+5pm vie in nrt	=	5:00 PM	Vienna	Tokyo	12:00 AM (tomorrow)	12:00 AM	t
+23:30 Pago Pago to Kiritimati	=	11:30 PM	Pago Pago	Kiritimati	12:30 AM (in 2 days)	12:30 AM	t
+00:30 Kiritimati to Pago Pago	=	12:30 AM	Kiritimati	Pago Pago	11:30 PM (2 days ago)	11:30 PM	t
+time in são paulo	=	12:18 AM	UTC	Sao Paulo	9:18 PM (yesterday)	9:18 PM	t
+time in zürich	=	12:18 AM	UTC	Zurich	2:18 AM	2:18 AM	t
+time in hannover	=	12:18 AM	UTC	Berlin	2:18 AM	2:18 AM	t
+time in florence	=	12:18 AM	UTC	Rome	2:18 AM	2:18 AM	t
+time in krakow	=	12:18 AM	UTC	Warsaw	2:18 AM	2:18 AM	t
+time in malmö	=	12:18 AM	UTC	Stockholm	2:18 AM	2:18 AM	t
+5pm graz in basel	=	5:00 PM	Vienna	Zurich	5:00 PM	5:00 PM	t
+time in côte d’ivoire	=	12:18 AM	UTC	Abidjan	12:18 AM	12:18 AM	t
+time in trinidad and tobago	=	12:18 AM	UTC	Port of Spain	8:18 PM (yesterday)	8:18 PM	t
+time in australia	=	12:18 AM	UTC	Sydney	10:18 AM	10:18 AM	t
+time in canada	=	12:18 AM	UTC	Toronto	8:18 PM (yesterday)	8:18 PM	t
+time in russia	=	12:18 AM	UTC	Moscow	3:18 AM	3:18 AM	t
+time in uae	=	12:18 AM	UTC	Dubai	4:18 AM	4:18 AM	t
+10 ms to us	=	10 ms	Milliseconds	Microseconds	10,000 µs	10000 µs	c
+12 am Canada	=	12:00 AM	Toronto	UTC	4:00 AM	4:00 AM	t
+12 pm CDG	=	12:00 PM	Paris	UTC	10:00 AM	10:00 AM	t
+09:15 Kathmandu	=	9:15 AM	Kathmandu	UTC	3:30 AM	3:30 AM	t
+23:30 Pago Pago	=	11:30 PM	Pago Pago	UTC	10:30 AM (tomorrow)	10:30 AM	t
+00:30 Kiritimati	=	12:30 AM	Kiritimati	UTC	10:30 AM (yesterday)	10:30 AM	t
+17:30 São Paulo	=	5:30 PM	Sao Paulo	UTC	8:30 PM	8:30 PM	t
+12:00 Pago Pago to Pago Pago	=	12:00 PM	Pago Pago	Pago Pago	12:00 PM	12:00 PM	t
+Canada time to China	=	8:18 PM	Toronto	Shanghai	8:18 AM (tomorrow)	8:18 AM	t
+5ft in cm	=	5 ft	Feet	Centimeters	152.4 cm	152.4 cm	c
+3.280839895 ft	=	3.280839895 ft	Feet	Meters	1 m	1 m	c
+16 oz to lb	=	16 oz	Ounces	Pounds	1 lb	1 lb	c
+273.15K to C	=	273.15 K	Kelvin	Celsius	0 °C	0 °C	c
+90min to hr	=	90 min	Minutes	Hours	1.5 hr	1.5 hr	c
+1day to sec	=	1 day	Days	Seconds	86,400 s	86400 s	c
+1 week to hr	=	1 week	Weeks	Hours	168 hr	168 hr	c
+3 months to days	=	3 mo	Months	Days	91.310625 day	91.310625 day	c
+1mo -> s	=	1 mo	Months	Seconds	2,629,746 s	2629746 s	c
+1YEAR to s	=	1 yr	Years	Seconds	31,556,952 s	31556952 s	c
+1yr to months	=	1 yr	Years	Months	12 mo	12 mo	c
+12 months to years	=	12 mo	Months	Years	1 yr	1 yr	c
+365.2425 days to year	=	365.2425 day	Days	Years	1 yr	1 yr	c
+-0.5 years to months	=	-0.5 yr	Expression	Months	-6 mo	-6 mo	c
+2 acre to m2	=	2 acre	Acres	Square Meters	8,093.712845 m²	8093.712845 m²	c
+2L -> mL	=	2 L	Liters	Milliliters	2,000 mL	2000 mL	c
+1 cup to tbsp	=	1 cup	Cups	Tablespoons	16 tbsp	16 tbsp	c
+16 tbsp	=	16 tbsp	Tablespoons	Milliliters	236.5882365 mL	236.5882365 mL	c
+1 gal to L	=	1 gal	Gallons	Liters	3.785411784 L	3.785411784 L	c
+1 GiB to MB	=	1 GiB	Gibibytes	Megabytes	1,073.741824 MB	1073.741824 MB	c
+1,073.741824 MB	=	1,073.741824 MB	Megabytes	Mebibytes	1,024 MiB	1024 MiB	c
+1 GB to MiB	=	1 GB	Gigabytes	Mebibytes	953.6743164 MiB	953.6743164 MiB	c
+953.6743164 MiB	=	953.6743164 MiB	Mebibytes	Megabytes	1,000 MB	1000 MB	c
+8 bit to byte	=	8 bit	Bits	Bytes	1 B	1 B	c
+1 B	=	1 B	Bytes	Bits	8 bit	8 bit	c
+10kg to sec	!	10kg to sec			Cannot convert Weight to Time.		c
+100 mL to km	!	100 mL to km			Cannot convert Volume to Length.		c
+1 GB to hr	!	1 GB to hr			Cannot convert Digital Storage to Time.		c
+1 year to kg	!	1 year to kg			Cannot convert Time to Weight.		c
+3 feet 3.37007874 inches	=	3 ft 3.37007874 in	Expression	Feet	3.280839895 ft	3.280839895 ft	c
+3.527396195 oz	=	3.527396195 oz	Ounces	Grams	100 g	100 g	c
+1GiB + 512MiB	=	1 GiB + 512 MiB	Expression	Mebibytes	1,536 MiB	1536 MiB	c
+1L - 250mL	=	1 L - 250 mL	Expression	Milliliters	750 mL	750 mL	c
+1m² + 10ft²	=	1 m² + 10 ft²	Expression	Square Feet	20.76391042 ft²	20.76391042 ft²	c
+1L + 1cup	=	1 L + 1 cup	Expression	Cups	5.226752838 cup	5.226752838 cup	c
+1GB + 1GiB	=	1 GB + 1 GiB	Expression	Gibibytes	1.931322575 GiB	1.931322575 GiB	c
+1.931322575 GiB	=	1.931322575 GiB	Gibibytes	Gigabytes	2.073741824 GB	2.073741824 GB	c
+90deg + 1rad	=	90 deg + 1 rad	Expression	Radians	2.570796327 rad	2.570796327 rad	c
+2.570796327 rad	=	2.570796327 rad	Radians	Degrees	147.2957795 deg	147.2957795 deg	c
+60mph + 10kmh	=	60 mph + 10 km/h	Expression	Kilometers per Hour	106.56064 km/h	106.56064 km/h	c
+106.56064 km/h	=	106.56064 km/h	Kilometers per Hour	Miles per Hour	66.21371192 mph	66.21371192 mph	c
+1bar + 10psi	=	1 bar + 10 psi	Expression	PSI	24.50377377 psi	24.50377377 psi	c
+24.50377377 psi	=	24.50377377 psi	PSI	Bar	1.689475729 bar	1.689475729 bar	c
+1Gbps + 500Mbps	=	1 Gbps + 500 Mbps	Expression	Megabits per Second	1,500 Mbps	1500 Mbps	c
+1,500 Mbps	=	1,500 Mbps	Megabits per Second	Kilobits per Second	1,500,000 Kbps	1500000 Kbps	c
+(1kg + 500g) to m	!	(1kg + 500g) to m			Cannot convert Weight to Length.		c
+20 celsius + 50 fahrenheit	!	20 celsius + 50 fahrenheit			Cannot combine temperatures with different units.		c
+1kg + 1m	!	1kg + 1m			Cannot add Weight and Length.		c
+1kg + 1hr	!	1kg + 1hr			Cannot add Weight and Time.		c
+2 celsius * 3m	!	2 celsius * 3m			Multiplication of these unit values is not supported.		c
+(2m)^2	=	(2 m) ^ 2	Expression	Square Meters	4 m²	4 m²	c
+1m3	=	1 m³	Cubic Meters	Liters	1,000 L	1000 L	c
+1cm3	=	1 cm³	Cubic Centimeters	Milliliters	1 mL	1 mL	c
+1dm³ to l	=	1 dm³	Cubic Decimeters	Liters	1 L	1 L	c
+1dL to cl	=	1 dL	Deciliters	Centiliters	10 cL	10 cL	c
+10 cL	=	10 cL	Centiliters	Milliliters	100 mL	100 mL	c
+1 fl oz to ml	=	1 fl oz	Fluid Ounces	Milliliters	29.57352956 mL	29.57352956 mL	c
+10l / 2min to l/min	=	10 L ÷ 2 min	Expression	Liters per Minute	5 L/min	5 L/min	c
+5 L/min	=	5 L/min	Liters per Minute	Liters per Hour	300 L/h	300 L/h	c
+150l / 10l/min to duration	=	150 L ÷ 10 L/min	Expression	Timespan	15 min	15 min	c
+1m³/h to l/min	=	1 m³/h	Cubic Meters per Hour	Liters per Minute	16.66666667 L/min	16.66666667 L/min	c
+60l/min to m3/h	=	60 L/min	Liters per Minute	Cubic Meters per Hour	3.6 m³/h	3.6 m³/h	c
+2gpm to l/min	=	2 gal/min	Gallons per Minute	Liters per Minute	7.570823568 L/min	7.570823568 L/min	c
+10l + 2l/min	!	10l + 2l/min			Cannot add Volume and Volume Flow Rate.		c
+100 Mbps to MB/s	=	100 Mbps	Megabits per Second	Megabytes per Second	12.5 MB/s	12.5 MB/s	c
+1 MiB/s to Mbps	=	1 MiB/s	Mebibytes per Second	Megabits per Second	8.388608 Mbps	8.388608 Mbps	c
+8 bps to Bps	=	8 bps	Bits per Second	Bytes per Second	1 Bps	1 Bps	c
+1 Bps	=	1 Bps	Bytes per Second	Bits per Second	8 bps	8 bps	c
+8 Kbps to kBps	=	8 Kbps	Kilobits per Second	Kilobytes per Second	1 kBps	1 kBps	c
+1 kBps	=	1 kBps	Kilobytes per Second	Kilobits per Second	8 Kbps	8 Kbps	c
+8 Kbps	=	8 Kbps	Kilobits per Second	Bits per Second	8,000 bps	8000 bps	c
+1 Gbps to GBps	=	1 Gbps	Gigabits per Second	Gigabytes per Second	0.125 GBps	0.125 GBps	c
+0.125 GBps	=	0.125 GBps	Gigabytes per Second	Gigabits per Second	1 Gbps	1 Gbps	c
+1 TBps to Tbps	=	1 TBps	Terabytes per Second	Terabits per Second	8 Tbps	8 Tbps	c
+8 Tbps	=	8 Tbps	Terabits per Second	Gigabits per Second	8,000 Gbps	8000 Gbps	c
+1 MBps to kBps	=	1 MBps	Megabytes per Second	Kilobytes per Second	1,000 kBps	1000 kBps	c
+1 GBps to MBps	=	1 GBps	Gigabytes per Second	Megabytes per Second	1,000 MBps	1000 MBps	c
+1 TBps to GBps	=	1 TBps	Terabytes per Second	Gigabytes per Second	1,000 GBps	1000 GBps	c
+1 MBps to MB/s	=	1 MBps	Megabytes per Second	Megabytes per Second	1 MB/s	1 MB/s	c
+1 MiB/s to MBps	=	1 MiB/s	Mebibytes per Second	Megabytes per Second	1.048576 MBps	1.048576 MBps	c
+8 bps	=	8 bps	Bits per Second	Kilobits per Second	0.008 Kbps	0.008 Kbps	c
+8 Gbps	=	8 Gbps	Gigabits per Second	Megabits per Second	8,000 Mbps	8000 Mbps	c
+8kbit to B	=	8 kbit	Kilobits	Bytes	1,000 B	1000 B	c
+1um to nm	=	1 µm	Micrometers	Nanometers	1,000 nm	1000 nm	c
+1 GHz to MHz	=	1 GHz	Gigahertz	Megahertz	1,000 MHz	1000 MHz	c
+500 microseconds to ms	=	500 µs	Microseconds	Milliseconds	0.5 ms	0.5 ms	c
+1ton to kg	=	1 t	Tonnes	Kilograms	1,000 kg	1000 kg	c
+1stone to kg	=	1 st	Stone	Kilograms	6.35029318 kg	6.35029318 kg	c
+1ukgal to l	=	1 UK gal	UK Gallons	Liters	4.54609 L	4.54609 L	c
+1ukpint to ml	=	1 UK pt	UK Pints	Milliliters	568.26125 mL	568.26125 mL	c
+100hp to kw	=	100 hp	Horsepower	Kilowatts	74.56998716 kW	74.56998716 kW	c
+74.56998716 kW	=	74.56998716 kW	Kilowatts	Watts	74,569.98716 W	74569.98716 W	c
+3000rpm to hz	=	3,000 rpm	Revolutions per Minute	Hertz	50 Hz	50 Hz	c
+1btu to kj	=	1 BTU	British Thermal Units	Kilojoules	1.055055853 kJ	1.055055853 kJ	c
+1lbf to n	=	1 lbf	Pounds Force	Newtons	4.448221615 N	4.448221615 N	c
+3000px / 300ppi to inches	=	3000 px ÷ 300 ppi	Expression	Inches	10 in	10 in	c
+5in * 300PPI	=	5 in × 300 ppi	Expression	Pixels	1,500 px	1500px	c
+3000 pixels / 10in to ppi	=	3000 px ÷ 10 in	Expression	Pixels per Inch	300 ppi	300 ppi	c
+300 ppi	=	300 ppi	Pixels per Inch	Pixels per Centimeter	118.1102362 px/cm	118.1102362 px/cm	c
+118.1102362 px/cm	=	118.1102362 px/cm	Pixels per Centimeter	Pixels per Inch	299.9999999 ppi	299.9999999 ppi	c
+1px/mm to ppi	=	1 px/mm	Pixels per Millimeter	Pixels per Inch	25.4 ppi	25.4 ppi	c
+1920px * 1080px	=	1920 px × 1080 px	Expression	Square Pixels	2,073,600 px²	2073600 px²	c
+3000px to cm	!	3000px to cm			Cannot convert Pixels to Length.		c
+10px + 1in	!	10px + 1in			Cannot add Pixels and Length.		c
+1 rem	=	1 rem	REM	Pixels	16 px	16px	c
+1em to rem	=	1 em	EM	REM	1 rem	1rem	c
+8px + 1rem	=	8 px + 1 rem	Expression	REM	1.5 rem	1.5rem	c
+1500w * 2h to kwh	=	1500 W × 2 hr	Expression	Kilowatt Hours	3 kWh	3 kWh	c
+3 kWh	=	3 kWh	Kilowatt Hours	Watt Hours	3,000 Wh	3000 Wh	c
+5 watt * 3h 30min	=	5 W × 3 hr 30 min	Expression	Watt Hours	17.5 Wh	17.5 Wh	c
+17.5 Wh	=	17.5 Wh	Watt Hours	Kilowatt Hours	0.0175 kWh	0.0175 kWh	c
+5 watt * 3h 30min to j	=	5 W × 3 hr 30 min	Expression	Joules	63,000 J	63000 J	c
+12V * 2A	=	12 V × 2 A	Expression	Watts	24 W	24 W	c
+24 W	=	24 W	Watts	Kilowatts	0.024 kW	0.024 kW	c
+12V / 6ohm	=	12 V ÷ 6 Ω	Expression	Amperes	2 A	2 A	c
+2 A	=	2 A	Amperes	Milliamperes	2,000 mA	2000 mA	c
+12V / 2A	=	12 V ÷ 2 A	Expression	Ohms	6 Ω	6 Ω	c
+6 Ω	=	6 Ω	Ohms	Kilohms	0.006 kΩ	0.006 kΩ	c
+2A * 6Ω	=	2 A × 6 Ω	Expression	Volts	12 V	12 V	c
+12 V	=	12 V	Volts	Millivolts	12,000 mV	12000 mV	c
+500mA * 3h 30min	=	500 mA × 3 hr 30 min	Expression	Milliampere Hours	1,750 mAh	1750 mAh	c
+1,750 mAh	=	1,750 mAh	Milliampere Hours	Ampere Hours	1.75 Ah	1.75 Ah	c
+3600 coulombs to ah	=	3,600 As	Coulombs	Ampere Hours	1 Ah	1 Ah	c
+1 Ah	=	1 Ah	Ampere Hours	Milliampere Hours	1,000 mAh	1000 mAh	c
+1mW to W	=	1 mW	Milliwatts	Watts	0.001 W	0.001 W	c
+500mA	=	500 mA	Milliamperes	Amperes	0.5 A	0.5 A	c
+1MW to W	=	1 MW	Megawatts	Watts	1,000,000 W	1000000 W	c
+1MWh to kwh	=	1 MWh	Megawatt Hours	Kilowatt Hours	1,000 kWh	1000 kWh	c
+1mΩ to ohm	=	1 mΩ	Milliohms	Ohms	0.001 Ω	0.001 Ω	c
+1MΩ to ohm	=	1 MΩ	Megohms	Ohms	1,000,000 Ω	1000000 Ω	c
+5w * 3h + 30min	!	5w * 3h + 30min			Cannot add Energy and Time.		c
+10n / 2m2 to pa	=	10 N ÷ 2 m²	Expression	Pascals	5 Pa	5 Pa	c
+10m/s / 2s	=	10 m/s ÷ 2 s	Expression	Meters per Second Squared	5 m/s²	5 m/s²	c
+2kg * 3m/s²	=	2 kg × 3 m/s²	Expression	Newtons	6 N	6 N	c
+1 deg	=	1 deg	Degrees	Radians	0.01745329252 rad	0.01745329252 rad	c
+1 turn to deg	=	1 turn	Turns	Degrees	360 deg	360 deg	c
+200 grad to deg	=	200 grad	Gradians	Degrees	180 deg	180 deg	c
+62.13711922 mph	=	62.13711922 mph	Miles per Hour	Kilometers per Hour	99.99999999 km/h	99.99999999 km/h	c
+36 mpg	=	36 mpg	Miles per Gallon	Kilometers per Liter	15.30517347 km/L	15.30517347 km/L	c
+15.30517347 km/L	=	15.30517347 km/L	Kilometers per Liter	Miles per Gallon	36.00000001 mpg	36.00000001 mpg	c
+100 mi / 4 gal to mpg	=	100 mi ÷ 4 gal	Expression	Miles per Gallon	25 mpg	25 mpg	c
+24.5 l / 350 km to l/100km	=	24.5 L ÷ 350 km	Expression	Liters per 100 Kilometers	7 L/100km	7 L/100km	c
+30 mpg to l/100km	=	30 mpg	Miles per Gallon	Liters per 100 Kilometers	7.840486111 L/100km	7.840486111 L/100km	c
+6.5 l/100km to mpg	=	6.5 L/100km	Liters per 100 Kilometers	Miles per Gallon	36.18685897 mpg	36.18685897 mpg	c
+8 l/100km to km/l	=	8 L/100km	Liters per 100 Kilometers	Kilometers per Liter	12.5 km/L	12.5 km/L	c
+1 hz to s	!	1 hz to s			Cannot convert Frequency to Time.		c
+10 km to min/km	!	10 km to min/km			Cannot convert Length to Compound Units.		c
+10 mpg to kg	!	10 mpg to kg			Cannot convert Fuel Economy to Weight.		c
+1 m2 to mpg	!	1 m2 to mpg			Cannot convert Area to Fuel Economy.		c
+10 mpg to m2	!	10 mpg to m2			Cannot convert Fuel Economy to Area.		c
+10 m2 to m^-2	!	10 m2 to m^-2			Cannot convert Area to Compound Units.		c
+(24.5 l / 350 km) to km/l	=	(24.5 L ÷ 350 km)	Expression	Kilometers per Liter	14.28571429 km/L	14.28571429 km/L	c
+5 mbar	=	5 mbar	Millibar	PSI	0.07251886887 psi	0.07251886887 psi	c
+5 kPa	=	5 kPa	Kilopascals	PSI	0.7251886887 psi	0.7251886887 psi	c
+5 hPa	=	5 hPa	Hectopascals	PSI	0.07251886887 psi	0.07251886887 psi	c
+5 mmHg	=	5 mmHg	Millimeters of Mercury	PSI	0.0966838873 psi	0.0966838873 psi	c
+5 Torr	=	5 Torr	Torr	PSI	0.09668387352 psi	0.09668387352 psi	c
+100 mbit/s to mbps	=	100 Mbps	Megabits per Second	Megabits per Second	100 Mbps	100 Mbps	c
+1 month to timespan	=	1 mo	Months	Timespan	4 wk 2 day 10 hr 29 min 6 s	4 wk 2 day 10 hr 29 min 6 s	c
+4 wk 2 day 10 hr 29 min 6 s	=	4 week 2 day 10 hr 29 min 6 s	Expression	Weeks	4.348125 week	4.348125 week	c
+100 km/h to mph + 3mph	=	100 km/h to mph + 3 mph	Expression	Miles per Hour	65.13711922 mph	65.13711922 mph	c
+how many feet in a mile	=	1 mi	Miles	Feet	5,280 ft	5280 ft	c
+feet in mile	=	1 ft	Feet	Miles	0.0001893939394 mi	0.0001893939394 mi	c
+remainder of 20 divided by 3	=	remainder of 20 divided by 3	Expression	Remainder	2	2	c
+is 97 prime	=	is 97 prime	Expression	Prime Number	true	true	
+clamp 20 between 5 and 15	=	clamp 20 between 5 and 15	Expression	Clamped	15	15	c
+6 is to 600 as what is to 8	=	6 is to 600 as what is to 8	Expression	Proportion	0.08	0.08	c
+5 choose 3	=	5 choose 3	Expression	Combinations	10	10	c
+5 permutation 3	=	5 permutation 3	Expression	Permutations	60	60	c
+logarithm 81 base 3	=	logarithm 81 base 3	Expression	Logarithm	4	4	c
+5 root of 32	=	5 root of 32	Expression	Root	2	2	c
+5 as multiplier of 1	=	5 as multiplier of 1	Expression	Multiplier	5x	5x	
+median of 3, 1, 2	=	median of 3, 1, 2	Expression	Median	2	2	c
+count of 4, 8, 15, 16, 23, 42	=	count of 4, 8, 15, 16, 23, 42	Expression	Count	6	6	c
+standard deviation of 2, 4, 4, 4, 5, 5, 7, 9	=	standard deviation of 2, 4, 4, 4, 5, 5, 7, 9	Expression	Standard Deviation	2.138089935	2.138089935	c
+10% tax in 110	=	10% tax in 110	Expression	Tax	10	10	c
+1234567 to sci	=	1234567 to sci	Expression	Scientific	1.234567e6	1.234567e6	c
+51.4772° to dms	=	51.4772° to dms	Expression	Degrees, Minutes, Seconds	51° 28′ 37.92″	51° 28′ 37.92″	
+51° 28′ 37.92″	!	51° 28′ 37.92″			Cannot add Angle and Length.		c
+5400 seconds to hms	=	5400 seconds to hms	Expression	Hours, Minutes, Seconds	1h 30m 0s	1h 30m 0s	
+1h 30m 0s	!	1h 30m 0s			Cannot add Time and Length.		c
+255 to base 7	=	255	Decimal	Base 7	513	513	c
+90 min to laptime	=	90 min to laptime	Expression	Lap Time	01:30:00	01:30:00	
+440 hz to pitch	=	440 hz to pitch	Expression	Pitch	A4	A4	
+4° in nautical miles	=	4 deg	Degrees	Nautical Miles	240 nmi	240 nmi	c
+60 arcsec in nmi	=	60 arcsec	Arcseconds	Nautical Miles	1 nmi	1 nmi	c
+240 nmi in degrees	=	240 nmi	Nautical Miles	Degrees	4 deg	4 deg	c
+speed of light in km/s	=	speed of light in km/s	Speed Of Light	Kilometers per Second	299,792.458 km/s	299792.458 km/s	c
+Speed Of Light	=	Speed Of Light	Speed Of Light	Value	299,792,458 m/s	299792458 m/s	c
+absolute zero in f	=	absolute zero in f	Absolute Zero	Fahrenheit	-459.67 °F	-459.67 °F	c
+boltzmann constant	=	boltzmann constant	Boltzmann Constant	Value	1.380649e-23 J/K	1.380649e-23 J/K	c
+molar mass of C6H12O6	=	molar mass of C6H12O6	C6H12O6	Molar Mass	180.156 g/mol	180.156 g/mol	
+molar mass of CuSO4·5H2O	=	molar mass of CuSO4·5H2O	CuSO4·5H2O	Molar Mass	249.677 g/mol	249.677 g/mol	
+Ca(OH)2 molar mass	=	Ca(OH)2 molar mass	Ca(OH)2	Molar Mass	74.092 g/mol	74.092 g/mol	
+molar mass of CO2	=	molar mass of CO2	CO2	Molar Mass	44.009 g/mol	44.009 g/mol	
+molar mass of h2so4	=	molar mass of h2so4	h2so4	Molar Mass	98.072 g/mol	98.072 g/mol	
+molar mass of NaCl	=	molar mass of NaCl	NaCl	Molar Mass	58.44 g/mol	58.44 g/mol	
+100 grains to g	=	100 gr	Grains	Grams	6.479891 g	6.479891 g	c
+first 10 characters of "hello"	=	first 10 characters of "hello"	Text	Result	hello	hello	
+length of "hello world"	=	length of "hello world"	Text	Characters	11	11	c
+100 eV to J	=	100 eV	Electronvolts	Joules	1.602176634e-17 J	1.602176634e-17 J	c
+1 angstrom to nm	=	1 Å	Ångströms	Nanometers	0.1 nm	0.1 nm	c
+1 therm to kWh	=	1 thm	Therms	Kilowatt Hours	29.30011111 kWh	29.30011111 kWh	c
+1 decade to years	=	1 decade	Decades	Years	10 yr	10 yr	c
+1.75 m to feet and inches	=	1.75 m	Meters	Feet and Inches	5 ft 8.897637795 in	5 ft 8.897637795 in	c
+2.5 kg to lb & oz	=	2.5 kg	Kilograms	Pounds and Ounces	5 lb 8.184904874 oz	5 lb 8.184904874 oz	c
+8 yr 4 mo	=	8 yr 4 mo	Expression	Years	8.333333333 yr	8.333333333 yr	c
+-1.5 ft to ft and in	=	-1.5 ft	Feet	Feet and Inches	-1 ft 6 in	-1 ft 6 in	c
+download 20 GB at 10 MB/s	=	download 20 GB at 10 MB/s	Expression	Duration	33 min 20 s	33 min 20 s	c
+time saved 1 hour at 1.5x	=	time saved 1 hour at 1.5x	Expression	Time Saved	0.3333333333 hr	0.3333333333 hr	c
+$50/hr is what per day	=	$50/hr is what per day	Expression	Rate	1,200.00 USD/day	1200.00 USD/day	
+present value of $1000 after 5 years at 5%	=	present value of $1000 after 5 years at 5%	Expression	Present Value	783.53 USD	783.53 USD	c
+500 invested 1000 returned	=	500 invested 1000 returned	Expression	Return	100%	100%	c
+investment required for $50000/year at 4%	=	investment required for $50000/year at 4%	Expression	Investment	1,250,000.00 USD	1250000.00 USD	c
+total interest on 10000 for 5 years at 6%	=	total interest on 10000 for 5 years at 6%	Expression	Total Interest	1,599.680918	1599.680918	c
+monthly interest on 10000 for 5 years at 6%	=	monthly interest on 10000 for 5 years at 6%	Expression	Monthly Interest	26.66134863	26.66134863	c
+growth every year from 20 to 30 over 5 years	=	growth every year from 20 to 30 over 5 years	Expression	Growth Rate	8.44717712%	8.44717712%	c
+1 cup of flour in grams	=	1 cup flour	Flour	Grams	125 g	125 g	c
+200 g butter in cups	=	200 g butter	Butter	Cups	0.8810572687 cup	0.8810572687 cup	c
+2 tbsp honey to g	=	2 tbsp honey	Honey	Grams	42.375 g	42.375 g	c
+500 g all purpose flour in cups	=	500 g all purpose flour	All Purpose Flour	Cups	4 cup	4 cup	c
+density of honey	=	density of honey	Honey	Density	1.432869212 g/cm³	1.432869212 g/cm³	
+olive oil density	=	olive oil density	Olive Oil	Density	0.9129786129 g/cm³	0.9129786129 g/cm³	
+days left in the year	=	days left in the year	2026	Remaining	160 days	160 days	t
+days remaining in this month	=	days remaining in this month	July 2026	Remaining	7 days	7 days	t
+hours left in today	=	hours left in today	Friday, 24 July	Remaining	23.7 hours	23.7 hours	t
+days in 2028	=	days in 2028	2028	Total	366 days	366 days	t
+week of month	=	week of month	Friday, 24 July, 2026	Week of the Month	4	4	t
+day of the month on dec 25	=	day of the month on dec 25	Friday, 25 December, 2026	Day of the Month	25	25	t
+halfway between jan 1 and mar 1	=	halfway between jan 1 and mar 1	Midpoint	Saturday	31 January	31 January	t
+now to iso	=	now to iso	Date	ISO 8601	2026-07-24T00:18:00+00:00	2026-07-24T00:18:00+00:00	t
+date in tokyo	=	date in tokyo	Date	Tokyo	Friday, 24 July	Friday, 24 July	t
+1 parsec to light years	=	1 pc	Parsecs	Light Years	3.261563777 ly	3.261563777 ly	c
+1 au to km	=	1 au	Astronomical Units	Kilometers	149,597,870.7 km	149597870.7 km	c
+10 fathoms to m	=	10 fathom	Fathoms	Meters	18.288 m	18.288 m	c
+1 furlong to m	=	1 furlong	Furlongs	Meters	201.168 m	201.168 m	c
+1 metric cup to ml	=	1 metric cup	Metric Cups	Milliliters	250 mL	250 mL	c
+5 microliters to ml	=	5 µL	Microliters	Milliliters	0.005 mL	0.005 mL	c
+1 cubic mile to cubic km	=	1 mi³	Cubic Miles	Cubic Kilometers	4.168181825 km³	4.168181825 km³	c
+1 barrel to l	=	1 bbl	Barrels	Liters	158.9872949 L	158.9872949 L	c
+1 imperial tablespoon to ml	=	1 UK tbsp	UK Tablespoons	Milliliters	17.75816406 mL	17.75816406 mL	c
+1 troy ounce to g	=	1 ozt	Troy Ounces	Grams	31.1034768 g	31.1034768 g	c
+1 carat to g	=	1 ct	Carats	Grams	0.2 g	0.2 g	c
+1 twh to gwh	=	1 TWh	Terawatt Hours	Gigawatt Hours	1,000 GWh	1000 GWh	c
+1 ksi to psi	=	1 ksi	KSI	PSI	1,000 psi	1000 psi	c
+100 rpm to rad/s	=	100 rpm	Revolutions per Minute	Radians per Second	10.47197551 rad/s	10.47197551 rad/s	c
+1 farad to microfarads	=	1 F	Farads	Microfarads	1,000,000 µF	1000000 µF	c
+1 tesla to gauss	=	1 T	Teslas	Gauss	10,000 G	10000 G	c
+10 newton meters to pound feet	=	10 N·m	Newton Meters	Pound Feet	7.375621493 lb·ft	7.375621493 lb·ft	c
+2 mol + 500 mmol	=	2 mol + 500 mmol	Expression	Millimoles	2,500 mmol	2500 mmol	c
+12 V * 2 s	=	12 V × 2 s	Expression	Webers	24 Wb	24 Wb	c
+1 exabyte to petabytes	=	1 EB	Exabytes	Petabytes	1,000 PB	1000 PB	c
+1,000 PB	=	1,000 PB	Petabytes	Terabytes	1,000,000 TB	1000000 TB	c
+10 Nm to J	!	10 Nm to J			Cannot convert Torque to Energy.		c
+5 H to hours	=	5 hr	Hours	Hours	5 hr	5 hr	c
+10 nm to m	=	10 nm	Nanometers	Meters	1e-08 m	1e-08 m	c
+100 days to weeks and days	=	100 day	Days	Timespan	14 week 2 day	14 week 2 day	c
+122.84 BDT	-
+1 sol	-
+ramadan 2027 through end of ramadan 2027	=	ramadan 2027 through end of ramadan 2027	Monday, 8 February, 2027	Monday, 8 March, 2027	29 days (±1 day)	29 days	t
+180 cm to ft	=	180 cm	Centimeters	Feet	5.905511811 ft	5.905511811 ft	c
+1 gb to mb	=	1 GB	Gigabytes	Megabytes	1,000 MB	1000 MB	c
+time in beijing	=	12:18 AM	UTC	Shanghai	8:18 AM	8:18 AM	t
+9am pst in cst	=	9:00 AM	Los Angeles	Chicago	11:00 AM	11:00 AM	t
+3pm london to shanghai	=	3:00 PM	London	Shanghai	10:00 PM	10:00 PM	t
+2 tbsp to tsp	=	2 tbsp	Tablespoons	Teaspoons	6 tsp	6 tsp	c
+1 ha to acre	=	1 ha	Hectares	Acres	2.471053815 acre	2.471053815 acre	c
+1 bar to psi	=	1 bar	Bar	PSI	14.50377377 psi	14.50377377 psi	c
+1 atm to pa	=	1 atm	Atmospheres	Pascals	101,325 Pa	101325 Pa	c
+1 kwh to j	=	1 kWh	Kilowatt Hours	Joules	3,600,000 J	3600000 J	c
+1 hp to w	=	1 hp	Horsepower	Watts	745.6998716 W	745.6998716 W	c
+@1798720400	Asia/Shanghai	zh_CN	.	,	3	0	1	5
+now + 90 min	=	now + 90 min	星期四, 31 十二月 at 20:33:20	星期四	31 十二月 at 22:03:20	31 十二月 at 22:03:20	t
+today	=	today	星期四, 31 十二月	星期四	31 十二月	31 十二月	t
+time	=	time	星期四, 31 十二月	Shanghai	20:33	20:33	t
+time in Tokyo	=	20:33	Shanghai	Tokyo	21:33	21:33	t
+3pm London in Tokyo	=	15:00	London	Tokyo	00:00 (明天)	00:00	t
+2026-07-24T00:18:00Z	=	2026-07-24T00:18:00Z	星期四, 31 十二月	星期五	24 七月 at 08:18	24 七月 at 08:18	t
+hrs till 9am	=	hrs till 9am	20:33:20	09:00	12.44444444 hours	12.44444444 hours	t
+hrs till july	=	hrs till july	20:33:20	00:00	4,347.444444 hours	4347.444444 hours	t
+days till 9april	=	days till 9april	星期四, 31 十二月	星期五, 9 四月, 2027	99 days	99 days	t
+days till july	=	days till july	星期四, 31 十二月	星期四, 1 七月, 2027	182 days	182 days	t
+days until tomorrow	=	days until tomorrow	星期四, 31 十二月	星期五, 1 一月, 2027	1 day	1 day	t
+days until 29th of october	=	days until 29th of october	星期四, 31 十二月	星期五, 29 十月, 2027	302 days	302 days	t
+days since 20.7	=	days since 20.7	星期一, 20 七月	星期四, 31 十二月	164 days	164 days	t
+october 28th	=	october 28th	星期四, 31 十二月	星期三	28 十月	28 十月	t
+29th of october	=	29th of october	星期四, 31 十二月	星期四	29 十月	29 十月	t
+oct 28th at 1pm	=	oct 28th at 1pm	星期四, 31 十二月	星期三	28 十月 at 13:00	28 十月 at 13:00	t
+in 3 days	=	in 3 days	星期四, 31 十二月	星期日	3 一月, 2027	3 一月, 2027	t
+27 July	=	27 July	星期四, 31 十二月	星期一	27 七月	27 七月	t
+in 2 weeks	=	in 2 weeks	星期四, 31 十二月	星期四	14 一月, 2027	14 一月, 2027	t
+7 August	=	7 August	星期四, 31 十二月	星期五	7 八月	7 八月	t
+last month	=	last month	星期四, 31 十二月	星期一	30 十一月	30 十一月	t
+24 June	=	24 June	星期四, 31 十二月	星期三	24 六月	24 六月	t
+next year	=	next year	星期四, 31 十二月	星期五	31 十二月, 2027	31 十二月, 2027	t
+days until next week	=	days until next week	星期四, 31 十二月	星期四, 7 一月, 2027	7 days	7 days	t
+start of the month	=	start of the month	星期四, 31 十二月	星期二	1 十二月	1 十二月	t
+beginning of year	=	beginning of year	星期四, 31 十二月	星期四	1 一月	1 一月	t
+days until end of month	=	days until end of month	星期四, 31 十二月	星期四, 31 十二月	0 days	0 days	t
+days until christmas	=	days until christmas	星期四, 31 十二月	星期六, 25 十二月, 2027	359 days	359 days	t
+days until valentine's day	=	days until valentine's day	星期四, 31 十二月	星期日, 14 二月, 2027	45 days	45 days	t
+days since halloween	=	days since halloween	星期六, 31 十月	星期四, 31 十二月	61 days	61 days	t
+christmas + 3 days	=	christmas + 3 days	星期五, 25 十二月	星期一	28 十二月	28 十二月	t
+28 December	=	28 December	星期四, 31 十二月	星期一	28 十二月	28 十二月	t
+@1772989509	America/Los_Angeles	en_US	.	,	3	0	1	1
+now + 90 min	=	now + 90 min	Sunday, 8 March at 10:05:09 AM	Sunday	8 March at 11:35:09 AM	8 March at 11:35:09 AM	t
+today	=	today	Sunday, 8 March	Sunday	8 March	8 March	t
+time	=	time	Sunday, 8 March	Los Angeles	10:05 AM	10:05 AM	t
+time in Tokyo	=	10:05 AM	Los Angeles	Tokyo	2:05 AM (tomorrow)	2:05 AM	t
+3pm London in Tokyo	=	3:00 PM	London	Tokyo	12:00 AM (tomorrow)	12:00 AM	t
+2026-07-24T00:18:00Z	=	2026-07-24T00:18:00Z	Sunday, 8 March	Thursday	23 July at 5:18 PM	23 July at 5:18 PM	t
+hrs till 9am	=	hrs till 9am	10:05:09 AM	9:00 AM	22.91416667 hours	22.91416667 hours	t
+hrs till july	=	hrs till july	10:05:09 AM	12:00 AM	2,749.914167 hours	2749.914167 hours	t
+days till 9april	=	days till 9april	Sunday, 8 March	Thursday, 9 April	32 days	32 days	t
+days until tomorrow	=	days until tomorrow	Sunday, 8 March	Monday, 9 March	1 day	1 day	t
+days since 20.7	=	days since 20.7	Sunday, 20 July, 2025	Sunday, 8 March	231 days	231 days	t
+october 28th	=	october 28th	Sunday, 8 March	Wednesday	28 October	28 October	t
+oct 28th at 1pm	=	oct 28th at 1pm	Sunday, 8 March	Wednesday	28 October at 1:00 PM	28 October at 1:00 PM	t
+27 July	=	27 July	Sunday, 8 March	Monday	27 July	27 July	t
+7 August	=	7 August	Sunday, 8 March	Friday	7 August	7 August	t
+24 July at 1:48 AM	=	24 July at 1:48 AM	Sunday, 8 March	Friday	24 July at 1:48 AM	24 July at 1:48 AM	t
+last month	=	last month	Sunday, 8 March	Sunday	8 February	8 February	t
+24 June	=	24 June	Sunday, 8 March	Wednesday	24 June	24 June	t
+next year	=	next year	Sunday, 8 March	Monday	8 March, 2027	8 March, 2027	t
+end of next month	=	end of next month	Sunday, 8 March	Thursday	30 April	30 April	t
+beginning of year	=	beginning of year	Sunday, 8 March	Thursday	1 January	1 January	t
+end of year	=	end of year	Sunday, 8 March	Thursday	31 December	31 December	t
+days until valentine's day	=	days until valentine's day	Sunday, 8 March	Sunday, 14 February, 2027	343 days	343 days	t
+week number	=	week number	Sunday, 8 March, 2026	Week of the Year	11	11	t
+day of year	=	day of year	Sunday, 8 March, 2026	Day of the Year	67	67	t
+age 1990-05-03	=	age 1990-05-03	Thursday, 3 May, 1990	Age	35 years	35 years	t
+weeks till 9april	=	weeks till 9april	Sunday, 8 March	Thursday, 9 April	4.571428571 weeks	4.571428571 weeks	t
+now	=	now	Sunday, 8 March	Sunday	8 March at 10:05:09 AM	8 March at 10:05:09 AM	t
+weeks since 3jul	=	weeks since 3jul	Thursday, 3 July, 2025	Sunday, 8 March	35.42857143 weeks	35.42857143 weeks	t
+unix 0 to date	=	unix 0 to date	Sunday, 8 March	Wednesday	31 December, 1969 at 4:00 PM	31 December, 1969 at 4:00 PM	t
+1000 unix ms	=	1000 unix ms	Sunday, 8 March	Wednesday	31 December, 1969 at 4:00:01 PM	31 December, 1969 at 4:00:01 PM	t
+2026-07-24T07:30:00+02:00 + 30min	=	2026-07-24T07:30:00+02:00 + 30min	Thursday, 23 July at 10:30 PM	Thursday	23 July at 11:00 PM	23 July at 11:00 PM	t
+@1824942600	Europe/London	en_GB	.	,	3	0	2	4
+now + 90 min	=	now + 90 min	Sunday, 31 October at 01:30	Sunday	31 October at 02:00	31 October at 02:00	t
+today	=	today	Sunday, 31 October	Sunday	31 October	31 October	t
+time	=	time	Sunday, 31 October	London	01:30	01:30	t
+time in Tokyo	=	01:30	London	Tokyo	09:30	09:30	t
+3pm London in Tokyo	=	15:00	London	Tokyo	00:00 (tomorrow)	00:00	t
+2026-07-24T00:18:00Z	=	2026-07-24T00:18:00Z	Sunday, 31 October	Friday	24 July, 2026 at 01:18	24 July, 2026 at 01:18	t
+hrs till 9am	=	hrs till 9am	01:30	09:00	8.5 hours	8.5 hours	t
+hrs till july	=	hrs till july	01:30	00:00	5,854.5 hours	5854.5 hours	t
+days till 9april	=	days till 9april	Sunday, 31 October	Sunday, 9 April, 2028	161 days	161 days	t
+days until tomorrow	=	days until tomorrow	Sunday, 31 October	Monday, 1 November	1 day	1 day	t
+days since 20.7	=	days since 20.7	Tuesday, 20 July	Sunday, 31 October	103 days	103 days	t
+oct 28th at 1pm	=	oct 28th at 1pm	Sunday, 31 October	Thursday	28 October at 13:00	28 October at 13:00	t
+in 3 days	=	in 3 days	Sunday, 31 October	Wednesday	3 November	3 November	t
+27 July	=	27 July	Sunday, 31 October	Tuesday	27 July	27 July	t
+7 August	=	7 August	Sunday, 31 October	Saturday	7 August	7 August	t
+24 July at 1:48 AM	=	24 July at 1:48 AM	Sunday, 31 October	Saturday	24 July at 01:48	24 July at 01:48	t
+last month	=	last month	Sunday, 31 October	Thursday	30 September	30 September	t
+24 June	=	24 June	Sunday, 31 October	Thursday	24 June	24 June	t
+next year	=	next year	Sunday, 31 October	Tuesday	31 October, 2028	31 October, 2028	t
+beginning of year	=	beginning of year	Sunday, 31 October	Friday	1 January	1 January	t
+end of year	=	end of year	Sunday, 31 October	Friday	31 December	31 December	t
+new years eve + 3 days	=	new years eve + 3 days	Friday, 31 December	Monday	3 January, 2028	3 January, 2028	t
+valentines day + 3 days	=	valentines day + 3 days	Sunday, 14 February	Wednesday	17 February	17 February	t
+week number	=	week number	Sunday, 31 October, 2027	Week of the Year	43	43	t
+day of year	=	day of year	Sunday, 31 October, 2027	Day of the Year	304	304	t
+age 1990-05-03	=	age 1990-05-03	Thursday, 3 May, 1990	Age	37 years	37 years	t
+weeks till 9april	=	weeks till 9april	Sunday, 31 October	Sunday, 9 April, 2028	23 weeks	23 weeks	t
+jul 4 - today	=	jul 4 - today	Tuesday, 4 July, 2028	Sunday, 31 October	247 days	247 days	t
+week 44 2026	=	week 44 2026	2026	Week of the Year	Mon, 26 Oct – Sun, 1 Nov, 2026	Mon, 26 Oct – Sun, 1 Nov, 2026	t
+weeks since 3jul	=	weeks since 3jul	Saturday, 3 July	Sunday, 31 October	17.14285714 weeks	17.14285714 weeks	t
+unix 0 to date	=	unix 0 to date	Sunday, 31 October	Thursday	1 January, 1970 at 01:00	1 January, 1970 at 01:00	t
+1000 unix ms	=	1000 unix ms	Sunday, 31 October	Thursday	1 January, 1970 at 01:00:01	1 January, 1970 at 01:00:01	t
+@1789473600	Asia/Kolkata	en_IN	.	,	3	2	1	1
+now + 90 min	=	now + 90 min	Tuesday, 15 September at 5:30 PM	Tuesday	15 September at 7:00 PM	15 September at 7:00 PM	t	now + 90 min	15 September at 7:00 PM	15 September at 7:00 PM
+today	=	today	Tuesday, 15 September	Tuesday	15 September	15 September	t	today	15 September	15 September
+time	=	time	Tuesday, 15 September	Kolkata	5:30 PM	5:30 PM	t	time	5:30 PM	5:30 PM
+time in Tokyo	=	5:30 PM	Kolkata	Tokyo	9:00 PM	9:00 PM	t	5:30 PM	9:00 PM	9:00 PM
+2026-07-24T00:18:00Z	=	2026-07-24T00:18:00Z	Tuesday, 15 September	Friday	24 July at 5:48 AM	24 July at 5:48 AM	t	2026-07-24T00:18:00Z	24 July at 5:48 AM	24 July at 5:48 AM
+hrs till 9am	=	hrs till 9am	5:30 PM	9:00 AM	15.5 hours	15.5 hours	t	hrs till 9am	15.5 hours	15.5 hours
+hrs till july	=	hrs till july	5:30 PM	12:00 AM	6,918.5 hours	6918.5 hours	t	hrs till july	6,918.5 hours	6918.5 hours
+days till 9april	=	days till 9april	Tuesday, 15 September	Friday, 9 April, 2027	206 days	206 days	t	days till 9april	206 days	206 days
+days until tomorrow	=	days until tomorrow	Tuesday, 15 September	Wednesday, 16 September	1 day	1 day	t	days until tomorrow	1 day	1 day
+days until 29th of october	=	days until 29th of october	Tuesday, 15 September	Thursday, 29 October	44 days	44 days	t	days until 29th of october	44 days	44 days
+october 28th	=	october 28th	Tuesday, 15 September	Wednesday	28 October	28 October	t	october 28th	28 October	28 October
+oct 28th at 1pm	=	oct 28th at 1pm	Tuesday, 15 September	Wednesday	28 October at 1:00 PM	28 October at 1:00 PM	t	oct 28th at 1pm	28 October at 1:00 PM	28 October at 1:00 PM
+27 July	=	27 July	Tuesday, 15 September	Monday	27 July	27 July	t	27 July	27 July	27 July
+7 August	=	7 August	Tuesday, 15 September	Friday	7 August	7 August	t	7 August	7 August	7 August
+24 June	=	24 June	Tuesday, 15 September	Wednesday	24 June	24 June	t	24 June	24 June	24 June
+next year	=	next year	Tuesday, 15 September	Wednesday	15 September, 2027	15 September, 2027	t	next year	15 September, 2027	15 September, 2027
+beginning of year	=	beginning of year	Tuesday, 15 September	Thursday	1 January	1 January	t	beginning of year	1 January	1 January
+end of year	=	end of year	Tuesday, 15 September	Thursday	31 December	31 December	t	end of year	31 December	31 December
+days since halloween	=	days since halloween	Friday, 31 October, 2025	Tuesday, 15 September	319 days	319 days	t	days since halloween	319 days	319 days
+17 February	=	17 February	Tuesday, 15 September	Tuesday	17 February	17 February	t	17 February	17 February	17 February
+week number	=	week number	Tuesday, 15 September, 2026	Week of the Year	38	38	t	week number	38	38
+day of year	=	day of year	Tuesday, 15 September, 2026	Day of the Year	258	258	t	day of year	258	258
+age 1990-08-03	=	age 1990-08-03	Friday, 3 August, 1990	Age	36 years	36 years	t	age 1990-08-03	36 years	36 years
+weeks till 9april	=	weeks till 9april	Tuesday, 15 September	Friday, 9 April, 2027	29.42857143 weeks	29.42857143 weeks	t	weeks till 9april	29.42857143 weeks	29.42857143 weeks
+now	=	now	Tuesday, 15 September	Tuesday	15 September at 5:30 PM	15 September at 5:30 PM	t	now	15 September at 5:30 PM	15 September at 5:30 PM
+weeks since 3jul	=	weeks since 3jul	Friday, 3 July	Tuesday, 15 September	10.57142857 weeks	10.57142857 weeks	t	weeks since 3jul	10.57142857 weeks	10.57142857 weeks
+unix 0 to date	=	unix 0 to date	Tuesday, 15 September	Thursday	1 January, 1970 at 5:30 AM	1 January, 1970 at 5:30 AM	t	unix 0 to date	1 January, 1970 at 5:30 AM	1 January, 1970 at 5:30 AM
+1000 unix ms	=	1000 unix ms	Tuesday, 15 September	Thursday	1 January, 1970 at 5:30:01 AM	1 January, 1970 at 5:30:01 AM	t	1000 unix ms	1 January, 1970 at 5:30:01 AM	1 January, 1970 at 5:30:01 AM
+2026-07-24T07:30:00+02:00 + 30min	=	2026-07-24T07:30:00+02:00 + 30min	Friday, 24 July at 11:00 AM	Friday	24 July at 11:30 AM	24 July at 11:30 AM	t	2026-07-24T07:30:00+02:00 + 30min	24 July at 11:30 AM	24 July at 11:30 AM
+25.8.27	=	25.8.27	Tuesday, 15 September	Wednesday	25 August, 2027	25 August, 2027	t	25.8.27	25 August, 2027	25 August, 2027
+24 July at 6:45 PM	=	24 July at 6:45 PM	Tuesday, 15 September	Friday	24 July at 6:45 PM	24 July at 6:45 PM	t	24 July at 6:45 PM	24 July at 6:45 PM	24 July at 6:45 PM
+tomorrow at 9am	=	tomorrow at 9am	Tuesday, 15 September	Wednesday	16 September at 9:00 AM	16 September at 9:00 AM	t	tomorrow at 9am	16 September at 9:00 AM	16 September at 9:00 AM
+next monday at 7:30 + 5	=	next monday at 7:30 + 5	Monday, 21 September at 7:30 AM	Monday	21 September at 12:30 PM	21 September at 12:30 PM	t	next monday at 7:30 + 5	21 September at 12:30 PM	21 September at 12:30 PM
+tomorrow at 23:30 + 1.5 hours	=	tomorrow at 23:30 + 1.5 hours	Wednesday, 16 September at 11:30 PM	Thursday	17 September at 1:00 AM	17 September at 1:00 AM	t	tomorrow at 23:30 + 1.5 hours	17 September at 1:00 AM	17 September at 1:00 AM
+3 days from next monday at 7:30	=	3 days from next monday at 7:30	Monday, 21 September at 7:30 AM	Thursday	24 September at 7:30 AM	24 September at 7:30 AM	t	3 days from next monday at 7:30	24 September at 7:30 AM	24 September at 7:30 AM
+28 February at 7:30 AM	=	28 February at 7:30 AM	Tuesday, 15 September	Saturday	28 February at 7:30 AM	28 February at 7:30 AM	t	28 February at 7:30 AM	28 February at 7:30 AM	28 February at 7:30 AM
+today + 1 year 2 months - 1 day	=	today + 1 year 2 months - 1 day	Tuesday, 15 September	Sunday	14 November, 2027	14 November, 2027	t	today + 1 year 2 months - 1 day	14 November, 2027	14 November, 2027
+hours till tomorrow at 7:30	=	hours till tomorrow at 7:30	5:30 PM	7:30 AM	14 hours	14 hours	t	hours till tomorrow at 7:30	14 hours	14 hours
+hours since yesterday at noon	=	hours since yesterday at noon	12:00 PM	5:30 PM	29.5 hours	29.5 hours	t	hours since yesterday at noon	29.5 hours	29.5 hours
+hours since friday at midnight	=	hours since friday at midnight	12:00 AM	5:30 PM	113.5 hours	113.5 hours	t	hours since friday at midnight	113.5 hours	113.5 hours
+today at 9:30 - today at 7:00 to hours	=	today at 9:30 - today at 7:00 to hours	Tuesday, 15 September at 9:30 AM	Hours	2.5 hr	2.5 hr	t	today at 9:30 - today at 7:00 to hours	2.5 hr	2.5 hr
+now + 5 seconds	=	now + 5 seconds	Tuesday, 15 September at 5:30 PM	Tuesday	15 September at 5:30:05 PM	15 September at 5:30:05 PM	t	now + 5 seconds	15 September at 5:30:05 PM	15 September at 5:30:05 PM
+today + 10000 weekdays	=	today + 10000 weekdays	Tuesday, 15 September	Tuesday	13 January, 2065	13 January, 2065	t	today + 10000 weekdays	13 January, 2065	13 January, 2065
+@1784852280	Europe/Rome	it_IT	,	.	3	0	2	4
+now + 90 min	=	now + 90 min	venerdì, 24 luglio at 02:18	venerdì	24 luglio at 03:48	24 luglio at 03:48	t	now + 90 min	24 luglio at 03:48	24 luglio at 03:48
+today	=	today	venerdì, 24 luglio	venerdì	24 luglio	24 luglio	t	today	24 luglio	24 luglio
+time	=	time	venerdì, 24 luglio	Rome	02:18	02:18	t	time	02:18	02:18
+time in Tokyo	=	02:18	Rome	Tokyo	09:18	09:18	t	02:18	09:18	09:18
+3pm London in Tokyo	=	15:00	London	Tokyo	23:00	23:00	t	15:00	23:00	23:00
+-0.430886938	-
+2.5 * 4	-
+2.5K	-
+1.5 billion	-
+720.10 USD	-
+1,5 million	=	1.5 million	Expression	Result	1,500,000	1500000	c	1,5 million	1.500.000	1500000
+hypot(3,4)	=	hypot(3.4)	Expression	Result	3.4	3.4	c	hypot(3,4)	3,4	3,4
+hypot(3m,400cm)	=	hypot(3 m 0.4 cm)	Expression	Meters	3.004 m	3.004 m	c	hypot(3 m 0,4 cm)	3,004 m	3,004 m
+min(1km,999m)	=	min(1 km 0.999 m)	Expression	Kilometers	1.000999 km	1.000999 km	c	min(1 km 0,999 m)	1,000999 km	1,000999 km
+0.999 km	=	999 km	Kilometers	Miles	620.749821 mi	620.749821 mi	c	999 km	620,749821 mi	620,749821 mi
+min(1km,1hr)	!	min(1km.1hr)			Cannot add Length and Time.		c	min(1km,1hr)	Cannot add Length and Time.	
+round(1,9999)	=	round(1.9999)	Expression	Result	2	2	c	round(1,9999)	2	2
+10,500 g	=	10.5 g	Grams	Ounces	0.3703766005 oz	0.3703766005 oz	c	10,5 g	0,3703766005 oz	0,3703766005 oz
+2026-07-24T00:18:00Z	=	2026-07-24T00:18:00Z	venerdì, 24 luglio	venerdì	24 luglio at 02:18	24 luglio at 02:18	t	2026-07-24T00:18:00Z	24 luglio at 02:18	24 luglio at 02:18
+10,800 s	=	10.8 s	Seconds	Milliseconds	10,800 ms	10800 ms	c	10,8 s	10.800 ms	10800 ms
+2,500 m	=	2.5 m	Meters	Feet	8 feet 2.42519685 inches	8 feet 2.42519685 inches	c	2,5 m	8 feet 2,42519685 inches	8 feet 2,42519685 inches
+10,000 cm²	=	10 cm²	Square Centimeters	Square Inches	1.5500031 in²	1.5500031 in²	c	10 cm²	1,5500031 in²	1,5500031 in²
+0.002 g/cm³	=	2 g ÷ cm³	Expression	Compound Units	2 g/cm³	2 g/cm³	c	2 g ÷ cm³	2 g/cm³	2 g/cm³
+hrs till 9am	=	hrs till 9am	02:18	09:00	6.7 hours	6.7 hours	t	hrs till 9am	6,7 hours	6,7 hours
+hrs till july	=	hrs till july	02:18	00:00	8,205.7 hours	8205.7 hours	t	hrs till july	8.205,7 hours	8205,7 hours
+days till 9april	=	days till 9april	venerdì, 24 luglio	venerdì, 9 aprile, 2027	259 days	259 days	t	days till 9april	259 days	259 days
+days till july	=	days till july	venerdì, 24 luglio	giovedì, 1 luglio, 2027	342 days	342 days	t	days till july	342 days	342 days
+days until tomorrow	=	days until tomorrow	venerdì, 24 luglio	sabato, 25 luglio	1 day	1 day	t	days until tomorrow	1 day	1 day
+days until 29th of october	=	days until 29th of october	venerdì, 24 luglio	giovedì, 29 ottobre	97 days	97 days	t	days until 29th of october	97 days	97 days
+days since 20.7	=	days since 20.7	lunedì, 20 luglio	venerdì, 24 luglio	4 days	4 days	t	days since 20.7	4 days	4 days
+october 28th	=	october 28th	venerdì, 24 luglio	mercoledì	28 ottobre	28 ottobre	t	october 28th	28 ottobre	28 ottobre
+29th of october	=	29th of october	venerdì, 24 luglio	giovedì	29 ottobre	29 ottobre	t	29th of october	29 ottobre	29 ottobre
+oct 28th at 1pm	=	oct 28th at 1pm	venerdì, 24 luglio	mercoledì	28 ottobre at 13:00	28 ottobre at 13:00	t	oct 28th at 1pm	28 ottobre at 13:00	28 ottobre at 13:00
+in 3 days	=	in 3 days	venerdì, 24 luglio	lunedì	27 luglio	27 luglio	t	in 3 days	27 luglio	27 luglio
+in 2 weeks	=	in 2 weeks	venerdì, 24 luglio	venerdì	7 agosto	7 agosto	t	in 2 weeks	7 agosto	7 agosto
+last month	=	last month	venerdì, 24 luglio	mercoledì	24 giugno	24 giugno	t	last month	24 giugno	24 giugno
+next year	=	next year	venerdì, 24 luglio	sabato	24 luglio, 2027	24 luglio, 2027	t	next year	24 luglio, 2027	24 luglio, 2027
+days until next week	=	days until next week	venerdì, 24 luglio	venerdì, 31 luglio	7 days	7 days	t	days until next week	7 days	7 days
+start of the month	=	start of the month	venerdì, 24 luglio	mercoledì	1 luglio	1 luglio	t	start of the month	1 luglio	1 luglio
+@1835481570	Europe/Paris	fr_FR	,	 	3	0	2	4
+now + 90 min	=	now + 90 min	mercredi, 1 mars at 00:59:30	mercredi	1 mars at 02:29:30	1 mars at 02:29:30	t	now + 90 min	1 mars at 02:29:30	1 mars at 02:29:30
+today	=	today	mercredi, 1 mars	mercredi	1 mars	1 mars	t	today	1 mars	1 mars
+time	=	time	mercredi, 1 mars	Paris	00:59	00:59	t	time	00:59	00:59
+time in Tokyo	=	00:59	Paris	Tokyo	08:59	08:59	t	00:59	08:59	08:59
+3pm London in Tokyo	=	15:00	London	Tokyo	00:00 (demain)	00:00	t	15:00	00:00 (demain)	00:00
+1,000 + 234	=	1.000 + 234	Expression	Result	235	235	c	1,000 + 234	235	235
+1,5 million	=	1.5 million	Expression	Result	1,500,000	1500000	c	1,5 million	1 500 000	1500000
+hypot(3,4)	=	hypot(3.4)	Expression	Result	3.4	3.4	c	hypot(3,4)	3,4	3,4
+round(3.14159,2)	-
+gcd(12,18,8)	-
+lcm(4,6)	-
+atan2(1,1)*4	-
+root(-8,3)	-
+hypot(3m,400cm)	=	hypot(3 m 0.4 cm)	Expression	Meters	3.004 m	3.004 m	c	hypot(3 m 0,4 cm)	3,004 m	3,004 m
+min(1km,999m)	=	min(1 km 0.999 m)	Expression	Kilometers	1.000999 km	1.000999 km	c	min(1 km 0,999 m)	1,000999 km	1,000999 km
+min(1km,1hr)	!	min(1km.1hr)			Cannot add Length and Time.		c	min(1km,1hr)	Cannot add Length and Time.	
+10,500 g	=	10.5 g	Grams	Ounces	0.3703766005 oz	0.3703766005 oz	c	10,5 g	0,3703766005 oz	0,3703766005 oz
+2026-07-24T00:18:00Z	=	2026-07-24T00:18:00Z	mercredi, 1 mars	vendredi	24 juillet, 2026 at 02:18	24 juillet, 2026 at 02:18	t	2026-07-24T00:18:00Z	24 juillet, 2026 at 02:18	24 juillet, 2026 at 02:18
+10,800 s	=	10.8 s	Seconds	Milliseconds	10,800 ms	10800 ms	c	10,8 s	10 800 ms	10800 ms
+2,500 m	=	2.5 m	Meters	Feet	8 feet 2.42519685 inches	8 feet 2.42519685 inches	c	2,5 m	8 feet 2,42519685 inches	8 feet 2,42519685 inches
+10,000 cm²	=	10 cm²	Square Centimeters	Square Inches	1.5500031 in²	1.5500031 in²	c	10 cm²	1,5500031 in²	1,5500031 in²
+hrs till 9am	=	hrs till 9am	00:59:30	09:00	8.008333333 hours	8.008333333 hours	t	hrs till 9am	8,008333333 hours	8,008333333 hours
+hrs till july	=	hrs till july	00:59:30	00:00	2,926.008333 hours	2926.008333 hours	t	hrs till july	2 926,008333 hours	2926,008333 hours
+days till 9april	=	days till 9april	mercredi, 1 mars	dimanche, 9 avril	39 days	39 days	t	days till 9april	39 days	39 days
+days till july	=	days till july	mercredi, 1 mars	samedi, 1 juillet	122 days	122 days	t	days till july	122 days	122 days
+days until tomorrow	=	days until tomorrow	mercredi, 1 mars	jeudi, 2 mars	1 day	1 day	t	days until tomorrow	1 day	1 day
+days until 29th of october	=	days until 29th of october	mercredi, 1 mars	dimanche, 29 octobre	242 days	242 days	t	days until 29th of october	242 days	242 days
+days since 20.7	=	days since 20.7	mardi, 20 juillet, 2027	mercredi, 1 mars	225 days	225 days	t	days since 20.7	225 days	225 days
+october 28th	=	october 28th	mercredi, 1 mars	samedi	28 octobre	28 octobre	t	october 28th	28 octobre	28 octobre
+29th of october	=	29th of october	mercredi, 1 mars	dimanche	29 octobre	29 octobre	t	29th of october	29 octobre	29 octobre
+oct 28th at 1pm	=	oct 28th at 1pm	mercredi, 1 mars	samedi	28 octobre at 13:00	28 octobre at 13:00	t	oct 28th at 1pm	28 octobre at 13:00	28 octobre at 13:00
+in 3 days	=	in 3 days	mercredi, 1 mars	samedi	4 mars	4 mars	t	in 3 days	4 mars	4 mars
+@1784852280	Europe/Zurich	de_CH	.	’	3	0	2	4
+now + 90 min	=	now + 90 min	Freitag, 24 Juli at 02:18	Freitag	24 Juli at 03:48	24 Juli at 03:48	t	now + 90 min	24 Juli at 03:48	24 Juli at 03:48
+today	=	today	Freitag, 24 Juli	Freitag	24 Juli	24 Juli	t	today	24 Juli	24 Juli
+time	=	time	Freitag, 24 Juli	Zurich	02:18	02:18	t	time	02:18	02:18
+time in Tokyo	=	02:18	Zurich	Tokyo	09:18	09:18	t	02:18	09:18	09:18
+3pm London in Tokyo	=	15:00	London	Tokyo	23:00	23:00	t	15:00	23:00	23:00
+2026-07-24T00:18:00Z	=	2026-07-24T00:18:00Z	Freitag, 24 Juli	Freitag	24 Juli at 02:18	24 Juli at 02:18	t	2026-07-24T00:18:00Z	24 Juli at 02:18	24 Juli at 02:18
+hrs till 9am	=	hrs till 9am	02:18	09:00	6.7 hours	6.7 hours	t	hrs till 9am	6.7 hours	6.7 hours
+hrs till july	=	hrs till july	02:18	00:00	8,205.7 hours	8205.7 hours	t	hrs till july	8’205.7 hours	8205.7 hours
+days till 9april	=	days till 9april	Freitag, 24 Juli	Freitag, 9 April, 2027	259 days	259 days	t	days till 9april	259 days	259 days
+days till july	=	days till july	Freitag, 24 Juli	Donnerstag, 1 Juli, 2027	342 days	342 days	t	days till july	342 days	342 days
+days until tomorrow	=	days until tomorrow	Freitag, 24 Juli	Samstag, 25 Juli	1 day	1 day	t	days until tomorrow	1 day	1 day
+days until 29th of october	=	days until 29th of october	Freitag, 24 Juli	Donnerstag, 29 Oktober	97 days	97 days	t	days until 29th of october	97 days	97 days
+days since 20.7	=	days since 20.7	Montag, 20 Juli	Freitag, 24 Juli	4 days	4 days	t	days since 20.7	4 days	4 days
+october 28th	=	october 28th	Freitag, 24 Juli	Mittwoch	28 Oktober	28 Oktober	t	october 28th	28 Oktober	28 Oktober
+29th of october	=	29th of october	Freitag, 24 Juli	Donnerstag	29 Oktober	29 Oktober	t	29th of october	29 Oktober	29 Oktober
+oct 28th at 1pm	=	oct 28th at 1pm	Freitag, 24 Juli	Mittwoch	28 Oktober at 13:00	28 Oktober at 13:00	t	oct 28th at 1pm	28 Oktober at 13:00	28 Oktober at 13:00
+in 3 days	=	in 3 days	Freitag, 24 Juli	Montag	27 Juli	27 Juli	t	in 3 days	27 Juli	27 Juli
+in 2 weeks	=	in 2 weeks	Freitag, 24 Juli	Freitag	7 August	7 August	t	in 2 weeks	7 August	7 August
+last month	=	last month	Freitag, 24 Juli	Mittwoch	24 Juni	24 Juni	t	last month	24 Juni	24 Juni
+next year	=	next year	Freitag, 24 Juli	Samstag	24 Juli, 2027	24 Juli, 2027	t	next year	24 Juli, 2027	24 Juli, 2027
+days until next week	=	days until next week	Freitag, 24 Juli	Freitag, 31 Juli	7 days	7 days	t	days until next week	7 days	7 days
+start of the month	=	start of the month	Freitag, 24 Juli	Mittwoch	1 Juli	1 Juli	t	start of the month	1 Juli	1 Juli
+end of next month	=	end of next month	Freitag, 24 Juli	Montag	31 August	31 August	t	end of next month	31 August	31 August
+beginning of year	=	beginning of year	Freitag, 24 Juli	Donnerstag	1 Januar	1 Januar	t	beginning of year	1 Januar	1 Januar
+end of year	=	end of year	Freitag, 24 Juli	Donnerstag	31 Dezember	31 Dezember	t	end of year	31 Dezember	31 Dezember
+days until christmas	=	days until christmas	Freitag, 24 Juli	Freitag, 25 Dezember	154 days	154 days	t	days until christmas	154 days	154 days
+days until new years eve	=	days until new years eve	Freitag, 24 Juli	Donnerstag, 31 Dezember	160 days	160 days	t	days until new years eve	160 days	160 days
+days until valentine's day	=	days until valentine's day	Freitag, 24 Juli	Sonntag, 14 Februar, 2027	205 days	205 days	t	days until valentine's day	205 days	205 days
+days since halloween	=	days since halloween	Freitag, 31 Oktober, 2025	Freitag, 24 Juli	266 days	266 days	t	days since halloween	266 days	266 days
+christmas + 3 days	=	christmas + 3 days	Freitag, 25 Dezember	Montag	28 Dezember	28 Dezember	t	christmas + 3 days	28 Dezember	28 Dezember
+28 December	=	28 December	Freitag, 24 Juli	Montag	28 Dezember	28 Dezember	t	28 December	28 Dezember	28 Dezember
+new years eve + 3 days	=	new years eve + 3 days	Donnerstag, 31 Dezember	Sonntag	3 Januar, 2027	3 Januar, 2027	t	new years eve + 3 days	3 Januar, 2027	3 Januar, 2027
+valentines day + 3 days	=	valentines day + 3 days	Samstag, 14 Februar	Dienstag	17 Februar	17 Februar	t	valentines day + 3 days	17 Februar	17 Februar
+@1767236400	Pacific/Auckland	en_NZ	,		3	0	2	1
+now + 90 min	=	now + 90 min	Thursday, 1 January at 4:00 PM	Thursday	1 January at 5:30 PM	1 January at 5:30 PM	t	now + 90 min	1 January at 5:30 PM	1 January at 5:30 PM
+today	=	today	Thursday, 1 January	Thursday	1 January	1 January	t	today	1 January	1 January
+time	=	time	Thursday, 1 January	Auckland	4:00 PM	4:00 PM	t	time	4:00 PM	4:00 PM
+time in Tokyo	=	4:00 PM	Auckland	Tokyo	12:00 PM	12:00 PM	t	4:00 PM	12:00 PM	12:00 PM
+3pm London in Tokyo	=	3:00 PM	London	Tokyo	12:00 AM (tomorrow)	12:00 AM	t	3:00 PM	12:00 AM (tomorrow)	12:00 AM
+1,000 + 234	=	1.000 + 234	Expression	Result	235	235	c	1,000 + 234	235	235
+1,5 million	=	1.5 million	Expression	Result	1,500,000	1500000	c	1,5 million	1500000	1500000
+hypot(3,4)	=	hypot(3.4)	Expression	Result	3.4	3.4	c	hypot(3,4)	3,4	3,4
+round(3.14159,2)	-
+gcd(12,18,8)	-
+lcm(4,6)	-
+atan2(1,1)*4	-
+root(-8,3)	-
+hypot(3m,400cm)	=	hypot(3 m 0.4 cm)	Expression	Meters	3.004 m	3.004 m	c	hypot(3 m 0,4 cm)	3,004 m	3,004 m
+min(1km,999m)	=	min(1 km 0.999 m)	Expression	Kilometers	1.000999 km	1.000999 km	c	min(1 km 0,999 m)	1,000999 km	1,000999 km
+min(1km,1hr)	!	min(1km.1hr)			Cannot add Length and Time.		c	min(1km,1hr)	Cannot add Length and Time.	
+10,500 g	=	10.5 g	Grams	Ounces	0.3703766005 oz	0.3703766005 oz	c	10,5 g	0,3703766005 oz	0,3703766005 oz
+2026-07-24T00:18:00Z	=	2026-07-24T00:18:00Z	Thursday, 1 January	Friday	24 July at 12:18 PM	24 July at 12:18 PM	t	2026-07-24T00:18:00Z	24 July at 12:18 PM	24 July at 12:18 PM
+10,800 s	=	10.8 s	Seconds	Milliseconds	10,800 ms	10800 ms	c	10,8 s	10800 ms	10800 ms
+2,500 m	=	2.5 m	Meters	Feet	8 feet 2.42519685 inches	8 feet 2.42519685 inches	c	2,5 m	8 feet 2,42519685 inches	8 feet 2,42519685 inches
+10,000 cm²	=	10 cm²	Square Centimeters	Square Inches	1.5500031 in²	1.5500031 in²	c	10 cm²	1,5500031 in²	1,5500031 in²
+hrs till 9am	=	hrs till 9am	4:00 PM	9:00 AM	17 hours	17 hours	t	hrs till 9am	17 hours	17 hours
+hrs till july	=	hrs till july	4:00 PM	12:00 AM	4,329 hours	4329 hours	t	hrs till july	4329 hours	4329 hours
+days till 9april	=	days till 9april	Thursday, 1 January	Thursday, 9 April	98 days	98 days	t	days till 9april	98 days	98 days
+days until tomorrow	=	days until tomorrow	Thursday, 1 January	Friday, 2 January	1 day	1 day	t	days until tomorrow	1 day	1 day
+days since 20.7	=	days since 20.7	Sunday, 20 July, 2025	Thursday, 1 January	165 days	165 days	t	days since 20.7	165 days	165 days
+october 28th	=	october 28th	Thursday, 1 January	Wednesday	28 October	28 October	t	october 28th	28 October	28 October
+oct 28th at 1pm	=	oct 28th at 1pm	Thursday, 1 January	Wednesday	28 October at 1:00 PM	28 October at 1:00 PM	t	oct 28th at 1pm	28 October at 1:00 PM	28 October at 1:00 PM
+27 July	=	27 July	Thursday, 1 January	Monday	27 July	27 July	t	27 July	27 July	27 July
+7 August	=	7 August	Thursday, 1 January	Friday	7 August	7 August	t	7 August	7 August	7 August
+24 July at 1:48 AM	=	24 July at 1:48 AM	Thursday, 1 January	Friday	24 July at 1:48 AM	24 July at 1:48 AM	t	24 July at 1:48 AM	24 July at 1:48 AM	24 July at 1:48 AM
+last month	=	last month	Thursday, 1 January	Monday	1 December, 2025	1 December, 2025	t	last month	1 December, 2025	1 December, 2025
+24 June	=	24 June	Thursday, 1 January	Wednesday	24 June	24 June	t	24 June	24 June	24 June
+next year	=	next year	Thursday, 1 January	Friday	1 January, 2027	1 January, 2027	t	next year	1 January, 2027	1 January, 2027
+end of next month	=	end of next month	Thursday, 1 January	Saturday	28 February	28 February	t	end of next month	28 February	28 February
+end of year	=	end of year	Thursday, 1 January	Thursday	31 December	31 December	t	end of year	31 December	31 December
+8,757 hours	=	8.757 hr	Hours	Minutes	525.42 min	525.42 min	c	8,757 hr	525,42 min	525,42 min
+week number	=	week number	Thursday, 1 January, 2026	Week of the Year	1	1	t	week number	1	1
+day of year	=	day of year	Thursday, 1 January, 2026	Day of the Year	1	1	t	day of year	1	1
+age 1990-05-03	=	age 1990-05-03	Thursday, 3 May, 1990	Age	35 years	35 years	t	age 1990-05-03	35 years	35 years
+weeks till 9april	=	weeks till 9april	Thursday, 1 January	Thursday, 9 April	14 weeks	14 weeks	t	weeks till 9april	14 weeks	14 weeks
+week 44 2026	=	week 44 2026	2026	Week of the Year	Mon, 26 Oct – Sun, 1 Nov, 2026	Mon, 26 Oct – Sun, 1 Nov, 2026	t	week 44 2026	Mon, 26 Oct – Sun, 1 Nov, 2026	Mon, 26 Oct – Sun, 1 Nov, 2026
+now	=	now	Thursday, 1 January	Thursday	1 January at 4:00 PM	1 January at 4:00 PM	t	now	1 January at 4:00 PM	1 January at 4:00 PM
+weeks since 3jul	=	weeks since 3jul	Thursday, 3 July, 2025	Thursday, 1 January	26 weeks	26 weeks	t	weeks since 3jul	26 weeks	26 weeks

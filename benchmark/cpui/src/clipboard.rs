@@ -88,7 +88,7 @@ fn answers(clip: &Clip, query: &str) -> bool {
 
 /// A day here, counted from 1970.
 #[derive(Clone, Copy, Default, PartialEq, Eq)]
-struct Day {
+pub struct Day {
     day: i64,
     /// From Sunday on.
     weekday: i64,
@@ -97,7 +97,7 @@ struct Day {
 }
 
 impl Day {
-    fn of(at: f64) -> Day {
+    pub fn of(at: f64) -> Day {
         let at = at as libc::time_t;
         // SAFETY: a `tm` of zeros is one, and both places are there.
         let here = unsafe {
@@ -112,8 +112,8 @@ impl Day {
         }
     }
 
-    /// The section of what was copied then, seen from `now`.
-    fn title(self, now: Day) -> &'static str {
+    /// The section of what happened then, seen from `now`.
+    pub fn title(self, now: Day) -> &'static str {
         let first = if chinese() { 1 } else { 0 };
         let week = now.day - (now.weekday - first).rem_euclid(7);
         match self.day {

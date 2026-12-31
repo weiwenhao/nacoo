@@ -104,6 +104,7 @@ fn main() {
     out('#!target linux\nmod mac\n\n// linux_data.x: made by tools/data.x\n')
     give('WORDS', words())
     give('EMOJI', read('data/emoji.tsv'))
+    give('CALCULATOR', read('data/calculator.tsv'))
     give('PINYIN', read('data/pinyin'))
     give('MARK_LOGO', read('data/pictures/logo.svg'))
     give('MARK_GITHUB', read('data/pictures/github.svg'))

@@ -46,22 +46,6 @@ pub fn start() {
 
 // --- the file ---------------------------------------------------------------------------------------------------------------
 
-fn escaped(ptr<str.buf_t> o, string s) {
-    var from = 0
-    var i = 0
-    for i < s.len() {
-        var c = s[i] as int
-        if c == 92 || c == 10 || c == 9 {
-            o.bytes((s.ref() as int + from) as anyptr, i - from)
-            o.byte(92)
-            if c == 10 { o.byte(110) } else if c == 9 { o.byte(116) } else { o.byte(92) }
-            from = i + 1
-        }
-        i += 1
-    }
-    o.bytes((s.ref() as int + from) as anyptr, s.len() - from)
-}
-
 fn record(ptr<str.buf_t> o, ptr<clip_t> c) {
     o.num(c.id)
     o.byte(9)
@@ -73,7 +57,7 @@ fn record(ptr<str.buf_t> o, ptr<clip_t> c) {
     o.byte(9)
     o.num(c.pin)
     o.byte(9)
-    escaped(o, c.text)
+    o.escaped(c.text)
     o.byte(10)
 }
 
@@ -342,7 +326,7 @@ int seen_day = 0
 
 const TITLES = 6
 
-fn title_of(int t):string {
+pub fn title_of(int t):string {
     if t == 0 { return words.t('Pinned') }
     if t == 1 { return words.t('Today') }
     if t == 2 { return words.t('Yesterday') }
@@ -351,19 +335,20 @@ fn title_of(int t):string {
     return words.t('Earlier')
 }
 
-type day_t = struct {
+pub type day_t = struct {
     int day // since 1970, here
     int weekday
     int month
 }
 
-fn day_of(f64 at):day_t {
+pub fn day_of(f64 at):day_t {
     var t = at as i64 as libc.time_t
     var m = libc.localtime(&t)
     return day_t{day: (at as int + (m.__tm_gmtoff as int)) / 86400, weekday: m.tm_wday as int, month: (m.tm_year as int) * 12 + (m.tm_mon as int)}
 }
 
-fn bucket(f64 at, day_t now):int {
+// Which section of a history something of that time is in: a number for title_of.
+pub fn bucket(f64 at, day_t now):int {
     var d = day_of(at)
     if d.day == now.day { return 1 }
     if d.day == now.day - 1 { return 2 }

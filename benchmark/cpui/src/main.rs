@@ -1,6 +1,8 @@
 //! nacoo, a launcher for macOS.
 
 mod actions;
+mod calc;
+mod card;
 mod clipboard;
 mod clips;
 mod color;
@@ -14,6 +16,7 @@ mod finder;
 mod fuzzy;
 mod glass;
 mod glyphs;
+mod history;
 mod hud;
 mod inbox;
 mod ink;
@@ -34,6 +37,7 @@ mod reader;
 mod screen;
 mod settings;
 mod store;
+mod sums;
 mod usage;
 mod words;
 

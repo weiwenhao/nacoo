@@ -195,6 +195,10 @@ mod ffi {
 
         pub fn mac_date(when: f64, style: i32) -> *mut c_char;
         pub fn mac_bytes(n: i64) -> *mut c_char;
+        pub fn mac_region() -> *mut c_char;
+        pub fn mac_ahead(zone: *const c_char, when: f64) -> i32;
+        pub fn mac_moment(when: f64, zone: *const c_char, letters: *const c_char, fit: i32, locale: *const c_char) -> *mut c_char;
+        pub fn mac_days_away(days: i32, locale: *const c_char) -> *mut c_char;
         pub fn mac_kind(path: *const c_char) -> *mut c_char;
         pub fn mac_app_named(bundle: *const c_char) -> *mut c_char;
         pub fn mac_folder(which: i32) -> *mut c_char;
@@ -246,7 +250,7 @@ fn owned(s: *mut c_char) -> String {
 pub const SCALE: f32 = 2.0;
 
 /// How a text is set: size in points, weight 100–900 and the flags below.
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Default, PartialEq)]
 pub struct Font {
     pub size: f32,
     pub weight: i32,
@@ -732,6 +736,8 @@ pub fn menu_bar(items: Option<&str>) {
 pub enum Data {
     Words = 0,
     Emoji = 1,
+    /// The tables of the calculator.
+    Calculator = 2,
 }
 
 /// What is built into the library.
@@ -1358,6 +1364,35 @@ pub enum Dated {
 pub fn date(when: f64, how: Dated) -> String {
     // SAFETY: no pointers.
     owned(unsafe { ffi::mac_date(when, how as i32) })
+}
+
+/// How the user's region writes and pays; the fields are told in mac.h.
+pub fn region() -> String {
+    // SAFETY: no pointers.
+    owned(unsafe { ffi::mac_region() })
+}
+
+/// How many seconds the clocks of a zone are ahead of UTC at a time; none when there is no such zone.
+pub fn ahead(zone: &str, when: f64) -> Option<i32> {
+    let zone = c(zone);
+    // SAFETY: the string ends with a zero.
+    let seconds = unsafe { ffi::mac_ahead(zone.as_ptr(), when) };
+    (seconds != i32::MIN).then_some(seconds)
+}
+
+/// A time in a zone, in the letters of Unicode's date formats; with `fit` they only say what is shown, and the region how.
+/// `locale` is for tests; empty: the user's.
+pub fn moment(when: f64, zone: &str, letters: &str, fit: bool, locale: &str) -> String {
+    let (zone, letters, locale) = (c(zone), c(letters), c(locale));
+    // SAFETY: the strings end with a zero.
+    owned(unsafe { ffi::mac_moment(when, zone.as_ptr(), letters.as_ptr(), fit.into(), locale.as_ptr()) })
+}
+
+/// "tomorrow", "in 2 days", "2 days ago".
+pub fn days_away(days: i32, locale: &str) -> String {
+    let locale = c(locale);
+    // SAFETY: the string ends with a zero.
+    owned(unsafe { ffi::mac_days_away(days, locale.as_ptr()) })
 }
 
 /// So many bytes as the system writes them.

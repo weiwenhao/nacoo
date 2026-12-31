@@ -1,7 +1,10 @@
 	
+%@ and %@	%1$@和%2$@	%1$@ and %2$@
+%@ at %@	%@ %@	%1$@ at %2$@
 %@ items so far. Results appear when it finishes.	目前已有 %@ 个项目。完成后将显示结果。
 %@ items · Built %@	%@ 个项目 · 构建于 %@	%1$@ items · Built %2$@
 %@↵ saves.	%@↵ 存储。
+(±1 day)	（±1天）
 1 Day	1 天
 1 Month	1 个月
 1 Week	1 周
@@ -12,6 +15,7 @@ A lower value allows less exact matches.	值越低，允许的匹配越宽松。
 A native macOS launcher built for productivity. Fast, lightweight, and open source.	为效率而生的原生 macOS 启动器。快速、轻巧且开源。
 About	关于
 About Nacoo	关于 Nacoo
+Acceleration	加速度
 Accessibility	辅助功能
 Actions	操作
 Activity	活动
@@ -26,6 +30,7 @@ Add…	添加…
 Advanced	高级
 After %lld seconds	%lld 秒后
 After the launcher closes.	启动器关闭后。
+Age	年龄
 Aliases and shortcuts	别名和快捷键
 All Apps Unhidden	已显示所有 App
 All Categories	所有类别
@@ -34,8 +39,12 @@ Allow Nacoo in Accessibility settings, then try again.	请在“辅助功能”�
 Allow Nacoo to control the requested app in Automation settings, then try again.	请在“自动化”设置中允许 Nacoo 控制所请求的 App，然后重试。
 Allows File Search and finding protected app leftovers.	允许文件搜索和查找受保护的应用残留文件。
 Allows pasting and window management.	允许粘贴内容和管理窗口。
+Amount of Substance	物质的量
 An app or web page asked Nacoo to run this. Allow only links you trust.	某个应用或网页请求 Nacoo 运行此项。请只允许你信任的链接。
+Angle	角度
 Animals & Nature	动物与自然
+Annual Interest	年利息
+Annual Payment	年供
 Appearance	外观
 Application	App
 Applications	App
@@ -43,19 +52,38 @@ Applications with unsaved changes may ask you to save.	有未存储更改的 App
 Applications with unsaved changes will ask you to save.	有未存储更改的 App 会要求你存储。
 Archives	归档
 Are you sure you want to delete all clipboard history entries? Pinned entries are kept.	确定要删除所有剪贴板历史记录条目吗？已置顶的条目会被保留。
+Area	面积
 Arrows	箭头
 Audio	音频
+Average	平均值
+Base %lld	%lld 进制
+Binary	二进制
 Bind a key to this command in the settings of your desktop.	请在桌面环境的设置中为这个命令绑定按键。
 Bluetooth Off	蓝牙已关闭
 Bluetooth On	蓝牙已打开
 Bluetooth did not change state. Check Nacoo’s Bluetooth permission.	蓝牙状态未改变。请检查 Nacoo 的蓝牙权限。
+Boolean	布尔值
 Built once, then kept current as files change. Indexing uses extra memory only while it runs.	构建一次，之后随文件变化保持最新。仅在运行时，索引才会占用额外内存。
 CJK Symbols	中日韩符号
+Calculator	计算器
+Calculator History	计算器历史记录
 Cancel	取消
+Cannot add %@ and %@.	无法将 %@ 与 %@ 相加。	Cannot add %1$@ and %2$@.
+Cannot add %@ and Currency.	无法将 %@ 与货币相加。
+Cannot add Currency and %@.	无法将货币与 %@ 相加。
+Cannot combine temperatures with different units.	无法组合单位不同的温度。
+Cannot compare values with different dimensions.	无法比较量纲不同的值。
+Cannot convert %@ to %@.	无法将 %@ 转换为 %@。	Cannot convert %1$@ to %2$@.
+Cannot subtract %@ and %@.	无法将 %@ 与 %@ 相减。	Cannot subtract %1$@ and %2$@.
+Cannot subtract %@ and Currency.	无法将 %@ 与货币相减。
+Cannot subtract Currency and %@.	无法将货币与 %@ 相减。
+Capacitance	电容
 Characters	字符
 Choose how the launcher opens.	选取启动器的打开方式。
 Choose the output volume.	选取输出音量。
+Clamped	限定范围
 Clear History	清除历史记录
+Clear calculation history?	要清除计算历史记录吗？
 Clear clipboard history?	要清除剪贴板历史记录吗？
 Clear history	清除历史记录
 Clear…	清除…
@@ -67,17 +95,23 @@ Close window and pop to root	关闭窗口并返回主搜索
 Color	颜色
 Colors Only	仅颜色
 Column Count	列数
+Combinations	组合数
 Command	命令
 Commands	命令
 Compact	紧凑
 Compact Shortcuts	紧凑模式快捷操作
+Compound Units	复合单位
+Conductance	电导
 Configure Fallbacks…	配置搜索操作…
 Copied	拷贝时间
 Copied file	已拷贝文件
 Copied name	已拷贝名称
 Copied path	已拷贝路径
 Copies from these apps aren't recorded.	不会记录来自这些 App 的拷贝内容。
+Copy Answer	拷贝答案
+Copy Calculation	拷贝计算
 Copy Deeplink	拷贝深层链接
+Copy Expression	拷贝表达式
 Copy File	拷贝文件
 Copy Name	拷贝名称
 Copy Path	拷贝路径
@@ -86,23 +120,40 @@ Couldn’t Move %@ to Trash	无法将 %@ 移到废纸篓
 Couldn’t Open %@	无法打开 %@
 Couldn’t build the file index	无法构建文件索引
 Couldn’t paste. The item is on the clipboard.	无法粘贴。项目已在剪贴板中。
+Count	计数
 Created	创建时间
 Currency	货币
 Dark	深色
 Dark Appearance	深色外观
+Data Transfer Rate	数据传输速率
+Date	日期
+Day of the Month	月内第几天
+Day of the Week	星期
+Day of the Year	年内第几天
+Decimal	十进制
+Decreased	减少后
 Deeplink copied	已拷贝深层链接
 Default action	默认操作
+Degrees, Minutes, Seconds	度分秒
 Delete All	全部删除
 Delete All Entries	删除所有条目
 Delete Entry	删除条目
+Density	密度
+Digital Storage	数字存储
 Dimensions	尺寸
 Disables the feature and its associated shortcuts.	停用此功能及其相关快捷键。
+Discounted	折后
 Dismiss Notifications	清除通知
+Division of temperature values is not supported.	不支持对温度值进行除法运算。
+Do math, convert units, or search your past calculations…	进行运算、转换单位，或搜索过往计算…
 Documents	文稿
 Drag to move the launcher	拖移以重新定位
+Duration	时长
 Earlier	更早
 Edit Entry	编辑条目
 Eject All Disks	推出所有磁盘
+Electric Charge	电荷
+Electric Current	电流
 Emails Only	仅电子邮件
 Emoji	表情符号
 Emoji & Symbols	表情与符号
@@ -117,10 +168,13 @@ Enable Emoji Search	启用表情搜索
 Enable File Search	启用文件搜索
 Enable System Actions	启用系统操作
 Enable System Settings	启用系统设置
+Energy	能量
 English	英语
 Escape Key Behavior	Esc 键行为
+Every past calculation goes. This can't be undone.	所有过往计算都将被清除。此操作无法撤销。
 Excluded Applications	已排除的 App
 Expanded	展开
+Expression	表达式
 Fallbacks	搜索操作
 Favorites	个人收藏
 Features	功能
@@ -140,15 +194,23 @@ Folder	文件夹
 Folders	文件夹
 Follow the cursor across displays	跨显示器跟随光标
 Food & Drink	食物与饮料
+Force	力
 Force Quit Application	强制退出 App
 Forever	永久
+Fraction	分数
+Frequency	频率
 Frequently Used	常用
+Fuel Consumption	燃料消耗
+Fuel Economy	燃油经济性
 Full Disk Access	完全磁盘访问权限
 Full Disk Access required	需要完全磁盘访问权限
+Future Value	终值
 General	通用
 Global Shortcuts	全局快捷键
 Grant Access…	授予访问权限…
 Granted	已授权
+Growth Rate	增长率
+Hexadecimal	十六进制
 Hidden Files Hidden	已隐藏隐藏文件
 Hidden Files Shown	已显示隐藏文件
 Hidden from search · Shortcut still works	已从搜索中隐藏 · 快捷键仍然有效
@@ -156,6 +218,7 @@ Hide All Apps Except Frontmost	隐藏除最前方外的所有 App
 Hide from Search	从搜索中隐藏
 High	高
 History	历史记录
+Hours, Minutes, Seconds	时分秒
 Ignore Patterns	忽略规则
 Image	图像
 Images	图像
@@ -163,20 +226,26 @@ Images Only	仅图像
 Immediately	立即
 Include file results in the launcher	在启动器中显示文件搜索结果
 Include hidden files	包括隐藏文件
+Increased	加成后
 Index	索引
 Indexed Items	已索引的项目
 Indexes your disk for instant results. Needs Full Disk Access.	为你的磁盘建立索引以便即时获得结果。需要完全磁盘访问权限。
 Indexing your disk…	正在为你的磁盘建立索引…
 Indexing… %@ items	正在建立索引…%@ 个项目
+Inductance	电感
 Information	信息
+Interest	利息
+Investment	所需投资
 Keep copied items ready to reuse.	让拷贝的项目随时可供重复使用。
 Keep history for	历史记录保留时长
 Keys & Technical	按键与技术
 Language	语言
+Lap Time	圈速
 Launch at login	登录时打开
 Launcher	启动器
 Learned privately from the results you pick.	结果顺序会根据你在启动器中的选择调整。
 Learned ranking	按使用习惯排序
+Length	长度
 Library	资源库
 Light	浅色
 Light Appearance	浅色外观
@@ -185,13 +254,23 @@ Links Only	仅链接
 Lock Screen	锁定屏幕
 Log Out	退出登录
 Log out now?	要立即退出登录吗？
+Logarithm	对数
 Low	低
+Magnetic Flux	磁通量
+Magnetic Flux Density	磁通密度
 Matching folders are skipped while indexing. A name like node_modules or *.tmp matches anywhere; a path like ~/Movies skips that folder.	建立索引时会跳过匹配的文件夹。像 node_modules 或 *.tmp 这样的名称会在任意位置匹配；像 ~/Movies 这样的路径则会跳过该文件夹。
 Math	数学
+Maximum	最大值
+Median	中位数
 Medium	中
 Microphone Muted	麦克风已静音
 Microphone Unmuted	麦克风已取消静音
+Midpoint	中点
+Minimum	最小值
 Modified	修改时间
+Molar Mass	摩尔质量
+Monthly Interest	月利息
+Monthly Payment	月供
 Move Down in Pinned	在置顶项中下移
 Move Favorite Down	下移个人收藏
 Move Favorite Up	上移个人收藏
@@ -200,6 +279,8 @@ Move the launcher by dragging the search bar.	拖移搜索栏以移动启动器�
 Move to Trash	移到废纸篓
 Moved to Trash	已移到废纸篓
 Movie	电影
+Multiplication of these unit values is not supported.	不支持对这些单位值进行乘法运算。
+Multiplier	倍数
 Muted	已静音
 Name	名称
 Navigate back or close window	返回或关闭窗口
@@ -211,6 +292,7 @@ No archives found	未找到归档
 No audio found	未找到音频
 No audio input device is available.	没有可用的音频输入设备。
 No audio output device is available.	没有可用的音频输出设备。
+No calculations yet	还没有计算记录
 No colors in clipboard history	剪贴板历史记录中没有颜色
 No documents found	未找到文稿
 No email addresses in clipboard history	剪贴板历史记录中没有电子邮件地址
@@ -222,6 +304,7 @@ No images found	未找到图像
 No images in clipboard history	剪贴板历史记录中没有图像
 No links in clipboard history	剪贴板历史记录中没有链接
 No matches for “%@”.	没有与“%@”匹配的项目。
+No matching calculations	没有匹配的计算记录
 No text in clipboard history	剪贴板历史记录中没有文本
 No videos found	未找到视频
 Not granted	未授权
@@ -230,8 +313,10 @@ Nothing here yet.	这里还没有内容。
 Nothing left to paste	没有可粘贴的内容了
 Nothing to offer — their features are off.	没有可提供的内容，其功能已关闭。
 Notifications Dismissed	已清除通知
+Number format	数字格式
 OK	好
 Objects	物件
+Octal	八进制
 Off	关闭
 Only these folders and their contents are indexed. Subfolders already included do not need to be added separately.	仅为这些文件夹及其内容建立索引。已包含的子文件夹无需单独添加。
 Open	打开
@@ -254,15 +339,29 @@ Paste as Plain Text	粘贴为纯文本
 Paste as Plain Text to %@	将纯文本粘贴到 %@
 Paste to %@	粘贴到 %@
 Path	路径
+Per Person	每人
+Percent Change	变化百分比
+Percentage	百分比
 Permissions	权限
+Permutations	排列数
 Pin %@	置顶 %@
 Pin Entry	置顶条目
 Pinned	已置顶
+Pitch	音高
+Pixel Area	像素面积
+Pixel Density	像素密度
+Pixels	像素
 Play / Pause	播放 / 暂停
 Pop to Root Search	返回主搜索
+Power	功率
+Present Value	现值
 Press another key	添加密钥
 Press ↵ to open Privacy & Security, then select Nacoo under Full Disk Access.	按 ↵ 打开“隐私与安全性”，然后在“完全磁盘访问权限”中选择 Nacoo。
+Pressure	压强
 Previous Track	上一首
+Prime Number	质数
+Proportion	比例
+Put Answer in Search Bar	将答案放入搜索栏
 Quick Look	快速查看
 Quit %@	退出 %@
 Quit %lld applications?	要退出 %lld 个 App 吗？
@@ -270,25 +369,35 @@ Quit All	全部退出
 Quit All Applications	退出所有 App
 Quit Application	退出 App
 Quit Nacoo	退出 Nacoo
+Rate	费率
+Ratio	比率
 Rebuild Index	重建索引
 Recent	最近
 Record Hotkey	录制快捷键
+Remainder	余数
+Remaining	剩余
 Remove from Favorites	从个人收藏中移除
 Removes every entry except pinned ones.	移除除已置顶条目外的所有条目。
 Required	必填
 Reset Ranking	重置排序
 Reset learned launcher ranking?	要重置按使用习惯调整的排序吗？
 Reset…	重置…
+Resistance	电阻
 Restart	重新启动
 Restart Application	重新启动 App
 Restart your Mac?	要重新启动你的 Mac 吗？
 Restore Defaults	恢复默认设置
+Result	结果
 Results	结果
+Return	回报率
+Root	方根
+Rounded	已四舍五入
 Run Command	运行命令
 Run Once	运行一次
 Run System Action	运行系统操作
 Run “%@” from a link?	要从链接运行“%@”吗？
 Save	存储
+Scientific	科学计数法
 Search	搜索
 Search Emoji & Symbols	搜索表情与符号
 Search Files	搜索文件
@@ -334,9 +443,12 @@ Smileys & People	表情与人物
 Some disks could not be ejected:\n\n%@	部分磁盘无法推出：\n\n%@
 Source	来源
 Space	空格
+Speed	速度
 Stage Manager Off	台前调度已关闭
 Stage Manager On	台前调度已打开
+Standard Deviation	标准差
 Suggestions	建议
+Sum	总和
 Symbol	符号
 Symbols	符号
 System	系统
@@ -344,6 +456,8 @@ System Action	系统操作
 System Actions	系统操作
 System Setting	系统设置项
 System Settings	系统设置
+Tax	税额
+Temperature	温度
 Text	文本
 Text Only	仅文本
 That file has moved or been deleted.	该文件已被移动或删除。
@@ -360,11 +474,14 @@ This can't be undone.	此操作无法撤销。
 This macOS version does not expose Bluetooth power control.	此 macOS 版本不提供蓝牙电源控制。
 This macOS version does not expose screen locking.	此 macOS 版本不提供屏幕锁定功能。
 This version of Notification Center exposes no dismiss control Nacoo can use.	此版本的通知中心未提供 Nacoo 可用的清除控制。
+Time Saved	节省时间
+Timespan	时间跨度
 Nacoo Settings	Nacoo 设置
 Nacoo can index every folder.	Nacoo 可以为每个文件夹建立索引。
 Nacoo can’t open this link	Nacoo 无法打开此链接
 Nacoo knows no “%@”	Nacoo 没有“%@”这个命令
 Nacoo will relearn your preferred results as you use the launcher.	随着你使用启动器，Nacoo 会重新学习你偏好的结果。
+Tip	小费
 Today	今天
 Toggle Bluetooth	切换蓝牙
 Toggle Hidden Files	切换隐藏文件显示
@@ -373,6 +490,10 @@ Toggle Mute	切换静音
 Toggle Stage Manager	切换台前调度
 Toggle System Appearance	切换系统外观
 Too long to save. Keep it under %@ characters.	太长，无法存储。请保持在 %@ 个字符以内。
+Torque	扭矩
+Total	总计
+Total Interest	总利息
+Total Payment	还款总额
 Trash Emptied	废纸篓已清倒
 Trash Is Already Empty	废纸篓已经是空的
 Travel & Places	旅行与地点
@@ -384,16 +505,26 @@ Type a shortcut	输入快捷键
 Type to filter entries…	输入以筛选条目…
 Type to search files and folders	输入以搜索文件和文件夹
 Unhide All Hidden Apps	显示所有隐藏的 App
+Unix Milliseconds	Unix 毫秒
+Unix Seconds	Unix 秒
 Unpin %@	取消置顶 %@
 Unpin Entry	取消置顶条目
 Use “%@” with…	用以下方式使用“%@”…
+Value	值
 Version %@ (%@)	版本 %@（%@）	Version %1$@ (%2$@)
 Videos	视频
+Voltage	电压
+Volume	体积
+Volume Flow Rate	体积流量
 Waiting for Full Disk Access	正在等待完全磁盘访问权限
 Waiting for a shortcut…	正在聆听…
+Week of the Month	月内周数
+Week of the Year	年内周数
+Weight	重量
 When the search field is empty.	搜索栏为空时。
 Where	位置
 Window mode	窗口模式
+With a decimal comma, use ; to separate arguments.	使用逗号作为小数分隔符时，以 ; 分隔参数。
 Words	单词数
 Yesterday	昨天
 Zoom In	放大
@@ -404,6 +535,7 @@ macOS could not change mute state (error %@).	macOS 无法更改静音状态（�
 macOS could not change the output volume (error %@).	macOS 无法更改输出音量（错误 %@）。
 macOS did not save the requested setting.	macOS 未保存请求的设置。
 node_modules, *.tmp or ~/Movies	node_modules、*.tmp 或 ~/Movies
+unit-category-time	时间	Time
 © 2026 weiwenhao · Released under Apache-2.0	© 2026 weiwenhao · 基于 Apache-2.0 发布
 “%@” Failed	“%@”失败
 “%@” is turned off	“%@”已关闭

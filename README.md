@@ -13,7 +13,7 @@
 
 Press <kbd>⌥</kbd> <kbd>Space</kbd> and start typing: apps, files, clipboard history, emoji and system settings, all in one place.
 
-- **Fast.** On screen 34 ms after you press the shortcut.
+- **Fast.** On screen 33 ms after you press the shortcut.
 - **Small.** 4 MB on disk, 12 MB of memory while open.
 - **Private.** No account, no telemetry, no network connections. Your data stays on your Mac.
 - **At home on macOS.** Liquid Glass, light and dark mode, English and Simplified Chinese.
@@ -37,6 +37,7 @@ Press <kbd>⌥</kbd> <kbd>Space</kbd> and start typing: apps, files, clipboard h
 
 And also:
 
+- **Calculator**: sums, percentages, units, dates and time zones, answered as you type. Answers you copy are kept in a history.
 - **Apps and System Settings**: open any app or settings pane. Results you pick often move up.
 - **32 system actions**: sleep, lock, volume, dark mode, empty Trash and more.
 - **Global shortcuts and aliases** for any app, action or command.
@@ -48,11 +49,11 @@ On a Mac mini M4, compared with the same app written in Rust with [CPUI](https:/
 
 | | Nacoo | Rust+CPUI | Tinycast |
 |---|---:|---:|---:|
-| Shortcut to screen | **34 ms** | 36 ms | 72 ms |
-| Launch to screen | **121 ms** | 125 ms | 359 ms |
+| Shortcut to screen | **33 ms** | **33 ms** | 71 ms |
+| Launch to screen | **117 ms** | 118 ms | 401 ms |
 | Memory while open | **12 MB** | 17 MB | 57 MB |
-| CPU time to scroll 100 rows | **0.32 s** | 0.42 s | 1.12 s |
-| Executable size | **3.7 MB** | 4.9 MB | 20.7 MB |
+| CPU time to scroll 100 rows | **0.30 s** | 0.44 s | 1.15 s |
+| Executable size | **4.2 MB** | 5.4 MB | 20.7 MB |
 
 Tinycast has more features than Nacoo. They were turned off for the test, but still count towards its size. See the [full benchmark](benchmark).
 
@@ -115,7 +116,7 @@ data/        emoji and translations
 benchmark/   benchmark, with the same app written in Rust with CPUI
 ```
 
-`make` builds `build/Nacoo.app`, or `build/nacoo` on Linux, where `make test` runs the tests. The [design notes](docs/design.md) describe how it works.
+`make` builds `build/Nacoo.app`, or `build/nacoo` on Linux, and `make test` runs the tests. The [design notes](docs/design.md) describe how it works.
 
 ## License
 

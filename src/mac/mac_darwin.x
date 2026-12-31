@@ -304,7 +304,7 @@ fn took(anyptr p):string {
     return s
 }
 
-// Where the words (0) and the emoji (1) lie, and how many bytes.
+// Where the words (0), the emoji (1) and the tables of the calculator (2) lie, and how many bytes.
 pub fn data(int which):(anyptr, int) {
     i64 n = 0
     var p = c_data(which as i32, &n)
@@ -642,3 +642,24 @@ pub fn bytes(int n):string { return took(c_bytes(n as i64)) }
 pub fn kind(string path):string { return took(c_kind(z(path))) }
 pub fn app_named(string bundle):string { return took(c_app_named(z(bundle))) }
 pub fn folder(int which):string { return took(c_folder(which as i32)) }
+
+// --- the calculator ---------------------------------------------------------------------------------------------------------
+
+#linkid mac_region
+fn c_region():anyptr
+
+#linkid mac_ahead
+fn c_ahead(anyptr zone, f64 when):i32
+
+#linkid mac_moment
+fn c_moment(f64 when, anyptr zone, anyptr letters, i32 fit, anyptr locale):anyptr
+
+#linkid mac_days_away
+fn c_days_away(i32 days, anyptr locale):anyptr
+
+pub fn region():string { return took(c_region()) }
+// NO_ZONE when there is no such zone.
+pub fn ahead(string zone, f64 when):int { return c_ahead(z(zone), when) as int }
+// `locale` is for tests; empty: the user's.
+pub fn moment(f64 when, string zone, string letters, bool fit, string locale):string { return took(c_moment(when, z(zone), z(letters), one(fit), z(locale))) }
+pub fn days_away(int days, string locale):string { return took(c_days_away(days as i32, z(locale))) }

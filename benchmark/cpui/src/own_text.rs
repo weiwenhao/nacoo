@@ -110,7 +110,7 @@ fn ascent(font: Font) -> f32 {
     (font.size * if font.flags & mac::FIXED != 0 { 0.9282 } else { 0.9668 }).round()
 }
 
-fn line_height(font: Font) -> f32 {
+pub fn line_height(font: Font) -> f32 {
     ascent(font) + (font.size * if font.flags & mac::FIXED != 0 { 0.2358 } else { 0.2109 }).ceil()
 }
 

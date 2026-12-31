@@ -234,7 +234,7 @@ impl Screen for Files {
     }
 
     /// ↵ also leads to where the user can let us read the disk.
-    fn acts(&self, core: &Core) -> bool {
+    fn acts(&self, core: &Core, _: &Browse) -> bool {
         self.count() > 0 || core.files.state() == State::Locked
     }
 
@@ -268,7 +268,7 @@ impl Screen for Files {
 
     fn perform(&mut self, core: &mut Core, browse: &mut Browse, act: Act) -> Option<Then> {
         let Some(hit) = self.hits.get(browse.selection).cloned() else {
-            let asks = act == Act::Run && self.acts(core);
+            let asks = act == Act::Run && self.acts(core, browse);
             return asks.then(|| {
                 mac::allowed(Leave::Files, true);
                 Then::Leave { back: false }

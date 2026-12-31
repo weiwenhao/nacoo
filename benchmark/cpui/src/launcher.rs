@@ -36,6 +36,8 @@ enum What {
     File(u32),
     /// Looks for the query with another screen.
     Fallback,
+    /// The calculator's.
+    Card,
 }
 
 enum Row {
@@ -52,6 +54,7 @@ struct Seen {
     usage: u32,
     store: u32,
     files: u32,
+    card: u32,
 }
 
 #[derive(Default)]
@@ -122,7 +125,7 @@ impl Launcher {
     fn entry<'a>(&self, core: &'a Core, browse: &Browse) -> Option<&'a Entry> {
         match self.selected(browse)? {
             What::Entry(at) => Some(&core.items.all[at as usize]),
-            What::File(_) | What::Fallback => None,
+            What::File(_) | What::Fallback | What::Card => None,
         }
     }
 
@@ -131,7 +134,7 @@ impl Launcher {
         match self.what(pick)? {
             What::Entry(at) => Some(core.items.all[at as usize].key.to_string()),
             What::File(at) => Some(self.files[at as usize].key()),
-            What::Fallback => None,
+            What::Fallback | What::Card => None,
         }
     }
 
@@ -284,6 +287,7 @@ impl Launcher {
 /// What one of the program's own commands asks for.
 fn command(id: &str) -> Then {
     match id {
+        "command:calculator-history" => Then::Enter(Mode::Sums),
         "command:clipboard-history" => Then::Enter(Mode::Clips),
         "command:search-emoji" => Then::Enter(Mode::Emoji),
         "command:search-files" => Then::Enter(Mode::Files),
@@ -321,11 +325,13 @@ pub fn run(core: &mut Core, at: usize, query: &str) -> Then {
 impl Screen for Launcher {
     fn update(&mut self, core: &mut Core, browse: &mut Browse) {
         core.items.settle(&core.store);
+        core.ask(&browse.query);
         let same = self.seen.query == browse.query.text()
             && self.seen.items == core.items.version
             && self.seen.usage == core.usage.version
             && self.seen.store == core.store.version
-            && self.seen.files == core.files.version;
+            && self.seen.files == core.files.version
+            && self.seen.card == core.card.version;
         if same {
             return;
         }
@@ -335,11 +341,17 @@ impl Screen for Launcher {
             usage: core.usage.version,
             store: core.store.version,
             files: core.files.version,
+            card: core.card.version,
         };
         self.rows.clear();
         self.picks.clear();
         self.files.clear();
         self.height = ABOVE;
+        if core.card.is_there() {
+            self.head(t("Calculator"));
+            self.line(What::Card);
+            self.height += core.card.tall + 4.0 - HIGH;
+        }
         self.answer = rank::answer(&core.items, &core.store, &core.usage, browse.query.text());
         let Answer {
             favorites,
@@ -386,10 +398,15 @@ impl Screen for Launcher {
         self.picks.len()
     }
 
+    fn acts(&self, core: &Core, browse: &Browse) -> bool {
+        self.selected(browse).is_some_and(|what| what != What::Card || core.card.acts())
+    }
+
     fn verb(&self, core: &Core, browse: &Browse) -> Cow<'static, str> {
         let verb = match self.selected(browse) {
             Some(What::Entry(at)) => core.items.all[at as usize].kind.verb(),
             Some(What::File(at)) => files::verb(&self.files[at as usize]),
+            Some(What::Card) => t("Copy Answer"),
             Some(What::Fallback) | None => t("Search Files"),
         };
         verb.into()
@@ -397,8 +414,10 @@ impl Screen for Launcher {
 
     fn menu(&self, core: &Core, browse: &Browse) -> Menu {
         let (up, down) = self.moves(browse);
-        if let Some(What::File(at)) = self.selected(browse) {
-            return files::menu(core, &self.files[at as usize], up, down);
+        match self.selected(browse) {
+            Some(What::File(at)) => return files::menu(core, &self.files[at as usize], up, down),
+            Some(What::Card) => return core.card.menu(),
+            _ => {}
         }
         let Some(entry) = self.entry(core, browse) else {
             let name = t("Search Files");
@@ -461,11 +480,13 @@ impl Screen for Launcher {
             return match self.what(slot).filter(|_| slot < self.pinned)? {
                 What::Entry(at) => Some(run(core, at as usize, "")),
                 What::File(at) => files::perform(core, &self.files[at as usize], Act::Run),
-                What::Fallback => None,
+                What::Fallback | What::Card => None,
             };
         }
-        if self.selected(browse)? == What::Fallback {
-            return (act == Act::Run).then_some(Then::Search(Mode::Files));
+        match self.selected(browse)? {
+            What::Fallback => return (act == Act::Run).then_some(Then::Search(Mode::Files)),
+            What::Card => return core.card.perform(&mut core.sums, act),
+            What::Entry(_) | What::File(_) => {}
         }
         let then = self.act_on(core, browse, act);
         if then == Some(Then::Stay) {
@@ -491,7 +512,11 @@ impl Screen for Launcher {
         } = browse;
         let place = rect(0.0, 0.0, SIZE.0, SIZE.1);
         list.show(pen, place, self.height, |pen, shown| {
-            let first = self.rows.partition_point(|(y, _)| y + HIGH <= shown.start);
+            let high = |row: &Row| match row {
+                Row::Line(_, What::Card) => core.card.tall,
+                _ => HIGH,
+            };
+            let first = self.rows.partition_point(|(y, row)| y + high(row) <= shown.start);
             let rows = self.rows[first..].iter().take_while(|(y, _)| *y < shown.end);
             for (i, (y, row)) in rows.enumerate() {
                 let (pick, what) = match row {
@@ -507,7 +532,7 @@ impl Screen for Launcher {
                     }
                     Row::Line(pick, what) => (*pick, *what),
                 };
-                let r = rect(INSET, *y, SIZE.0 - 2.0 * INSET, HIGH);
+                let r = rect(INSET, *y, SIZE.0 - 2.0 * INSET, high(row));
                 let back = back(pick == *selection, hover.armed);
                 let area = pen.part(("row", pick), r, back, |pen| {
                     hover.rest(pen, Rect { y: r.y - shown.start, ..r });
@@ -519,6 +544,10 @@ impl Screen for Launcher {
                             None
                         }
                         What::Fallback => core.items.find("command:search-files"),
+                        What::Card => {
+                            core.card.draw(pen);
+                            None
+                        }
                     };
                     if let Some(at) = entry {
                         self.draw_entry(pen, core, &core.items.all[at], number);

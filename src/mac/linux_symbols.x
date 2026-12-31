@@ -19,6 +19,7 @@ fn icon_for(string name):int {
     if s == 'arrow.clockwise' { return icons.ICON_REFRESH }
     if s == 'arrow.counterclockwise' { return icons.ICON_ROTATE_CCW }
     if s == 'arrow.down' { return icons.ICON_ARROW_DOWN }
+    if s == 'arrow.right' { return icons.ICON_ARROW_RIGHT }
     if s == 'arrow.right.doc.on.clipboard' { return icons.ICON_CLIPBOARD_CHECK }
     if s == 'arrow.turn.down.right' { return icons.ICON_INDENT }
     if s == 'arrow.up' { return icons.ICON_ARROW_UP }
@@ -77,6 +78,7 @@ fn icon_for(string name):int {
     if s == 'pin' || s == 'pin.slash' { return icons.ICON_PIN }
     if s == 'playpause' { return icons.ICON_PLAY }
     if s == 'plus' { return icons.ICON_PLUS }
+    if s == 'plus.forwardslash.minus' { return icons.ICON_PERCENT }
     if s == 'plus.magnifyingglass' { return icons.ICON_ZOOM_IN }
     if s == 'power' { return icons.ICON_POWER }
     if s == 'rectangle.portrait.and.arrow.right' { return icons.ICON_LOG_OUT }
@@ -89,7 +91,7 @@ fn icon_for(string name):int {
     if s == 'squares.leading.rectangle' { return icons.ICON_LAYERS }
     if s == 'star' || s == 'star.slash' { return icons.ICON_STAR }
     if s == 'terminal' { return icons.ICON_TERMINAL }
-    if s == 'textformat' { return icons.ICON_TYPE }
+    if s == 'text.cursor' || s == 'textformat' { return icons.ICON_TYPE }
     if s == 'trash' || s == 'trash.slash' { return icons.ICON_TRASH }
     if s == 'waveform' { return icons.ICON_MUSIC_NOTE }
     if s == 'xmark.circle' { return icons.ICON_ERROR }

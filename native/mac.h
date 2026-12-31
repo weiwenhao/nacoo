@@ -149,7 +149,8 @@ void mac_menu_bar(const char *items);
 
 // --- words ----------------------------------------------------------------------------------------------------------------
 
-// What is built into the library, not to be freed: 0 the interface's words in each language, 1 the emoji and their names.
+// What is built into the library, not to be freed: 0 the interface's words in each language, 1 the emoji and their names,
+// 2 the tables of the calculator.
 const char *mac_data(int32_t which, int64_t *n);
 void mac_language(const char *name);         // the one the settings ask for, "" or "system" for the system's: dates, sizes, kinds of files and
                                              // the order of names go by it at once, why something failed when the program starts again
@@ -270,6 +271,18 @@ char *mac_key_name(int32_t code);
 // The next keys go to MAC_KEY and nowhere else; so do modifiers alone as they go down and up, with the key code 0xffff.
 void mac_record(int32_t on);
 
+// --- the calculator -------------------------------------------------------------------------------------------------------
+
+// How the user's region writes, tabs between: decimal separator, grouping separator (may be empty), digits in the first group, in those left
+// of it (0: the same), time zone, first day of the week (1 Sunday), days that its first week of a year has at least.
+char *mac_region(void);
+// How many seconds the clocks of `zone` are ahead of UTC at `when` (seconds since 1970); INT32_MIN: there is no such zone.
+int32_t mac_ahead(const char *zone, double when);
+// `when` in `zone`, in the letters of Unicode's date formats. With `fit` they only say what is shown: the order, the signs, and with j whether
+// there are 12 or 24 hours, are the region's. `locale` is for tests; null: the user's.
+char *mac_moment(double when, const char *zone, const char *letters, int32_t fit, const char *locale);
+char *mac_days_away(int32_t days, const char *locale); // "tomorrow", "in 2 days", "2 days ago"
+
 // --- the system -----------------------------------------------------------------------------------------------------------
 
 void mac_action(const char *id, float value); // as in the list of system actions; ends with MAC_ACTED
@@ -277,7 +290,8 @@ int32_t mac_volume(float *level);             // 1 muted
 int32_t mac_trash_asks(void);                 // whether Finder asks before it empties the trash
 int32_t mac_allowed(int32_t what, int32_t ask); // 0 accessibility, 1 all files
 int32_t mac_login_item(int32_t set);          // 1 on, 0 off, -1 only tells
-// A date as the system writes it: 0 today's as a word and the time to a second, 1 the same to a minute, 2 how long ago.
+// A date as the system writes it: 0 today's as a word and the time to a second, 1 the same to a minute, 2 how long ago,
+// 3 as 1 in the middle of a sentence.
 char *mac_date(double when, int32_t style);
 char *mac_bytes(int64_t n);
 char *mac_kind(const char *path);             // what kind of file, in the user's language

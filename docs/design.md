@@ -8,9 +8,9 @@ same pixels: `src/` in nax with cpui-x, `benchmark/cpui/` in Rust with cpui. Bot
 
 1. The launcher: apps, panes of System Settings, system actions, commands; favorites, suggestions, aliases, compact bar, menus.
 2. Clipboard history. 3. Emoji and symbols. 4. File search. 5. System actions, with their dialogs and messages.
-6. Global shortcuts for each entry. 7. Settings.
+6. Global shortcuts for each entry. 7. Settings. 8. The calculator and its history.
 
-Nothing else of Tinycast: no calculator, AI, widgets, notes, quicklinks, snippets, window management, calendar, dictation,
+Nothing else of Tinycast: no AI, widgets, notes, quicklinks, snippets, window management, calendar, dictation,
 extensions, backup, iCloud, updates, onboarding, hyper key, input source switching, text recognition in images. A row, menu item or pane
 that only serves one of these is left out. Tinycast's name is written nacoo.
 
@@ -65,12 +65,14 @@ field `\\`, `\n`, `\t` stand for backslash, line end, tab. Lists inside a value 
   | `emoji` | 1, 0 | 1 |
   | `emoji.columns` | as Tinycast | 8 |
   | `emoji.tone` | 0–5 | 0 |
+  | `calculator.format` | `system`, `english`: how numbers are read and written | system |
 
   Entry keys: an app's or pane's bundle id (its path if it has none), `system-action:<id>`, `command:<id>` with the ids
-  `clipboard-history`, `paste-sequentially`, `search-emoji`, `search-files`, `settings`, `about`, `quit`.
+  `calculator-history`, `clipboard-history`, `paste-sequentially`, `search-emoji`, `search-files`, `settings`, `about`, `quit`.
 - `usage`: what was opened: key, when its score is down to 1, when it was opened last, the terms it was found by.
 - `clips`: id, seconds, `T`/`F`/`I`, bundle id copied from, pinned (order, 0 not), text or paths or the picture's path. Newest last.
 - `emoji`: glyph, uses, last use, pinned (order, 0 not).
+- `sums`: what was calculated: seconds, expression, answer, the answer as it is copied, all as in English. Newest last, 200 at most.
 - `index`: what `FileIndexHelper` writes, described in mac.h. Not there while file search is off.
 - `lock`: empty; the launcher that runs holds a lock on it.
 - `early`: what the launcher's first frame asked for; `drawn`: pictures that take the system long, up to 24 MB. Both can be deleted; see native/early.m
@@ -83,7 +85,7 @@ without pages is not there.
 
 | page | what stays of it |
 |---|---|
-| General (`general`) | Show Launcher; Language, Launch at login, Show in menu bar, Pop to Root Search, Escape Key Behavior; Appearance, Show animations, Window mode, Follow the cursor across displays, Drag to move the launcher; Compact shortcuts (while compact); Show suggestions, Search sensitivity, Learned ranking |
+| General (`general`) | Show Launcher; Language, Launch at login, Show in menu bar, Pop to Root Search, Escape Key Behavior; Appearance, Show animations, Window mode, Follow the cursor across displays, Drag to move the launcher; Compact shortcuts (while compact); Number format; Show suggestions, Search sensitivity, Learned ranking |
 | Permissions (`permissions`) | Accessibility, Full Disk Access |
 | Applications (`applications`) | all |
 | System Settings (`system-settings`) | all |
@@ -95,7 +97,7 @@ without pages is not there.
 | Emoji & Symbols (`emoji`) | all |
 | About (`about`) | the icon (`mac_icon` of the running bundle), name, version, line below; Links with one row: `:github`, "GitHub", `github.com/weiwenhao/nacoo`; the line at the bottom |
 
-Not there: updates, the welcome guide, icon style, interface size, switching the input source, the hyper key, number format, links from
+Not there: updates, the welcome guide, icon style, interface size, switching the input source, the hyper key, links from
 other apps. A switch writes `settings` and tells the other process at once (`mac_tell`), as Tinycast's do; there is no Save.
 
 ## Links
@@ -103,6 +105,29 @@ other apps. A switch writes `settings` and tells the other process at once (`mac
 `nacoo://command/<id>`, `nacoo://system-action/<id>`, `nacoo://settings/<pane>`. Any web page can hold one, so one from outside (`MAC_OPEN`
 with value 1) may open a screen, a pane or the settings, and asks before it does anything else ("Run “…” from a link?", Run Once). An
 action that asks by itself still does so afterwards. A link that names nothing here says "Nacoo can’t open this link".
+
+## Calculator
+
+What Tinycast's `CalculatorEngine` answers, with the same words, digits and labels, written once in each language (`src/calc/`,
+`benchmark/cpui/src/calc/`). Units, currencies, time zones, elements, ingredients and the days that go by the moon are in
+`data/calculator.tsv`, which `tools/calculator.swift` writes out of Tinycast's package. It is read with the first query that may be a
+calculation; until then the calculator costs nothing but its place in the file. The days that go by the moon are known from 1900 to 2199.
+
+The engine is asked with every change of the query, and gives nothing, an answer or an error. An answer is a card above all rows, in the
+launcher and on the page Calculator History: ↵ copies it, ⌘↵ puts it into the search field, ⇧⌘↵ copies the calculation with it. Each of them
+also adds it to `sums`. An error can only be read. All of it is kept as in English, with a decimal point; what is typed is read, and what is
+shown and copied is written, as the region has it (`mac_region`), or as in English if the settings say so.
+
+Nacoo does not use the network, so there are no exchange rates: what needs one has no answer, and neither has an amount of money alone.
+Sums in one currency have, and bitcoins become satoshis. This is the only thing in which it answers less than Tinycast.
+
+The loops that every query goes through a hundred times, for a word in a list and for the next separator, are in asm (`src/calc/scan.x`) and
+look at 16 bytes at once. The small functions that many places call are kept out of line (`#inline never`), or each place has a copy.
+
+`tests/calculator/answers.tsv` has what Tinycast answers without rates to 820 queries at nine places and times, one for each kind of answer and more
+where the region matters; `tools/calculator.swift` wrote it too. `make test` asks the nax version the same and shows what differs, and
+`cargo test` the Rust version. It also tries the asm: each instruction of `src/simd.x` with every register in every place
+(`tests/calculator/simd.py` writes that test), and the loops against plain ones, on text that ends where the memory does.
 
 ## File search
 
@@ -138,7 +163,7 @@ it all that is left. After Chinese the system's ellipsis is PingFang's, which is
 
 ## Words
 
-`data/words.tsv`: the English text as it stands in Tinycast's sources is the key; `tools/words.py` takes the keys that stand as literals in `src/*.x`, `benchmark/cpui/src/*.rs` and `native/*.m` from Tinycast's catalog. English and Simplified Chinese.
+`data/words.tsv`: the English text as it stands in Tinycast's sources is the key; `tools/words.py` takes the keys that stand as literals in `src/*.x`, `benchmark/cpui/src/*.rs` and `native/*.m` from Tinycast's two catalogs, that of the app and that of the calculator. English and Simplified Chinese.
 
 What the system says follows the chosen language too: dates, sizes, kinds of files, the order of names. Each process reads `language` from the settings
 before anything else and sets `AppleLanguages` for itself, as if it had been started with it (`mac_speak`). A process keeps the language it was started

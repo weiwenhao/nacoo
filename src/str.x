@@ -60,6 +60,7 @@ pub fn next_frame() {
 }
 
 // Room for `n` bytes and a zero after them, for the frame.
+#inline never
 fn place(int n):int {
     var p = 0
     if turn { p = heap_b.alloc(n + 1) as int } else { p = heap_a.alloc(n + 1) as int }
@@ -106,6 +107,7 @@ pub type buf_t = struct { vec<u8> b }
 
 pub fn buf():buf_t { return buf_t{b: vec<u8>.alloc(&ac.heap, 0, 0)} }
 
+#inline never
 pub fn buf_t.byte(*self, int c) { self.b.push(c as u8) }
 
 pub fn buf_t.bytes(*self, anyptr p, int n) {
@@ -133,6 +135,23 @@ pub fn buf_t.reserve(*self, int n) {
 
 pub fn buf_t.add(*self, string s) { self.bytes(s.ref(), s.len()) }
 
+// The same with a backslash and a letter for each line end, tab and backslash. words.plain reads it.
+pub fn buf_t.escaped(*self, string s) {
+    var from = 0
+    var i = 0
+    for i < s.len() {
+        var c = s[i] as int
+        if c == 92 || c == 10 || c == 9 {
+            self.bytes((s.ref() as int + from) as anyptr, i - from)
+            self.byte(92)
+            if c == 10 { self.byte(110) } else if c == 9 { self.byte(116) } else { self.byte(92) }
+            from = i + 1
+        }
+        i += 1
+    }
+    self.bytes((s.ref() as int + from) as anyptr, s.len() - from)
+}
+
 pub fn buf_t.num(*self, int v) {
     if v < 0 {
         self.byte(45)
@@ -151,6 +170,7 @@ pub fn buf_t.pad2(*self, int v) {
 pub fn buf_t.len(*self):int { return self.b.len() }
 pub fn buf_t.clear(*self) { clear<u8>(&self.b) }
 
+#inline never
 pub fn buf_t.ref(*self):anyptr {
     if self.b.len() == 0 { return ''.ref() }
     return &self.b[0] as anyptr

@@ -7,6 +7,7 @@ NSString *mac_folded(NSString *s); // as mac_fold has it
 void mac_post(int32_t kind, int32_t value, NSString *text);
 void mac_wake(void);
 void mac_listen_again(void); // for when the program is opened again; after finishLaunching, which puts AppKit's own in its place
+NSLocale *mac_locale(void); // of the user's region, in the language the settings ask for
 void mac_speak(void); // makes the process speak the language of the settings; before the system is asked for a text
 int mac_second(void); // 1: a launcher with the same files runs already, and was told to show itself
 NSRunningApplication *mac_before(void); // the app used before the panel came

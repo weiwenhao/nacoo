@@ -1,0 +1,1471 @@
+#units
+B/s	Bytes per Second	dataRate	1.0	0.0	B/s
+Bps	Bytes per Second	dataRate	1.0	0.0	Bps
+Da	Daltons	weight	1.6605390666e-27	0.0	Da|amu|dalton|daltons
+GB/s	Gigabytes per Second	dataRate	1000000000.0	0.0	GB/s
+GBps	Gigabytes per Second	dataRate	1000000000.0	0.0	GBps
+GHz	Gigahertz	frequency	1000000000.0	0.0	GHz
+GJ	Gigajoules	energy	1000000000.0	0.0	GJ|gigajoule|gigajoules
+GN	Giganewtons	force	1000000000.0	0.0	GN|giganewton|giganewtons
+GPa	Gigapascals	pressure	1000000000.0	0.0	GPa|gigapascal|gigapascals
+GW	Gigawatts	power	1000000000.0	0.0	GW|gigawatt|gigawatts
+GWh	Gigawatt Hours	energy	3600000000000.0	0.0	GWh|gigawatthour|gigawatthours|gwh
+Gbit	Gigabits	digitalStorage	125000000.0	0.0	Gbit
+Gbit/s	Gigabits per Second	dataRate	125000000.0	0.0	Gbit/s
+Gg	Gigagrams	weight	1000000.0	0.0	Gg|gigagram|gigagrams
+GiB/s	Gibibytes per Second	dataRate	1073741824.0	0.0	GiB/s
+Gibit	Gibibits	digitalStorage	134217728.0	0.0	Gibit
+Gibit/s	Gibibits per Second	dataRate	134217728.0	0.0	Gibit/s
+Gm	Gigameters	length	1000000000.0	0.0	Gm|gigameter|gigameters
+Gs	Gigaseconds	time	1000000000.0	0.0	Gs|gigasecond|gigaseconds
+kBps	Kilobytes per Second	dataRate	1000.0	0.0	KBps|kBps
+KiB/s	Kibibytes per Second	dataRate	1024.0	0.0	KiB/s
+Kibit	Kibibits	digitalStorage	128.0	0.0	Kibit
+Kibit/s	Kibibits per Second	dataRate	128.0	0.0	Kibit/s
+MA	Megaamperes	electricCurrent	1000000.0	0.0	MA|megaamp|megaamps
+MAh	Megaampere Hours	electricCharge	3600000000.0	0.0	MAh
+MB/s	Megabytes per Second	dataRate	1000000.0	0.0	MB/s
+MBps	Megabytes per Second	dataRate	1000000.0	0.0	MBps
+MHz	Megahertz	frequency	1000000.0	0.0	MHz
+MJ	Megajoules	energy	1000000.0	0.0	MJ|megajoule|megajoules
+MN	Meganewtons	force	1000000.0	0.0	MN|meganewton|meganewtons
+MPa	Megapascals	pressure	1000000.0	0.0	MPa|megapascal|megapascals
+MV	Megavolts	voltage	1000000.0	0.0	MV|megavolt|megavolts
+MW	Megawatts	power	1000000.0	0.0	MW|megawatt|megawatts
+MWh	Megawatt Hours	energy	3600000000.0	0.0	MWh|megawatthour|megawatthours
+Mbit	Megabits	digitalStorage	125000.0	0.0	Mbit
+Mbit/s	Megabits per Second	dataRate	125000.0	0.0	Mbit/s
+Mg	Megagrams	weight	1000.0	0.0	Mg|megagram|megagrams
+MiB/s	Mebibytes per Second	dataRate	1048576.0	0.0	MiB/s
+Mibit	Mebibits	digitalStorage	131072.0	0.0	Mibit
+Mibit/s	Mebibits per Second	dataRate	131072.0	0.0	Mibit/s
+Mm	Megameters	length	1000000.0	0.0	Mm|megameter|megameters
+Ms	Megaseconds	time	1000000.0	0.0	Ms|megasecond|megaseconds
+MΩ	Megohms	resistance	1000000.0	0.0	MΩ|megohm|megohms
+N·m	Newton Meters	torque	1.0	0.0	Nm|newton meter|newton meters|newton metre|newton metres|newtonmeter|newtonmeters
+PHz	Petahertz	frequency	1000000000000000.0	0.0	PHz|petahertz
+PJ	Petajoules	energy	1000000000000000.0	0.0	PJ|petajoule|petajoules
+PN	Petanewtons	force	1000000000000000.0	0.0	PN|petanewton|petanewtons
+PPa	Petapascals	pressure	1000000000000000.0	0.0	PPa|petapascal|petapascals
+PS	Metric Horsepower	power	735.49875	0.0	PS|metric horsepower
+PW	Petawatts	power	1000000000000000.0	0.0	PW|petawatt|petawatts
+Pg	Petagrams	weight	1000000000000.0	0.0	Pg|petagram|petagrams
+Pm	Petameters	length	1000000000000000.0	0.0	Pm|petameter|petameters
+Ps	Petaseconds	time	1000000000000000.0	0.0	Ps|petasecond|petaseconds
+TB/s	Terabytes per Second	dataRate	1000000000000.0	0.0	TB/s
+TBps	Terabytes per Second	dataRate	1000000000000.0	0.0	TBps
+THz	Terahertz	frequency	1000000000000.0	0.0	THz|terahertz
+TJ	Terajoules	energy	1000000000000.0	0.0	TJ|terajoule|terajoules
+TN	Teranewtons	force	1000000000000.0	0.0	TN|teranewton|teranewtons
+TPa	Terapascals	pressure	1000000000000.0	0.0	TPa|terapascal|terapascals
+TW	Terawatts	power	1000000000000.0	0.0	TW|terawatt|terawatts
+TWh	Terawatt Hours	energy	3600000000000000.0	0.0	TWh|terawatthour|terawatthours|twh
+Tbit	Terabits	digitalStorage	125000000000.0	0.0	Tbit
+Tbit/s	Terabits per Second	dataRate	125000000000.0	0.0	Tbit/s
+Tg	Teragrams	weight	1000000000.0	0.0	Tg|teragram|teragrams
+TiB/s	Tebibytes per Second	dataRate	1099511627776.0	0.0	TiB/s
+Tibit	Tebibits	digitalStorage	137438953472.0	0.0	Tibit
+Tibit/s	Tebibits per Second	dataRate	137438953472.0	0.0	Tibit/s
+Tm	Terameters	length	1000000000000.0	0.0	Tm|terameter|terameters
+Ts	Teraseconds	time	1000000000000.0	0.0	Ts|terasecond|teraseconds
+A	Amperes	electricCurrent	1.0	0.0	a|amp|ampere|amperes|amps
+acre	Acres	area	4046.8564224	0.0	acre|acres
+acre ft	Acre-Feet	volume	1233.48183754752	0.0	acre feet|acre foot
+Ah	Ampere Hours	electricCharge	3600.0	0.0	ah|amphour|amphours
+Å	Ångströms	length	1e-10	0.0	angstrom|angstroms|å|ångström|ångströms
+arcmin	Arcminutes	angle	0.0002908882086657216	0.0	arcmin|arcminute|arcminutes
+arcsec	Arcseconds	angle	4.84813681109536e-06	0.0	arcsec|arcsecond|arcseconds
+As	Coulombs	electricCharge	1.0	0.0	as|coulomb|coulombs
+au	Astronomical Units	length	149597870700.0	0.0	astronomical unit|astronomical units|au
+atm	Atmospheres	pressure	101325.0	0.0	atm|atmosphere|atmospheres
+B	Bytes	digitalStorage	1.0	0.0	b|byte|bytes
+bar	Bar	pressure	100000.0	0.0	bar|bars
+bbl	Barrels	volume	0.158987294928	0.0	barrel|barrels|bbl
+bit	Bits	digitalStorage	0.125	0.0	bit|bits
+bpm	Beats per Minute	frequency	0.016666666666666666	0.0	bpm
+bps	Bits per Second	dataRate	0.125	0.0	bps
+BTU	British Thermal Units	energy	1055.05585262	0.0	btu
+BTU/h	BTU per Hour	power	0.29307107017222	0.0	btu/h|btu/hr|btuh
+bu	Bushels	volume	0.03523907016688	0.0	bu|bushel|bushels
+workdays	Workdays	time	28800.0	0.0	businessday|businessdays|workday|workdays
+°C	Celsius	temperature	1.0	273.15	c|celsius|centigrade|°c|ºc
+cHz	Centihertz	frequency	0.01	0.0	cHz|centihertz
+cJ	Centijoules	energy	0.01	0.0	cJ|centijoule|centijoules
+cN	Centinewtons	force	0.01	0.0	cN|centinewton|centinewtons
+cPa	Centipascals	pressure	0.01	0.0	cPa|centipascal|centipascals
+cW	Centiwatts	power	0.01	0.0	cW|centiwatt|centiwatts
+cal	Calories	energy	4.184	0.0	cal|calorie|calories
+ct	Carats	weight	0.0002	0.0	carat|carats|ct
+cm³	Cubic Centimeters	volume	1e-06	0.0	cc|cm3|cubic centimeter|cubic centimeters|cubic centimetre|cubic centimetres
+cg	Centigrams	weight	1e-05	0.0	centigram|centigrams|cg
+cL	Centiliters	volume	1e-05	0.0	centiliter|centiliters|centilitre|centilitres|cl
+cm	Centimeters	length	0.01	0.0	centimeter|centimeters|centimetre|centimetres|cm
+cs	Centiseconds	time	0.01	0.0	centisecond|centiseconds|cs
+century	Centuries	time	3155695200.0	0.0	centuries|century
+ch	Chains	length	20.1168	0.0	ch|chain|chains
+cm²	Square Centimeters	area	0.0001	0.0	cm2|sq cm|sqcm|square centimeter|square centimeters|square centimetre|square centimetres
+cord	Cords	volume	3.624556363776	0.0	cord|cords
+ft³	Cubic Feet	volume	0.028316846592	0.0	cu ft|cubic feet|cubic foot|ft3
+in³	Cubic Inches	volume	1.6387064e-05	0.0	cu in|cubic inch|cubic inches|in3
+m³	Cubic Meters	volume	1.0	0.0	cu m|cubic meter|cubic meters|cubic metre|cubic metres|m3
+yd³	Cubic Yards	volume	0.764554857984	0.0	cu yd|cubic yard|cubic yards|yd3
+km³	Cubic Kilometers	volume	1000000000.0	0.0	cubic kilometer|cubic kilometers|cubic kilometre|cubic kilometres|cubic km|km3
+mi³	Cubic Miles	volume	4168181825.4405794	0.0	cubic mi|cubic mile|cubic miles|mi3
+cup	Cups	volume	0.0002365882365	0.0	cup|cups
+cwt	Hundredweight	weight	45.359237	0.0	cwt|hundredweight
+day	Days	time	86400.0	0.0	d|day|days
+dHz	Decihertz	frequency	0.1	0.0	dHz|decihertz
+dJ	Decijoules	energy	0.1	0.0	dJ|decijoule|decijoules
+dN	Decinewtons	force	0.1	0.0	dN|decinewton|decinewtons
+dPa	Decipascals	pressure	0.1	0.0	dPa|decipascal|decipascals
+dW	Deciwatts	power	0.1	0.0	dW|deciwatt|deciwatts
+decade	Decades	time	315569520.0	0.0	decade|decades
+dg	Decigrams	weight	0.0001	0.0	decigram|decigrams|dg
+dL	Deciliters	volume	0.0001	0.0	deciliter|deciliters|decilitre|decilitres|dl
+dm	Decimeters	length	0.1	0.0	decimeter|decimeters|decimetre|decimetres|dm
+ds	Deciseconds	time	0.1	0.0	decisecond|deciseconds|ds
+deg	Degrees	angle	0.017453292519943295	0.0	deg|degree|degrees|°
+dm²	Square Decimeters	area	0.01	0.0	dm2|sqdm
+dm³	Cubic Decimeters	volume	0.001	0.0	dm3
+dwt	Pennyweights	weight	0.00155517384	0.0	dwt|pennyweight|pennyweights
+dyn	Dynes	force	1e-05	0.0	dyn|dyne|dynes
+EB	Exabytes	digitalStorage	1e+18	0.0	eb|exabyte|exabytes
+EiB	Exbibytes	digitalStorage	1.152921504606847e+18	0.0	eib|exbibyte|exbibytes
+eV	Electronvolts	energy	1.602176634e-19	0.0	electronvolt|electronvolts|ev
+em	EM	pixels	16.0	0.0	em|ems
+erg	Ergs	energy	1e-07	0.0	erg|ergs
+°F	Fahrenheit	temperature	0.5555555555555556	255.3722222222222	f|fahrenheit|°f|ºf
+F	Farads	capacitance	1.0	0.0	farad|farads
+fathom	Fathoms	length	1.8288	0.0	fathom|fathoms
+ft	Feet	length	0.3048	0.0	feet|foot|ft
+fl oz	Fluid Ounces	volume	2.95735295625e-05	0.0	fl oz|floz
+ft·lbf	Foot-Pounds	energy	1.3558179483314003	0.0	foot pound|foot pounds|ftlb|ftlbf
+fortnight	Fortnights	time	1209600.0	0.0	fortnight|fortnights
+ft/min	Feet per Minute	speed	0.00508	0.0	fpm|ft/min
+ft/s	Feet per Second	speed	0.3048	0.0	fps|ft/s|ft/sec
+ft/s²	Feet per Second Squared	acceleration	0.3048	0.0	fps2|ft/s2
+ft²	Square Feet	area	0.09290304	0.0	ft2|sq ft|sqft|square feet|square foot
+furlong	Furlongs	length	201.168	0.0	furlong|furlongs
+g	Grams	weight	0.001	0.0	g|gram|grams
+gee	Standard Gravity	acceleration	9.80665	0.0	g-force|gee|gforce
+gal	Gallons	volume	0.003785411784	0.0	gal|gallon|gallons
+gal/min	Gallons per Minute	volumeFlow	6.30901964e-05	0.0	gal/min|gpm
+G	Gauss	magneticFluxDensity	0.0001	0.0	gauss
+GB	Gigabytes	digitalStorage	1000000000.0	0.0	gb|gigabyte|gigabytes
+Gbps	Gigabits per Second	dataRate	125000000.0	0.0	gb/s|gbit/s|gbps
+GeV	Gigaelectronvolts	energy	1.602176634e-10	0.0	gev
+GHz	Gigahertz	frequency	1000000000.0	0.0	ghz|gigahertz
+GiB	Gibibytes	digitalStorage	1073741824.0	0.0	gib|gibibyte|gibibytes
+gill	Gills	volume	0.00011829411825	0.0	gill|gills
+grad	Gradians	angle	0.015707963267948967	0.0	gon|grad|gradian|gradians|grads
+gr	Grains	weight	6.479891e-05	0.0	grain|grains
+hr	Hours	time	3600.0	0.0	h|hour|hours|hr|hrs
+ha	Hectares	area	10000.0	0.0	ha|hectare|hectares
+H	Henries	inductance	1.0	0.0	henries|henry|henrys
+Hz	Hertz	frequency	1.0	0.0	hertz|hz
+hp	Horsepower	power	745.6998715822702	0.0	horsepower|hp
+hPa	Hectopascals	pressure	100.0	0.0	hpa
+UK gal	UK Gallons	volume	0.00454609	0.0	imperial gallon|imperial gallons|ukgal|ukgallon|ukgallons
+UK pt	UK Pints	volume	0.00056826125	0.0	imperial pint|imperial pints|ukpint|ukpints|ukpt
+UK qt	UK Quarts	volume	0.0011365225	0.0	imperial quart|imperial quarts|ukqt|ukquart|ukquarts
+UK tbsp	UK Tablespoons	volume	1.7758164062499997e-05	0.0	imperial tablespoon|imperial tablespoons|uktbsp
+UK tsp	UK Teaspoons	volume	5.919388020833333e-06	0.0	imperial teaspoon|imperial teaspoons|uktsp
+in	Inches	length	0.0254	0.0	in|inch|inches
+in/s	Inches per Second	speed	0.0254	0.0	in/s|ips
+in²	Square Inches	area	0.00064516	0.0	in2|sq in|sqin|square inch|square inches
+inHg	Inches of Mercury	pressure	3386.389	0.0	inhg
+J	Joules	energy	1.0	0.0	j|joule|joules
+shot	Shots	volume	4.436029434375e-05	0.0	jigger|jiggers|shot|shots
+K	Kelvin	temperature	1.0	0.0	k|kelvin|kelvins
+kA	Kiloamperes	electricCurrent	1000.0	0.0	kA|kiloamp|kiloampere|kiloamperes|kiloamps
+kB/s	Kilobytes per Second	dataRate	1000.0	0.0	kB/s
+kHz	Kilohertz	frequency	1000.0	0.0	kHz
+kJ	Kilojoules	energy	1000.0	0.0	kJ
+kN	Kilonewtons	force	1000.0	0.0	kN|kilonewton|kilonewtons
+kPa	Kilopascals	pressure	1000.0	0.0	kPa|kilopascal|kilopascals
+kW	Kilowatts	power	1000.0	0.0	kW
+kB	Kilobytes	digitalStorage	1000.0	0.0	kb|kilobyte|kilobytes
+Kbps	Kilobits per Second	dataRate	125.0	0.0	kb/s|kbps
+kbit	Kilobits	digitalStorage	125.0	0.0	kbit
+kbit/s	Kilobits per Second	dataRate	125.0	0.0	kbit/s
+kcal	Kilocalories	energy	4184.0	0.0	kcal|kilocalorie|kilocalories
+keV	Kiloelectronvolts	energy	1.602176634e-16	0.0	kev
+kg	Kilograms	weight	1.0	0.0	kg|kilo|kilogram|kilograms|kilos
+kgf	Kilograms Force	force	9.80665	0.0	kgf|kilogramforce|kp
+kHz	Kilohertz	frequency	1000.0	0.0	khz|kilohertz
+KiB	Kibibytes	digitalStorage	1024.0	0.0	kib|kibibyte|kibibytes
+kΩ	Kilohms	resistance	1000.0	0.0	kilohm|kilohms|kiloohm|kiloohms|kohm|kohms|kω
+kJ	Kilojoules	energy	1000.0	0.0	kilojoule|kilojoules|kj
+kL	Kiloliters	volume	1.0	0.0	kiloliter|kiloliters|kilolitre|kilolitres|kl
+km	Kilometers	length	1000.0	0.0	kilometer|kilometers|kilometre|kilometres|km
+ks	Kiloseconds	time	1000.0	0.0	kilosecond|kiloseconds|ks
+kV	Kilovolts	voltage	1000.0	0.0	kilovolt|kilovolts|kv
+kW	Kilowatts	power	1000.0	0.0	kilowatt|kilowatts|kw
+km/h	Kilometers per Hour	speed	0.2777777777777778	0.0	km/h|km/hr|kmh|kmph|kph
+km/L	Kilometers per Liter	fuelEconomy	1000000.0	0.0	km/l
+km/s	Kilometers per Second	speed	1000.0	0.0	km/s|km/sec
+km²	Square Kilometers	area	1000000.0	0.0	km2|sq km|sqkm|square kilometer|square kilometers|square kilometre|square kilometres
+kn	Knots	speed	0.5144444444444445	0.0	kn|knot|knots
+kPa	Kilopascals	pressure	1000.0	0.0	kpa
+ksi	KSI	pressure	6894757.293168	0.0	ksi
+kWh	Kilowatt Hours	energy	3600000.0	0.0	kwh
+L	Liters	volume	0.001	0.0	l|liter|liters|litre|litres
+L/100km	Liters per 100 Kilometers	fuelConsumption	1e-08	0.0	l/100km
+L/h	Liters per Hour	volumeFlow	2.7777777777777776e-07	0.0	l/h|l/hr|lph
+L/min	Liters per Minute	volumeFlow	1.6666666666666667e-05	0.0	l/min|lpm
+L/s	Liters per Second	volumeFlow	0.001	0.0	l/s|l/sec
+lb	Pounds	weight	0.45359237	0.0	lb|lbs|pound|pounds
+lb·ft	Pound Feet	torque	1.3558179483314003	0.0	lb ft|lbf ft|lbft|pound feet|pound foot
+lbf	Pounds Force	force	4.4482216152605	0.0	lbf|poundforce
+lb·in	Pound Inches	torque	0.1129848290276167	0.0	lbin
+league	Leagues	length	4828.032	0.0	league|leagues
+ls	Light Seconds	length	299792458.0	0.0	light second|light seconds|lightsecond|lightseconds|ls
+ly	Light Years	length	9.4607304725808e+15	0.0	light year|light years|lightyear|lightyears|ly
+long ton	UK Tons	weight	1016.0469088	0.0	longton|ukton
+m	Meters	length	1.0	0.0	m|meter|meters|metre|metres
+m/s	Meters per Second	speed	1.0	0.0	m/s|m/sec|mps
+m/s²	Meters per Second Squared	acceleration	1.0	0.0	m/s2|mps2
+m²	Square Meters	area	1.0	0.0	m2|sq m|sqm|square meter|square meters|square metre|square metres
+m³/h	Cubic Meters per Hour	volumeFlow	0.0002777777777777778	0.0	m3/h|m3/hr
+m³/s	Cubic Meters per Second	volumeFlow	1.0	0.0	m3/s|m3/sec
+mF	Millifarads	capacitance	0.001	0.0	mF|millifarad|millifarads
+mH	Millihenries	inductance	0.001	0.0	mH|millihenries|millihenry|millihenrys
+mHz	Millihertz	frequency	0.001	0.0	mHz|millihertz
+mJ	Millijoules	energy	0.001	0.0	mJ|millijoule|millijoules
+mN	Millinewtons	force	0.001	0.0	mN|millinewton|millinewtons
+mPa	Millipascals	pressure	0.001	0.0	mPa|millipascal|millipascals
+mT	Milliteslas	magneticFluxDensity	0.001	0.0	mT|millitesla|milliteslas
+mW	Milliwatts	power	0.001	0.0	mW
+mA	Milliamperes	electricCurrent	0.001	0.0	ma|milliamp|milliampere|milliamperes|milliamps
+mach	Mach	speed	340.29	0.0	mach
+mAh	Milliampere Hours	electricCharge	3.6	0.0	mah|milliamphour|milliamphours
+MB	Megabytes	digitalStorage	1000000.0	0.0	mb|megabyte|megabytes
+Mbps	Megabits per Second	dataRate	125000.0	0.0	mb/s|mbit/s|mbps
+mbar	Millibar	pressure	100.0	0.0	mbar|millibar|millibars
+MiB	Mebibytes	digitalStorage	1048576.0	0.0	mebibyte|mebibytes|mib
+MHz	Megahertz	frequency	1000000.0	0.0	megahertz|mhz
+ML	Megaliters	volume	1000.0	0.0	megaliter|megaliters|megalitre|megalitres
+metric cup	Metric Cups	volume	0.00025	0.0	metric cup|metric cups
+MeV	Megaelectronvolts	energy	1.602176634e-13	0.0	mev
+mg	Milligrams	weight	1e-06	0.0	mg|milligram|milligrams
+mi	Miles	length	1609.344	0.0	mi|mile|miles
+mph	Miles per Hour	speed	0.44704	0.0	mi/h|mi/hr|mph
+mi²	Square Miles	area	2589988.110336	0.0	mi2|sq mi|sqmi|square mile|square miles
+µA	Microamperes	electricCurrent	1e-06	0.0	microamp|microamps|ua|µa|μa
+µF	Microfarads	capacitance	1e-06	0.0	microfarad|microfarads|uf|µf|μf
+µg	Micrograms	weight	1e-09	0.0	microgram|micrograms|ug|µg|μg
+µH	Microhenries	inductance	1e-06	0.0	microhenries|microhenry|microhenrys|uh|µh|μh
+µHz	Microhertz	frequency	1e-06	0.0	microhertz|uHz|µHz|μHz
+µJ	Microjoules	energy	1e-06	0.0	microjoule|microjoules|uJ|µJ|μJ
+µL	Microliters	volume	1e-09	0.0	microliter|microliters|microlitre|microlitres|ul|µl|μl
+µm	Micrometers	length	1e-06	0.0	micrometer|micrometers|micrometre|micrometres|micron|microns|um|µm|μm
+µmol	Micromoles	substance	1e-06	0.0	micromole|micromoles|umol|µmol|μmol
+µN	Micronewtons	force	1e-06	0.0	micronewton|micronewtons|uN|µN|μN
+µΩ	Microohms	resistance	1e-06	0.0	microohm|microohms|µω|μω
+µPa	Micropascals	pressure	1e-06	0.0	micropascal|micropascals|uPa|µPa|μPa
+µs	Microseconds	time	1e-06	0.0	microsecond|microseconds|us|µs|μs
+µS	Microsiemens	conductance	1e-06	0.0	microsiemens
+µT	Microteslas	magneticFluxDensity	1e-06	0.0	microtesla|microteslas|µt|μt
+µV	Microvolts	voltage	1e-06	0.0	microvolt|microvolts|uv|µv|μv
+µW	Microwatts	power	1e-06	0.0	microwatt|microwatts|uW|µW|μW
+millennium	Millennia	time	31556952000.0	0.0	millennia|millennium|millenniums
+mL	Milliliters	volume	1e-06	0.0	milliliter|milliliters|millilitre|millilitres|ml
+mm	Millimeters	length	0.001	0.0	millimeter|millimeters|millimetre|millimetres|mm
+mmol	Millimoles	substance	0.001	0.0	millimole|millimoles|mmol
+mΩ	Milliohms	resistance	0.001	0.0	milliohm|milliohms|mω
+ms	Milliseconds	time	0.001	0.0	millisecond|milliseconds|ms
+mS	Millisiemens	conductance	0.001	0.0	millisiemens
+mV	Millivolts	voltage	0.001	0.0	millivolt|millivolts|mv
+mW	Milliwatts	power	0.001	0.0	milliwatt|milliwatts|mw
+mWb	Milliwebers	magneticFlux	0.001	0.0	milliweber|milliwebers|mwb
+min	Minutes	time	60.0	0.0	min|mins|minute|minutes
+mm²	Square Millimeters	area	1e-06	0.0	mm2|sq mm|sqmm|square millimeter|square millimeters|square millimetre|square millimetres
+mm³	Cubic Millimeters	volume	1e-09	0.0	mm3
+mmHg	Millimeters of Mercury	pressure	133.322387415	0.0	mmhg
+mo	Months	time	2629746.0	0.0	mo|month|months
+mol	Moles	substance	1.0	0.0	mol|mole|moles
+mpg	Miles per Gallon	fuelEconomy	425143.707430272	0.0	mpg
+mWh	Milliwatt Hours	energy	3.6	0.0	mwh
+N	Newtons	force	1.0	0.0	n|newton|newtons
+nHz	Nanohertz	frequency	1e-09	0.0	nHz|nanohertz
+nJ	Nanojoules	energy	1e-09	0.0	nJ|nanojoule|nanojoules
+nN	Nanonewtons	force	1e-09	0.0	nN|nanonewton|nanonewtons
+nPa	Nanopascals	pressure	1e-09	0.0	nPa|nanopascal|nanopascals
+nW	Nanowatts	power	1e-09	0.0	nW|nanowatt|nanowatts
+nF	Nanofarads	capacitance	1e-09	0.0	nanofarad|nanofarads|nf
+ng	Nanograms	weight	1.0000000000000002e-12	0.0	nanogram|nanograms|ng
+nm	Nanometers	length	1e-09	0.0	nanometer|nanometers|nm
+nmol	Nanomoles	substance	1e-09	0.0	nanomole|nanomoles|nmol
+ns	Nanoseconds	time	1e-09	0.0	nanosecond|nanoseconds|ns
+nmi	Nautical Miles	length	1852.0	0.0	nautical mile|nautical miles|nauticalmile|nauticalmiles|nmi
+nibble	Nibbles	digitalStorage	0.5	0.0	nibble|nibbles
+Ω	Ohms	resistance	1.0	0.0	ohm|ohms|ω
+oz	Ounces	weight	0.028349523125	0.0	ounce|ounces|oz
+oz·in	Ounce Inches	torque	0.00706155176214271	0.0	ozin
+ozt	Troy Ounces	weight	0.0311034768	0.0	ozt|troy ounce|troy ounces|troy oz
+pHz	Picohertz	frequency	1e-12	0.0	pHz|picohertz
+pJ	Picojoules	energy	1e-12	0.0	pJ|picojoule|picojoules
+pN	Piconewtons	force	1e-12	0.0	pN|piconewton|piconewtons
+pPa	Picopascals	pressure	1e-12	0.0	pPa|picopascal|picopascals
+pW	Picowatts	power	1e-12	0.0	pW|picowatt|picowatts
+Pa	Pascals	pressure	1.0	0.0	pa|pascal|pascals
+pc	Parsecs	length	3.085677581491367e+16	0.0	parsec|parsecs|pc
+PB	Petabytes	digitalStorage	1000000000000000.0	0.0	pb|petabyte|petabytes
+pdl	Poundals	force	0.138254954376	0.0	pdl|poundal|poundals
+PiB	Pebibytes	digitalStorage	1125899906842624.0	0.0	pebibyte|pebibytes|pib
+pF	Picofarads	capacitance	1e-12	0.0	pf|picofarad|picofarads
+pg	Picograms	weight	1e-15	0.0	pg|picogram|picograms
+pm	Picometers	length	1e-12	0.0	picometer|picometers|pm
+ps	Picoseconds	time	1e-12	0.0	picosecond|picoseconds|ps
+pt	Pints	volume	0.000473176473	0.0	pint|pints|pt
+px	Pixels	pixels	1.0	0.0	pixel|pixels|px
+ppi	Pixels per Inch	pixelDensity	39.37007874015748	0.0	pixels/inch|ppi|px/in|px/inch|px/inches
+psi	PSI	pressure	6894.757293168	0.0	psi
+px/cm	Pixels per Centimeter	pixelDensity	100.0	0.0	px/cm
+px/m	Pixels per Meter	pixelDensity	1.0	0.0	px/m
+px/mm	Pixels per Millimeter	pixelDensity	1000.0	0.0	px/mm
+px²	Square Pixels	pixelArea	1.0	0.0	px2
+qt	Quarts	volume	0.000946352946	0.0	qt|quart|quarts
+rad	Radians	angle	1.0	0.0	rad|radian|radians
+rad/s	Radians per Second	frequency	0.15915494309189535	0.0	rad/s
+rem	REM	pixels	16.0	0.0	rem|rems
+turn	Turns	angle	6.283185307179586	0.0	rev|revolution|revolutions|turn|turns
+rps	Revolutions per Second	frequency	1.0	0.0	rev/s|rps
+rod	Rods	length	5.0292	0.0	rod|rods
+rpm	Revolutions per Minute	frequency	0.016666666666666666	0.0	rpm
+s	Seconds	time	1.0	0.0	s|sec|second|seconds|secs
+short ton	US Tons	weight	907.18474	0.0	shortton|uston
+S	Siemens	conductance	1.0	0.0	siemens
+slug	Slugs	weight	14.593902937206364	0.0	slug|slugs
+yd²	Square Yards	area	0.83612736	0.0	sq yd|square yard|square yards|sqyd|yd2
+st	Stone	weight	6.35029318	0.0	st|stone
+t	Tonnes	weight	1000.0	0.0	t|ton|tonne|tonnes|tons
+tbsp	Tablespoons	volume	1.478676478125e-05	0.0	tablespoon|tablespoons|tbsp
+TB	Terabytes	digitalStorage	1000000000000.0	0.0	tb|terabyte|terabytes
+Tbps	Terabits per Second	dataRate	125000000000.0	0.0	tb/s|tbit/s|tbps
+tsp	Teaspoons	volume	4.92892159375e-06	0.0	teaspoon|teaspoons|tsp
+TiB	Tebibytes	digitalStorage	1099511627776.0	0.0	tebibyte|tebibytes|tib
+T	Teslas	magneticFluxDensity	1.0	0.0	tesla|teslas
+thm	Therms	energy	105480400.0	0.0	therm|therms|thm
+TNT	Tons of TNT	energy	4184000000.0	0.0	tnt
+Torr	Torr	pressure	133.32236842105263	0.0	torr
+UK fl oz	UK Fluid Ounces	volume	2.84130625e-05	0.0	ukfloz
+V	Volts	voltage	1.0	0.0	v|volt|volts
+W	Watts	power	1.0	0.0	w|watt|watts
+Wb	Webers	magneticFlux	1.0	0.0	wb|weber|webers
+week	Weeks	time	604800.0	0.0	week|weeks|wk
+Wh	Watt Hours	energy	3600.0	0.0	wh
+yd	Yards	length	0.9144	0.0	yard|yards|yd
+YB	Yottabytes	digitalStorage	1e+24	0.0	yb|yottabyte|yottabytes
+yr	Years	time	31556952.0	0.0	year|years|yr
+ZB	Zettabytes	digitalStorage	1e+21	0.0	zb|zettabyte|zettabytes
+#money
+ADA	Cardano	ada|cardano
+AED	UAE Dirham	aed|dirham|dirhams
+AFN	Afghan Afghani	afghani|afghanis|afn
+ALL	Albanian Lek	all|lek|leke|lekë
+AMD	Armenian Dram	amd|dram|drams
+AOA	Angolan Kwanza	aoa|kwanza|kwanzas
+ARS	Argentine Peso	ars
+AUD	Australian Dollar	aud
+AVAX	Avalanche	avalanche|avax
+AWG	Aruban Florin	awg|florin
+AZN	Azerbaijani Manat	azn|manats
+BAM	Bosnia-Herzegovina Convertible Mark	bam|mark|marks
+BBD	Barbadian Dollar	bbd
+BCH	Bitcoin Cash	bch
+BDT	Bangladeshi Taka	bdt|taka|takas
+BHD	Bahraini Dinar	bhd
+BIF	Burundian Franc	bif
+BMD	Bermudan Dollar	bmd
+BNB	BNB	binance|bnb
+BND	Brunei Dollar	bnd
+BOB	Bolivian Boliviano	bob|boliviano|bolivianos
+BRL	Brazilian Real	brl|real|reals
+BSD	Bahamian Dollar	bsd
+BSV	Bitcoin SV	bsv
+BTC	Bitcoin	bitcoin|btc
+BTN	Bhutanese Ngultrum	btn|ngultrum|ngultrums
+BWP	Botswanan Pula	bwp|pula|pulas
+BYN	Belarusian Ruble	byn
+BZD	Belize Dollar	bzd
+CAD	Canadian Dollar	cad
+CDF	Congolese Franc	cdf
+CHF	Swiss Franc	chf|franc|francs
+CLF	Chilean Unit of Account (UF)	clf
+CLP	Chilean Peso	clp
+CNH	Chinese Yuan (offshore)	cnh
+CNY	Chinese Yuan	cny|renminbi|rmb|yuan
+COP	Colombian Peso	cop
+CRC	Costa Rican Colón	colon|colons|colón|colóns|crc
+CUP	Cuban Peso	cup
+CVE	Cape Verdean Escudo	cve|escudo|escudos
+CZK	Czech Koruna	czk|koruna|korunas
+DASH	Dash	dash
+DJF	Djiboutian Franc	djf
+DKK	Danish Krone	dkk
+DOGE	Dogecoin	doge|dogecoin
+DOP	Dominican Peso	dop
+DOT	Polkadot	dot|polkadot
+DZD	Algerian Dinar	dzd
+EGP	Egyptian Pound	egp
+EOS	EOS	eos
+ERN	Eritrean Nakfa	ern|nakfa|nakfas
+ETB	Ethiopian Birr	birr|birrs|etb
+ETC	Ethereum Classic	etc
+ETH	Ethereum	eth|ether|ethereum
+EUR	Euro	eur|euro|euros
+FJD	Fijian Dollar	fjd
+FKP	Falkland Islands Pound	fkp
+GBP	British Pound	gbp|pound|pounds
+GEL	Georgian Lari	gel|lari|laris
+GGP	Guernsey Pound	ggp
+GHS	Ghanaian Cedi	cedi|cedis|ghs
+GIP	Gibraltar Pound	gip
+GMD	Gambian Dalasi	dalasi|dalasis|gmd
+GNF	Guinean Franc	gnf
+GTQ	Guatemalan Quetzal	gtq|quetzal|quetzals
+GYD	Guyanaese Dollar	gyd
+HKD	Hong Kong Dollar	hkd
+HNL	Honduran Lempira	hnl|lempira|lempiras
+HTG	Haitian Gourde	gourde|gourdes|htg
+HUF	Hungarian Forint	forint|forints|huf
+IDR	Indonesian Rupiah	idr|rupiah|rupiahs
+ILS	Israeli New Shekel	ils|shekel|shekels
+IMP	Isle of Man Pound	imp
+INR	Indian Rupee	inr|rupee|rupees
+IQD	Iraqi Dinar	iqd
+IRR	Iranian Rial	irr
+ISK	Icelandic Króna	isk|kronur|króna|krónur
+JEP	Jersey Pound	jep
+JMD	Jamaican Dollar	jmd
+JOD	Jordanian Dinar	jod
+JPY	Japanese Yen	jpy|yen
+KES	Kenyan Shilling	kes|shilling|shillings
+KGS	Kyrgyz Som	kgs|soms
+KHR	Cambodian Riel	khr|riel|riels
+KMF	Comorian Franc	kmf
+KPW	North Korean Won	kpw
+KRW	South Korean Won	krw|won
+KWD	Kuwaiti Dinar	kwd
+KYD	Cayman Islands Dollar	kyd
+KZT	Kazakhstani Tenge	kzt|tenge|tenges
+LAK	Laotian Kip	kip|kips|lak
+LBP	Lebanese Pound	lbp
+LKR	Sri Lankan Rupee	lkr
+LRD	Liberian Dollar	lrd
+LSL	Lesotho Loti	loti|lotis|lsl
+LTC	Litecoin	litecoin|ltc
+LUNA	Terra	luna|terra
+LYD	Libyan Dinar	lyd
+MAD	Moroccan Dirham	mad
+MDL	Moldovan Leu	mdl
+MGA	Malagasy Ariary	ariaries|ariary|mga
+MKD	Macedonian Denar	denar|denari|mkd
+MMK	Myanmar Kyat	kyat|kyats|mmk
+MNT	Mongolian Tugrik	mnt|tugrik|tugriks
+MOP	Macanese Pataca	mop|pataca|patacas
+MRU	Mauritanian Ouguiya	mru|ouguiya|ouguiyas
+MUR	Mauritian Rupee	mur
+MVR	Maldivian Rufiyaa	mvr|rufiyaa|rufiyaas
+MWK	Malawian Kwacha	mwk
+MXN	Mexican Peso	mxn|peso|pesos
+MYR	Malaysian Ringgit	myr|ringgit|ringgits
+MZN	Mozambican Metical	metical|meticals|mzn
+NAD	Namibian Dollar	nad
+NEO	Neo	neo
+NGN	Nigerian Naira	naira|nairas|ngn
+NIO	Nicaraguan Córdoba	cordoba|cordobas|córdoba|córdobas|nio
+NOK	Norwegian Krone	nok
+NPR	Nepalese Rupee	npr
+NZD	New Zealand Dollar	nzd
+OMR	Omani Rial	omr
+PAB	Panamanian Balboa	balboa|balboas|pab
+PEN	Peruvian Sol	pen|soles
+PGK	Papua New Guinean Kina	kina|pgk
+PHP	Philippine Peso	php
+PKR	Pakistani Rupee	pkr
+PLN	Polish Zloty	pln|zloty|zlotys
+POL	Polygon	pol|polygon
+PYG	Paraguayan Guarani	guarani|guaranis|pyg
+QAR	Qatari Riyal	qar
+RON	Romanian Leu	lei|leu|ron
+RSD	Serbian Dinar	rsd
+RUB	Russian Ruble	rub|ruble|rubles
+RWF	Rwandan Franc	rwf
+SAR	Saudi Riyal	riyal|riyals|sar
+SATS	Satoshi	sats
+SBD	Solomon Islands Dollar	sbd
+SCR	Seychellois Rupee	scr
+SDG	Sudanese Pound	sdg
+SEK	Swedish Krona	kronor|sek
+SGD	Singapore Dollar	sgd
+SHIB	Shiba Inu	shib|shiba
+SHP	St. Helena Pound	shp
+SLE	Sierra Leonean Leone	leone|leones|sle
+SOL	Solana	sol|solana
+SOS	Somali Shilling	sos
+SRD	Surinamese Dollar	srd
+STN	São Tomé & Príncipe Dobra	dobra|dobras|stn
+SYP	Syrian Pound	syp
+SZL	Swazi Lilangeni	emalangeni|lilangeni|szl
+THB	Thai Baht	baht|thb
+TJS	Tajikistani Somoni	somoni|somonis|tjs
+TMT	Turkmenistani Manat	tmt
+TND	Tunisian Dinar	tnd
+TOP	Tongan Paʻanga	paanga|paʻanga|top
+TRX	TRON	tron|trx
+TRY	Turkish Lira	lira|try
+TTD	Trinidad & Tobago Dollar	ttd
+TWD	New Taiwan Dollar	ntd|twd
+TZS	Tanzanian Shilling	tzs
+UAH	Ukrainian Hryvnia	hryvnia|hryvnias|uah
+UGX	Ugandan Shilling	ugx
+USD	US Dollar	dollar|dollars|usd
+USDT	Tether	tether|usdt
+UYU	Uruguayan Peso	uyu
+UZS	Uzbekistani Som	uzs
+VES	Venezuelan Bolívar	bolivar|bolivars|bolívar|bolívars|ves
+VND	Vietnamese Dong	dong|vnd
+VUV	Vanuatu Vatu	vatu|vatus|vuv
+WST	Samoan Tala	tala|wst
+XAF	Central African CFA Franc	xaf
+XAG	Silver	silver|xag
+XAU	Gold	gold|xau
+XCD	East Caribbean Dollar	xcd
+XCG	Caribbean guilder	guilder|guilders|xcg
+XDR	Special Drawing Rights	xdr
+XLM	Stellar	stellar|xlm
+XMR	Monero	monero|xmr
+XOF	West African CFA Franc	xof
+XPF	CFP Franc	xpf
+XRP	XRP	ripple|xrp
+YER	Yemeni Rial	yer
+ZAR	South African Rand	rand|zar
+ZMW	Zambian Kwacha	zmw
+#signs
+؋	afn
+֏	amd
+₼	azn
+৳	bdt
+₡	crc
+€	eur
+£	gbp
+₾	gel
+₪	ils
+₹	inr
+¥	jpy
+⃀	kgs
+៛	khr
+₩	krw
+₸	kzt
+₭	lak
+₮	mnt
+₦	ngn
+₱	php
+₲	pyg
+₽	rub
+฿	thb
+₺	try
+₴	uah
+$	usd
+₫	vnd
+#zones
+Africa/Abidjan	abidjan|cote d'ivoire|cote d’ivoire|ivory coast
+Africa/Accra	accra|ghana
+Africa/Addis_Ababa	addis ababa|ethiopia
+Africa/Algiers	algeria|algiers
+Africa/Asmara	asmara|eritrea
+Africa/Bamako	bamako|mali
+Africa/Bangui	bangui|central african republic
+Africa/Banjul	banjul|gambia
+Africa/Bissau	bissau|guinea-bissau
+Africa/Blantyre	blantyre|malawi
+Africa/Brazzaville	brazzaville|congo (republic)|congo - brazzaville
+Africa/Bujumbura	bujumbura|burundi
+Africa/Cairo	alexandria|cai|cairo|egypt|giza
+Africa/Casablanca	casablanca|cmn|fes|marrakech|morocco|rabat|tangier
+Africa/Ceuta	ceuta
+Africa/Conakry	conakry|guinea
+Africa/Dakar	dakar|senegal
+Africa/Dar_es_Salaam	dar es salaam|tanzania
+Africa/Djibouti	djibouti
+Africa/Douala	cameroon|douala
+Africa/El_Aaiun	el aaiun|western sahara
+Africa/Freetown	freetown|sierra leone
+Africa/Gaborone	botswana|gaborone
+Africa/Harare	harare|zimbabwe
+Africa/Johannesburg	cpt|durban|jnb|johannesburg|pretoria|south africa|soweto
+Africa/Juba	juba|south sudan
+Africa/Kampala	kampala|uganda
+Africa/Khartoum	khartoum|sudan
+Africa/Kigali	kigali|rwanda
+Africa/Kinshasa	congo (drc)|congo - kinshasa|kinshasa
+Africa/Lagos	abuja|ibadan|kano|lagos|los|nigeria
+Africa/Libreville	gabon|libreville
+Africa/Lome	lome|togo
+Africa/Luanda	angola|luanda
+Africa/Lubumbashi	lubumbashi
+Africa/Lusaka	lusaka|zambia
+Africa/Malabo	equatorial guinea|malabo
+Africa/Maputo	maputo|mozambique
+Africa/Maseru	lesotho|maseru
+Africa/Mbabane	eswatini|mbabane|swaziland
+Africa/Mogadishu	mogadishu|somalia
+Africa/Monrovia	liberia|monrovia
+Africa/Nairobi	kenya|mombasa|nairobi|nbo
+Africa/Ndjamena	chad|ndjamena
+Africa/Niamey	niamey|niger
+Africa/Nouakchott	mauritania|nouakchott
+Africa/Ouagadougou	burkina faso|ouagadougou
+Africa/Porto-Novo	benin|porto-novo
+Africa/Sao_Tome	sao tome|sao tome & principe|sao tome and principe
+Africa/Tripoli	libya|tripoli
+Africa/Tunis	tunis|tunisia
+Africa/Windhoek	namibia|windhoek
+America/Adak	adak
+America/Anchorage	anchorage
+America/Anguilla	anguilla
+America/Antigua	antigua|antigua & barbuda|antigua and barbuda
+America/Araguaina	araguaina
+America/Argentina/Buenos_Aires	argentina|buenos aires|eze|mendoza|rosario
+America/Argentina/Catamarca	catamarca
+America/Argentina/Cordoba	cordoba
+America/Argentina/Jujuy	jujuy
+America/Argentina/La_Rioja	la rioja
+America/Argentina/Rio_Gallegos	rio gallegos
+America/Argentina/Salta	salta
+America/Argentina/San_Juan	san juan
+America/Argentina/San_Luis	san luis
+America/Argentina/Tucuman	tucuman
+America/Argentina/Ushuaia	ushuaia
+America/Aruba	aruba
+America/Asuncion	asuncion|paraguay
+America/Atikokan	atikokan
+America/Bahia	bahia
+America/Bahia_Banderas	bahia banderas
+America/Barbados	barbados
+America/Belem	belem
+America/Belize	belize
+America/Blanc-Sablon	blanc-sablon
+America/Boa_Vista	boa vista
+America/Bogota	bog|bogota|cali|cartagena|colombia|medellin
+America/Cambridge_Bay	cambridge bay
+America/Campo_Grande	campo grande
+America/Cancun	cancun
+America/Caracas	caracas|venezuela
+America/Cayenne	cayenne|french guiana
+America/Cayman	cayman|cayman islands
+America/Chicago	austin|cdt|chicago|cst|ct|dallas|dfw|houston|iah|kansas city|memphis|milwaukee|minneapolis|new orleans|oklahoma city|ord|san antonio|st louis
+America/Chihuahua	chihuahua
+America/Ciudad_Juarez	ciudad juarez
+America/Costa_Rica	costa rica
+America/Coyhaique	coyhaique
+America/Creston	creston
+America/Cuiaba	cuiaba
+America/Curacao	curacao
+America/Danmarkshavn	danmarkshavn
+America/Dawson	dawson
+America/Dawson_Creek	dawson creek
+America/Denver	albuquerque|boise|den|denver|mdt|mst|mt|salt lake city
+America/Detroit	detroit
+America/Dominica	dominica
+America/Edmonton	calgary|edmonton
+America/Eirunepe	eirunepe
+America/El_Salvador	el salvador
+America/Fort_Nelson	fort nelson
+America/Fortaleza	fortaleza
+America/Glace_Bay	glace bay
+America/Godthab	godthab
+America/Goose_Bay	goose bay
+America/Grand_Turk	grand turk|turks & caicos islands|turks and caicos islands
+America/Grenada	grenada
+America/Guadeloupe	guadeloupe
+America/Guatemala	guatemala
+America/Guayaquil	ecuador|guayaquil|quito
+America/Guyana	guyana
+America/Halifax	halifax
+America/Havana	cuba|havana
+America/Hermosillo	hermosillo
+America/Indiana/Knox	knox
+America/Indiana/Marengo	marengo
+America/Indiana/Petersburg	petersburg
+America/Indiana/Tell_City	tell city
+America/Indiana/Vevay	vevay
+America/Indiana/Vincennes	vincennes
+America/Indiana/Winamac	winamac
+America/Inuvik	inuvik
+America/Iqaluit	iqaluit
+America/Jamaica	jamaica
+America/Juneau	juneau
+America/Kentucky/Monticello	monticello
+America/Kralendijk	caribbean netherlands|kralendijk
+America/La_Paz	bolivia|la paz
+America/Lima	arequipa|lim|lima|peru
+America/Los_Angeles	fresno|la|las vegas|lax|los angeles|oakland|pdt|portland|pst|pt|sacramento|san diego|san francisco|san jose|sea|seattle|sf|sfo|silicon valley
+America/Lower_Princes	lower princes|sint maarten
+America/Maceio	maceio
+America/Managua	managua|nicaragua
+America/Manaus	manaus
+America/Marigot	marigot|st. martin
+America/Martinique	martinique
+America/Matamoros	matamoros
+America/Mazatlan	mazatlan
+America/Menominee	menominee
+America/Merida	merida
+America/Metlakatla	metlakatla
+America/Mexico_City	cdmx|guadalajara|mex|mexico|mexico city|puebla
+America/Miquelon	miquelon|st. pierre & miquelon|st. pierre and miquelon
+America/Moncton	moncton
+America/Monterrey	monterrey
+America/Montevideo	montevideo|uruguay
+America/Montserrat	montserrat
+America/Nassau	bahamas|nassau
+America/New_York	atl|atlanta|baltimore|bos|boston|charlotte|cincinnati|cleveland|columbus|dc|edt|est|et|ewr|iad|indianapolis|jfk|louisville|mia|miami|nashville|new york|new york city|nyc|orlando|philadelphia|pittsburgh|raleigh|tampa|united states|us|usa|washington
+America/Nipigon	nipigon
+America/Nome	nome
+America/Noronha	noronha
+America/North_Dakota/Beulah	beulah
+America/North_Dakota/Center	center
+America/North_Dakota/New_Salem	new salem
+America/Nuuk	greenland|nuuk
+America/Ojinaga	ojinaga
+America/Panama	panama
+America/Pangnirtung	pangnirtung
+America/Paramaribo	paramaribo|suriname
+America/Phoenix	phoenix|phx
+America/Port-au-Prince	haiti|port-au-prince
+America/Port_of_Spain	port of spain|trinidad & tobago|trinidad and tobago
+America/Porto_Velho	porto velho
+America/Puerto_Rico	puerto rico
+America/Punta_Arenas	punta arenas
+America/Rainy_River	rainy river
+America/Rankin_Inlet	rankin inlet
+America/Regina	regina
+America/Resolute	resolute
+America/Rio_Branco	rio branco
+America/Santa_Isabel	santa isabel
+America/Santarem	santarem
+America/Santiago	chile|santiago|scl|valparaiso
+America/Santo_Domingo	dominican republic|santo domingo
+America/Sao_Paulo	belo horizonte|brasilia|brazil|curitiba|gru|porto alegre|recife|rio|rio de janeiro|salvador|sao paulo
+America/Scoresbysund	scoresbysund
+America/Shiprock	shiprock
+America/Sitka	sitka
+America/St_Barthelemy	st barthelemy|st. barthelemy
+America/St_Johns	st johns
+America/St_Kitts	st kitts|st. kitts & nevis|st. kitts and nevis
+America/St_Lucia	st lucia|st. lucia
+America/St_Thomas	st thomas|u.s. virgin islands
+America/St_Vincent	st vincent|st. vincent & grenadines|st. vincent and grenadines
+America/Swift_Current	swift current
+America/Tegucigalpa	honduras|tegucigalpa
+America/Thule	thule
+America/Thunder_Bay	thunder bay
+America/Tijuana	tijuana
+America/Toronto	canada|montreal|ottawa|quebec|toronto|yul|yyz
+America/Tortola	british virgin islands|tortola
+America/Vancouver	vancouver|victoria|yvr
+America/Whitehorse	whitehorse
+America/Winnipeg	winnipeg
+America/Yakutat	yakutat
+America/Yellowknife	yellowknife
+Antarctica/Casey	casey
+Antarctica/Davis	davis
+Antarctica/DumontDUrville	dumontdurville
+Antarctica/Macquarie	macquarie
+Antarctica/Mawson	mawson
+Antarctica/McMurdo	mcmurdo
+Antarctica/Palmer	palmer
+Antarctica/Rothera	rothera
+Antarctica/South_Pole	south pole
+Antarctica/Syowa	syowa
+Antarctica/Troll	troll
+Antarctica/Vostok	vostok
+Arctic/Longyearbyen	longyearbyen|svalbard & jan mayen|svalbard and jan mayen
+Asia/Aden	aden|yemen
+Asia/Almaty	almaty|kazakhstan
+Asia/Amman	amman|jordan
+Asia/Anadyr	anadyr
+Asia/Aqtau	aqtau
+Asia/Aqtobe	aqtobe
+Asia/Ashgabat	ashgabat|turkmenistan
+Asia/Atyrau	atyrau
+Asia/Baghdad	baghdad|iraq
+Asia/Bahrain	bahrain|manama
+Asia/Baku	azerbaijan|baku
+Asia/Bangkok	bangkok|bkk|chiang mai|phuket|thailand
+Asia/Barnaul	barnaul
+Asia/Beirut	beirut|lebanon
+Asia/Bishkek	bishkek|kyrgyzstan
+Asia/Brunei	brunei
+Asia/Calcutta	calcutta
+Asia/Chita	chita
+Asia/Choibalsan	choibalsan
+Asia/Chongqing	chongqing
+Asia/Colombo	colombo|sri lanka
+Asia/Damascus	damascus|syria
+Asia/Dhaka	bangladesh|chattogram|chittagong|dhaka
+Asia/Dili	dili|east timor|timor-leste
+Asia/Dubai	auh|dubai|dxb|sharjah|uae|united arab emirates
+Asia/Dushanbe	dushanbe|tajikistan
+Asia/Famagusta	famagusta
+Asia/Gaza	gaza|palestine|palestinian territories
+Asia/Harbin	harbin
+Asia/Hebron	hebron
+Asia/Ho_Chi_Minh	da nang|haiphong|hanoi|hcmc|ho chi minh|hue|saigon|vietnam
+Asia/Hong_Kong	hkg|hong kong|hong kong sar china
+Asia/Hovd	hovd
+Asia/Irkutsk	irkutsk
+Asia/Jakarta	bali|bandung|cgk|denpasar|indonesia|jakarta|medan|surabaya
+Asia/Jayapura	jayapura
+Asia/Jerusalem	haifa|israel|jerusalem
+Asia/Kabul	afghanistan|kabul
+Asia/Kamchatka	kamchatka
+Asia/Karachi	faisalabad|islamabad|karachi|lahore|multan|pakistan|peshawar|rawalpindi
+Asia/Kashgar	kashgar
+Asia/Kathmandu	kathmandu|nepal
+Asia/Katmandu	katmandu
+Asia/Khandyga	khandyga
+Asia/Kolkata	agra|ahmedabad|allahabad|amritsar|aurangabad|bangalore|bengaluru|bhopal|bhubaneswar|blr|bom|chandigarh|chennai|cochin|coimbatore|cuttack|dehradun|del|delhi|dhanbad|faridabad|ghaziabad|goa|gurgaon|gurugram|guwahati|gwalior|howrah|hyderabad|india|indore|ist|jabalpur|jaipur|jamshedpur|jodhpur|kanpur|kochi|kolkata|kota|lucknow|ludhiana|madurai|meerut|mumbai|mysore|mysuru|nagpur|nashik|navi mumbai|new delhi|noida|panaji|patna|pondicherry|prayagraj|puducherry|pune|raipur|rajkot|ranchi|shimla|siliguri|srinagar|surat|thane|thiruvananthapuram|tirupati|trivandrum|udaipur|vadodara|varanasi|vijayawada|visakhapatnam|vizag
+Asia/Krasnoyarsk	krasnoyarsk
+Asia/Kuala_Lumpur	johor bahru|kuala lumpur|kul|malaysia|penang
+Asia/Kuching	kuching
+Asia/Kuwait	kuwait|kuwait city
+Asia/Macau	macao|macao sar china|macau
+Asia/Magadan	magadan
+Asia/Makassar	makassar
+Asia/Manila	cebu|davao|manila|mnl|philippines
+Asia/Muscat	muscat|oman
+Asia/Nicosia	cyprus|nicosia
+Asia/Novokuznetsk	novokuznetsk
+Asia/Novosibirsk	novosibirsk
+Asia/Omsk	omsk
+Asia/Oral	oral
+Asia/Phnom_Penh	cambodia|phnom penh
+Asia/Pontianak	pontianak
+Asia/Pyongyang	north korea|pyongyang
+Asia/Qatar	doh|doha|qatar
+Asia/Qostanay	qostanay
+Asia/Qyzylorda	qyzylorda
+Asia/Rangoon	rangoon
+Asia/Riyadh	dammam|jeddah|mecca|medina|riyadh|saudi arabia
+Asia/Sakhalin	sakhalin
+Asia/Samarkand	samarkand
+Asia/Seoul	busan|daegu|icn|incheon|kst|seoul|south korea
+Asia/Shanghai	beijing|chengdu|china|guangzhou|hangzhou|kunming|nanjing|pek|pvg|qingdao|shanghai|shenyang|shenzhen|suzhou|tianjin|wuhan|xiamen|xian
+Asia/Singapore	sgp|sin|singapore
+Asia/Srednekolymsk	srednekolymsk
+Asia/Taipei	kaohsiung|taichung|taipei|taiwan
+Asia/Tashkent	tashkent|uzbekistan
+Asia/Tbilisi	georgia|tbilisi
+Asia/Tehran	iran|tehran
+Asia/Tel_Aviv	tel aviv|tlv
+Asia/Thimphu	bhutan|thimphu
+Asia/Tokyo	fukuoka|hiroshima|hnd|japan|jst|kix|kobe|kyoto|nagoya|nara|nrt|okinawa|osaka|sapporo|sendai|tokyo|yokohama
+Asia/Tomsk	tomsk
+Asia/Ulaanbaatar	mongolia|ulaanbaatar
+Asia/Urumqi	urumqi
+Asia/Ust-Nera	ust-nera
+Asia/Vientiane	laos|vientiane
+Asia/Vladivostok	vladivostok
+Asia/Yakutsk	yakutsk
+Asia/Yangon	myanmar|myanmar (burma)|yangon
+Asia/Yekaterinburg	yekaterinburg
+Asia/Yerevan	armenia|yerevan
+Atlantic/Azores	azores
+Atlantic/Bermuda	bermuda
+Atlantic/Canary	canary
+Atlantic/Cape_Verde	cabo verde|cape verde
+Atlantic/Faroe	faroe|faroe islands
+Atlantic/Madeira	madeira
+Atlantic/Reykjavik	iceland|reykjavik
+Atlantic/South_Georgia	south georgia|south georgia & south sandwich islands|south georgia and south sandwich islands
+Atlantic/St_Helena	st helena|st. helena
+Atlantic/Stanley	falkland islands|falkland islands (islas malvinas)|stanley
+Australia/Adelaide	adelaide
+Australia/Brisbane	bne|brisbane|gold coast
+Australia/Broken_Hill	broken hill
+Australia/Currie	currie
+Australia/Darwin	darwin
+Australia/Eucla	eucla
+Australia/Hobart	hobart
+Australia/Lindeman	lindeman
+Australia/Lord_Howe	lord howe
+Australia/Melbourne	mel|melbourne
+Australia/Perth	per|perth
+Australia/Sydney	aedt|aest|australia|canberra|newcastle|syd|sydney
+Europe/Amsterdam	ams|amsterdam|den haag|eindhoven|netherlands|rotterdam|the hague|utrecht
+Europe/Andorra	andorra
+Europe/Astrakhan	astrakhan
+Europe/Athens	ath|athens|greece|thessaloniki
+Europe/Belgrade	belgrade|serbia
+Europe/Berlin	augsburg|ber|berlin|bonn|bremen|cologne|dortmund|dresden|dusseldorf|essen|fra|frankfurt|freiburg|germany|hamburg|hannover|hanover|karlsruhe|kiel|koln|leipzig|mannheim|muc|munchen|munich|munster|nuremberg|nurnberg|stuttgart|txl
+Europe/Bratislava	bratislava|slovakia
+Europe/Brussels	antwerp|belgium|bru|bruges|brussels|ghent
+Europe/Bucharest	bucharest|romania
+Europe/Budapest	bud|budapest|hungary
+Europe/Busingen	busingen
+Europe/Chisinau	chisinau|moldova
+Europe/Copenhagen	aarhus|copenhagen|cph|denmark|odense
+Europe/Dublin	cork|dub|dublin|galway|ireland
+Europe/Gibraltar	gibraltar
+Europe/Guernsey	guernsey
+Europe/Helsinki	finland|hel|helsinki|tampere|turku
+Europe/Isle_of_Man	isle of man
+Europe/Istanbul	ankara|istanbul|izmir|turkey|turkiye
+Europe/Jersey	jersey
+Europe/Kaliningrad	kaliningrad
+Europe/Kiev	kiev
+Europe/Kirov	kirov
+Europe/Kyiv	kyiv|lviv|odesa|ukraine
+Europe/Lisbon	lis|lisbon|porto|portugal
+Europe/Ljubljana	ljubljana|slovenia
+Europe/London	belfast|birmingham|bristol|bst|cambridge|cardiff|edinburgh|glasgow|ldn|leeds|lgw|lhr|liverpool|london|manchester|oxford|uk|united kingdom
+Europe/Luxembourg	luxembourg
+Europe/Madrid	barcelona|bcn|bilbao|madrid|malaga|seville|spain|valencia|zaragoza
+Europe/Malta	malta|valletta
+Europe/Mariehamn	aland islands|mariehamn
+Europe/Minsk	belarus|minsk
+Europe/Monaco	monaco
+Europe/Moscow	led|moscow|russia|st petersburg|svo
+Europe/Oslo	bergen|norway|osl|oslo|trondheim
+Europe/Paris	bordeaux|cdg|cest|cet|france|lille|lyon|marseille|nantes|nice|ory|paris|strasbourg|toulouse
+Europe/Podgorica	montenegro|podgorica
+Europe/Prague	brno|czech republic|czechia|ostrava|prague|prg
+Europe/Riga	latvia|riga
+Europe/Rome	bologna|fco|florence|genoa|italy|milan|mxp|naples|palermo|rome|turin|venice|verona
+Europe/Samara	samara
+Europe/San_Marino	san marino
+Europe/Sarajevo	bosnia|bosnia & herzegovina|bosnia and herzegovina|sarajevo
+Europe/Saratov	saratov
+Europe/Simferopol	simferopol
+Europe/Skopje	north macedonia|skopje
+Europe/Sofia	bulgaria|sofia
+Europe/Stockholm	arn|gothenburg|malmo|stockholm|sweden
+Europe/Tallinn	estonia|tallinn
+Europe/Tirane	albania|tirane
+Europe/Ulyanovsk	ulyanovsk
+Europe/Uzhgorod	uzhgorod
+Europe/Vaduz	liechtenstein|vaduz
+Europe/Vatican	vatican|vatican city
+Europe/Vienna	austria|bregenz|dornbirn|graz|innsbruck|klagenfurt|linz|salzburg|st polten|vie|vienna|villach|wels|wien
+Europe/Vilnius	lithuania|vilnius
+Europe/Volgograd	volgograd
+Europe/Warsaw	gdansk|krakow|lodz|poland|poznan|warsaw|waw|wroclaw
+Europe/Zagreb	croatia|zagreb
+Europe/Zaporozhye	zaporozhye
+Europe/Zurich	basel|bern|geneva|gva|lausanne|lucerne|lugano|luzern|st gallen|switzerland|winterthur|zrh|zurich
+GMT	gmt
+Indian/Antananarivo	antananarivo|madagascar
+Indian/Chagos	british indian ocean territory|chagos|chagos archipelago
+Indian/Christmas	christmas|christmas island
+Indian/Cocos	cocos|cocos (keeling) islands|cocos islands
+Indian/Comoro	comoro|comoros
+Indian/Kerguelen	french southern territories|kerguelen
+Indian/Mahe	mahe|seychelles
+Indian/Maldives	maldives
+Indian/Mauritius	mauritius
+Indian/Mayotte	mayotte
+Indian/Reunion	reunion
+Pacific/Apia	apia|samoa
+Pacific/Auckland	akl|aotearoa new zealand|auckland|christchurch|new zealand|wellington
+Pacific/Bougainville	bougainville
+Pacific/Chatham	chatham
+Pacific/Chuuk	chuuk
+Pacific/Easter	easter
+Pacific/Efate	efate|vanuatu
+Pacific/Enderbury	enderbury
+Pacific/Fakaofo	fakaofo|tokelau
+Pacific/Fiji	fiji
+Pacific/Funafuti	funafuti|tuvalu
+Pacific/Galapagos	galapagos
+Pacific/Gambier	gambier
+Pacific/Guadalcanal	guadalcanal|solomon islands
+Pacific/Guam	guam
+Pacific/Honolulu	honolulu
+Pacific/Johnston	johnston
+Pacific/Kanton	kanton
+Pacific/Kiritimati	kiritimati
+Pacific/Kosrae	kosrae
+Pacific/Kwajalein	kwajalein
+Pacific/Majuro	majuro|marshall islands
+Pacific/Marquesas	marquesas
+Pacific/Midway	midway
+Pacific/Nauru	nauru
+Pacific/Niue	niue
+Pacific/Norfolk	norfolk|norfolk island
+Pacific/Noumea	new caledonia|noumea
+Pacific/Pago_Pago	american samoa|pago pago
+Pacific/Palau	palau
+Pacific/Pitcairn	pitcairn|pitcairn islands
+Pacific/Pohnpei	micronesia|pohnpei
+Pacific/Ponape	ponape
+Pacific/Port_Moresby	papua new guinea|port moresby
+Pacific/Rarotonga	cook islands|rarotonga
+Pacific/Saipan	northern mariana islands|saipan
+Pacific/Tahiti	french polynesia|tahiti
+Pacific/Tarawa	kiribati|tarawa
+Pacific/Tongatapu	tonga|tongatapu
+Pacific/Truk	truk
+Pacific/Wake	wake
+Pacific/Wallis	wallis|wallis & futuna|wallis and futuna
+UTC	utc|zulu
+#cups
+all purpose flour	125.0
+almonds	143.0
+baking powder	220.8
+baking soda	220.8
+bread flour	137.0
+brown rice	190.0
+brown sugar	220.0
+butter	227.0
+buttermilk	245.0
+chocolate chips	168.0
+cocoa	86.0
+cocoa powder	86.0
+coconut oil	218.0
+corn syrup	328.0
+cornstarch	128.0
+cream	238.0
+cream cheese	232.0
+flour	125.0
+granulated sugar	200.0
+heavy cream	238.0
+honey	339.0
+icing sugar	120.0
+ketchup	240.0
+lard	205.0
+lentils	192.0
+maple syrup	315.0
+mayonnaise	220.0
+milk	244.0
+molasses	337.0
+oats	81.0
+oil	218.0
+olive oil	216.0
+parmesan	100.0
+peanut butter	258.0
+powdered sugar	120.0
+quinoa	170.0
+raisins	145.0
+rice	185.0
+rolled oats	81.0
+salt	292.0
+shortening	205.0
+shredded cheese	113.0
+sour cream	230.0
+sugar	200.0
+vegetable oil	218.0
+walnuts	117.0
+water	236.5882365
+white rice	185.0
+white sugar	200.0
+whole wheat flour	120.0
+yoghurt	245.0
+yogurt	245.0
+#atoms
+Ac	227.0
+Ag	107.87
+Al	26.982
+Am	243.0
+Ar	39.95
+As	74.922
+At	210.0
+Au	196.97
+B	10.81
+Ba	137.33
+Be	9.0122
+Bi	208.98
+Bk	247.0
+Br	79.904
+C	12.011
+Ca	40.078
+Cd	112.41
+Ce	140.12
+Cf	251.0
+Cl	35.45
+Cm	247.0
+Co	58.933
+Cr	51.996
+Cs	132.91
+Cu	63.546
+Dy	162.5
+Er	167.26
+Es	252.0
+Eu	151.96
+F	18.998
+Fe	55.845
+Fm	257.0
+Fr	223.0
+Ga	69.723
+Gd	157.25
+Ge	72.63
+H	1.008
+He	4.0026
+Hf	178.49
+Hg	200.59
+Ho	164.93
+I	126.9
+In	114.82
+Ir	192.22
+K	39.098
+Kr	83.798
+La	138.91
+Li	6.94
+Lr	266.0
+Lu	174.97
+Md	258.0
+Mg	24.305
+Mn	54.938
+Mo	95.95
+N	14.007
+Na	22.99
+Nb	92.906
+Nd	144.24
+Ne	20.18
+Ni	58.693
+No	259.0
+Np	237.0
+O	15.999
+Os	190.23
+P	30.974
+Pa	231.04
+Pb	207.2
+Pd	106.42
+Pm	145.0
+Po	209.0
+Pr	140.91
+Pt	195.08
+Pu	244.0
+Ra	226.0
+Rb	85.468
+Re	186.21
+Rh	102.91
+Rn	222.0
+Ru	101.07
+S	32.06
+Sb	121.76
+Sc	44.956
+Se	78.971
+Si	28.085
+Sm	150.36
+Sn	118.71
+Sr	87.62
+Ta	180.95
+Tb	158.93
+Tc	98.0
+Te	127.6
+Th	232.04
+Ti	47.867
+Tl	204.38
+Tm	168.93
+U	238.03
+V	50.942
+W	183.84
+Xe	131.29
+Y	88.906
+Yb	173.05
+Zn	65.38
+Zr	91.224
+#moons
+1900	31	3	31	32	100	350
+1901	50	346	21	22	90	339
+1902	39	335	10	11	79	358
+1903	29	324	353	354	69	347
+1904	47	314	342	343	58	337
+1905	35	302	331	332	46	356
+1906	25	292	320	321	35	345
+1907	44	282	310	311	24	334
+1908	33	271	299	300	14	353
+1909	22	259	288	289	3	341
+1910	41	248	277	278	346	359
+1911	30	237	266	267	335	349
+1912	49	227	255	256	325	339
+1913	37	216	244	245	313	357
+1914	26	205	234	235	303	346
+1915	45	195	223	224	293	335
+1916	35	184	213	214	282	354
+1917	23	172	201	202	270	343
+1918	42	161	190	191	259	332
+1919	32	151	179	180	248	350
+1920	51	140	169	170	238	340
+1921	39	129	158	159	226	359
+1922	28	119	147	148	216	348
+1923	47	108	136	137	206	336
+1924	36	97	125	126	195	356
+1925	24	85	113	114	183	345
+1926	44	74	103	104	172	334
+1927	33	64	92	93	161	352
+1928	23	54	82	83	151	342
+1929	41	42	71	72	139	360
+1930	30	31	60	61	129	348
+1931	48	20	49	50	118	338
+1932	37	9	38	39	107	358
+1933	26	353	26	27	95	346
+1934	45	342	16	17	85	335
+1935	35	332	5	6	74	354
+1936	24	321	349	350	64	343
+1937	42	309	337	338	53	332
+1938	31	298	326	327	42	351
+1939	50	287	316	317	31	340
+1940	39	277	305	306	20	359
+1941	27	266	294	295	8	348
+1942	46	255	283	284	352	337
+1943	36	244	273	274	342	355
+1944	25	233	262	263	331	345
+1945	44	221	250	251	319	333
+1946	33	211	239	240	308	351
+1947	22	200	229	230	298	341
+1948	41	190	218	219	287	361
+1949	29	178	207	208	276	349
+1950	48	168	196	197	266	337
+1951	37	157	185	186	255	357
+1952	27	146	175	176	244	347
+1953	45	134	163	164	232	335
+1954	34	124	152	153	221	353
+1955	24	114	142	143	211	343
+1956	43	103	132	133	201	333
+1957	31	92	120	121	189	351
+1958	49	81	109	110	179	340
+1959	39	70	98	99	168	359
+1960	28	59	88	89	157	348
+1961	46	48	76	77	145	336
+1962	36	37	66	67	134	355
+1963	25	27	55	56	124	344
+1964	44	16	45	46	114	334
+1965	33	4	33	34	102	352
+1966	21	348	22	23	92	341
+1967	40	337	11	12	81	360
+1968	30	327	1	2	70	350
+1969	48	316	344	345	58	338
+1970	37	305	333	334	48	356
+1971	27	294	323	324	37	346
+1972	46	283	312	313	27	335
+1973	34	271	300	301	15	353
+1974	23	261	289	290	4	342
+1975	42	250	279	280	347	332
+1976	31	240	268	269	337	351
+1977	49	229	257	258	325	338
+1978	38	218	246	247	315	358
+1979	28	207	235	236	304	348
+1980	47	196	224	225	293	337
+1981	36	184	212	213	281	354
+1982	25	174	202	203	271	344
+1983	44	163	192	193	260	334
+1984	33	153	181	182	250	353
+1985	51	141	170	171	238	341
+1986	40	130	159	160	228	360
+1987	29	119	148	149	217	349
+1988	48	109	137	138	206	338
+1989	37	97	126	127	194	356
+1990	27	87	115	116	184	345
+1991	46	77	105	106	174	335
+1992	35	66	95	96	163	354
+1993	23	54	83	84	152	342
+1994	41	43	72	73	141	331
+1995	31	32	61	62	130	351
+1996	50	22	50	51	119	340
+1997	38	10	39	40	108	357
+1998	28	354	28	29	97	347
+1999	47	343	18	19	87	337
+2000	36	332	7	8	76	356
+2001	24	320	349	350	64	343
+2002	43	310	338	339	53	333
+2003	32	299	328	329	42	353
+2004	22	289	318	319	32	342
+2005	40	277	306	307	21	359
+2006	29	267	295	296	10	349
+2007	49	256	285	286	354	338
+2008	38	245	274	275	343	356
+2009	26	234	262	263	331	345
+2010	45	223	252	253	320	335
+2011	34	213	241	242	310	354
+2012	23	202	231	232	300	343
+2013	41	190	219	220	288	331
+2014	31	179	208	209	277	350
+2015	50	169	197	198	266	340
+2016	39	158	187	188	255	359
+2017	28	147	175	176	244	346
+2018	47	136	165	166	233	336
+2019	36	126	154	155	223	356
+2020	25	115	144	145	213	345
+2021	43	103	132	133	201	332
+2022	32	92	121	122	190	352
+2023	22	82	110	111	179	341
+2024	41	71	100	101	168	360
+2025	29	60	88	89	157	348
+2026	48	49	78	79	147	338
+2027	37	39	67	68	136	358
+2028	26	28	56	57	126	347
+2029	44	16	44	45	114	335
+2030	34	5	34	35	103	354
+2031	23	350	23	24	92	343
+2032	42	339	13	14	82	332
+2033	31	327	2	3	71	350
+2034	50	316	345	346	60	340
+2035	39	305	334	335	50	359
+2036	28	295	323	324	39	348
+2037	46	283	312	313	27	336
+2038	35	273	301	302	16	355
+2039	24	262	291	292	5	345
+2040	43	252	280	281	350	334
+2041	32	240	269	270	338	351
+2042	22	229	258	259	327	341
+2043	41	218	247	248	316	360
+2044	30	208	236	237	306	349
+2045	48	197	225	226	294	337
+2046	37	186	215	216	284	357
+2047	26	176	204	205	273	346
+2048	45	165	194	195	263	334
+2049	33	153	182	183	251	353
+2050	23	142	171	172	240	343
+2051	42	132	160	161	229	332
+2052	32	121	150	151	219	350
+2053	50	110	138	139	207	339
+2054	39	99	128	129	197	359
+2055	28	89	117	118	186	348
+2056	46	78	106	107	176	337
+2057	35	66	94	95	164	355
+2058	24	55	84	85	153	344
+2059	43	45	73	74	142	333
+2060	33	35	63	64	132	352
+2061	21	23	52	53	120	341
+2062	40	12	41	42	110	360
+2063	29	1	30	31	99	349
+2064	48	345	19	20	88	338
+2065	36	333	7	8	76	356
+2066	26	323	351	352	66	346
+2067	45	313	341	342	55	335
+2068	34	302	330	331	45	353
+2069	23	290	318	319	33	342
+2070	42	279	307	308	23	331
+2071	31	268	296	297	12	350
+2072	50	258	286	287	1	339
+2073	38	246	275	276	343	358
+2074	27	236	264	265	333	347
+2075	46	225	254	255	323	335
+2076	36	214	243	244	312	355
+2077	24	202	231	232	300	344
+2078	43	191	220	221	289	333
+2079	33	181	209	210	279	351
+2080	22	171	199	200	268	341
+2081	40	159	188	189	257	360
+2082	29	149	177	178	247	349
+2083	48	138	167	168	236	338
+2084	37	127	156	157	225	357
+2085	26	115	144	145	213	345
+2086	45	105	133	134	202	334
+2087	34	95	123	124	192	353
+2088	24	84	113	114	181	342
+2089	41	73	101	102	170	331
+2090	30	62	90	91	160	350
+2091	49	51	79	80	149	339
+2092	38	40	69	70	138	358
+2093	27	28	57	58	126	347
+2094	46	18	46	47	115	336
+2095	36	8	36	37	105	354
+2096	25	351	26	27	95	344
+2097	43	339	14	15	83	333
+2098	32	329	3	4	72	352
+2099	21	318	346	347	62	340
+2100	40	308	336	337	51	360
+2101	29	297	326	327	40	350
+2102	48	287	315	316	29	339
+2103	38	276	305	306	19	357
+2104	28	265	294	295	9	347
+2105	46	253	282	283	351	336
+2106	35	243	271	272	340	355
+2107	24	232	261	262	329	344
+2108	43	222	250	251	319	333
+2109	31	210	239	240	307	351
+2110	50	200	228	229	297	340
+2111	39	189	217	218	286	359
+2112	29	178	206	207	275	348
+2113	47	166	194	195	263	337
+2114	37	156	184	185	253	356
+2115	26	145	174	175	242	344
+2116	45	135	163	164	232	334
+2117	33	123	152	153	220	353
+2118	22	112	141	142	210	342
+2119	41	101	130	131	199	360
+2120	30	91	119	120	188	350
+2121	48	79	108	109	176	338
+2122	38	69	97	98	166	357
+2123	27	58	87	88	156	346
+2124	46	48	76	77	145	336
+2125	34	36	65	66	134	355
+2126	23	25	54	55	123	344
+2127	42	14	43	44	112	333
+2128	32	3	32	33	101	352
+2129	50	347	21	22	90	340
+2130	39	336	10	11	79	358
+2131	29	325	354	1	69	348
+2132	48	314	343	344	58	338
+2133	36	302	331	332	47	356
+2134	25	292	321	322	36	345
+2135	44	282	310	311	25	334
+2136	33	272	300	301	14	353
+2137	22	260	289	290	3	341
+2138	41	249	278	279	347	360
+2139	30	238	267	268	336	349
+2140	49	227	256	257	325	339
+2141	38	216	244	245	313	357
+2142	27	206	234	235	303	346
+2143	46	195	224	225	292	335
+2144	35	185	213	214	282	355
+2145	23	173	202	203	270	343
+2146	42	162	191	192	260	331
+2147	32	151	180	181	249	351
+2148	21	140	169	170	238	340
+2149	39	129	157	158	226	358
+2150	29	119	147	148	215	347
+2151	47	108	137	138	205	337
+2152	36	97	126	127	195	357
+2153	25	85	114	115	183	345
+2154	43	75	103	104	172	334
+2155	33	64	92	93	161	353
+2156	23	53	82	83	151	342
+2157	41	42	71	72	139	359
+2158	30	32	60	61	129	349
+2159	49	21	50	51	119	339
+2160	38	10	39	40	108	358
+2161	26	352	27	28	96	346
+2162	45	342	16	17	85	335
+2163	34	331	5	6	74	354
+2164	24	321	349	350	64	344
+2165	42	309	338	339	52	332
+2166	32	298	327	328	42	350
+2167	51	287	316	317	32	340
+2168	40	276	305	306	21	359
+2169	28	265	293	294	9	347
+2170	47	255	283	284	352	336
+2171	36	244	273	274	342	356
+2172	25	234	262	263	332	345
+2173	43	222	251	252	320	332
+2174	33	211	240	241	309	352
+2175	23	201	230	231	299	342
+2176	42	190	219	220	288	361
+2177	30	178	207	208	276	348
+2178	49	168	197	198	266	338
+2179	38	157	186	187	255	358
+2180	27	146	175	176	244	347
+2181	45	135	164	165	233	335
+2182	34	124	153	154	222	354
+2183	24	114	143	144	212	343
+2184	43	103	132	133	201	333
+2185	31	91	120	121	189	351
+2186	21	81	110	111	179	340
+2187	39	70	99	100	168	359
+2188	28	59	88	89	157	349
+2189	46	48	77	78	146	337
+2190	36	37	66	67	135	355
+2191	25	27	56	57	125	345
+2192	44	16	45	46	114	334
+2193	33	4	33	34	102	351
+2194	22	348	23	24	92	341
+2195	41	337	12	13	81	361
+2196	30	327	1	2	70	350
+2197	48	315	344	345	59	337
+2198	37	304	333	334	48	357
+2199	27	294	323	324	37	347

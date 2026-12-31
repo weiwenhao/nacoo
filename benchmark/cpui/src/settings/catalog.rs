@@ -36,6 +36,7 @@ const PAGES: [(Page, &[&str], &[Place]); 11] = [
         list("Compact Shortcuts", "Compact Shortcuts", &["slots", "buttons", "reorder", "clipboard", "emoji"]),
         row("Appearance", "Follow the cursor across displays", &["monitor", "screen", "pointer", "multi display"]),
         row("Appearance", "Drag to move the launcher", &["move", "position", "window"]),
+        row("Calculator", "Number format", &["decimal", "comma", "separator", "locale", "region", "thousands"]),
         row("Search", "Show suggestions", &["frequent", "recent", "recommended", "empty", "root search"]),
         row("Search", "Search sensitivity", &["fuzzy", "strict", "loose", "matching", "typo", "root search"]),
         row("Search", "Learned ranking", &["reset", "history", "order", "privacy"]),

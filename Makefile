@@ -4,7 +4,7 @@ FRAMEWORKS = AppKit QuartzCore CoreText ImageIO UniformTypeIdentifiers Carbon Co
 LDFLAGS = -s -no_exported_symbols $(addprefix -framework ,$(FRAMEWORKS)) -lcompression
 RUST = benchmark/cpui/target/release
 endif
-.PHONY: app install release rust clean
+.PHONY: app install release test rust clean
 
 ifeq ($(shell uname),Darwin)
 app:
@@ -21,6 +21,16 @@ install: app
 # A dmg for others, signed and notarized; tools/app/release.sh says what that needs.
 release: app
 	sh tools/app/release.sh build/Nacoo.app
+
+# The calculator against Tinycast's own answers; no difference is what should be there. The Rust version has the same as a unit test.
+test: app
+	python3 tests/calculator/simd.py $(subst x86_64,amd64,$(shell uname -m)) > build/simd.x
+	nax build -o build/simd build/simd.x
+	build/simd
+	nax build --ldflags "$(LDFLAGS)" -o build/scan tests/calculator/scan.x
+	build/scan
+	nax build --ldflags "$(LDFLAGS)" -o build/ask tests/calculator/ask.x
+	build/ask < tests/calculator/answers.tsv | diff tests/calculator/answers.tsv -
 else
 # The emoji, the words and the like are built into the program.
 app:
@@ -34,7 +44,7 @@ app:
 install: app
 	sh tools/app/install.sh build/nacoo
 
-.PHONY: uninstall test
+.PHONY: uninstall
 uninstall:
 	sh tools/app/install.sh
 

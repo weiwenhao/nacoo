@@ -389,7 +389,8 @@ pub fn scan(store: &Store) -> bool {
 pub const BUTTONS: [&str; 3] =
     ["command:clipboard-history", "command:search-emoji", "command:search-files"];
 
-pub const COMMANDS: [Own; 7] = [
+pub const COMMANDS: [Own; 8] = [
+    ("command:calculator-history", "Calculator History", "plus.forwardslash.minus", Tint::Green),
     ("command:clipboard-history", "Clipboard History", "list.clipboard.fill", Tint::Indigo),
     (
         "command:paste-sequentially",

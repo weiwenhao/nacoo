@@ -3,6 +3,8 @@ import allocator as ac
 import cpui.src.core
 import cpui.src.render
 import libc
+import nacoo.src.calc
+import nacoo.src.card
 import nacoo.src.dialog
 import nacoo.src.drop
 import nacoo.src.entries
@@ -68,11 +70,18 @@ pub fn draw(ptr<core.ui_core_t> ui, string id) {
 // --- what the system says, asked when a page comes and, for the permissions, each second it is there -------------------------
 
 bool login = false
+// A number as the user's region writes it.
+const SAMPLE = '1,234,567.89'
+string sample = ''
 [bool; 2] allowed = [false, false]
 
 pub fn look(string id) {
     if id == 'general' {
         login = mac.login_item(-1)
+        var r = str.split(mac.region(), 9)
+        var f = card.region_format(r)
+        str.assign(&sample, calc.localized(SAMPLE, &f))
+        r.deinit()
         rank.read()
     }
     if id == 'file-search' { read_index() }
@@ -130,6 +139,9 @@ fn general(ptr<core.ui_core_t> ui) {
 
     if store.on('compact', true) { compact(ui) }
 
+    form.section(ui, 'Calculator')
+    form.pick(ui, 'calculator.format', 'system', 'system\nenglish', also(format_name('System', sample), format_name('English', SAMPLE)), 'Number format', 'With a decimal comma, use ; to separate arguments.')
+
     form.section(ui, 'Search')
     form.turn(ui, 'suggestions', true, 'Show suggestions', 'Shows your most-used items when the search field is empty.')
     form.pick(ui, 'sensitivity', '1', '0\n1\n2', also(also(words.t('Low'), words.t('Medium')), words.t('High')), 'Search sensitivity', 'A lower value allows less exact matches.')
@@ -157,6 +169,8 @@ fn delays():string {
     }
     return s
 }
+
+fn format_name(string key, string number):string { return str.cat(words.t(key), str.cat3(' (', number, ')')) }
 
 // The button at the end of a row with two lines.
 fn last_button(ptr<core.ui_core_t> ui, string s, f32 top, bool live):bool {

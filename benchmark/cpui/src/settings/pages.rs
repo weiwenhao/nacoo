@@ -11,6 +11,8 @@ use super::Page;
 use super::entries::Listed;
 use super::form::{BOLD, DEAD, Form, IN, Row, SMALL};
 use super::recorder::{FIELD, LAUNCHER, Recorder};
+use crate::calc;
+use crate::card;
 use crate::clips;
 use crate::disk::Index;
 use crate::field::Field;
@@ -152,6 +154,21 @@ const LOOK: Choice = Choice {
     values: &["0", "1", "2"],
     usual: "0",
     name: |i| [t("System"), t("Light"), t("Dark")][i].into(),
+};
+const FORMAT: Choice = Choice {
+    key: "calculator.format",
+    values: &["system", "english"],
+    usual: "system",
+    name: |i| {
+        const SAMPLE: &str = "1,234,567.89";
+        match i {
+            0 => {
+                let sample = calc::localized(SAMPLE, &card::region_format(&mac::region()));
+                format!("{} ({sample})", t("System")).into()
+            }
+            _ => format!("{} ({SAMPLE})", t("English")).into(),
+        }
+    },
 };
 const SENSITIVITY: Choice = Choice {
     key: "sensitivity",
@@ -554,6 +571,10 @@ impl Desk {
         if self.store.on("compact", true) {
             self.buttons(form, items);
         }
+
+        form.section("Calculator");
+        let more = t("With a decimal comma, use ; to separate arguments.");
+        self.pick(form, &FORMAT, "Number format", more);
 
         form.section("Search");
         let more = t("Shows your most-used items when the search field is empty.");

@@ -66,6 +66,7 @@ fn fill() {
     list('Compact Shortcuts', 'Compact Shortcuts', 'slots\nbuttons\nreorder\nclipboard\nemoji')
     if mac.can('displays') { row('Appearance', 'Follow the cursor across displays', 'monitor\nscreen\npointer\nmulti display') }
     if mac.can('drag') { row('Appearance', 'Drag to move the launcher', 'move\nposition\nwindow') }
+    row('Calculator', 'Number format', 'decimal\ncomma\nseparator\nlocale\nregion\nthousands')
     row('Search', 'Show suggestions', 'frequent\nrecent\nrecommended\nempty\nroot search')
     row('Search', 'Search sensitivity', 'fuzzy\nstrict\nloose\nmatching\ntypo\nroot search')
     row('Search', 'Learned ranking', 'reset\nhistory\norder\nprivacy')

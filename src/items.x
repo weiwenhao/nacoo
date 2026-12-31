@@ -117,6 +117,7 @@ pub fn start() {
     act('dismiss-notifications', 'Dismiss Notifications', 'bell.slash.fill', ink.RED)
     act('toggle-bluetooth', 'Toggle Bluetooth', 'bluetooth', ink.BLUE)
     commands = vec<command_t>.alloc(&ac.heap, command_t{}, 0)
+    command('command:calculator-history', 'Calculator History', 'plus.forwardslash.minus', ink.GREEN, '')
     command('command:clipboard-history', 'Clipboard History', 'list.clipboard.fill', ink.INDIGO, 'clipboard')
     if mac.can('paste') { command('command:paste-sequentially', 'Paste Sequentially', 'arrow.right.doc.on.clipboard', ink.INDIGO, 'clipboard') }
     command('command:search-emoji', 'Search Emoji & Symbols', 'face.smiling.inverse', ink.ORANGE, 'emoji')

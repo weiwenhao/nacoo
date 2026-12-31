@@ -106,6 +106,22 @@ DeletionDate=then
 [Trash Info]
 Path=$T/home/sub
 DeletionDate=then"
+"$NAX" build -o build/calculator tests/linux/calculator.x
+same "what the calculator asks" "$("${own[@]}" build/calculator)" "region 7 . 3 1 4
+ahead -18000 -14400 19800 0
+by hours 19800 -18000
+no zone true true
+Wednesday, 1 July, 2026
+星期三, 1 七月
+2025-12-31T04:00:00-05:00
+04:00 04:00:07
+3 days ago yesterday tomorrow in 12 days
+前天 今天 后天 12天后"
+python3 tests/calculator/simd.py "$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')" >build/simd.x
+"$NAX" build -o build/simd build/simd.x
+"$NAX" build -o build/scan tests/calculator/scan.x
+same "the calculator's asm" "$(build/simd | sed 's/[0-9]* cases/all/' && build/scan && echo scan)" "simd: all
+scan"
 # Files that are damaged or mean harm: nothing ends or waits for ever.
 "$NAX" build -o build/damaged tests/linux/damaged.x
 python3 tests/linux/damaged.py "$T/bad"

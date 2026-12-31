@@ -31,6 +31,9 @@ pub const DIALOG = 0
 pub const NOTE = 1
 pub const LEVEL = 2
 
+// What `ahead` gives for a zone that is not there.
+pub const NO_ZONE = -2147483648
+
 // What `next` tells, numbered as in native/mac.h.
 pub const NONE = 0
 pub const HOTKEY = 1

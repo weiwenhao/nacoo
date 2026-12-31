@@ -1,6 +1,7 @@
 // launcher.x: the first screen: apps, panes, system actions and commands, found by what is typed
 import allocator as ac
 import cpui.src.core
+import nacoo.src.card
 import nacoo.src.files
 import nacoo.src.hud
 import nacoo.src.ink
@@ -18,6 +19,7 @@ const HEAD = 0
 const ENTRY = 1
 const FILE = 2
 const FALLBACK = 3
+const CARD = 4
 
 type row_t = struct {
     int kind
@@ -35,6 +37,7 @@ int seen_items = 0
 int seen_rank = 0
 int seen_store = 0
 int seen_files = 0
+int seen_card = 0
 // The apps that run, by the hashes of their paths.
 core.id_index_t running = core.id_index_t{}
 
@@ -71,6 +74,7 @@ fn line(int kind, int at, int slot) {
     picks.push(rows.len())
     rows.push(row_t{kind: kind, at: at, y: at_y, slot: slot})
     at_y += 38.0
+    if kind == CARD { at_y += card.tall - 34.0 }
 }
 
 fn blank():bool { return str.trim(pal.query.text).len() == 0 }
@@ -103,12 +107,14 @@ pub f32 tall = 0.0
 // Works the rows out again when something they come from has changed.
 pub fn update() {
     files.look_near(pal.query.text)
-    if asked == pal.query.text && seen_items == items.version && seen_rank == rank.version && seen_store == store.version && seen_files == files.version { return }
+    card.ask(pal.query.text)
+    if asked == pal.query.text && seen_card == card.version && seen_items == items.version && seen_rank == rank.version && seen_store == store.version && seen_files == files.version { return }
     str.assign(&asked, pal.query.text)
     seen_items = items.version
     seen_rank = rank.version
     seen_store = store.version
     seen_files = files.version
+    seen_card = card.version
     var i = 0
     for i < heads.len() {
         str.drop(&heads[i])
@@ -118,6 +124,10 @@ pub fn update() {
     str.clear<row_t>(&rows)
     str.clear<int>(&picks)
     at_y = 4.0
+    if card.there() {
+        head(words.t('Calculator'))
+        line(CARD, 0, -1)
+    }
     rank.answer(pal.query.text)
     i = 0
     if rank.favorites > 0 {
@@ -179,9 +189,13 @@ fn row():ptr<row_t> {
 
 fn entry():ptr<items.entry_t> { return &items.all[row().at] }
 
+// Whether the selected row can do something: an error of the calculator cannot.
+pub fn acts():bool { return picks.len() > 0 && (row().kind != CARD || card.acts()) }
+
 pub fn verb():string {
-    if picks.len() == 0 { return '' }
+    if !acts() { return '' }
     var r = row()
+    if r.kind == CARD { return words.t('Copy Answer') }
     if r.kind == FILE { return files.verb_for(r.at) }
     if r.kind == FALLBACK { return words.t('Search Files') }
     return items.verb(entry().kind)
@@ -244,7 +258,9 @@ pub fn draw(ptr<core.ui_core_t> ui) {
     for i < rows.len() {
         var r = &rows[i]
         var y = pal.TOP + r.y - pal.list.at
-        if y < -40.0 || y > pal.H {
+        f32 above = -40.0
+        if r.kind == CARD { above = 0.0 - card.tall }
+        if y < above || y > pal.H {
             i += 1
             continue
         }
@@ -261,6 +277,11 @@ pub fn draw(ptr<core.ui_core_t> ui) {
             continue
         }
         var n = pick_of(i)
+        if r.kind == CARD {
+            card.draw(ui, y)
+            i += 1
+            continue
+        }
         pal.row_back(ui, 8.0, y, 734.0, 38.0, n == pal.selection)
         if r.kind == FILE {
             files.row(ui, r.at, 8.0, y, 734.0, true)
@@ -316,6 +337,10 @@ pub fn actions() {
     var f = slot()
     var up = f > 0
     var down = f >= 0 && f < rank.favorites - 1
+    if r.kind == CARD {
+        card.actions()
+        return
+    }
     if r.kind == FILE {
         files.menu_for(r.at, up, down)
         return
@@ -346,7 +371,7 @@ pub fn actions() {
 }
 
 pub fn command(string id) {
-    if id == 'command:clipboard-history' { pal.wish = pal.TO_CLIPS } else if id == 'command:paste-sequentially' { pal.wish = pal.TO_PASTE_NEXT } else if id == 'command:search-emoji' { pal.wish = pal.TO_EMOJI } else if id == 'command:search-files' { pal.wish = pal.TO_FILES } else if id == 'command:settings' { pal.wish = pal.TO_SETTINGS } else if id == 'command:about' { pal.wish = pal.TO_ABOUT } else if id == 'command:quit' { pal.wish = pal.TO_QUIT }
+    if id == 'command:calculator-history' { pal.wish = pal.TO_SUMS } else if id == 'command:clipboard-history' { pal.wish = pal.TO_CLIPS } else if id == 'command:paste-sequentially' { pal.wish = pal.TO_PASTE_NEXT } else if id == 'command:search-emoji' { pal.wish = pal.TO_EMOJI } else if id == 'command:search-files' { pal.wish = pal.TO_FILES } else if id == 'command:settings' { pal.wish = pal.TO_SETTINGS } else if id == 'command:about' { pal.wish = pal.TO_ABOUT } else if id == 'command:quit' { pal.wish = pal.TO_QUIT }
 }
 
 pub fn run(ptr<items.entry_t> e, string query) {
@@ -394,6 +419,7 @@ pub fn perform(int what):bool {
     }
     if picks.len() == 0 { return false }
     var r = row()
+    if r.kind == CARD { return card.perform(what) }
     if r.kind == FALLBACK {
         if what == pal.CONFIGURE { pal.wish = pal.TO_FALLBACKS } else if what == pal.RUN { pal.wish = pal.TO_FIND } else { return false }
         return true

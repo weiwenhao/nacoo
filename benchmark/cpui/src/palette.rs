@@ -16,6 +16,7 @@ use crate::emoji::Emoji;
 use crate::field::{self, Field};
 use crate::files::{self, Files};
 use crate::glass::{Glass, Pane, View};
+use crate::history::{self, Past};
 use crate::hud::{Hud, Level, Mood};
 use crate::inbox::Inbox;
 use crate::ink::{self, Ink, half};
@@ -71,6 +72,7 @@ struct Screens {
     clipboard: Clipboard,
     emoji: Emoji,
     files: Files,
+    past: Past,
 }
 
 impl Screens {
@@ -80,6 +82,7 @@ impl Screens {
             Mode::Clips => &mut self.clipboard,
             Mode::Emoji => &mut self.emoji,
             Mode::Files => &mut self.files,
+            Mode::Sums => &mut self.past,
         }
     }
 }
@@ -469,6 +472,7 @@ impl Palette {
     fn ask_about(&mut self, ask: Ask) {
         let question = match ask {
             Ask::Action(action) => Some(actions::question(action)),
+            Ask::ClearSums => Some(history::question()),
             _ => clipboard::question(&self.core, &ask),
         };
         if let Some(question) = question {
@@ -496,6 +500,7 @@ impl Palette {
             Ask::Action(action) => actions::answered(action, &more),
             Ask::Linked(key) => self.linked(&key, app),
             Ask::Privacy(pane) => actions::open_privacy(pane),
+            Ask::ClearSums => self.core.sums.clear(),
             ask => self.screens.clipboard.answered(&mut self.core, &mut self.browse, ask, more),
         }
     }
@@ -515,6 +520,7 @@ impl Palette {
             self.root(mode);
         }
         self.core.files.coming(&self.core.store);
+        self.core.card.coming();
         self.core.target = mac::target();
         self.browse.hover.disarm(None);
         self.command = Held::No;
@@ -664,7 +670,7 @@ impl Palette {
     fn renew_menu(&mut self) {
         let menu = self.menu.take_if(|menu| menu.kind == Kind::Actions);
         let (screen, core, browse) = self.fresh_screen();
-        if let Some(mut menu) = menu.filter(|_| screen.count() > 0) {
+        if let Some(mut menu) = menu.filter(|_| screen.has_menu(core, browse)) {
             menu.renew(screen.menu(core, browse));
             self.menu = Some(menu);
         }
@@ -684,6 +690,10 @@ impl Palette {
                 self.walk.next(&mut self.core);
             }
             Then::Enter(mode) => self.enter(mode, ""),
+            Then::Put(query) => {
+                self.close_menu();
+                self.ask(&query);
+            }
             Then::Search(mode) => {
                 let query = self.browse.query.text().trim().to_owned();
                 self.enter(mode, &query);
@@ -724,7 +734,7 @@ impl Palette {
             return;
         }
         let (screen, core, browse) = self.fresh_screen();
-        if screen.count() > 0 {
+        if screen.has_menu(core, browse) {
             self.menu = Some(screen.menu(core, browse));
         }
     }
@@ -808,7 +818,7 @@ impl Palette {
         let mods = shortcut.mods;
         if mods.cmd {
             let third = mods.ctrl && self.perform(ui, Act::Third);
-            if !third {
+            if !third && !(mods.shift && self.perform(ui, Act::CopySum)) {
                 self.perform(ui, Act::Second);
             }
         } else if mods.alt {
@@ -1039,7 +1049,7 @@ fn act_of(shortcut: Shortcut, mode: Mode) -> Option<(Act, bool)> {
         "⌘F" => (Act::Show, true),
         "⌘Y" => (Act::Look, true),
         // Elsewhere this key is for the search field, and a file is not lost by mistake.
-        "⌘⌫" if mode == Mode::Clips => (Act::Delete, false),
+        "⌘⌫" if matches!(mode, Mode::Clips | Mode::Sums) => (Act::Delete, false),
         "⌃X" => (Act::Delete, true),
         "⌃⇧X" => (Act::DeleteAll, true),
         _ => return None,
@@ -1130,6 +1140,7 @@ impl Palette {
             Mode::Clips => "Type to filter entries…",
             Mode::Emoji => "Search emoji and symbols…",
             Mode::Files => "Search files and folders…",
+            Mode::Sums => "Do math, convert units, or search your past calculations…",
         })
     }
 
@@ -1259,8 +1270,8 @@ impl Palette {
     fn draw_bar(&mut self, ui: &mut Ui<'_>, dim: f32) -> Option<Clicked> {
         const Y: f32 = SIZE.1 - 8.0 - BUTTON;
         let (screen, core, browse) = self.screen();
-        let verb = screen.acts(core).then(|| screen.verb(core, browse));
-        let menu = screen.count() > 0;
+        let verb = screen.acts(core, browse).then(|| screen.verb(core, browse));
+        let menu = screen.has_menu(core, browse);
         let pen = &mut Pen {
             ui,
             ink: &mut self.ink,

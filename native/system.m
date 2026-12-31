@@ -29,12 +29,13 @@ static NSPasteboard *mac_board(void) {
 DATA(mac_words, "../data/words.tsv")
 DATA(mac_emoji, "../data/emoji.tsv")
 DATA(mac_pinyin, "../data/pinyin")
+DATA(mac_calculator, "../data/calculator.tsv")
 __asm__(".text");
 
 const char *mac_data(int32_t which, int64_t *n) {
-    const char *a = which ? mac_emoji : mac_words, *b = which ? mac_emoji_end : mac_words_end;
-    *n = b - a;
-    return a;
+    const char *all[][2] = {{mac_words, mac_words_end}, {mac_emoji, mac_emoji_end}, {mac_calculator, mac_calculator_end}};
+    *n = all[which][1] - all[which][0];
+    return all[which][0];
 }
 
 static NSString *string(const char *s, int32_t n) {
@@ -167,13 +168,17 @@ void mac_language(const char *name) {
     }
 }
 
-static NSLocale *locale(void) {
+NSLocale *mac_locale(void) {
     os_unfair_lock_lock(&g_speaks);
     if (!g_locale) {
         g_locale = NSLocale.currentLocale;
         NSString *name = g_language ?: [NSBundle preferredLocalizationsFromArray:@[ @"en", @"zh-Hans" ] forPreferences:languages()].firstObject, *land = g_locale.countryCode;
         g_changed = ![name hasPrefix:g_locale.languageCode ?: @""];
-        if (g_changed) g_locale = [NSLocale localeWithLocaleIdentifier:land ? [NSString stringWithFormat:@"%@_%@", name, land] : name];
+        if (g_changed) {
+            // A locale of one's own forgets whether the user has 12 or 24 hours.
+            BOOL whole = [[NSDateFormatter dateFormatFromTemplate:@"j" options:0 locale:g_locale] containsString:@"H"];
+            g_locale = [NSLocale localeWithLocaleIdentifier:[NSString stringWithFormat:@"%@%@%@@hours=%@", name, land ? @"_" : @"", land ?: @"", whole ? @"h23" : @"h12"]];
+        }
     }
     NSLocale *l = g_locale;
     os_unfair_lock_unlock(&g_speaks);
@@ -182,7 +187,7 @@ static NSLocale *locale(void) {
 
 // What a type is called; in a language it was not started with from macOS 15.4 on.
 static NSString *called(UTType *t) {
-    NSLocale *l = locale();
+    NSLocale *l = mac_locale();
     if (g_changed && t && [NSBundle instancesRespondToSelector:@selector(localizedStringForKey:value:table:localizations:)]) {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
@@ -197,7 +202,7 @@ static NSString *called(UTType *t) {
 }
 
 // As localizedStandardCompare and localizedCaseInsensitiveCompare.
-static int32_t compare(NSString *a, NSString *b, NSStringCompareOptions how) { return (int32_t)[a compare:b options:how range:NSMakeRange(0, a.length) locale:locale()]; }
+static int32_t compare(NSString *a, NSString *b, NSStringCompareOptions how) { return (int32_t)[a compare:b options:how range:NSMakeRange(0, a.length) locale:mac_locale()]; }
 
 int32_t mac_compare(const char *a, int32_t na, const char *b, int32_t nb) {
     @autoreleasepool { return compare(string(a, na), string(b, nb), NSCaseInsensitiveSearch | NSNumericSearch | NSWidthInsensitiveSearch | NSForcedOrderingSearch); }
@@ -1226,7 +1231,7 @@ static NSString *ago(NSDate *when, NSDate *now) {
     else o.second = lround(away);
     NSRelativeDateTimeFormatter *f = [NSRelativeDateTimeFormatter new];
     f.dateTimeStyle = NSRelativeDateTimeFormatterStyleNamed;
-    f.locale = locale();
+    f.locale = mac_locale();
     return [f localizedStringFromDateComponents:o];
 }
 
@@ -1235,9 +1240,9 @@ char *mac_date(double when, int32_t style) {
         if (style == 2) return mac_give(ago([NSDate dateWithTimeIntervalSince1970:when], NSDate.date));
         static NSDateFormatter *f[2];
         static NSLocale *of[2];
-        if (!f[style] || of[style] != locale()) {
+        if (!f[style] || of[style] != mac_locale()) {
             f[style] = [NSDateFormatter new];
-            f[style].locale = of[style] = locale();
+            f[style].locale = of[style] = mac_locale();
             f[style].dateStyle = NSDateFormatterMediumStyle;
             f[style].timeStyle = style ? NSDateFormatterShortStyle : NSDateFormatterMediumStyle;
             f[style].doesRelativeDateFormatting = YES;
@@ -1249,7 +1254,7 @@ char *mac_date(double when, int32_t style) {
 char *mac_bytes(int64_t n) {
     @autoreleasepool {
         // As Swift's byteCount style, which the model uses, writes it. What has words is not left to the formatter: it has no language to be told.
-        BOOL zh = [locale().languageCode isEqual:@"zh"];
+        BOOL zh = [mac_locale().languageCode isEqual:@"zh"];
         if (!n) return mac_give(zh ? @"0 kB" : @"Zero kB");
         if (n < 999) return mac_give([NSString stringWithFormat:zh ? @"%lld字节" : n == 1 ? @"%lld byte" : @"%lld bytes", n]);
         // The formatter rounds a half up, Swift to the even one: kB has no decimals, MB one, what is larger two.

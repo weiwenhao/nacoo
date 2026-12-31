@@ -4,11 +4,13 @@ import cpui.src.core
 import cpui.src.render
 import libc
 import nacoo.src.actions
+import nacoo.src.card
 import nacoo.src.clips
 import nacoo.src.dialog
 import nacoo.src.emoji
 import nacoo.src.files
 import nacoo.src.glass
+import nacoo.src.history
 import nacoo.src.ink
 import nacoo.src.items
 import nacoo.src.launcher
@@ -136,6 +138,7 @@ pub fn show(int mode) {
     if pal.now - hidden_at > 0.3 { folded_before = false }
     pal.rest()
     files.coming()
+    card.coming()
     str.assign(&pal.target, mac.target())
     shown = true
     pal.again = true
@@ -198,6 +201,9 @@ fn update() {
     } else if pal.mode == pal.FILES {
         files.update()
         pal.list.content = files.tall
+    } else if pal.mode == pal.SUMS {
+        history.update()
+        pal.list.content = history.tall
     } else {
         launcher.update()
         pal.list.content = launcher.tall
@@ -215,7 +221,15 @@ fn count():int {
     if pal.mode == pal.CLIPS { return clips.count() }
     if pal.mode == pal.EMOJI { return emoji.count() }
     if pal.mode == pal.FILES { return files.count() }
+    if pal.mode == pal.SUMS { return history.count() }
     return launcher.count()
+}
+
+// Whether something can be done with what is selected.
+fn acts():bool {
+    if pal.mode == pal.SUMS { return history.acts() }
+    if pal.mode == pal.LAUNCHER { return launcher.acts() }
+    return count() > 0
 }
 
 fn perform(int what):bool {
@@ -223,6 +237,7 @@ fn perform(int what):bool {
     if pal.mode == pal.CLIPS { return clips.perform(what) }
     if pal.mode == pal.EMOJI { return emoji.perform(what) }
     if pal.mode == pal.FILES { return files.perform(what) }
+    if pal.mode == pal.SUMS { return history.perform(what) }
     return launcher.perform(what)
 }
 
@@ -230,11 +245,12 @@ fn verb_of():string {
     if pal.mode == pal.CLIPS { return clips.verb() }
     if pal.mode == pal.EMOJI { return emoji.verb() }
     if pal.mode == pal.FILES { return files.verb() }
+    if pal.mode == pal.SUMS { return history.verb() }
     return launcher.verb()
 }
 
 fn reveal() {
-    if pal.mode == pal.CLIPS { clips.reveal() } else if pal.mode == pal.EMOJI { emoji.reveal() } else if pal.mode == pal.FILES { files.reveal() } else { launcher.reveal() }
+    if pal.mode == pal.CLIPS { clips.reveal() } else if pal.mode == pal.EMOJI { emoji.reveal() } else if pal.mode == pal.FILES { files.reveal() } else if pal.mode == pal.SUMS { history.reveal() } else { launcher.reveal() }
 }
 
 // The width of the list: beside it two screens show what is selected.
@@ -260,8 +276,8 @@ fn open_actions() {
         return
     }
     update()
-    if count() == 0 { return }
-    if pal.mode == pal.CLIPS { clips.actions() } else if pal.mode == pal.EMOJI { emoji.actions() } else if pal.mode == pal.FILES { files.actions() } else { launcher.actions() }
+    if !acts() { return }
+    if pal.mode == pal.CLIPS { clips.actions() } else if pal.mode == pal.EMOJI { emoji.actions() } else if pal.mode == pal.FILES { files.actions() } else if pal.mode == pal.SUMS { history.actions() } else { launcher.actions() }
     menu.show(menu.ACTIONS, 0, 320.0)
 }
 
@@ -322,7 +338,7 @@ fn asks(core.shortcut_t s):int {
             if c == 121 { return pal.LOOK }
             if c == 46 { return pal.PIN }
             if c == 102 { return pal.SHOW }
-            if erase && pal.mode == pal.CLIPS { return pal.DELETE }
+            if erase && (pal.mode == pal.CLIPS || pal.mode == pal.SUMS) { return pal.DELETE }
             if c >= 48 && c <= 57 { return pal.SLOT + (c - 48 + 9) % 10 }
         }
     } else if m.cmd && m.ctrl && !m.alt && !m.shift {
@@ -344,6 +360,7 @@ fn stays_open(int what):bool {
 fn returned(core.mods_t m) {
     if m.cmd {
         if m.ctrl && perform(pal.THIRD) { return }
+        if m.shift && perform(pal.COPY_SUM) { return }
         perform(pal.SECOND)
     } else if m.alt { perform(pal.KEEP) } else if menu.open != menu.NONE { picked(menu.pick()) } else if compact() { run_button(button) } else { perform(pal.RUN) }
 }
@@ -632,7 +649,7 @@ fn bottom() {
     circle.show(tint * 2 + number(pal.over(8.0, 431.0, 36.0, 36.0)), 8.0, 431.0, 36.0, 36.0, 18.0)
     if pal.tapped(10, 8.0, 431.0, 36.0, 36.0) { open_app() }
     str.assign(&verb, verb_of())
-    has_actions = count() > 0
+    has_actions = acts()
     verb_w = 0.0
     if verb.len() > 0 { verb_w = 40.0 + ink.width(verb, 12.0, 500) }
     if verb_w == 0.0 && !has_actions {
@@ -725,7 +742,7 @@ fn header(ptr<core.ui_core_t> ui, f32 wide, bool folded) {
         if pal.tapped(20, 16.0, 10.0, 22.0, 36.0) && !go_back() { hide(1) }
     }
     var end = wide - 16.0
-    if folded { end = wide - 10.0 } else if pal.mode != pal.LAUNCHER { end = filter(ui) - 8.0 }
+    if folded { end = wide - 10.0 } else if pal.mode != pal.LAUNCHER && pal.mode != pal.SUMS { end = filter(ui) - 8.0 }
     // Where nothing is in the header, the window can be taken along.
     if store.on('draggable', false) {
         var free = pal.over(0.0, 0.0, wide, 10.0) || pal.over(0.0, 10.0, 16.0, 36.0) || pal.over(38.0, 10.0, 12.0, 36.0)
@@ -747,6 +764,7 @@ fn prompt():string {
     if pal.mode == pal.CLIPS { return 'Type to filter entries…' }
     if pal.mode == pal.EMOJI { return 'Search emoji and symbols…' }
     if pal.mode == pal.FILES { return 'Search files and folders…' }
+    if pal.mode == pal.SUMS { return 'Do math, convert units, or search your past calculations…' }
     return 'Search for apps and commands…'
 }
 
@@ -762,7 +780,7 @@ fn body(ptr<core.ui_core_t> ui) {
     if pal.follow == 2 || pal.selection > 0 && pal.follow == 1 { reveal() }
     pal.follow = 0
     pal.list.limit()
-    if pal.mode == pal.CLIPS { clips.draw(ui) } else if pal.mode == pal.EMOJI { emoji.draw(ui) } else if pal.mode == pal.FILES { files.draw(ui) } else { launcher.draw(ui) }
+    if pal.mode == pal.CLIPS { clips.draw(ui) } else if pal.mode == pal.EMOJI { emoji.draw(ui) } else if pal.mode == pal.FILES { files.draw(ui) } else if pal.mode == pal.SUMS { history.draw(ui) } else { launcher.draw(ui) }
     dissolve(ui, w)
     if pal.mode == pal.CLIPS { clips.draw_side(ui) } else if pal.mode == pal.FILES { files.draw_side(ui) }
     pal.list.bar(ui, 70, w, pal.TOP)
@@ -772,7 +790,10 @@ fn body(ptr<core.ui_core_t> ui) {
 fn settle() {
     var wish = pal.wish
     pal.wish = 0
-    if wish == pal.TO_ACTIONS { open_actions() } else if wish == pal.TO_CLIPS { push(pal.CLIPS, '') } else if wish == pal.TO_EMOJI { push(pal.EMOJI, '') } else if wish == pal.TO_FILES { push(pal.FILES, '') } else if wish == pal.TO_FIND { push(pal.FILES, pal.query.text) } else if wish == pal.TO_PASTE_NEXT { clips.paste_next() } else if wish == pal.TO_QUIT { quit = true } else if wish != 0 {
+    if wish == pal.TO_ACTIONS { open_actions() } else if wish == pal.TO_CLIPS { push(pal.CLIPS, '') } else if wish == pal.TO_SUMS { push(pal.SUMS, '') } else if wish == pal.TO_ASK {
+        menu.close()
+        asked(pal.query_to_be)
+    } else if wish == pal.TO_EMOJI { push(pal.EMOJI, '') } else if wish == pal.TO_FILES { push(pal.FILES, '') } else if wish == pal.TO_FIND { push(pal.FILES, pal.query.text) } else if wish == pal.TO_PASTE_NEXT { clips.paste_next() } else if wish == pal.TO_QUIT { quit = true } else if wish != 0 {
         hide(0)
         var pane = 'general'
         if wish == pal.TO_ABOUT { pane = 'about' } else if wish == pal.TO_FALLBACKS { pane = 'fallbacks' }
