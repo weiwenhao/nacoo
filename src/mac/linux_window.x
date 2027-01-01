@@ -144,14 +144,7 @@ pub fn panel_hide(i32 give_back) {
     launcher_shown = false
     if returning.len() == 0 { core.platform_native_watch_toplevels(false) }
     core.platform_native_window_hide(launcher)
-    after(200, give_back_memory)
 }
-
-#linkid mi_collect
-fn collect(bool all)
-
-// What pictures took goes back to the system, not only to the allocator; when all that goes with the window has gone.
-fn give_back_memory() { if !launcher_shown { collect(true) } }
 
 f32 launcher_high = 0.0
 

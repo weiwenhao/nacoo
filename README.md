@@ -69,7 +69,7 @@ Nacoo asks for two permissions, both in System Settings → Privacy & Security, 
 
 ### Build it yourself
 
-You need the Xcode command line tools and [nax](https://github.com/naxlang/nax) `weekly.2026.53` or later.
+You need the Xcode command line tools and [nax](https://github.com/naxlang/nax) `weekly.2027.01` or later.
 
 ```sh
 git clone https://github.com/weiwenhao/cpui-x

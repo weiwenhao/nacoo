@@ -1,7 +1,7 @@
 // scan.x: the two loops that every query goes through a hundred times, sixteen bytes at once
 mod calc
 
-import nacoo.src.simd
+import arch.simd
 
 // Where from `from` on the next `c` is among the `n` bytes at `p`; `n` when there is none.
 pub asm next_byte(ptr<u8> p, i64 from, i64 n, u8 c):i64 {
