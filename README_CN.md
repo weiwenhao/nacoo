@@ -69,7 +69,7 @@ Nacoo 会用到两项权限，都在“系统设置 → 隐私与安全性”里
 
 ### 自己编译
 
-需要 Xcode 命令行工具和 [nax](https://github.com/naxlang/nax) `weekly.2026.53` 或更新版本。
+需要 Xcode 命令行工具和 [nax](https://github.com/naxlang/nax) `weekly.2027.01` 或更新版本。
 
 ```sh
 git clone https://github.com/weiwenhao/cpui-x

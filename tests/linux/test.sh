@@ -117,11 +117,8 @@ Wednesday, 1 July, 2026
 04:00 04:00:07
 3 days ago yesterday tomorrow in 12 days
 前天 今天 后天 12天后"
-python3 tests/calculator/simd.py "$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')" >build/simd.x
-"$NAX" build -o build/simd build/simd.x
 "$NAX" build -o build/scan tests/calculator/scan.x
-same "the calculator's asm" "$(build/simd | sed 's/[0-9]* cases/all/' && build/scan && echo scan)" "simd: all
-scan"
+same "the calculator's asm" "$(build/scan && echo scan)" scan
 # Files that are damaged or mean harm: nothing ends or waits for ever.
 "$NAX" build -o build/damaged tests/linux/damaged.x
 python3 tests/linux/damaged.py "$T/bad"

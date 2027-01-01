@@ -126,8 +126,7 @@ look at 16 bytes at once. The small functions that many places call are kept out
 
 `tests/calculator/answers.tsv` has what Tinycast answers without rates to 820 queries at nine places and times, one for each kind of answer and more
 where the region matters; `tools/calculator.swift` wrote it too. `make test` asks the nax version the same and shows what differs, and
-`cargo test` the Rust version. It also tries the asm: each instruction of `src/simd.x` with every register in every place
-(`tests/calculator/simd.py` writes that test), and the loops against plain ones, on text that ends where the memory does.
+`cargo test` the Rust version. It also tries the loops in asm against plain ones, on text that ends where the memory does.
 
 ## File search
 

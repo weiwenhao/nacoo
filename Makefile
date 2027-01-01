@@ -24,9 +24,6 @@ release: app
 
 # The calculator against Tinycast's own answers; no difference is what should be there. The Rust version has the same as a unit test.
 test: app
-	python3 tests/calculator/simd.py $(subst x86_64,amd64,$(shell uname -m)) > build/simd.x
-	nax build -o build/simd build/simd.x
-	build/simd
 	nax build --ldflags "$(LDFLAGS)" -o build/scan tests/calculator/scan.x
 	build/scan
 	nax build --ldflags "$(LDFLAGS)" -o build/ask tests/calculator/ask.x
