@@ -127,6 +127,9 @@ pub fn pulled(int id, bool on):bool {
 
 pub fn holds(int id):bool { return down && armed == id }
 
+// No part has taken the press of this frame.
+pub fn idle():bool { return armed == 0 }
+
 pub fn rest() {
     moved = false
     rest_x = px
@@ -840,6 +843,6 @@ pub fn key_words(int code, int mods):string {
     if (mods & mac.OPT) != 0 { o.add('⌥') }
     if (mods & mac.SHIFT) != 0 { o.add('⇧') }
     if (mods & mac.CMD) != 0 { o.add(mac.SUPER) }
-    o.add(mac.key_name(code))
+    if code >= 0 { o.add(mac.key_name(code)) }
     return o.done()
 }

@@ -82,6 +82,18 @@ pub fn arrow() -> Motion {
     Motion::new(0.34).cubic_bezier(0.16, 1.0, 0.3, 1.0)
 }
 
+/// `.smooth(duration: 0.28)`, a spring that never goes past: from page to page of the guide. This
+/// curve is within a hundredth of it.
+pub fn page() -> Motion {
+    Motion::new(0.30).cubic_bezier(0.234, 0.175, 0.155, 0.968)
+}
+
+/// `.easeOut(duration: 0.06)` and a spring with a response of 0.2 and a damping of 0.8, as near: a
+/// key of the guide goes down and comes up.
+pub fn key(down: bool) -> Motion {
+    if down { ease_out(0.06) } else { Motion::new(0.22).cubic_bezier(0.253, 0.219, 0.149, 1.198) }
+}
+
 /// `ThinScrollbar.fadeCurve`.
 pub fn thumb_fades() -> Motion {
     ease_out(0.18)

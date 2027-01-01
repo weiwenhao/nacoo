@@ -17,11 +17,6 @@ use crate::words::t;
 
 /// The fields for an alias and for a shortcut.
 pub const FIELD: (f32, f32) = (120.0, 24.0);
-/// The launcher's own shortcut, which has a usual one: so that none is a value of its own.
-pub const LAUNCHER: &str = "hotkey.launcher";
-const USUAL: (i32, i32) = (49, mac::OPT);
-const NONE: &str = "-";
-
 /// Told while somebody else has the shortcut that was typed.
 struct Taken {
     keys: String,
@@ -95,28 +90,6 @@ impl Default for Recorder {
     }
 }
 
-fn shortcut(store: &Store, key: &str) -> Option<(i32, i32)> {
-    match store.get(key) {
-        "" if key == LAUNCHER => Some(USUAL),
-        value => items::keys_of(value),
-    }
-}
-
-fn forget(store: &mut Store, key: &str) {
-    store.put(key, if key == LAUNCHER { NONE } else { "" });
-}
-
-/// Who has this shortcut besides `own`.
-fn owner(store: &Store, items: &Items, own: &str, keys: (i32, i32)) -> Option<String> {
-    if own != LAUNCHER && shortcut(store, LAUNCHER) == Some(keys) {
-        return Some(t("Show Launcher").to_owned());
-    }
-    let others = store.below("hotkey.").filter(|(key, value)| {
-        own.strip_prefix("hotkey.") != Some(key) && items::keys_of(value) == Some(keys)
-    });
-    others.filter_map(|(key, _)| items.get(key)).map(|entry| entry.name.to_string()).next()
-}
-
 /// The look of a field that has no text of its own but `prompt`.
 pub fn plain_field(pen: &mut Pen<'_, '_>, (x, y): (f32, f32), prompt: &str) {
     let r = rect(x, y, FIELD.0, FIELD.1);
@@ -160,25 +133,22 @@ impl Recorder {
         match (mods, code) {
             (0, ESCAPE) => return self.stop(),
             (0, code) if DELETE.contains(&code) => {
-                forget(store, &take.key);
+                items::put_shortcut(store, &take.key, None);
                 return self.stop();
             }
             _ => {}
         }
-        // A letter alone, or with ⇧, is for typing. That holds for F too: F1 is the shortest name of a function key.
-        let bare = mods & (mac::CMD | mac::OPT | mac::CTRL) == 0;
-        let name = mac::key_name(code);
-        if bare && (name.len() < 2 || !name.starts_with('F')) {
+        if !items::binds(code, mods) {
             return;
         }
-        if let Some(by) = owner(store, items, &take.key, (code, mods)) {
+        if let Some(by) = items.owner(store, &take.key, (code, mods)) {
             take.taken = Some(Taken {
                 keys: items::key_words(code, mods),
                 by,
                 since: Instant::now(),
             });
         } else {
-            store.put(&take.key, &format!("{code}|{mods}"));
+            items::put_shortcut(store, &take.key, Some((code, mods)));
             self.stop();
         }
     }
@@ -191,7 +161,7 @@ impl Recorder {
         let r = rect(x, y, FIELD.0, FIELD.1);
         let on = self.take.as_ref().is_some_and(|take| take.key == key);
         let area = form.area(row, FIELD_PART, r);
-        match shortcut(store, key) {
+        match items::shortcut(store, key) {
             None if on => plain_field(form.pen, at, t("Waiting for a shortcut…")),
             None => plain_field(form.pen, at, t("Record Hotkey")),
             Some((code, mods)) => {
@@ -205,7 +175,7 @@ impl Recorder {
                 let share = form.pen.ui.animate_with(("cross", key), f32::from(over), motion::hover());
                 let cross = (CROSS, NOTE, ink::LABEL_3.fade(share));
                 if share > 0.0 && form.mini(row, CROSS_PART, (x + r.w - 25.5, y), cross) && over {
-                    forget(store, key);
+                    items::put_shortcut(store, key, None);
                 }
             }
         }

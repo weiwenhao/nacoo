@@ -28,7 +28,6 @@ const MARGIN: f32 = 20.0;
 
 const CARD: Tone = Tone::ink(0.031, 0.031); // drawn by the system: a section of a form
 const LINE: Tone = Tone::ink(0.049, 0.049); // drawn by the system: the line between its rows
-const TRACK: Tone = Tone::ink(0.09, 0.10); // drawn by the system: a switch that is off
 const BUTTON: Tone = Tone::ink(0.075, 0.08); // drawn by the system: a button, and one of a menu
 const PRESSED: Tone = Tone::ink(0.166, 0.166); // drawn by the system: a button that is pressed
 pub const DEAD: Tone = Tone::ink(0.04, 0.04); // drawn by the system: a button that is off
@@ -412,7 +411,7 @@ impl<'a> Form<'_, '_, 'a> {
     pub fn switch(&mut self, row: Row, on: bool) -> bool {
         const PART: u8 = 255;
         let r = rect(self.end - 36.0, row.y + 10.5, 36.0, 16.0);
-        let track = if on { self.accent() } else { TRACK };
+        let track = if on { self.accent() } else { ink::TRACK };
         self.pen.fill(r, 8.0, track);
         let knob = match (self.pen.ink.dark, on) {
             (false, _) => 0xffffff,

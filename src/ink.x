@@ -131,6 +131,24 @@ pub fn aside():u32 { return either(0xff2c2c30, 0xfff0f0f2) }
 // The line around content such as pictures, between rows of facts.
 pub fn divider():u32 { return ink(0.098, 0.098) }
 
+// Of the guide: that of the first part of its mark, and the same on its way to the color of text, as SwiftUI mixes them.
+pub fn brand():u32 { return 0xffff4a24 } // nacoo's own
+pub fn emblem():u32 { return either(0xf0ff957c, 0xf08b240f) } // nacoo's own
+pub fn dot():u32 { return ink(0.18, 0.18) }
+// What is on a key that rests, or is pressed.
+pub fn key(bool pressed):u32 {
+    if pressed { return either(0xffffffff, 0xff1a1a1a) }
+    return either(0xffe0e0e0, 0xff424242)
+}
+pub fn note():u32 { return ink(0.05, 0.04) }
+pub fn note_edge():u32 { return ink(0.06, 0.06) }
+// Its button: 0, 1 under the pointer, 2 pressed.
+pub fn note_button(int how):u32 {
+    if how == 0 { return ink(0.12, 0.07) }
+    if how == 1 { return ink(0.16, 0.10) }
+    return ink(0.20, 0.13)
+}
+
 fn either(u32 d, u32 a):u32 {
     if dark { return d }
     return a
@@ -791,6 +809,9 @@ pub fn fill_faint(ptr<core.ui_core_t> ui, pic_t p, f32 x, f32 y, f32 w, f32 h, f
     })
 }
 
+// As put does it, with `much` of it there.
+pub fn faint(ptr<core.ui_core_t> ui, pic_t p, f32 x, f32 y, f32 much) { fill_faint(ui, p, x + p.x, y + p.y, p.w, p.h, 0.0, much) }
+
 // Ends at x; gives where it starts.
 pub fn right(ptr<core.ui_core_t> ui, f32 x, f32 y, string s, f32 size, int weight, u32 color):f32 {
     var p = text_pic(s, size, weight, 0, 0.0, color)
@@ -881,6 +902,18 @@ pub fn darker(u32 c, f32 by):u32 {
 pub fn between(u32 a, u32 b, f32 t):u32 {
     var from = (a >> 24) as f32
     return (((from + ((b >> 24) as f32 - from) * t + 0.5) as int) as u32) << 24 | (b & 0xffffff)
+}
+
+// Between any two.
+pub fn toward(u32 a, u32 b, f32 t):u32 {
+    var out = 0 as u32
+    var i = 0 as u32
+    for i < 32 {
+        var from = (a >> i & 255) as f32
+        out = out | (((from + ((b >> i & 255) as f32 - from) * t + 0.5) as int) as u32) << i
+        i += 8
+    }
+    return out
 }
 
 // Behind selected text.

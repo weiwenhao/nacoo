@@ -7,6 +7,7 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "mac.h"
 #import "mac_in.h"
+#include <dlfcn.h>
 #include <fcntl.h>
 #include <os/lock.h>
 #include <sys/file.h>
@@ -310,12 +311,20 @@ int mac_second(void) {
 
 static void look_running(void);
 
+// What the process that records a shortcut says to the launcher, and its answer.
+static NSString *const HOLD = @"hold", *const LET = @"let", *const HELD = @"held";
+static void hold_keys(pid_t by);
+static void let_keys(pid_t by);
+
 @interface NacooDelegate : NSObject
 @end
 @implementation NacooDelegate
 - (void)told:(NSNotification *)n {
-    if ([n.userInfo[@"from"] intValue] == getpid()) return;
+    pid_t from = [n.userInfo[@"from"] intValue];
+    if (from == getpid()) return;
     if ([n.object isEqual:AGAIN]) mac_post(MAC_OPEN, 0, @"");
+    else if ([n.object isEqual:HOLD]) hold_keys(from);
+    else if ([n.object isEqual:LET]) let_keys(from);
     else mac_post(MAC_TOLD, 0, n.object);
 }
 - (void)look:(NSNotification *)n {
@@ -329,6 +338,11 @@ static void look_running(void);
     mac_post(MAC_OPEN, 1, [e paramDescriptorForKeyword:keyDirectObject].stringValue ?: @"");
 }
 - (void)again:(NSAppleEventDescriptor *)e with:(NSAppleEventDescriptor *)r { mac_post(MAC_OPEN, 0, @""); }
+// Opened by the user it shows itself, at login not. The event is there only until this returns.
+- (void)launched:(NSNotification *)n {
+    NSAppleEventDescriptor *e = NSAppleEventManager.sharedAppleEventManager.currentAppleEvent;
+    if (e.eventClass == kCoreEventClass && e.eventID == kAEOpenApplication && [e paramDescriptorForKeyword:keyAEPropData].enumCodeValue != keyAELaunchedAsLogInItem) mac_post(MAC_OPEN, 0, @"");
+}
 @end
 
 static NacooDelegate *g_listens;
@@ -340,6 +354,7 @@ void mac_listen(void) {
     [c addObserver:d selector:@selector(told:) name:told_name() object:nil suspensionBehavior:NSNotificationSuspensionBehaviorDeliverImmediately];
     [c addObserver:d selector:@selector(look:) name:@"AppleInterfaceThemeChangedNotification" object:nil];
     [NSNotificationCenter.defaultCenter addObserver:d selector:@selector(look:) name:NSSystemColorsDidChangeNotification object:nil];
+    [NSNotificationCenter.defaultCenter addObserver:d selector:@selector(launched:) name:NSApplicationDidFinishLaunchingNotification object:nil];
     // The notifications of launches and ends leave out the apps without a Dock icon.
     [NSWorkspace.sharedWorkspace addObserver:d forKeyPath:@"runningApplications" options:0 context:0];
     [NSAppleEventManager.sharedAppleEventManager setEventHandler:d andSelector:@selector(link:with:) forEventClass:kInternetEventClass andEventID:kAEGetURL];
@@ -1097,9 +1112,16 @@ int32_t mac_clip_image(const char *path) {
 }
 
 int32_t mac_paste(int32_t delay) {
+    // In a field for a password the system lets nobody press keys.
+    if (IsSecureEventInputEnabled()) return 0;
     if (!AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef) @{(__bridge id)kAXTrustedCheckOptionPrompt : @YES})) return 0;
-    pid_t pid = mac_before().processIdentifier;
+    NSRunningApplication *to = mac_before();
+    pid_t pid = to.processIdentifier;
+    NSInteger what = mac_board().changeCount;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)delay * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+        // Not into what came in front in between, and not what was copied since.
+        if (mac_board().changeCount != what || to.terminated || IsSecureEventInputEnabled()) return;
+        if (to && !mac_panel_visible() && ![NSWorkspace.sharedWorkspace.frontmostApplication isEqual:to]) return;
         CGEventSourceRef src = CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);
         for (int down = 1; down >= 0; down--) {
             CGEventRef e = CGEventCreateKeyboardEvent(src, kVK_ANSI_V, down);
@@ -1115,7 +1137,9 @@ int32_t mac_paste(int32_t delay) {
 
 // --- keys ------------------------------------------------------------------------------------------------------------------
 
-static NSMutableDictionary<NSNumber *, NSValue *> *g_hot;
+static NSMutableDictionary<NSNumber *, NSArray<NSNumber *> *> *g_keys; // of each id: key code and modifiers
+static NSMutableDictionary<NSNumber *, NSValue *> *g_hot;               // what the system has of them
+static pid_t g_held_by;                                                 // the process that records a shortcut: none of them answers
 
 static OSStatus hot(EventHandlerCallRef next, EventRef e, void *data) {
     EventHotKeyID id_;
@@ -1124,21 +1148,109 @@ static OSStatus hot(EventHandlerCallRef next, EventRef e, void *data) {
     return noErr;
 }
 
+static UInt32 carbon(int32_t mods) {
+    return (mods & MAC_CMD ? cmdKey : 0) | (mods & MAC_SHIFT ? shiftKey : 0) | (mods & MAC_OPT ? optionKey : 0) | (mods & MAC_CTRL ? controlKey : 0);
+}
+
+static void unbind(NSNumber *id_) {
+    NSValue *old = g_hot[id_];
+    if (old) UnregisterEventHotKey(old.pointerValue);
+    [g_hot removeObjectForKey:id_];
+}
+
+static BOOL bind_key(NSNumber *id_) {
+    NSArray<NSNumber *> *key = g_keys[id_];
+    EventHotKeyRef ref = 0;
+    OSStatus no = RegisterEventHotKey(key[0].unsignedIntValue, carbon(key[1].intValue), (EventHotKeyID){'naco', id_.unsignedIntValue}, GetApplicationEventTarget(), 0, &ref);
+    if (no || !ref) return NO;
+    g_hot[id_] = [NSValue valueWithPointer:ref];
+    return YES;
+}
+
 int32_t mac_hotkey(int32_t id_, int32_t code, int32_t mods) {
     if (!g_hot) {
+        g_keys = [NSMutableDictionary dictionary];
         g_hot = [NSMutableDictionary dictionary];
         EventTypeSpec t = {kEventClassKeyboard, kEventHotKeyPressed};
         InstallApplicationEventHandler(hot, 1, &t, 0, 0);
     }
-    NSValue *old = g_hot[@(id_)];
-    if (old) UnregisterEventHotKey(old.pointerValue);
-    [g_hot removeObjectForKey:@(id_)];
+    unbind(@(id_));
+    [g_keys removeObjectForKey:@(id_)];
     if (code < 0) return 1;
-    UInt32 m = (mods & MAC_CMD ? cmdKey : 0) | (mods & MAC_SHIFT ? shiftKey : 0) | (mods & MAC_OPT ? optionKey : 0) | (mods & MAC_CTRL ? controlKey : 0);
-    EventHotKeyRef ref = 0;
-    if (RegisterEventHotKey((UInt32)code, m, (EventHotKeyID){'naco', (UInt32)id_}, GetApplicationEventTarget(), 0, &ref) != noErr || !ref) return 0;
-    g_hot[@(id_)] = [NSValue valueWithPointer:ref];
-    return 1;
+    g_keys[@(id_)] = @[ @(code), @(mods) ];
+    return g_held_by || bind_key(@(id_));
+}
+
+static dispatch_source_t g_holder;
+
+static void hold_keys(pid_t by) {
+    if (!g_keys) return; // not the launcher
+    if (g_holder) dispatch_source_cancel(g_holder);
+    g_held_by = by;
+    for (NSNumber *id_ in g_keys) unbind(id_);
+    g_holder = dispatch_source_create(DISPATCH_SOURCE_TYPE_PROC, by, DISPATCH_PROC_EXIT, dispatch_get_main_queue());
+    dispatch_source_set_event_handler(g_holder, ^{ let_keys(by); });
+    dispatch_resume(g_holder);
+    mac_tell(HELD.UTF8String);
+}
+
+static void let_keys(pid_t by) {
+    if (!by || g_held_by != by) return;
+    dispatch_source_cancel(g_holder);
+    g_holder = nil;
+    g_held_by = 0;
+    for (NSNumber *id_ in g_keys)
+        if (!g_hot[id_]) bind_key(id_);
+}
+
+int32_t mac_spotlight(int32_t set) {
+    enum { SPOTLIGHT = 64 }; // its number among the system's shortcuts
+    static bool (*on)(uint32_t);
+    static CGError (*value)(uint32_t, uint16_t *, uint16_t *, uint32_t *), (*turn)(uint32_t, bool);
+    if (!on) {
+        void *lib = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY);
+        if (!lib) return -1;
+        value = dlsym(lib, "SLSGetSymbolicHotKeyValue");
+        turn = dlsym(lib, "SLSSetSymbolicHotKeyEnabled");
+        on = dlsym(lib, "SLSIsSymbolicHotKeyEnabled");
+    }
+    if (!on || !value || !turn) return -1;
+    if (set >= 0 && !turn(SPOTLIGHT, set)) {
+        // What it is at the next login.
+        CFStringRef domain = CFSTR("com.apple.symbolichotkeys"), key = CFSTR("AppleSymbolicHotKeys");
+        NSDictionary *old = CFBridgingRelease(CFPreferencesCopyValue(key, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost));
+        NSMutableDictionary *all = [NSMutableDictionary dictionaryWithDictionary:old], *one = [NSMutableDictionary dictionaryWithDictionary:all[@"64"]];
+        one[@"enabled"] = set ? @YES : @NO;
+        all[@"64"] = one;
+        CFPreferencesSetValue(key, (__bridge CFDictionaryRef)all, domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
+        if (!CFPreferencesSynchronize(domain, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)) turn(SPOTLIGHT, !set);
+    }
+    uint16_t letter, code;
+    uint32_t f;
+    if (!on(SPOTLIGHT) || value(SPOTLIGHT, &letter, &code, &f)) return -1;
+    int32_t mods = (f & NSEventModifierFlagCommand ? MAC_CMD : 0) | (f & NSEventModifierFlagShift ? MAC_SHIFT : 0) | (f & NSEventModifierFlagOption ? MAC_OPT : 0) |
+                   (f & NSEventModifierFlagControl ? MAC_CTRL : 0);
+    return code | mods << 16;
+}
+
+int32_t mac_key_taken(int32_t code, int32_t mods) {
+    @autoreleasepool {
+        if (mac_spotlight(-1) == (code | mods << 16)) return 2;
+        CFArrayRef systems = 0;
+        BOOL off = NO;
+        if (CopySymbolicHotKeys(&systems) == noErr)
+            for (NSDictionary *k in (NSArray *)CFBridgingRelease(systems))
+                if ([k[(__bridge NSString *)kHISymbolicHotKeyCode] intValue] == code && [k[(__bridge NSString *)kHISymbolicHotKeyModifiers] unsignedIntValue] == carbon(mods)) {
+                    if ([k[(__bridge NSString *)kHISymbolicHotKeyEnabled] boolValue]) return 1;
+                    off = YES;
+                }
+        // One that is turned off is free to use, but nobody gets it for itself alone.
+        if (off) return 0;
+        EventHotKeyRef ref = 0;
+        OSStatus no = RegisterEventHotKey((UInt32)code, carbon(mods), (EventHotKeyID){'naco', 0}, GetEventDispatcherTarget(), kEventHotKeyExclusive, &ref);
+        if (ref) UnregisterEventHotKey(ref);
+        return no == eventHotKeyExistsErr;
+    }
 }
 
 static NSString *key_name(int code) {
@@ -1170,10 +1282,13 @@ BOOL mac_recording;
 
 void mac_record(int32_t on) {
     static id monitor;
+    if (!on == !mac_recording) return;
     mac_recording = on != 0;
-    if (monitor) [NSEvent removeMonitor:monitor];
-    monitor = nil;
-    if (!on) return;
+    mac_tell((on ? HOLD : LET).UTF8String);
+    if (!on) {
+        [NSEvent removeMonitor:monitor];
+        return;
+    }
     monitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown | NSEventMaskFlagsChanged handler:^NSEvent *(NSEvent *e) {
         NSEventModifierFlags f = e.modifierFlags;
         int m = (f & NSEventModifierFlagCommand ? MAC_CMD : 0) | (f & NSEventModifierFlagShift ? MAC_SHIFT : 0) | (f & NSEventModifierFlagOption ? MAC_OPT : 0) |

@@ -60,6 +60,7 @@ fn fill() {
     if mac.can('menu-bar') { row('General', 'Show in menu bar', 'menubar\nstatus item\nicon\nhide') }
     row('General', 'Pop to Root Search', 'reset\ntimeout\nback')
     row('General', 'Escape Key Behavior', 'escape\nesc\nback\nclose\nnavigate')
+    if mac.can('guide') { row('General', 'Welcome guide', 'onboarding\nwelcome\nsetup\nfirst run\nintro\ntour') }
     row('Appearance', 'Appearance', 'dark\nlight\nmode\ntheme')
     row('Appearance', 'Show animations', 'motion\ntransitions\nreduce motion\neffects\ninstant')
     row('Appearance', 'Window mode', 'compact\nexpanded\nslim\nsearch bar\nsmall')

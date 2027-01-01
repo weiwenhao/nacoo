@@ -142,6 +142,7 @@ class App:
                      "-appearance", "light", "-AppleLanguages", '("zh-Hans")']
         else:
             os.makedirs(home + "/data")
+            open(home + "/data/onboarded", "w").close()
             with open(home + "/data/settings", "w") as f:
                 f.write(f"look=1\ncompact=0\nmenubar=0\nlanguage=zh-Hans\nfiles=1\nfiles.scopes={files()}\n")
             with open(home + "/data/clips", "w") as f:

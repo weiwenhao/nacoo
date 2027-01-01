@@ -21,10 +21,12 @@ import nacoo.src.motion
 import nacoo.src.pal
 import nacoo.src.palette
 import nacoo.src.panes
+import nacoo.src.paths
 import nacoo.src.rank
 import nacoo.src.settings
 import nacoo.src.store
 import nacoo.src.str
+import nacoo.src.welcome
 import nacoo.src.words
 
 pub type nacoo_t:core.app_t = struct {
@@ -225,7 +227,7 @@ fn open(string s, bool outside) {
         return
     }
     if s.len() == 0 {
-        if !palette.shown { palette.show(pal.LAUNCHER) }
+        if mac.is_there(mac.GUIDE) { open_guide() } else if !palette.shown { palette.show(pal.LAUNCHER) }
         return
     }
     var to = link.read(s)
@@ -235,11 +237,16 @@ fn open(string s, bool outside) {
     } else if to[0] > items.COMMAND || to[0] < 0 || !from_outside(to[0], to[1]) { hud.say(words.t('Nacoo can’t open this link'), hud.BAD) }
 }
 
-// --- the settings' window, which is another process -------------------------------------------------------------------------
+// --- the windows that are other processes: the settings and the guide -------------------------------------------------------
 
 fn open_settings(string page) {
     // It is there already: it turns to the page and comes to the front.
-    if mac.is_there() { mac.tell(str.cat('page:', page)) } else { mac.again('--settings', page) }
+    if mac.is_there(mac.SETTINGS) { mac.tell(str.cat('page:', page)) } else { mac.again(mac.SETTINGS, '--settings', page) }
+}
+
+// The guide of the first launch. The launcher comes when it is gone.
+fn open_guide() {
+    if mac.is_there(mac.GUIDE) { mac.tell('guide') } else { mac.again(mac.GUIDE, '--welcome', '') }
 }
 
 // --- the loop ---------------------------------------------------------------------------------------------------------------
@@ -279,7 +286,9 @@ fn events():bool {
             if e[2] == 'settings' {
                 store.read()
                 apply()
-            } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'count' { mac.index_count() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() }
+            } else if e[2] == 'rebuild' { files.rebuild() } else if e[2] == 'count' { mac.index_count() } else if e[2] == 'allowed' { files.apply() } else if e[2] == 'clear' { clips.clear() } else if e[2] == 'forget' { rank.read() } else if e[2] == 'welcome' { open_guide() } else if e[2] == 'guided' {
+                if !palette.shown { palette.show(pal.LAUNCHER) }
+            } else if e[2] == 'end' { palette.quit = true }
         } else if e[0] == mac.TOGGLE {
             toggle(e[2])
         } else if e[0] == mac.UNBOUND {
@@ -333,6 +342,10 @@ fn main() {
         settings.run(mac.argument(2))
         return
     }
+    if mac.argument(1) == '--welcome' {
+        welcome.run()
+        return
+    }
     menu.start()
     launcher.start()
     card.start()
@@ -366,7 +379,7 @@ fn main() {
     }
     apply()
     nat.runner.start()
-    if mac.argument(1) == '--show' { open(SHOW, true) }
+    if mac.can('guide') && !paths.there(store.path(welcome.SEEN)) { open_guide() } else if mac.argument(1) == '--show' { open(SHOW, true) }
     f64 wake = 0.0
     for true {
         var p = mac.pool()

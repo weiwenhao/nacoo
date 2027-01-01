@@ -508,6 +508,7 @@ CGImageRef mac_decoded(const char *path, float w, float h) {
 
 void mac_picture(const char *path, float w, float h, mac_img *out) {
     memset(out, 0, sizeof *out);
+    if (path[0] == ':' && mac_guide_picture(path + 1, w, h, out)) return;
     CGImageRef i = mac_decoded(path, w, h);
     if (!i) return;
     mac_pixels(i, out);

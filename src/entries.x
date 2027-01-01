@@ -156,7 +156,7 @@ int taken = -1
 string taken_by = ''
 f64 taken_end = 0.0
 
-fn shortcut(string key):string {
+pub fn shortcut(string key):string {
     var s = store.get(key)
     if s.len() == 0 && key == 'hotkey.launcher' { return mac.USUAL }
     if s == '-' { return '' }
@@ -185,14 +185,14 @@ fn forget(string key) {
     if key == 'hotkey.launcher' { store.put(key, '-') } else { store.put(key, '') }
 }
 
-// Who has the shortcut `s` already.
-fn owner(string s):string {
-    if recording != 'hotkey.launcher' && shortcut('hotkey.launcher') == s { return words.t('Show Launcher') }
+// Who but the setting `of` has the shortcut `s` already.
+pub fn owner(string s, string of):string {
+    if of != 'hotkey.launcher' && shortcut('hotkey.launcher') == s { return words.t('Show Launcher') }
     var name = ''
     var keys = store.keys('hotkey.')
     var i = 0
     for i < keys.len() && name.len() == 0 {
-        if keys[i] != recording && store.get(keys[i]) == s {
+        if keys[i] != of && store.get(keys[i]) == s {
             var at = items.by_key(str.sub(keys[i], 7, keys[i].len()))
             if at >= 0 { name = items.all[at].name }
         }
@@ -200,6 +200,13 @@ fn owner(string s):string {
     }
     keys.deinit()
     return name
+}
+
+// A letter alone, or with ⇧, is for typing.
+pub fn binds(int code, int mods):bool {
+    // F too: F1 is the shortest name of a function key
+    var name = mac.key_name(code)
+    return (mods & (mac.CMD | mac.OPT | mac.CTRL)) != 0 || (name.len() > 1 && str.starts(name, 'F'))
 }
 
 // A key while a shortcut is recorded: its code, and the modifiers over 16 bits.
@@ -221,12 +228,9 @@ pub fn pressed(int value) {
         stop()
         return
     }
-    // A letter alone, or with ⇧, is for typing.
-    // F too: F1 is the shortest name of a function key
-    var name = mac.key_name(code)
-    if (mods & (mac.CMD | mac.OPT | mac.CTRL)) == 0 && (name.len() < 2 || !str.starts(name, 'F')) { return }
+    if !binds(code, mods) { return }
     var s = str.cat3(str.of(code), '|', str.of(mods))
-    var by = owner(s)
+    var by = owner(s, recording)
     if by.len() > 0 {
         taken = value
         str.assign(&taken_by, by)
@@ -237,7 +241,7 @@ pub fn pressed(int value) {
     stop()
 }
 
-fn keys_of(string s):string {
+pub fn keys_of(string s):string {
     var bar = str.find(s, '|', 0)
     if bar < 0 { return '' }
     return pal.key_words(str.number(s), str.number(str.sub(s, bar + 1, s.len())))

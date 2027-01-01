@@ -30,6 +30,7 @@ const PAGES: [(Page, &[&str], &[Place]); 11] = [
         row("General", "Show in menu bar", &["menubar", "status item", "icon", "hide"]),
         row("General", "Pop to Root Search", &["reset", "timeout", "back"]),
         row("General", "Escape Key Behavior", &["escape", "esc", "back", "close", "navigate"]),
+        row("General", "Welcome guide", &["onboarding", "welcome", "setup", "first run", "intro", "tour"]),
         row("Appearance", "Appearance", &["dark", "light", "mode", "theme"]),
         row("Appearance", "Show animations", &["motion", "transitions", "reduce motion", "effects", "instant"]),
         row("Appearance", "Window mode", &["compact", "expanded", "slim", "search bar", "small"]),
