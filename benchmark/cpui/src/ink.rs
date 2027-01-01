@@ -109,6 +109,8 @@ pub const WHITE: Tone = Tone::one(0xffff_ffff);
 pub const LABEL: Tone = Tone::pair(0xd8ff_ffff, 0xd800_0000);
 pub const LABEL_2: Tone = Tone::pair(0x8cff_ffff, 0x7f00_0000);
 pub const LABEL_3: Tone = Tone::pair(0x3fff_ffff, 0x4200_0000);
+/// A switch that is off.
+pub const TRACK: Tone = Tone::ink(0.09, 0.10); // drawn by the system
 /// `separatorColor`: the line between facts.
 pub const DIVIDER: Tone = Tone::pair(0x19ff_ffff, 0x1900_0000);
 /// `systemRedColor`, `systemBlueColor`, `systemGreenColor` and `systemOrangeColor`.

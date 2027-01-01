@@ -8,10 +8,10 @@ same pixels: `src/` in nax with cpui-x, `benchmark/cpui/` in Rust with cpui. Bot
 
 1. The launcher: apps, panes of System Settings, system actions, commands; favorites, suggestions, aliases, compact bar, menus.
 2. Clipboard history. 3. Emoji and symbols. 4. File search. 5. System actions, with their dialogs and messages.
-6. Global shortcuts for each entry. 7. Settings. 8. The calculator and its history.
+6. Global shortcuts for each entry. 7. Settings. 8. The calculator and its history. 9. The welcome guide.
 
 Nothing else of Tinycast: no AI, widgets, notes, quicklinks, snippets, window management, calendar, dictation,
-extensions, backup, iCloud, updates, onboarding, hyper key, input source switching, text recognition in images. A row, menu item or pane
+extensions, backup, iCloud, updates, hyper key, input source switching, text recognition in images. A row, menu item or pane
 that only serves one of these is left out. Tinycast's name is written nacoo.
 
 ## Who does what
@@ -26,9 +26,10 @@ that only serves one of these is left out. Tinycast's name is written nacoo.
   open launcher that nobody touches draws nothing.
 - The settings are a second process of the same program, `--settings [pane]`; the two talk with `mac_tell`. It ends when the launcher does,
   however that came about.
+- The welcome guide is one more such process, `--welcome`, so that the launcher never has to hold what only the first start needs.
 - Hidden, the program draws nothing and sleeps.
 - One launcher runs for each data folder: a second one has the first show itself and ends (`mac_helper`). Opened again, by the system or from its
-  own list, the launcher comes.
+  own list, the launcher comes, and so it does when the user starts the program, but not at login.
 
 ## Files
 
@@ -75,6 +76,7 @@ field `\\`, `\n`, `\t` stand for backslash, line end, tab. Lists inside a value 
 - `sums`: what was calculated: seconds, expression, answer, the answer as it is copied, all as in English. Newest last, 200 at most.
 - `index`: what `FileIndexHelper` writes, described in mac.h. Not there while file search is off.
 - `lock`: empty; the launcher that runs holds a lock on it.
+- `onboarded`: empty; the welcome guide was seen.
 - `early`: what the launcher's first frame asked for; `drawn`: pictures that take the system long, up to 24 MB. Both can be deleted; see native/early.m
   and native/kept.m.
 
@@ -85,7 +87,7 @@ without pages is not there.
 
 | page | what stays of it |
 |---|---|
-| General (`general`) | Show Launcher; Language, Launch at login, Show in menu bar, Pop to Root Search, Escape Key Behavior; Appearance, Show animations, Window mode, Follow the cursor across displays, Drag to move the launcher; Compact shortcuts (while compact); Number format; Show suggestions, Search sensitivity, Learned ranking |
+| General (`general`) | Show Launcher; Language, Launch at login, Show in menu bar, Pop to Root Search, Escape Key Behavior, Welcome guide; Appearance, Show animations, Window mode, Follow the cursor across displays, Drag to move the launcher; Compact shortcuts (while compact); Number format; Show suggestions, Search sensitivity, Learned ranking |
 | Permissions (`permissions`) | Accessibility, Full Disk Access |
 | Applications (`applications`) | all |
 | System Settings (`system-settings`) | all |
@@ -97,8 +99,26 @@ without pages is not there.
 | Emoji & Symbols (`emoji`) | all |
 | About (`about`) | the icon (`mac_icon` of the running bundle), name, version, line below; Links with one row: `:github`, "GitHub", `github.com/weiwenhao/nacoo`; the line at the bottom |
 
-Not there: updates, the welcome guide, icon style, interface size, switching the input source, the hyper key, links from
+Not there: updates, icon style, interface size, switching the input source, the hyper key, links from
 other apps. A switch writes `settings` and tells the other process at once (`mac_tell`), as Tinycast's do; there is no Save.
+
+## Welcome guide
+
+Tinycast's onboarding (`src/welcome.x`, `benchmark/cpui/src/welcome.rs`), without the page that imports from Raycast: the opening, then what the
+program does, then the permission to paste (Accessibility), then the launcher's shortcut and Launch at login. The rocket and its colors are
+Nacoo's. The opening, the window, the key caps and the grain are in `native/welcome.m` and `native/windows.m`.
+
+- It comes at the start as long as there is no file `onboarded` in `mac_folder(0)`, and again from Settings > General > Welcome guide.
+- Gone through or closed, it writes that file and tells `guided`, and the launcher comes. ⌘Q tells `end`: both processes end, and as nothing was
+  written the guide comes again with the next start.
+- While it waits for a shortcut, as while the settings record one, the launcher's own are off (`hold`, `let`): else pressing one would open it. They
+  are on again when the process that asked ends, however that came about.
+- What is taken: Spotlight's shortcut can be turned off there and back on (`mac_spotlight`, a private call of the window server, and the
+  preference that holds at the next login). A shortcut of the system that is turned off counts as free. In Tinycast it does not, as macOS
+  still refuses it to who wants it alone, and so Spotlight can never be replaced there.
+- The page of the permission has no line that it is optional, as Tinycast's has: Skip says so. The Chinese words of the guide are not the catalog's
+  (`better` in `tools/words.py`).
+- Linux has no guide: nothing needs a permission there.
 
 ## Links
 

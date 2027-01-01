@@ -32,6 +32,7 @@ use crate::parts::{self, BAR};
 use crate::pen::{Back, Pen, rect};
 use crate::screen::{Act, Ask, Browse, Core, Mode, Screen, Then};
 use crate::settings::Page;
+use crate::welcome;
 use crate::words::{t, tf};
 
 pub const SIZE: (f32, f32) = (750.0, 475.0);
@@ -142,6 +143,7 @@ pub struct Palette {
     /// The entries whose shortcuts have the numbers from 1 on.
     keys: Vec<String>,
     settings: Option<Child>,
+    guide: Option<Child>,
     inbox: Rc<Inbox>,
     started: bool,
     /// Whether to come up at once, for tests.
@@ -192,6 +194,7 @@ pub fn run(show: bool) -> Result<(), cpui::Error> {
         walk: Walk::default(),
         keys: Vec::new(),
         settings: None,
+        guide: None,
         inbox: Rc::default(),
         started: false,
         show,
@@ -255,11 +258,7 @@ impl Palette {
     fn hotkeys(&mut self) {
         const LAUNCHER: &str = "launcher";
         let store = &self.core.store;
-        let keys = match store.get("hotkey.launcher") {
-            "" => Some((49, mac::OPT)),
-            keys => items::keys_of(keys),
-        };
-        mac::hotkey(LAUNCHER_KEY, keys);
+        mac::hotkey(LAUNCHER_KEY, items::shortcut(store, items::LAUNCHER_KEYS));
         let number = |i: usize| LAUNCHER_KEY + 1 + i as i32;
         for i in 0..self.keys.len() {
             mac::hotkey(number(i), None);
@@ -373,7 +372,7 @@ impl Palette {
             Event::Resign if mac::quick_looking() || self.dialog.is_open() => {}
             Event::Resign => self.hide(app, false),
             Event::Look => self.look(),
-            Event::Told(what) => self.told(&what),
+            Event::Told(what) => self.told(&what, app),
             Event::Indexed(well) => {
                 self.core.files.indexed(well);
                 mac::tell(if well { "indexed" } else { "unindexed" });
@@ -385,7 +384,9 @@ impl Palette {
                 mac::tell(&format!("seen:{count}"));
             }
             // The program was opened again.
-            Event::Open(link, _) if link.is_empty() => self.bring(Mode::Launcher, app),
+            Event::Open(link, _) if link.is_empty() => {
+                if runs(&mut self.guide) { self.open_guide() } else { self.bring(Mode::Launcher, app) }
+            }
             Event::Open(link, outside) if self.core.items.all.is_empty() => {
                 self.early = Some((link, outside));
             }
@@ -413,7 +414,7 @@ impl Palette {
     }
 
     /// What the settings say.
-    fn told(&mut self, what: &str) {
+    fn told(&mut self, what: &str, app: &mut AppControl<'_>) {
         match what {
             "settings" => {
                 self.core.reload();
@@ -431,6 +432,13 @@ impl Palette {
                 self.core.clips.clear();
             }
             "forget" => self.core.usage.read(),
+            "welcome" => self.open_guide(),
+            "guided" => {
+                if !self.shown {
+                    self.come(Mode::Launcher, app);
+                }
+            }
+            "end" => app.quit(),
             _ => {}
         }
     }
@@ -708,10 +716,19 @@ impl Palette {
 
     /// The settings are a process of its own, so that this one stays as small as it is.
     fn open_settings(&mut self, page: Page) {
-        if self.settings.as_mut().is_some_and(|other| matches!(other.try_wait(), Ok(None))) {
+        if runs(&mut self.settings) {
             mac::tell(&page.call());
-        } else if let Ok(own) = std::env::current_exe() {
-            self.settings = Command::new(own).args(["--settings", page.id()]).spawn().ok();
+        } else {
+            self.settings = again(&["--settings", page.id()]);
+        }
+    }
+
+    /// So is the guide of the first launch. The launcher comes when it is gone.
+    fn open_guide(&mut self) {
+        if runs(&mut self.guide) {
+            mac::tell("guide");
+        } else {
+            self.guide = again(&["--welcome"]);
         }
     }
 
@@ -1122,6 +1139,15 @@ impl View for Capsule {
     }
 }
 
+fn runs(other: &mut Option<Child>) -> bool {
+    other.as_mut().is_some_and(|other| matches!(other.try_wait(), Ok(None)))
+}
+
+/// Starts this program once more, for another part of it.
+fn again(args: &[&str]) -> Option<Child> {
+    Command::new(std::env::current_exe().ok()?).args(args).spawn().ok()
+}
+
 /// The buttons at the lower edge.
 enum Clicked {
     App,
@@ -1364,7 +1390,9 @@ impl App for Palette {
         if !self.started {
             self.started = true;
             self.start(app.waker());
-            if self.show {
+            if !self.core.store.path(welcome::SEEN).exists() {
+                self.open_guide();
+            } else if self.show {
                 self.come(Mode::Launcher, app);
             }
         }

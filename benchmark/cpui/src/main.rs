@@ -39,6 +39,7 @@ mod settings;
 mod store;
 mod sums;
 mod usage;
+mod welcome;
 mod words;
 
 use std::env;
@@ -56,6 +57,7 @@ fn main() -> Result<(), cpui::Error> {
             let page = args.next().and_then(|id| Page::find(&id));
             settings::run(page.unwrap_or(Page::General))
         }
+        Some("--welcome") => welcome::run(),
         first => palette::run(first == Some("--show")),
     }
 }

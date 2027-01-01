@@ -5,6 +5,7 @@
 //   wins | tree [class] | shot file [class] [margin] | only file [class] | front [class]
 //   key code [char] [cmd,shift,alt,ctrl] | text string | move x y | click x y | rclick x y | wheel x y dy
 //   wheel goes to the view under it, or with PROBE_QUEUE=1 through the queue of events, which cpui-x reads itself
+//   mods [cmd,shift,alt,ctrl]   (those keys are held, and nothing else)
 //   copy text | copy -f file | copy -i picture   (to the pasteboard $NACOO_BOARD, \n for a line end)
 //   burst n ms command…   (the same n times, ms apart)
 //   time class x,y,w,h command…   (ms from the command to the first change in that part of the window, or in all of it with
@@ -155,9 +156,13 @@ static void run(NSArray<NSString *> *a) {
         if ([c isEqual:@"only"]) save(f(r, kCGWindowListOptionIncludingWindow, (uint32_t)w.windowNumber, kCGWindowImageBestResolution), arg(1));
         else save(f(r, kCGWindowListOptionOnScreenOnly, 0, kCGWindowImageBestResolution), arg(1));
     } else if ([c isEqual:@"front"]) { [window(arg(1)) makeKeyAndOrderFront:nil]; [NSApp activateIgnoringOtherApps:YES];
-    } else if ([c isEqual:@"key"]) {
+    } else if ([c isEqual:@"key"] || [c isEqual:@"mods"]) {
         static NSDictionary *mods; mods = @{@"cmd": @(NSEventModifierFlagCommand), @"shift": @(NSEventModifierFlagShift), @"alt": @(NSEventModifierFlagOption), @"ctrl": @(NSEventModifierFlagControl), @"fn": @(NSEventModifierFlagFunction | NSEventModifierFlagNumericPad)};
-        NSUInteger m = 0; for (NSString *x in [arg(3) componentsSeparatedByString:@","]) m |= [mods[x] unsignedIntegerValue];
+        NSUInteger m = 0; for (NSString *x in [arg([c isEqual:@"key"] ? 3 : 1) componentsSeparatedByString:@","]) m |= [mods[x] unsignedIntegerValue];
+        if ([c isEqual:@"mods"]) {
+            [NSApp postEvent:[NSEvent keyEventWithType:NSEventTypeFlagsChanged location:NSZeroPoint modifierFlags:m timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:(NSApp.keyWindow ?: window(@"")).windowNumber context:nil characters:@"" charactersIgnoringModifiers:@"" isARepeat:NO keyCode:58] atStart:NO];
+            return;
+        }
         int code = arg(1).intValue; unichar ch = 0;
         switch (code) { case 125: ch = NSDownArrowFunctionKey; break; case 126: ch = NSUpArrowFunctionKey; break; case 123: ch = NSLeftArrowFunctionKey; break; case 124: ch = NSRightArrowFunctionKey; break; case 53: ch = 27; break; case 36: ch = 13; break; case 48: ch = 9; break; case 51: ch = 127; break; case 49: ch = 32; break; default: ch = arg(2).length ? [arg(2) characterAtIndex:0] : 0; }
         if (code >= 123 && code <= 126) m |= NSEventModifierFlagFunction | NSEventModifierFlagNumericPad;
@@ -198,8 +203,8 @@ static void run(NSArray<NSString *> *a) {
     else say([NSString stringWithFormat:@"unknown %@", c]);
 }
 
-// film <folder> <ms> <x> <y> <w> <h>: that place of the screen, each time it looks different, beside the program's own work. The first name of
-// a picture is its number, the second when it was taken, in 0.1 ms.
+// film <folder> <ms> <x> <y> <w> <h> [gap]: that place of the screen, each time it looks different and `gap` ms have passed, beside the
+// program's own work. The first name of a picture is its number, the second when it was taken, in 0.1 ms.
 static void film(NSArray *a) {
     list_image f = (list_image)dlsym(RTLD_DEFAULT, "CGWindowListCreateImage");
     CGRect r = CGRectMake([a[3] doubleValue], [a[4] doubleValue], [a[5] doubleValue], [a[6] doubleValue]);
@@ -212,6 +217,7 @@ static void film(NSArray *a) {
         NSData *px = CFBridgingRelease(CGDataProviderCopyData(CGImageGetDataProvider(i)));
         if ([px isEqual:last]) { CGImageRelease(i); usleep(500); continue; }
         last = px;
+        if (a.count > 7) usleep([a[7] intValue] * 1000);
         [all addObject:CFBridgingRelease(i)]; [when addObject:@(now - from)];
     }
     for (NSUInteger n = 0; n < all.count; n++) save(CGImageRetain((__bridge CGImageRef)all[n]), [NSString stringWithFormat:@"%@/%03lu-%05.0f.png", a[1], n, [when[n] doubleValue] * 10000]);
@@ -253,14 +259,15 @@ __attribute__((constructor)) static void start(void) {
     // Started from a shell nacoo throws that shell's variables away, and with them those of the tests. $PROBE_SHELL lets it.
     if (!getenv("PROBE_SHELL")) unsetenv("SHLVL");
     static char first[256]; snprintf(first, sizeof first, "%s", getenv("PROBE_FIRST") ?: "");
-    // Programs it starts are left alone, but for the settings of Tinycast, which are the same program again: they get a
-    // pipe of their own, with ".s" at the end.
+    // Programs it starts are left alone, but for the settings, which are the same program again, and nacoo's guide: they get a
+    // pipe of their own, with ".s" and ".w" at the end.
     // With $NACOO_BOARD the program sees that pasteboard instead of the user's.
     if (getenv("NACOO_BOARD")) method_exchangeImplementations(class_getClassMethod(NSPasteboard.class, @selector(generalPasteboard)), class_getClassMethod(NSPasteboard.class, @selector(probe_board)));
-    static char in_path[1024], out_path[1024]; BOOL settings = [NSProcessInfo.processInfo.arguments containsObject:@"--role=settings"] || [NSProcessInfo.processInfo.arguments containsObject:@"--settings"];
-    if (getenv("PROBE_OF") && !settings) return;
-    snprintf(in_path, sizeof in_path, "%s%s", getenv("PROBE_IN"), settings ? ".s" : ""); snprintf(out_path, sizeof out_path, "%s%s", getenv("PROBE_OUT"), settings ? ".s" : "");
-    if (!settings) setenv("PROBE_OF", "1", 1);
+    static char in_path[1024], out_path[1024]; NSArray *given = NSProcessInfo.processInfo.arguments;
+    const char *own = [given containsObject:@"--role=settings"] || [given containsObject:@"--settings"] ? ".s" : [given containsObject:@"--welcome"] ? ".w" : "";
+    if (getenv("PROBE_OF") && !*own) return;
+    snprintf(in_path, sizeof in_path, "%s%s", getenv("PROBE_IN"), own); snprintf(out_path, sizeof out_path, "%s%s", getenv("PROBE_OUT"), own);
+    if (!*own) setenv("PROBE_OF", "1", 1);
     in_file = in_path; out = fopen(out_path, "a"); mkfifo(in_path, 0600);
     [NSNotificationCenter.defaultCenter addObserverForName:NSWindowDidChangeOcclusionStateNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
         NSWindow *w = n.object;
@@ -271,7 +278,7 @@ __attribute__((constructor)) static void start(void) {
     }];
     [NSNotificationCenter.defaultCenter addObserverForName:NSApplicationDidFinishLaunchingNotification object:nil queue:nil usingBlock:^(NSNotification *n) {
         // Behind what the program itself does when it hears of it.
-        dispatch_async(dispatch_get_main_queue(), ^{ ready = age(); if (!settings && first[0]) run([@(first) componentsSeparatedByString:@" "]); });
+        dispatch_async(dispatch_get_main_queue(), ^{ ready = age(); if (!*own && first[0]) run([@(first) componentsSeparatedByString:@" "]); });
     }];
     pthread_t t; pthread_create(&t, 0, serve, 0);
 }

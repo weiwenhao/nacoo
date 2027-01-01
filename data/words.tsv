@@ -1,8 +1,11 @@
 	
 %@ and %@	%1$@和%2$@	%1$@ and %2$@
 %@ at %@	%@ %@	%1$@ at %2$@
+%@ is already in use	%@ 已被占用
+%@ is used by %@	%1$@ 已被 %2$@ 使用	%1$@ is used by %2$@
 %@ items so far. Results appear when it finishes.	目前已有 %@ 个项目。完成后将显示结果。
 %@ items · Built %@	%@ 个项目 · 构建于 %@	%1$@ items · Built %2$@
+%@ now opens Nacoo	%@ 已设为 Nacoo 的快捷键
 %@↵ saves.	%@↵ 存储。
 (±1 day)	（±1天）
 1 Day	1 天
@@ -37,6 +40,7 @@ All Categories	所有类别
 All Types	所有类型
 Allow Nacoo in Accessibility settings, then try again.	请在“辅助功能”设置中允许 Nacoo，然后重试。
 Allow Nacoo to control the requested app in Automation settings, then try again.	请在“自动化”设置中允许 Nacoo 控制所请求的 App，然后重试。
+Allow Nacoo to paste clipboard items and emoji in other apps.	授权后，选中的剪贴板记录和表情将自动粘贴到当前 App。
 Allows File Search and finding protected app leftovers.	允许文件搜索和查找受保护的应用残留文件。
 Allows pasting and window management.	允许粘贴内容和管理窗口。
 Amount of Substance	物质的量
@@ -56,6 +60,7 @@ Area	面积
 Arrows	箭头
 Audio	音频
 Average	平均值
+Back	返回
 Base %lld	%lld 进制
 Binary	二进制
 Bind a key to this command in the settings of your desktop.	请在桌面环境的设置中为这个命令绑定按键。
@@ -116,6 +121,7 @@ Copy File	拷贝文件
 Copy Name	拷贝名称
 Copy Path	拷贝路径
 Copy to Clipboard	拷贝到剪贴板
+Couldn't change Spotlight's shortcut.	无法更改 Spotlight 的快捷键。
 Couldn’t Move %@ to Trash	无法将 %@ 移到废纸篓
 Couldn’t Open %@	无法打开 %@
 Couldn’t build the file index	无法构建文件索引
@@ -141,6 +147,7 @@ Delete Entry	删除条目
 Density	密度
 Digital Storage	数字存储
 Dimensions	尺寸
+Disable or change it where it’s assigned to use it in Nacoo.	如需使用，请先在原 App 或系统设置中停用或更改。
 Disables the feature and its associated shortcuts.	停用此功能及其相关快捷键。
 Discounted	折后
 Dismiss Notifications	清除通知
@@ -172,6 +179,7 @@ Energy	能量
 English	英语
 Escape Key Behavior	Esc 键行为
 Every past calculation goes. This can't be undone.	所有过往计算都将被清除。此操作无法撤销。
+Everything on your Mac, one keystroke away.	一个快捷键，直达 Mac 上的一切。
 Excluded Applications	已排除的 App
 Expanded	展开
 Expression	表达式
@@ -206,8 +214,10 @@ Full Disk Access	完全磁盘访问权限
 Full Disk Access required	需要完全磁盘访问权限
 Future Value	终值
 General	通用
+Get Started	开始使用
 Global Shortcuts	全局快捷键
-Grant Access…	授予访问权限…
+Grant Access	去授权
+Grant Access…	去授权…
 Granted	已授权
 Growth Rate	增长率
 Hexadecimal	十六进制
@@ -236,6 +246,7 @@ Inductance	电感
 Information	信息
 Interest	利息
 Investment	所需投资
+It’s free on this Mac, and you can change it anytime.	此快捷键未被占用，可随时更改。
 Keep copied items ready to reuse.	让拷贝的项目随时可供重复使用。
 Keep history for	历史记录保留时长
 Keys & Technical	按键与技术
@@ -284,6 +295,7 @@ Multiplier	倍数
 Muted	已静音
 Name	名称
 Navigate back or close window	返回或关闭窗口
+Next	下一步
 Next Track	下一首
 No Bluetooth controller is available.	没有可用的蓝牙控制器。
 No Results	无结果
@@ -328,6 +340,7 @@ Open Privacy Settings	打开隐私设置
 Open Privacy Settings…	打开隐私设置…
 Open System Setting	打开系统设置项
 Open System Settings…	打开系统设置…
+Open Nacoo with %@?	用 %@ 打开 Nacoo？
 Open Trash	打开废纸篓
 Open…	打开…
 Paste	粘贴
@@ -337,6 +350,7 @@ Paste Sequentially	依次粘贴
 Paste and Keep Window Open	粘贴并保持窗口打开
 Paste as Plain Text	粘贴为纯文本
 Paste as Plain Text to %@	将纯文本粘贴到 %@
+Paste in Active App	授予辅助功能权限
 Paste to %@	粘贴到 %@
 Path	路径
 Per Person	每人
@@ -355,6 +369,8 @@ Play / Pause	播放 / 暂停
 Pop to Root Search	返回主搜索
 Power	功率
 Present Value	现值
+Press %@ to open Nacoo, or type a new shortcut.	按 %@ 打开 Nacoo，按下其他组合键可更改。
+Press a different shortcut.	请换用其他快捷键。
 Press another key	添加密钥
 Press ↵ to open Privacy & Security, then select Nacoo under Full Disk Access.	按 ↵ 打开“隐私与安全性”，然后在“完全磁盘访问权限”中选择 Nacoo。
 Pressure	压强
@@ -378,6 +394,7 @@ Remainder	余数
 Remaining	剩余
 Remove from Favorites	从个人收藏中移除
 Removes every entry except pinned ones.	移除除已置顶条目外的所有条目。
+Replace Spotlight	替换 Spotlight
 Required	必填
 Reset Ranking	重置排序
 Reset learned launcher ranking?	要重置按使用习惯调整的排序吗？
@@ -412,6 +429,7 @@ Search for apps and commands…	搜索 App 和命令…
 Search sensitivity	搜索灵敏度
 Search system actions…	搜索系统操作…
 Search…	搜索…
+Set Up Your Launcher	设置快捷键
 Set Volume	设定音量
 Set Volume to 0%	将音量设为 0%
 Set Volume to 100%	将音量设为 100%
@@ -425,6 +443,7 @@ Shapes & Punctuation	形状与标点
 Share…	共享…
 Shortcut saved while this feature is off.	此功能关闭时，快捷键仍会保留。
 Shortcuts still work when the menu bar icon is hidden.	隐藏后快捷键仍然有效。
+Show Again	再次显示
 Show Desktop	显示桌面
 Show Launcher	显示启动器
 Show Screen Saver	显示屏幕保护程序
@@ -437,6 +456,7 @@ Shows your most-used items when the search field is empty.	搜索栏为空时显
 Shut Down	关机
 Shut down your Mac?	要关闭你的 Mac 吗？
 Size	大小
+Skip	跳过
 Sleep	睡眠
 Sleep Displays	让显示器进入睡眠
 Smileys & People	表情与人物
@@ -444,6 +464,8 @@ Some disks could not be ejected:\n\n%@	部分磁盘无法推出：\n\n%@
 Source	来源
 Space	空格
 Speed	速度
+Spotlight also uses %@	Spotlight 也在使用 %@
+Spotlight’s shortcut is turned off.	Spotlight 的快捷键已关闭。
 Stage Manager Off	台前调度已关闭
 Stage Manager On	台前调度已打开
 Standard Deviation	标准差
@@ -468,6 +490,7 @@ The current microphone does not support software mute.	当前麦克风不支持�
 The desktop did not bind the shortcuts	桌面没有绑定这些快捷键
 The items in the Trash will be permanently deleted.	废纸篓中的项目将被永久删除。
 The last build failed	上次构建失败
+The steps Nacoo showed on first launch.	Nacoo 首次启动时显示的步骤。
 This Month	本月
 This Week	本周
 This can't be undone.	此操作无法撤销。
@@ -498,17 +521,22 @@ Trash Emptied	废纸篓已清倒
 Trash Is Already Empty	废纸篓已经是空的
 Travel & Places	旅行与地点
 Try Rebuild Index in Settings ▸ File Search.	请尝试在设置 ▸ 文件搜索中重建索引。
+Try Your Shortcut	设置快捷键
 Turn Volume Down	降低音量
 Turn Volume Up	提高音量
+Turn off Spotlight’s shortcut and use it for Nacoo.	关闭 Spotlight 的快捷键，改由 Nacoo 使用。
 Type	种类
 Type a shortcut	输入快捷键
+Type the shortcut you want to open Nacoo with.	按下组合键，设为打开 Nacoo 的快捷键。
 Type to filter entries…	输入以筛选条目…
 Type to search files and folders	输入以搜索文件和文件夹
+Undo	撤销
 Unhide All Hidden Apps	显示所有隐藏的 App
 Unix Milliseconds	Unix 毫秒
 Unix Seconds	Unix 秒
 Unpin %@	取消置顶 %@
 Unpin Entry	取消置顶条目
+Use %@	使用 %@
 Use “%@” with…	用以下方式使用“%@”…
 Value	值
 Version %@ (%@)	版本 %@（%@）	Version %1$@ (%2$@)
@@ -521,6 +549,8 @@ Waiting for a shortcut…	正在聆听…
 Week of the Month	月内周数
 Week of the Year	年内周数
 Weight	重量
+Welcome guide	欢迎指南
+Welcome to Nacoo	欢迎使用 Nacoo
 When the search field is empty.	搜索栏为空时。
 Where	位置
 Window mode	窗口模式
@@ -534,6 +564,7 @@ macOS could not change microphone mute (error %@).	macOS 无法更改麦克风�
 macOS could not change mute state (error %@).	macOS 无法更改静音状态（错误 %@）。
 macOS could not change the output volume (error %@).	macOS 无法更改输出音量（错误 %@）。
 macOS did not save the requested setting.	macOS 未保存请求的设置。
+macOS or another app	macOS 或其他 App
 node_modules, *.tmp or ~/Movies	node_modules、*.tmp 或 ~/Movies
 unit-category-time	时间	Time
 © 2026 weiwenhao · Released under Apache-2.0	© 2026 weiwenhao · 基于 Apache-2.0 发布

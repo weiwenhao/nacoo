@@ -10,7 +10,7 @@ use cpui::{Color, FillRule, Rect, Response};
 use super::Page;
 use super::entries::Listed;
 use super::form::{BOLD, DEAD, Form, IN, Row, SMALL};
-use super::recorder::{FIELD, LAUNCHER, Recorder};
+use super::recorder::{FIELD, Recorder};
 use crate::calc;
 use crate::card;
 use crate::clips;
@@ -547,7 +547,7 @@ impl Desk {
         form.section("Global Shortcuts");
         if let Some(row) = form.known("Show Launcher", 44.0) {
             form.name(row, "Show Launcher", "");
-            self.hotkey(form, row, LAUNCHER, (form.end - FIELD.0, row.y + 10.0));
+            self.hotkey(form, row, items::LAUNCHER_KEYS, (form.end - FIELD.0, row.y + 10.0));
         }
 
         form.section("General");
@@ -559,6 +559,12 @@ impl Desk {
         self.turn(form, ("menubar", true), "Show in menu bar", more);
         self.pick(form, &POP, "Pop to Root Search", t("After the launcher closes."));
         self.pick(form, &ESCAPE, "Escape Key Behavior", t("When the search field is empty."));
+        if let Some(row) = form.known("Welcome guide", 52.0) {
+            form.name(row, "Welcome guide", t("The steps Nacoo showed on first launch."));
+            if form.last_button(row, 6.0, t("Show Again"), true) {
+                mac::tell("welcome");
+            }
+        }
 
         form.section("Appearance");
         self.pick(form, &LOOK, "Appearance", "");

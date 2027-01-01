@@ -41,13 +41,14 @@ static int g_look;
 - (BOOL)isFlipped { return YES; }
 @end
 
-static NSWindow *g_panel; // the launcher or, in the settings' process, their window
+static NSWindow *g_panel; // the launcher or, in the settings' process and the guide's, their window
 NSWindow *mac_window_of;
 static BOOL g_settings; // it is theirs
+static BOOL g_guide;    // it is the guide's
 static NSView *g_under, *g_scrim, *g_back, *g_bar;
 static NSRunningApplication *g_before;
 static float g_width, g_height, g_full, g_radius; // g_full: its height when it is not folded
-static struct { NSView *host, *glass; CALayer *picture; } g_slots[SLOTS];
+static struct { NSView *host, *glass; CALayer *picture; uint32_t tint; } g_slots[SLOTS];
 static NSPanel *g_menu;
 
 NSView *mac_glass_view(NSRect r, CGFloat radius) {
@@ -110,6 +111,7 @@ void mac_recolor(void) {
     [CATransaction begin];
     CATransaction.disableActions = YES;
     g_scrim.layer.backgroundColor = mac_scrim();
+    if (g_guide) g_under.layer.contents = CFBridgingRelease(mac_atmosphere(g_under.bounds.size.width, g_under.bounds.size.height));
     [CATransaction commit];
 }
 
@@ -158,13 +160,13 @@ void mac_app(int32_t role) {
     // Not NSApp.class: that does not tell of the class the system puts there when it observes the object, which must stay.
     if (object_getClass(NSApp) == NSApplication.class) object_setClass(NSApp, NacooApp.class);
     mac_listen();
-    [NSApp setActivationPolicy:role == MAC_LAUNCHER ? NSApplicationActivationPolicyAccessory : NSApplicationActivationPolicyRegular];
+    [NSApp setActivationPolicy:role == MAC_SETTINGS ? NSApplicationActivationPolicyRegular : NSApplicationActivationPolicyAccessory];
     // The engine does this with its first window on the screen, which for the launcher comes late.
     if (role == MAC_LAUNCHER) [NSApp finishLaunching];
     if (role == MAC_LAUNCHER) mac_listen_again();
     if (role == MAC_LAUNCHER) mac_early_read();
     if (role == MAC_LAUNCHER) return;
-    // The settings go with the launcher that started them, however that ends.
+    // The settings and the guide go with the launcher that started them, however that ends.
     static dispatch_source_t launcher;
     launcher = dispatch_source_create(DISPATCH_SOURCE_TYPE_PROC, getppid(), DISPATCH_PROC_EXIT, dispatch_get_main_queue());
     dispatch_source_set_event_handler(launcher, ^{ mac_post(MAC_TOLD, 0, @"quit"); });
@@ -482,8 +484,23 @@ static snap_t snapped(NSPoint p, NSPoint home, NSRect v, snap_t was, CGFloat spe
     return (snap_t){NSMakePoint(home.x, height == HOME ? home.y : height == MIDDLE ? middle : p.y), YES, height};
 }
 
+// The guide's window has no places of its own.
+static void drag_guide(void) {
+    NSPoint from = NSEvent.mouseLocation, origin = g_panel.frame.origin;
+    [g_panel trackEventsMatchingMask:NSEventMaskLeftMouseDragged | NSEventMaskLeftMouseUp timeout:DBL_MAX mode:NSEventTrackingRunLoopMode handler:^(NSEvent *e, BOOL *stop) {
+        NSPoint m = NSEvent.mouseLocation;
+        *stop = !e || e.type == NSEventTypeLeftMouseUp;
+        if (*stop && e) [NSApp postEvent:e atStart:YES]; // the engine waits for it
+        if (!*stop) [g_panel setFrameOrigin:NSMakePoint(origin.x + m.x - from.x, origin.y + m.y - from.y)];
+    }];
+}
+
 int32_t mac_panel_drag(void) {
     if (!g_panel || NSEvent.pressedMouseButtons != 1) return 0;
+    if (g_guide) {
+        drag_guide();
+        return 1;
+    }
     @autoreleasepool {
         NSPoint from = NSEvent.mouseLocation, origin = g_panel.frame.origin;
         __block BOOL dragging = NO, moved = NO;
@@ -972,43 +989,91 @@ void mac_compact(int32_t shown, int32_t buttons, int32_t chosen) {
     new_shadow(g_panel);
 }
 
-// --- the settings ---------------------------------------------------------------------------------------------------------
+// --- the settings and the guide -------------------------------------------------------------------------------------------
+
+// The engine's window of that name, with the system's three buttons over its picture, and g_under below that.
+static NSWindow *titled(const char *title, float w, float h, NSWindowStyleMask more) {
+    NSWindow *win = nil;
+    for (NSWindow *each in NSApp.windows)
+        if ([each.title isEqualToString:@(title)]) win = each;
+    if (!win) return nil;
+    mac_window_of = g_panel = win;
+    g_settings = YES;
+    win.styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskFullSizeContentView | more;
+    win.titleVisibility = NSWindowTitleHidden;
+    win.titlebarAppearsTransparent = YES;
+    win.titlebarSeparatorStyle = NSTitlebarSeparatorStyleNone;
+    win.toolbar = [[NSToolbar alloc] initWithIdentifier:@"nacoo"]; // puts the three buttons where a unified bar has them
+    win.toolbarStyle = NSWindowToolbarStyleUnified;
+    win.opaque = NO;
+    win.hasShadow = YES;
+    win.releasedWhenClosed = NO;
+    [win setContentSize:NSMakeSize(w, h)];
+    NSView *view = win.contentView, *frame = view.superview;
+    view.wantsLayer = frame.wantsLayer = YES;
+    g_under = [[NSView alloc] initWithFrame:view.frame];
+    g_under.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
+    [frame addSubview:g_under positioned:NSWindowBelow relativeTo:view];
+    return win;
+}
 
 int32_t mac_window(const char *title, float w, float h, float sidebar) {
     @autoreleasepool {
-        NSWindow *win = nil;
-        for (NSWindow *each in NSApp.windows)
-            if ([each.title isEqualToString:@(title)]) win = each;
+        NSWindow *win = titled(title, w, h, NSWindowStyleMaskResizable);
         if (!win) return 0;
-        mac_window_of = g_panel = win;
-        g_settings = YES;
-        win.styleMask = NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskMiniaturizable | NSWindowStyleMaskResizable | NSWindowStyleMaskFullSizeContentView;
-        win.titleVisibility = NSWindowTitleHidden;
-        win.titlebarAppearsTransparent = YES;
-        win.titlebarSeparatorStyle = NSTitlebarSeparatorStyleNone;
-        win.toolbar = [[NSToolbar alloc] initWithIdentifier:@"nacoo.settings"]; // puts the three buttons where a unified bar has them
-        win.toolbarStyle = NSWindowToolbarStyleUnified;
-        win.opaque = NO;
         win.backgroundColor = NSColor.windowBackgroundColor;
-        win.hasShadow = YES;
-        win.releasedWhenClosed = NO;
         win.contentMinSize = NSMakeSize(w, h);
-        [win setContentSize:NSMakeSize(w, h)];
         [win center];
-        NSView *view = win.contentView, *frame = view.superview;
-        view.wantsLayer = frame.wantsLayer = YES;
-        NSRect r = view.frame;
-        g_under = [[NSView alloc] initWithFrame:r];
-        g_under.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable;
-        NSView *side = mac_glass_view(NSMakeRect(8, 8, sidebar, r.size.height - 16), 18);
+        NSView *side = mac_glass_view(NSMakeRect(8, 8, sidebar, win.contentView.frame.size.height - 16), 18);
         side.autoresizingMask = NSViewHeightSizable;
         [g_under addSubview:side];
-        [frame addSubview:g_under positioned:NSWindowBelow relativeTo:view];
         [NSApp activateIgnoringOtherApps:YES];
         [win makeKeyAndOrderFront:nil];
-        [win makeFirstResponder:view];
+        [win makeFirstResponder:win.contentView];
         return 1;
     }
 }
 
 void mac_window_name(const char *title) { g_panel.title = @(title); }
+
+int32_t mac_guide(const char *title, float w, float h) {
+    @autoreleasepool {
+        NSWindow *win = titled(title, w, h, 0);
+        if (!win) return 0;
+        g_guide = YES;
+        // Its quit item would take ⌘Q and end the guide alone, as if it were through.
+        NSApp.mainMenu = nil;
+        g_width = w;
+        g_radius = 26;
+        win.backgroundColor = NSColor.clearColor;
+        win.collectionBehavior = NSWindowCollectionBehaviorMoveToActiveSpace | NSWindowCollectionBehaviorFullScreenAuxiliary;
+        win.animationBehavior = NSWindowAnimationBehaviorNone;
+        g_under.wantsLayer = YES;
+        round_off(g_under.layer, g_radius);
+        mac_recolor();
+        [win setFrameOrigin:place(h).origin];
+        return 1;
+    }
+}
+
+int32_t mac_still(void) { return NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion; }
+
+float mac_guide_open(int32_t opening, float x, float y, float side) {
+    @autoreleasepool {
+        [g_panel setFrameOrigin:place(g_panel.frame.size.height).origin];
+        [g_panel makeFirstResponder:g_panel.contentView];
+        if (!opening || mac_still()) {
+            mac_panel_show();
+            return 0;
+        }
+        g_panel.alphaValue = 0;
+        return mac_opening(g_panel, CGPointMake(x, y), side);
+    }
+}
+
+void mac_glass_tint(int32_t slot, uint32_t c) {
+    if (slot < 0 || slot >= SLOTS || g_slots[slot].tint == c || ![g_slots[slot].glass respondsToSelector:@selector(setTintColor:)]) return;
+    g_slots[slot].tint = c;
+    NSColor *tint = c ? [NSColor colorWithSRGBRed:(c >> 16 & 255) / 255.0 green:(c >> 8 & 255) / 255.0 blue:(c & 255) / 255.0 alpha:(c >> 24) / 255.0] : nil;
+    [g_slots[slot].glass setValue:tint forKey:@"tintColor"];
+}

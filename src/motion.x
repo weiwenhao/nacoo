@@ -82,6 +82,13 @@ pub fn value_t.spring(*self, f32 to, f32 response, f32 damping):f32 {
     return self.step(t < response / damping * 1.3, sprung(t, response, damping))
 }
 
+// The same on SwiftUI's smooth(duration:), which never goes past.
+pub fn value_t.smooth(*self, f32 to, f32 time):f32 {
+    var t = self.turn(to)
+    var far = 6.2831853 / time * t
+    return self.step(t < time * 1.6, 1.0 - exp(-far) * (1.0 + far))
+}
+
 // How far such a spring has come after `t` seconds: past 1 before it rests there.
 pub fn sprung(f32 t, f32 response, f32 damping):f32 {
     if t <= 0.0 { return 0.0 }

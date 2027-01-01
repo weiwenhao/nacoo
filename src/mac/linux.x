@@ -401,7 +401,7 @@ i32 other = 0
 fn other_ended(string what, int status) { other = 0 }
 
 // Starts the program again as `nacoo option page`, and tells whether that one is still there.
-pub fn again(string option, string page) {
+pub fn again(int which, string option, string page) {
     var words = vec<string>.alloc(&ac.heap, '', 0)
     words.push('/proc/self/exe')
     words.push(option)
@@ -410,7 +410,8 @@ pub fn again(string option, string page) {
     words.deinit()
 }
 
-pub fn is_there():bool { return other != 0 }
+// Only the settings are one here.
+pub fn is_there(int which):bool { return which == SETTINGS && other != 0 }
 
 #linkid readlink
 fn read_link(libc.cstr path, anyptr out, u64 most):i64

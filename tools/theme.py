@@ -24,7 +24,7 @@ for m in re.finditer(r'(\w+)\s*=\s*(?:Colors\.)?adaptive\(\s*dark:\s*' + num + r
 for m in re.finditer(r'(\w+)\s*=\s*Color\(nsColor: ' + num + r'\)', theme): known[m[1]] = (ink(float(m[2]), float(m[3])),) * 2
 # Those written where they are used, in what is taken over of it.
 for d, _, xs in os.walk(os.path.join(T, 'Tinycast')):
-    if re.search(r'/Features/(?!Launcher|Settings|HotKeys|Clipboard|FileSearch|Emoji|SystemActions)', d + '/'): continue
+    if re.search(r'/Features/(?!Launcher|Settings|HotKeys|Clipboard|FileSearch|Emoji|SystemActions|Onboarding)', d + '/'): continue
     for x in xs:
         if not x.endswith('.swift'): continue
         for i, l in enumerate(read(os.path.join(d, x)).splitlines(), 1):
@@ -54,15 +54,17 @@ for f in sorted(os.path.relpath(os.path.join(d, x), src) for d, _, xs in os.walk
         for m in re.finditer(r'Tone::shade\(([\d.]+)\)', l): ours['rs'].append((w, ink(1, float(m[1])), ink(0, float(m[1]))))
         for m in re.finditer(r'Tone::pair\((0x\w+), (0x\w+)\)', l): ours['rs'].append((w, n(m[1]), n(m[2])))
         for m in re.finditer(r'Tone::one\((0x\w+)\)', l): ours['rs'].append((w, n(m[1]), n(m[1])))
-# A line that says "drawn by the system" has a color measured in a picture of the model, for want of any source.
-seen, drawn = [], {'nax': set(), 'rs': set()}
+# A line that says "drawn by the system" has a color measured in a picture of the model, for want of any source, and one that says
+# "nacoo's own" has none of the model's.
+seen, drawn, own = [], {'nax': set(), 'rs': set()}, {'nax': set(), 'rs': set()}
 for v, d_ in (('nax', f'{HERE}/src'), ('rs', src)):
     for f in (os.path.relpath(os.path.join(d, x), d_) for d, _, xs in os.walk(d_) for x in xs if x.endswith(('.x', '.rs'))):
         for i, l in enumerate(read(f'{d_}/{f}').splitlines(), 1):
-            if 'drawn by the system' in l:
-                w = re.search(r'(?:const|pub fn) (\w+)', l); drawn[v] |= {f'{f}:{i}'} | ({w[1]} if w else set())
+            for says, of in (('drawn by the system', drawn), ("nacoo's own", own)):
+                if says in l: w = re.search(r'(?:const|pub fn) (\w+)', l); of[v] |= {f'{f}:{i}'} | ({w[1]} if w else set())
 for v, all_ in ours.items():
     for name, d, a in all_:
+        if name in own[v]: continue
         o = [] if name in drawn[v] else origin(d, a)
         if '-v' in sys.argv and o: print(v, name, '%08x %08x' % (d, a), '=', ', '.join(o))
         if not o and name in drawn[v]: seen.append((v, name))

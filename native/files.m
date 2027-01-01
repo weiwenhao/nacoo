@@ -15,7 +15,7 @@
 #import "mac_in.h"
 
 int32_t mac_helper(int32_t argc, char **argv) {
-    if ((argc < 2 || strcmp(argv[1], "--settings")) && mac_second()) return 1;
+    if ((argc < 2 || (strcmp(argv[1], "--settings") && strcmp(argv[1], "--welcome"))) && mac_second()) return 1;
     mac_speak();
     return 0;
 }

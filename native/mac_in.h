@@ -24,6 +24,10 @@ void mac_layer_pixels(CALayer *to, const uint32_t *px, int32_t w, int32_t h); //
 extern BOOL mac_moves;
 void mac_running_known(void); // waits until mac_running has been told for the first time
 extern int mac_shown; // how often the panel came
+BOOL mac_guide_picture(const char *name, CGFloat w, CGFloat h, mac_img *out); // NO: it is none of the guide's
+CGPathRef mac_smooth(CGRect r, CGFloat radius) CF_RETURNS_RETAINED; // the system's rounded rectangle
+CGImageRef mac_atmosphere(CGFloat w, CGFloat h) CF_RETURNS_RETAINED; // what lies behind the guide's pages, in the look of now
+double mac_opening(NSWindow *w, CGPoint mark, CGFloat side); // shows it after the guide's opening, which lasts as long as is given
 void mac_index_open(int open); // the panel came, or went
 void mac_follow_motion(NSWindow *w); // the panel, its menu and the dialog: AppKit animates them as document windows
 void mac_floats_motion(void);

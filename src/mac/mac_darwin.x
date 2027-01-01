@@ -142,6 +142,18 @@ fn c_window(anyptr title, f32 w, f32 h, f32 sidebar):i32
 #linkid mac_window_name
 fn c_window_name(anyptr title)
 
+#linkid mac_guide
+fn c_guide(anyptr title, f32 w, f32 h):i32
+
+#linkid mac_guide_open
+fn c_guide_open(i32 opening, f32 x, f32 y, f32 side):f32
+
+#linkid mac_still
+fn c_still():i32
+
+#linkid mac_glass_tint
+pub fn glass_tint(i32 slot, u32 color)
+
 #linkid mac_float
 pub fn floater(i32 which, i32 shown, f32 w, f32 h, f32 radius)
 
@@ -261,6 +273,9 @@ pub fn panel_open(ptr<core.app_runner_native_t> nat):bool { return false }
 // Hands the launcher its events; how many changed something.
 pub fn pump(ptr<core.app_runner_native_t> nat):int { return nat.pump_events() }
 pub fn window(core.platform_native_handle_t window, string title, f32 w, f32 h, f32 sidebar):bool { return c_window(z(title), w, h, sidebar) != 0 }
+pub fn guide(string title, f32 w, f32 h):bool { return c_guide(z(title), w, h) != 0 }
+pub fn guide_open(bool opening, f32 x, f32 y, f32 side):f32 { return c_guide_open(one(opening), x, y, side) }
+pub fn still():bool { return c_still() != 0 }
 pub fn window_name(string title) { c_window_name(z(title)) }
 pub fn field(string text, f32 x, f32 y, f32 w, f32 h, f32 size) { c_field(z(text), x, y, w, h, size) }
 pub fn no_field() { c_field(null, 0.0, 0.0, 0.0, 0.0, 0.0) }
@@ -428,17 +443,21 @@ fn wait(i32 pid, anyptr status, i32 how):i32
 #linkid _NSGetEnviron
 fn environment():ptr<anyptr>
 
-i32 other = 0
+[i32; 2] others = [0, 0]
 
-// Starts it as `nacoo option page`.
-pub fn again(string option, string page) {
+// Starts it as `nacoo option page`, as the `which`-th of those it can be.
+pub fn again(int which, string option, string page) {
     var path = argument(0)
     [anyptr; 4] args = [z(path), z(option), z(page), null]
-    if spawn(&other, path.to_cstr(), null, null, &args[0] as anyptr, *environment()) != 0 { other = 0 }
+    if spawn(&others[which], path.to_cstr(), null, null, &args[0] as anyptr, *environment()) != 0 { others[which] = 0 }
 }
 
 // Whether that one still runs.
-pub fn is_there():bool { return other > 0 && wait(other, null, 1) == 0 }
+pub fn is_there(int which):bool {
+    if others[which] > 0 && wait(others[which], null, 1) == 0 { return true }
+    others[which] = 0
+    return false
+}
 
 // --- files ------------------------------------------------------------------------------------------------------------------
 
@@ -577,6 +596,15 @@ fn c_key_name(i32 code):anyptr
 
 #linkid mac_record
 pub fn record(i32 on)
+
+#linkid mac_key_taken
+fn c_key_taken(i32 code, i32 mods):i32
+
+#linkid mac_spotlight
+fn c_spotlight(i32 set):i32
+
+pub fn key_taken(int code, int mods):int { return c_key_taken(code as i32, mods as i32) as int }
+pub fn spotlight(int set):int { return c_spotlight(set as i32) as int }
 
 pub fn hotkey(int id, int code, int mods, string key, string name):bool { return c_hotkey(id as i32, code as i32, mods as i32) != 0 }
 pub fn key_name(int code):string { return took(c_key_name(code as i32)) }

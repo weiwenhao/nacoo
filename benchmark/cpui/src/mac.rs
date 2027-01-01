@@ -7,7 +7,7 @@ use std::ops::Deref;
 use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 use std::sync::{Arc, LazyLock};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use std::{ptr, slice};
 
 use crate::own_text;
@@ -124,6 +124,10 @@ mod ffi {
         pub fn mac_field_text() -> *mut c_char;
         pub fn mac_window(title: *const c_char, w: f32, h: f32, sidebar: f32) -> i32;
         pub fn mac_window_name(title: *const c_char);
+        pub fn mac_guide(title: *const c_char, w: f32, h: f32) -> i32;
+        pub fn mac_guide_open(opening: i32, x: f32, y: f32, side: f32) -> f32;
+        pub fn mac_still() -> i32;
+        pub fn mac_glass_tint(slot: i32, color: u32);
         pub fn mac_popup(items: *const c_char, chosen: i32, x: f32, y: f32) -> i32;
         pub fn mac_choose(kind: i32) -> *mut c_char;
         pub fn mac_menu_bar(items: *const c_char);
@@ -186,6 +190,8 @@ mod ffi {
         pub fn mac_hotkey(id: i32, code: i32, mods: i32) -> i32;
         pub fn mac_key_name(code: i32) -> *mut c_char;
         pub fn mac_record(on: i32);
+        pub fn mac_key_taken(code: i32, mods: i32) -> i32;
+        pub fn mac_spotlight(set: i32) -> i32;
 
         pub fn mac_action(what: *const c_char, value: f32);
         pub fn mac_volume(level: *mut f32) -> i32;
@@ -468,6 +474,7 @@ pub fn picture(path: &str, (w, h): (f32, f32)) -> Image {
 pub enum Role {
     Launcher = 0,
     Settings = 1,
+    Guide = 2,
 }
 
 /// Takes what the system tells from here on: the link the program was opened with comes while the
@@ -699,6 +706,33 @@ pub fn window_name(name: &str) {
     let name = c(name);
     // SAFETY: the name ends with a zero.
     unsafe { ffi::mac_window_name(name.as_ptr()) }
+}
+
+/// The engine's window of this title becomes that of the guide, where the launcher comes; false when
+/// there is none. It stays away until `guide_open`.
+pub fn guide(title: &str, (w, h): (f32, f32)) -> bool {
+    let title = c(title);
+    // SAFETY: the title ends with a zero.
+    unsafe { ffi::mac_guide(title.as_ptr(), w, h) != 0 }
+}
+
+/// Shows it once its first page is drawn: with `opening` out of a dark screen and the mark, which
+/// then stands so high around this place of the page. Gives how long that takes.
+pub fn guide_open(opening: bool, (x, y): (f32, f32), side: f32) -> Duration {
+    // SAFETY: no pointers.
+    Duration::from_secs_f32(unsafe { ffi::mac_guide_open(opening.into(), x, y, side) })
+}
+
+/// Whether the system is to move little.
+pub fn still() -> bool {
+    // SAFETY: no pointers.
+    unsafe { ffi::mac_still() != 0 }
+}
+
+/// Glass in a color, 0xAARRGGBB.
+pub fn glass_tint(slot: i32, color: u32) {
+    // SAFETY: no pointers.
+    unsafe { ffi::mac_glass_tint(slot, color) }
 }
 
 /// A menu of the system over the window that has the keyboard: `items` one on a line, `-` for a
@@ -1467,8 +1501,36 @@ pub fn key_name(code: i32) -> String {
     owned(unsafe { ffi::mac_key_name(code) })
 }
 
-/// While it is on, the keys come as `Event::Key` and go nowhere else.
+/// While it is on, the keys come as `Event::Key` and go nowhere else, and the launcher's shortcuts
+/// do not answer: it tells `held` when they have stopped.
 pub fn record(on: bool) {
     // SAFETY: no pointers.
     unsafe { ffi::mac_record(on.into()) }
+}
+
+/// Who has a shortcut, apart from the launcher.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Holder {
+    #[default]
+    Nobody,
+    /// The system or another program.
+    Somebody,
+    Spotlight,
+}
+
+/// Right only while the launcher's own shortcuts are held back.
+pub fn holder((code, mods): (i32, i32)) -> Holder {
+    // SAFETY: no pointers.
+    match unsafe { ffi::mac_key_taken(code, mods) } {
+        0 => Holder::Nobody,
+        1 => Holder::Somebody,
+        _ => Holder::Spotlight,
+    }
+}
+
+/// What opens Spotlight, unless that is turned off. Turns it on or off before, if told to.
+pub fn spotlight(turn: Option<bool>) -> Option<(i32, i32)> {
+    // SAFETY: no pointers.
+    let keys = unsafe { ffi::mac_spotlight(turn.map_or(-1, i32::from)) };
+    (keys >= 0).then_some((keys & 0xffff, keys >> 16))
 }

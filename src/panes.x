@@ -129,6 +129,13 @@ fn general(ptr<core.ui_core_t> ui) {
     if mac.can('menu-bar') { form.turn(ui, 'menubar', true, 'Show in menu bar', 'Shortcuts still work when the menu bar icon is hidden.') }
     form.pick(ui, 'pop', '0', '0\n5\n15\n30\n60\n90', delays(), 'Pop to Root Search', 'After the launcher closes.')
     form.pick(ui, 'escape', 'back', 'back\nclose', also(words.t('Navigate back or close window'), words.t('Close window and pop to root')), 'Escape Key Behavior', 'When the search field is empty.')
+    if mac.can('guide') {
+        form.known('Welcome guide', 52.0)
+        if form.row(52.0) {
+            form.name(ui, form.IN, 'Welcome guide', words.t('The steps Nacoo showed on first launch.'))
+            if last_button(ui, words.t('Show Again'), 6.0, true) { mac.tell('welcome') }
+        }
+    }
 
     form.section(ui, 'Appearance')
     form.pick(ui, 'look', '0', '0\n1\n2', also(also(words.t('System'), words.t('Light')), words.t('Dark')), 'Appearance', '')

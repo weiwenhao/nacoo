@@ -331,6 +331,44 @@ impl Items {
     pub fn get(&self, key: &str) -> Option<&Entry> {
         self.by_key(key).map(|at| &self.all[at])
     }
+
+    /// Who has this shortcut besides the setting `own`.
+    pub fn owner(&self, store: &Store, own: &str, keys: (i32, i32)) -> Option<String> {
+        if own != LAUNCHER_KEYS && shortcut(store, LAUNCHER_KEYS) == Some(keys) {
+            return Some(t("Show Launcher").to_owned());
+        }
+        let others = store.below("hotkey.").filter(|(key, value)| {
+            own.strip_prefix("hotkey.") != Some(key) && keys_of(value) == Some(keys)
+        });
+        others.filter_map(|(key, _)| self.get(key)).map(|entry| entry.name.to_string()).next()
+    }
+}
+
+/// The launcher's own shortcut, which has a usual one: so that none is a value of its own.
+pub const LAUNCHER_KEYS: &str = "hotkey.launcher";
+const USUAL: (i32, i32) = (49, mac::OPT);
+const NONE: &str = "-";
+
+/// The shortcut in the setting `key`.
+pub fn shortcut(store: &Store, key: &str) -> Option<(i32, i32)> {
+    match store.get(key) {
+        "" if key == LAUNCHER_KEYS => Some(USUAL),
+        value => keys_of(value),
+    }
+}
+
+pub fn put_shortcut(store: &mut Store, key: &str, keys: Option<(i32, i32)>) {
+    match keys {
+        Some((code, mods)) => store.put(key, &format!("{code}|{mods}")),
+        None => store.put(key, if key == LAUNCHER_KEYS { NONE } else { "" }),
+    }
+}
+
+/// Whether these keys can be a shortcut: a letter alone, or with ⇧, is for typing. That holds for F
+/// too: F1 is the shortest name of a function key.
+pub fn binds(code: i32, mods: i32) -> bool {
+    let name = mac::key_name(code);
+    mods & (mac::CMD | mac::OPT | mac::CTRL) != 0 || name.len() > 1 && name.starts_with('F')
 }
 
 /// A shortcut of the settings: a key's code and `mac::CMD` and the like.

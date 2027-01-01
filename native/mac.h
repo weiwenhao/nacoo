@@ -53,7 +53,9 @@ void mac_tile(const char *symbol, uint32_t top, uint32_t bottom, float side, flo
 void mac_icon(const char *path, float side, mac_img *out);
 // The same scaled so that what is painted of it takes .83 of `side`, as the rows of files show it.
 void mac_file_icon(const char *path, float side, mac_img *out);
-// The picture in a file, scaled down to fit w × h points. ":compact" and ":expanded" are those of the settings' window mode.
+// The picture in a file, scaled down to fit w × h points. ":compact" and ":expanded" are those of the settings' window mode. Of the guide's, in
+// the look of now and w × h without their light or shadow: ":mark" is nacoo's in its colors, ":badge" what a feature's symbol stands on,
+// ":key" a key without its letters and ":pressed" the same pressed down.
 void mac_picture(const char *path, float w, float h, mac_img *out);
 
 // --- windows --------------------------------------------------------------------------------------------------------------
@@ -61,7 +63,7 @@ void mac_picture(const char *path, float w, float h, mac_img *out);
 // Next in main after mac_helper: what the system takes long to answer the first time is asked on other threads, while the program
 // reads its files. It is about the displays, the graphics driver, and how often a display shows a picture.
 void mac_warm(void);
-enum { MAC_LAUNCHER = 0, MAC_SETTINGS = 1 };
+enum { MAC_LAUNCHER = 0, MAC_SETTINGS = 1, MAC_GUIDE = 2 };
 // Takes what the system tells from here on. mac_app does it too, but the link a program was opened with is told only once, at the end of the
 // launch: where an engine ends that by itself this has to come before.
 void mac_listen(void);
@@ -91,7 +93,7 @@ void mac_panel_hide(int32_t give_back); // give_back: the app used before become
 int32_t mac_panel_visible(void);
 void mac_panel_height(float h);
 // From a press: the window follows the pointer, with the guides to its places, until it is released; the engine gets the release. 1 when it
-// moved. MAC_MOVED tells where to.
+// moved. MAC_MOVED tells where to. The guide's window only follows.
 int32_t mac_panel_drag(void);
 void mac_panel_follow(int32_t on); // 1 it comes on the display the pointer is on (so until this is called), 0 on that of the menu bar
 // Where it comes on a display, as MAC_MOVED told: x right of its left edge, y down from its top; `middle`: open, it stands in its middle,
@@ -125,6 +127,16 @@ void mac_compact_shape(float wide, const float *buttons, int32_t n, float melt);
 // mac_glass then puts its glass in this window. 0 when there is no such window.
 int32_t mac_window(const char *title, float w, float h, float sidebar);
 void mac_window_name(const char *title); // what Mission Control and the Dock call it
+
+// The engine's window titled `title` becomes that of the guide a first launch opens with: where the launcher comes, with the system's three
+// buttons, and under the engine's picture the light of nacoo's color. 0 when there is no such window. It stays away until the next call.
+int32_t mac_guide(const char *title, float w, float h);
+// Shows it once its first page is drawn: with `opening`, and unless the system is to move little, out of a dark screen and the mark,
+// which then stands `side` high with its middle at (x, y) of the page. How many seconds that takes until the window comes, 0 when it is there.
+float mac_guide_open(int32_t opening, float x, float y, float side);
+int32_t mac_still(void); // 1 when the system is to move little
+// The glass of a slot in a color, 0xAARRGGBB, 0 for none.
+void mac_glass_tint(int32_t slot, uint32_t color);
 
 // Windows of their own, over all others, with glass and a scrim like the panel's; what is on them comes with mac_float_pixels.
 enum {
@@ -268,8 +280,12 @@ int32_t mac_paste(int32_t delay_ms);
 enum { MAC_CMD = 1, MAC_SHIFT = 2, MAC_OPT = 4, MAC_CTRL = 8 };
 int32_t mac_hotkey(int32_t id, int32_t code, int32_t mods); // code < 0 takes it away; 0 when the system has given it to another
 char *mac_key_name(int32_t code);
-// The next keys go to MAC_KEY and nowhere else; so do modifiers alone as they go down and up, with the key code 0xffff.
+// The next keys go to MAC_KEY and nowhere else; so do modifiers alone as they go down and up, with the key code 0xffff. Until it ends, or
+// the process does, the launcher's shortcuts do not answer; MAC_TOLD says "held" when they have stopped.
 void mac_record(int32_t on);
+int32_t mac_key_taken(int32_t code, int32_t mods); // 0 free, 1 the system or another program has it, 2 Spotlight does; only while the launcher's are held
+// What opens Spotlight, code | modifiers << 16, -1 when that is turned off; `set` 1 turns it on, 0 off, -1 only tells.
+int32_t mac_spotlight(int32_t set);
 
 // --- the calculator -------------------------------------------------------------------------------------------------------
 

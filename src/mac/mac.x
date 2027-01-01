@@ -31,6 +31,10 @@ pub const DIALOG = 0
 pub const NOTE = 1
 pub const LEVEL = 2
 
+// The windows that are processes of their own, for `again`.
+pub const SETTINGS = 0
+pub const GUIDE = 1
+
 // What `ahead` gives for a zone that is not there.
 pub const NO_ZONE = -2147483648
 
