@@ -1,7 +1,7 @@
-#!target linux
+#!target linux, windows
 mod mac
 
-// linux_words.x: languages, how names are compared and read, dates and sizes
+// own_words.x: languages, how names are compared and read, dates and sizes
 import allocator as ac
 import libc
 import nacoo.src.str
@@ -286,7 +286,7 @@ pub fn latin(string s):string {
 fn day_of(int seconds):libc.tm {
     var t = seconds as libc.time_t
     var out = libc.tm{}
-    libc.localtime_r(&t, &out)
+    local_time(&t, &out)
     return out
 }
 
@@ -322,9 +322,6 @@ fn ago(int seconds):string {
     if n > 1 { unit = str.cat(unit, 's') }
     return str.cat3(str.of(n), str.cat(' ', unit), ' ago')
 }
-
-// Twelve hours where the clock of the locale has them.
-fn twelve():bool { return str.starts(env_or('LC_ALL', env_or('LC_TIME', env('LANG'))), 'en_US') }
 
 // 0 today's as a word and the time to a second, 1 the same to a minute, 2 how long ago.
 pub fn date(f64 when, int style):string {
@@ -368,18 +365,26 @@ pub fn date(f64 when, int style):string {
     return o.done()
 }
 
-// Thousands, as GLib counts: 1.2 MB.
+// How many of a unit make the next: as GLib counts, 1.2 MB, and as Explorer does.
+#target linux
+const STEP = 1000
+#target linux
+const UNITS = 'kB MB GB TB PB '
+#target windows
+const STEP = 1024
+#target windows
+const UNITS = 'KB MB GB TB PB '
+
 pub fn bytes(int n):string {
-    if n < 1000 {
+    if n < STEP {
         if in_chinese() { return str.cat(str.of(n), ' 字节') }
         if n == 1 { return '1 byte' }
         return str.cat(str.of(n), ' bytes')
     }
-    var units = 'kB MB GB TB PB '
     var k = 0
-    var tenths = n / 100
-    for tenths >= 9995 && k < 4 {
-        tenths = tenths / 1000
+    var tenths = n * 10 / STEP
+    for tenths >= STEP * 10 - 5 && k < 4 {
+        tenths = tenths / STEP
         k += 1
     }
     var o = str.buf()
@@ -389,6 +394,6 @@ pub fn bytes(int n):string {
         o.num(tenths % 10)
     }
     o.byte(32)
-    o.add(word_at(units, k))
+    o.add(word_at(UNITS, k))
     return o.done()
 }

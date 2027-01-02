@@ -1,7 +1,7 @@
-#!target linux
+#!target linux, windows
 mod mac
 
-// linux_fold.x: letters without case and accents, made by tools/fold.py
+// own_fold.x: letters without case and accents, made by tools/fold.py
 const FOLDS_FIRST = 0xC0
 const FOLDS_LAST = 0x58F
 const MORE_FIRST = 0x1E00

@@ -9,17 +9,11 @@ import cpui.src.render
 import libc
 import nacoo.src.str
 
-// Whether the system lays glass and the caret over the engine's picture.
-pub const GLASS = false
 pub const NO_WINDOWS = 'Nacoo needs a Wayland compositor'
 
 core.platform_native_handle_t launcher = core.platform_native_handle_t{}
 bool launcher_shown = false
 bool blurs = false
-// The settings as they are followed: 0 the system's, 1 light, 2 dark.
-i32 chosen_look = 0
-// How it looked when the pictures were made.
-int looked = 0
 
 pub fn app(i32 role) {
     core.platform_native_set_app_id('com.nacoo.app')
@@ -27,38 +21,7 @@ pub fn app(i32 role) {
     tell_start(role != 0)
 }
 
-pub fn dark():bool {
-    if chosen_look != 0 { return chosen_look == 2 }
-    return system_dark == 1
-}
-
 pub fn look(i32 look) { chosen_look = look }
-
-fn mixed(int c, int with, int part):int {
-    var out = 0
-    var i = 16
-    for i >= 0 {
-        out = out | ((c >> i & 255) * (255 - part) + (with >> i & 255) * part) / 255 << i
-        i -= 8
-    }
-    return out
-}
-
-// A color of the system by its name on macOS: all come from the desktop's accent.
-pub fn color(string name):u32 {
-    var accent = system_accent
-    if accent < 0 {
-        accent = 0x007aff
-        if dark() { accent = 0x0a84ff }
-    }
-    if name == 'selectedContentBackgroundColor' { return (0xff000000 | mixed(accent, 0, 38)) as u32 }
-    if name == 'keyboardFocusIndicatorColor' { return (0x80000000 | accent) as u32 }
-    if name == 'selectedTextBackgroundColor' {
-        if dark() { return (0xff000000 | mixed(accent, 0, 110)) as u32 }
-        return (0xff000000 | mixed(accent, 0xffffff, 178)) as u32
-    }
-    return (0xff000000 | accent) as u32
-}
 
 pub fn motion(bool on) {}
 
@@ -71,29 +34,14 @@ pub fn backing():u32 {
     if blurs { return 0xb8f4f4f6 }
     return 0xf5f7f7f9
 }
-
-// Over that, for the buttons that lie on it: as macOS's glass on glass, darker in dark and lighter in light.
-pub fn shade():u32 {
-    if dark() { return 0x40000000 }
-    return 0x66ffffff
-}
-
-// Of the menus.
-pub fn raised():u32 {
-    if dark() { return 0xff2c2c30 }
-    return 0xffffffff
-}
+pub fn ground(u32 usual):u32 { return usual }
+pub fn layer(u32 usual):u32 { return usual }
+pub fn corner(f32 r):f32 { return r }
+pub const FRAMED = false
 
 pub const POPUP = false
 pub const USUAL = '49|1'
-pub const SIDEBAR = 43.0
-// How wide a field for a shortcut is: names on caps are longer than signs.
-pub const FIELD = 150.0
-// They make room for the cross at its end.
-pub const CROSS = 9.0
 pub const ROOT = '/'
-// How many pixels `v` points have.
-pub fn pixels(f32 v):i32 { return (v * scale + 0.5) as i32 }
 
 // --- the launcher's window ------------------------------------------------------------------------------------------------------
 
@@ -157,8 +105,6 @@ pub fn panel_height(f32 h) {
     core.platform_native_window_set_input_area(launcher, true, area)
 }
 
-pub fn flush() {}
-pub fn together(i32 later) {}
 // The wait for events lasts until the last frame is on the screen, so the next one can be drawn at once.
 pub const PACED = true
 pub fn next_picture() {}
@@ -166,8 +112,6 @@ pub fn panel_drag():bool { return false }
 pub fn panel_follow(bool on) {}
 pub fn panel_at(string display, f32 x, f32 y, bool middle) {}
 pub fn panel_nowhere() {}
-pub fn glass(i32 slot, i32 shown, f32 x, f32 y, f32 w, f32 h, f32 radius) {}
-pub fn glass_pixels(i32 slot, anyptr px, i32 w, i32 h) {}
 
 // What is behind the launcher is blurred, but not between the bar and its round buttons.
 pub fn compact(i32 shown, i32 buttons, i32 chosen) {
@@ -191,8 +135,6 @@ pub fn compact(i32 shown, i32 buttons, i32 chosen) {
     core.platform_native_window_set_blur(launcher, &areas, n + 1)
 }
 
-pub fn caret(i32 slot, f32 x, f32 y, f32 w, f32 h, u32 color, f64 since, f32 under) {}
-pub fn compact_shape(f32 wide, anyptr buttons, i32 n, f32 melt) {}
 
 // --- what the engine's windows are told -----------------------------------------------------------------------------------------
 
@@ -233,51 +175,6 @@ pub fn window(core.platform_native_handle_t made, string title, f32 w, f32 h, f3
 pub fn window_name(string title) { core.platform_native_window_set_title(launcher, title) }
 
 // --- the windows beside it ------------------------------------------------------------------------------------------------------
-
-type float_t = struct {
-    core.platform_native_handle_t window
-    bool made
-    bool shown
-    f32 w
-    f32 h
-    f32 radius
-}
-
-[float_t; 3] floats = []
-f32 pointer_x = 0.0
-f32 pointer_y = 0.0
-bool pointer_down = false
-
-// Whether the event was for one of them.
-fn floating(core.platform_native_event_t e):bool {
-    var i = 0
-    for i < 3 && !(floats[i].made && e.window == floats[i].window.id) {
-        i += 1
-    }
-    if i == 3 { return false }
-    if i != DIALOG || !floats[i].shown { return true }
-    if e.kind == core.PLATFORM_NATIVE_EVENT_SHORTCUT && e.b == 1 {
-        var key = -1
-        if e.a == core.KEY_ESCAPE { key = 0 } else if e.a == core.KEY_ENTER { key = 1 } else if e.a == core.KEY_TAB {
-            key = 2
-            if (e.wparam & (core.PLATFORM_MOD_SHIFT as u64)) != 0 { key = 3 }
-        } else if e.a == core.KEY_LEFT || e.a == core.KEY_DOWN { key = 4 } else if e.a == core.KEY_RIGHT || e.a == core.KEY_UP { key = 5 }
-        if key >= 0 { post(PRESS, key, '') }
-    } else if e.kind == core.PLATFORM_NATIVE_EVENT_MOUSE_MOVE {
-        pointer_x = e.a as f32
-        pointer_y = e.b as f32
-        if pointer_down { point(2) } else { point(0) }
-    } else if e.kind == core.PLATFORM_NATIVE_EVENT_MOUSE_DOWN {
-        pointer_down = true
-        point(1)
-    } else if e.kind == core.PLATFORM_NATIVE_EVENT_MOUSE_UP {
-        pointer_down = false
-        point(3)
-    } else if e.kind == core.PLATFORM_NATIVE_EVENT_MOUSE_LEAVE { point(4) }
-    return true
-}
-
-fn point(int what) { post(POINT, what, str.cat3(str.of(pointer_x as int), ' ', str.of(pointer_y as int))) }
 
 pub fn floater(i32 which, i32 shown, f32 w, f32 h, f32 radius) {
     var f = &floats[which as int]
@@ -342,15 +239,6 @@ fn inside(int x, int y, int w, int h, f32 radius):u32 {
     if out <= 0.0 { return 255 }
     if out >= 1.0 { return 0 }
     return ((1.0 - out) * 255.0) as u32
-}
-
-// `of` 255 of a premultiplied pixel.
-fn dimmed(u32 p, u32 of):u32 {
-    var low = (p & 0x00FF00FF) * of + 0x00800080
-    var high = (p >> 8 & 0x00FF00FF) * of + 0x00800080
-    low = low + (low >> 8 & 0x00FF00FF) >> 8 & 0x00FF00FF
-    high = high + (high >> 8 & 0x00FF00FF) & 0xFF00FF00
-    return low | high
 }
 
 fn sheet(ptr<render.frame_t> frame, f32 w, f32 h, f32 radius) {

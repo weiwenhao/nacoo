@@ -34,7 +34,7 @@ app:
 	npkg sync
 	mkdir -p build
 	nax build -o build/data tools/data.x
-	build/data > src/mac/linux_data.x
+	SYSTEM=linux build/data > src/mac/linux_data.x
 	nax build --ldflags "-s" -o build/nacoo src/main.x
 
 # For one user: in ~/.local.
@@ -48,6 +48,16 @@ uninstall:
 test:
 	bash tests/linux/test.sh
 endif
+
+# For Windows, from any system; ARCH=amd64 for the other processor.
+ARCH = arm64
+.PHONY: windows
+windows:
+	npkg sync
+	mkdir -p build
+	nax build -o build/data tools/data.x
+	SYSTEM=windows build/data > src/mac/windows_data.x
+	nax build --target windows_$(ARCH) --ldflags "-s --subsystem windows" -o build/nacoo.exe src/main.x
 
 # The same program in Rust, for the benchmark.
 rust:

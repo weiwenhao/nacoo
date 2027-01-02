@@ -74,6 +74,6 @@ fn failed(string id, string why, string said) {
         dialog.ask(dialog.NO_MORE, a.symbol, title, said, words.t('OK'), '', dialog.FAILED, dialog.nothing)
         return
     }
-    str.assign(&settings, str.cat('x-apple.systempreferences:com.apple.preference.security?', pane))
+    str.assign(&settings, str.cat3(mac.PANES, 'com.apple.preference.security?', pane))
     dialog.ask(dialog.NO_MORE, a.symbol, title, said, words.t('Open System Settings…'), words.t('OK'), dialog.FAILED, open_settings)
 }

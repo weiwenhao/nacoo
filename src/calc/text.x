@@ -12,25 +12,60 @@ ptr<arena.arena_t> ar = null
 
 // --- characters -------------------------------------------------------------------------------------------------------------
 
+#target darwin, linux
 #linkid newlocale
 fn new_locale(i32 mask, anyptr name, anyptr base):anyptr
 
+#target darwin, linux
 #linkid iswalpha_l
 fn is_alpha(i32 c, anyptr locale):i32
 
+#target darwin, linux
 #linkid towlower_l
 fn to_lower(i32 c, anyptr locale):i32
 
+#target darwin, linux
 #linkid towupper_l
 fn to_upper(i32 c, anyptr locale):i32
+
+#target windows
+#linkid _create_locale
+fn create_locale(i32 what, anyptr name):anyptr
+
+// What a character is for these is one of UTF-16.
+#target windows
+#linkid _iswalpha_l
+fn is_alpha(i32 c, anyptr locale):i32
+
+#target windows
+#linkid _towlower_l
+fn lower_of(i32 c, anyptr locale):i32
+
+#target windows
+#linkid _towupper_l
+fn upper_of(i32 c, anyptr locale):i32
+
+#target windows
+fn to_lower(i32 c, anyptr locale):i32 { return c > 0xFFFF ? c : lower_of(c, locale) }
+
+#target windows
+fn to_upper(i32 c, anyptr locale):i32 { return c > 0xFFFF ? c : upper_of(c, locale) }
 
 anyptr letters = null
 
 // For what characters are, not for how anything is written; the program itself has none.
+#target darwin, linux
 fn alphabet():anyptr {
     // 3: the characters alone on Linux, on macOS and the order of them there.
     if letters == null { letters = new_locale(3, 'en_US.UTF-8'.to_cstr() as anyptr, null) }
     if letters == null { letters = new_locale(3, 'C.UTF-8'.to_cstr() as anyptr, null) }
+    return letters
+}
+
+#target windows
+fn alphabet():anyptr {
+    // LC_CTYPE
+    if letters == null { letters = create_locale(2, 'en-US.UTF-8'.to_cstr() as anyptr) }
     return letters
 }
 

@@ -267,7 +267,7 @@ fn inside(ptr<core.ui_core_t> ui, ptr<item_t> it, f32 ry) {
     }
     f32 tx = 16.0
     if it.symbol.len() > 0 {
-        if it.symbol[0] == 47 { ink.put(ui, ink.icon_pic(it.symbol, 20.0), 16.0, ry + 8.0) } else { ink.symbol(ui, 16.0, ry + 8.0, 20.0, 20.0, it.symbol, 14.0, 500, s) }
+        if str.has(it.symbol, mac.SLASH) { ink.put(ui, ink.icon_pic(it.symbol, 20.0), 16.0, ry + 8.0) } else { ink.symbol(ui, 16.0, ry + 8.0, 20.0, 20.0, it.symbol, 14.0, 500, s) }
         tx = 44.0
     }
     // Eight between all, and six more that never close before the end.

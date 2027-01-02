@@ -1,7 +1,10 @@
 mod mac
 
-// mac.x: what nacoo asks of the system it runs on, the same on macOS (mac_darwin.x, over ../../native) and Linux (linux_*.x): text and
-// pictures, windows, words, apps, files, the clipboard, keys. What each function does is told in ../../native/mac.h.
+// mac.x: what nacoo asks of the system it runs on, the same on macOS (mac_darwin.x, over ../../native), Linux (linux_*.x) and Windows
+// (windows_*.x): text and pictures, windows, words, apps, files, the clipboard, keys. The other files are what the latter two share. What
+// each function does is told in ../../native/mac.h.
+
+import nacoo.src.str
 
 pub type img_t = struct {
     anyptr rgba
@@ -65,6 +68,42 @@ pub const TOGGLE = 19
 pub const UNBOUND = 20
 // What index_count asked for: how many files and folders the index has, or while all is read -1 - how many were seen.
 pub const COUNT = 21
+
+// What stands between the parts of a path.
+#target darwin, linux
+pub const SLASH = '/'
+#target windows
+pub const SLASH = '\\'
+
+// What opens a page of the system's settings, before its name.
+#target darwin, linux
+pub const PANES = 'x-apple.systempreferences:'
+#target windows
+pub const PANES = 'ms-settings:'
+
+// How many characters a root has before its slash.
+#target darwin, linux
+pub const DRIVE = 0
+#target windows
+pub const DRIVE = 2
+
+// Whether a path says where something is from the root on.
+#target darwin, linux
+pub fn rooted(string path):bool { return str.starts(path, '/') }
+#target windows
+pub fn rooted(string path):bool { return str.starts(path, '\\\\') || (path.len() > 2 && path[1] == 58 && (path[2] == 92 || path[2] == 47)) }
+
+// Whether the system's window to choose files answers at once (`choose`).
+#target darwin, windows
+pub const CHOOSES = true
+#target linux
+pub const CHOOSES = false
+
+// The shortcut that the guide suggests.
+#target darwin, linux
+pub const SUGGESTED = '49|1'
+#target windows
+pub const SUGGESTED = '49|4'
 
 // The keys held with a shortcut.
 pub const CMD = 1

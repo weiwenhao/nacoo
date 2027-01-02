@@ -544,7 +544,7 @@ fn draw_buttons(ptr<core.ui_core_t> ui):f32 {
     var t = (pal.now - came) as f32 - UNSEEN
     var out = motion.on && t < COMING && button < 0
     str.clear<f32>(&beads)
-    if !mac.GLASS { glass.sheet(ui, 0.0, 0.0, wide, pal.COMPACT, pal.COMPACT / 2.0, mac.backing()) }
+    if mac.FRAMED { ink.spot(ui, 0.0, 0.0, glass.whole(pal.W), pal.COMPACT, mac.corner(pal.COMPACT / 2.0), mac.backing()) } else if !mac.GLASS { glass.sheet(ui, 0.0, 0.0, wide, pal.COMPACT, pal.COMPACT / 2.0, mac.backing()) }
     var i = 0
     for i < n {
         var x = wide + 10.0 + 64.0 * i as f32
@@ -557,9 +557,13 @@ fn draw_buttons(ptr<core.ui_core_t> ui):f32 {
             f32 by = 1.0
             if out { by = motion.sprung(t, 0.36 + 0.09 * i as f32, 0.8) }
             var back = mac.backing()
-            if i == button { back = ink.accent() }
             var side = 54.0 * by
-            glass.sheet(ui, x + 27.0 - side / 2.0, 28.0 - side / 2.0, side, side, side / 2.0, back)
+            if mac.FRAMED {
+                back = mac.shade()
+                side = 40.0 * by
+            }
+            if i == button { back = ink.accent() }
+            glass.sheet(ui, x + 27.0 - side / 2.0, 28.0 - side / 2.0, side, side, mac.corner(side / 2.0), back)
             if by == 1.0 { ink.middle(ui, x, 1.0, 54.0, 54.0, p) } else { ink.scaled(ui, p, x + 27.0, 28.0, by, libc.fminf(by, 1.0)) }
             pal.moving = pal.moving || out
         } else if out {
@@ -688,7 +692,7 @@ fn band(ptr<core.ui_core_t> ui, f32 y, f32 w, f32 half, f32 a, f32 b, f32 c) {
     // Into the glass behind the engine's picture, or its own background.
     if !mac.GLASS {
         // That has corners, which stay as they are.
-        ui.stack().absolute().left(0.0).top(0.0).w_px(glass.whole(pal.W)).h_px(glass.whole(pal.H)).rounded(26.0).overflow_hidden().children(fn(ptr<core.ui_core_t> ui) { band_into(ui, y, w, half, a, b, c, ink.color(mac.backing())) })
+        ui.stack().absolute().left(0.0).top(0.0).w_px(glass.whole(pal.W)).h_px(glass.whole(pal.H)).rounded(mac.corner(26.0)).overflow_hidden().children(fn(ptr<core.ui_core_t> ui) { band_into(ui, y, w, half, a, b, c, ink.color(mac.backing())) })
     } else { band_into(ui, y, w, half, a, b, c, render.color_hex(0).alpha(0.0)) }
 }
 
@@ -840,12 +844,12 @@ pub fn ui(ptr<core.ui_core_t> ui) {
         f32 wide = pal.W
         if folded { wide = draw_buttons(ui) } else {
             mac.compact(0, 0, -1)
-            if !mac.GLASS { ink.spot(ui, 0.0, 0.0, glass.whole(pal.W), glass.whole(pal.H), 26.0, mac.backing()) }
+            if !mac.GLASS { ink.spot(ui, 0.0, 0.0, glass.whole(pal.W), glass.whole(pal.H), mac.corner(26.0), mac.backing()) }
             body(ui)
         }
         header(ui, wide, folded)
-        if !mac.GLASS && !folded { glass.edge(ui, 0.0, 0.0, pal.W, pal.H, 26.0) }
-        if mac.GLASS || !folded { shadow(ui, pal.W, pal.H, 26.0) }
+        if !mac.GLASS && !mac.FRAMED && !folded { glass.edge(ui, 0.0, 0.0, pal.W, pal.H, 26.0) }
+        if mac.GLASS || !folded { shadow(ui, pal.W, pal.H, mac.corner(26.0)) }
     })
     if folded {
         circle.hide()

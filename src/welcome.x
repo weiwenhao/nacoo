@@ -21,10 +21,11 @@ pub const SEEN = 'onboarded'
 const PAGE = 398.0
 const MID = pal.W / 2.0
 
+// The pages. That for the permission is only where there is one.
 const WELCOME = 0
-const ACCESS = 1
-const READY = 2
-const STEPS = 3
+int access_at = 1
+int ready_at = 2
+int steps = 3
 
 int step = WELCOME
 // From page to page: where it is on its way to that one.
@@ -99,6 +100,28 @@ fn fade_ends(ptr<core.painter_t> p) {
     }
 }
 
+// The same where there is no glass behind the engine's picture: what is behind the page comes over them.
+fn cover_ends(ptr<core.ui_core_t> ui, f32 left, f32 top) {
+    f32 wide = ROW * FADES
+    f32 x = 0.0
+    for x < wide {
+        var t = (x + 1.0) / wide
+        var much = 1.0 - t * t * (3.0 - 2.0 * t)
+        for side in 0..2 {
+            var at = side == 0 ? x : ROW - x - 2.0
+            ink.within(ui, at, 0.0, 2.0, 80.0, fn(ptr<core.ui_core_t> ui) {
+                ui.stack().absolute().left(0.0 - left - at).top(0.0 - top).opacity(much).children(fn(ptr<core.ui_core_t> ui) { behind(ui) })
+            })
+        }
+        x += 2.0
+    }
+}
+
+fn behind(ptr<core.ui_core_t> ui) { ink.put(ui, ink.file_pic(':atmosphere', pal.W, pal.H), 0.0, 0.0) }
+
+// How far the page that is drawn is from its place.
+f32 aside = 0.0
+
 fn welcome(ptr<core.ui_core_t> ui) {
     ink.put(ui, ink.file_pic(':mark', MARK, MARK), MID - MARK / 2.0, MARK_TOP)
     ink.center(ui, MID, 162.5, words.t('Welcome to Nacoo'), 42.0, 700, ink.label())
@@ -107,7 +130,7 @@ fn welcome(ptr<core.ui_core_t> ui) {
         var half = shown.len() / 2
         badges(ui, 0, half, 0.0, SPEED, false)
         badges(ui, half, shown.len(), BADGE + 6.0, SPEED * 0.85, true)
-        ink.paint(ui, 0.0, 0.0, ROW, 80.0, fade_ends)
+        if mac.GLASS { ink.paint(ui, 0.0, 0.0, ROW, 80.0, fade_ends) } else { cover_ends(ui, MID - ROW / 2.0 + aside, 267.0) }
     })
     if motion.on { if pal.now < began { pal.due(began - pal.now) } else { pal.moving = true } }
 }
@@ -157,7 +180,6 @@ fn access(ptr<core.ui_core_t> ui) {
 // --- the shortcut -----------------------------------------------------------------------------------------------------------
 
 const KEY = 'hotkey.launcher'
-const SUGGESTED = '49|1'
 const LETTERS = 15.0
 const CARD = 480.0
 
@@ -184,7 +206,7 @@ bool login = false
 
 fn binding():string {
     var s = entries.shortcut(KEY)
-    if s.len() == 0 { return SUGGESTED }
+    if s.len() == 0 { return mac.SUGGESTED }
     return s
 }
 
@@ -211,7 +233,7 @@ bool listening = false
 
 // The shortcut is listened for as long as its page is in front.
 fn listen() {
-    var on = step == READY && front && confirmed == 0.0 && !over
+    var on = step == ready_at && front && confirmed == 0.0 && !over
     if on == listening { return }
     listening = on
     held = 0
@@ -285,13 +307,15 @@ fn spelled(string s):string {
     for i < keys.len() {
         var n = pal.piece(keys, i)
         if i > 0 { o.add(' ') }
-        o.add(words.t(str.sub(keys, i, i + n)))
+        o.add(words.t(mac.cap(str.sub(keys, i, i + n))))
         i += n
     }
     return o.done()
 }
 
+// What is on a key besides its sign, or alone where it has none.
 fn legend(string cap):string {
+    if mac.cap(cap) != cap { return mac.cap(cap) }
     if cap == '⌘' { return 'command' }
     if cap == '⌥' { return 'option' }
     if cap == '⌃' { return 'control' }
@@ -343,7 +367,7 @@ fn cap_key(ptr<core.ui_core_t> ui, string cap, f32 x, f32 y, f32 w, f32 unit, f3
     var c = ink.key(much > 0.5)
     var says = legend(cap)
     if says.len() > 0 {
-        ink.text(ui, x + unit * 0.15, top + unit * 0.14, cap, unit * 0.21, 400, c)
+        if mac.cap(cap) == cap { ink.text(ui, x + unit * 0.15, top + unit * 0.14, cap, unit * 0.21, 400, c) }
         var p = ink.text_pic(says, unit * 0.17, 400, 0, 0.0, c)
         ink.put(ui, p, x + unit * 0.15, ink.half(top + unit * 0.86 - p.height))
         return
@@ -545,14 +569,14 @@ f32 light = 0.0
 
 // What the last button says on a page.
 fn main_title(int page):string {
-    if page == ACCESS && !granted { return words.t('Grant Access') }
-    if page == READY { return words.t('Get Started') }
+    if page == access_at && !granted { return words.t('Grant Access') }
+    if page == ready_at { return words.t('Get Started') }
     return words.t('Next')
 }
 
 fn primary() {
     if confirmed > 0.0 { return }
-    if step == ACCESS && !granted { mac.open('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility') } else if step == READY { over = true } else { turn_to(step + 1) }
+    if step == access_at && !granted { mac.open(str.cat(mac.PANES, 'com.apple.preference.security?Privacy_Accessibility')) } else if step == ready_at { over = true } else { turn_to(step + 1) }
 }
 
 fn under_pointer(ptr<core.ui_core_t> ui, f32 w) { ink.round(ui, 4.0, 4.0, w - 8.0, 28.0, 14.0, ink.fade(ink.row_hover(), light)) }
@@ -602,21 +626,29 @@ fn draw_main(ptr<core.ui_core_t> ui) {
 }
 
 // A button on glass, which comes and goes with its page. Gives whether it was clicked.
-fn button(ptr<glass.part_t> part, int id, f32 x, f32 w, f32 there, u64 key):bool {
+fn button(ptr<core.ui_core_t> ui, ptr<glass.part_t> part, int id, f32 x, f32 w, f32 there, u64 key):bool {
     if there == 0.0 {
         part.hide()
         return false
     }
     light = motion.hover(id, pal.over(x, BUTTONS, w, 36.0))
+    if !mac.GLASS {
+        // What the glass is there.
+        ui.stack().absolute().left(x).top(BUTTONS).w_px(w).h_px(36.0).opacity(there).children(fn(ptr<core.ui_core_t> ui) {
+            glass.sheet(ui, 0.0, 0.0, w, 36.0, 18.0, part == main_part ? ink.brand() : ink.surface())
+            part.draw(ui)
+        })
+        return pal.tapped(id, x, BUTTONS, w, 36.0) && confirmed == 0.0
+    }
     part.show(key << 8 | ((light * 100.0) as u64) << 1 | (ink.dark ? 1 : 0), x, BUTTONS, w, 36.0, 18.0)
     mac.glass_pop(part.slot as i32, 1.0, there, x, BUTTONS)
     return pal.tapped(id, x, BUTTONS, w, 36.0) && confirmed == 0.0
 }
 
 fn dots(ptr<core.ui_core_t> ui, f32 at) {
-    f32 x = MID - 22.0
+    f32 x = MID - 22.0 + 6.0 * (3 - steps) as f32
     var i = 0
-    for i < STEPS {
+    for i < steps {
         var much = shown_of(i, at)
         f32 w = 6.0 + 14.0 * much
         var shadow = core.box_shadow_new(8.0 + 4.0 * much, ink.color(ink.fade(ink.brand(), 0.22 + 0.5 * much)))
@@ -629,22 +661,22 @@ fn dots(ptr<core.ui_core_t> ui, f32 at) {
 fn buttons(ptr<core.ui_core_t> ui, f32 at) {
     ink.round(ui, 0.0, PAGE, pal.W, 0.5, 0.0, ink.divider())
     dots(ui, at)
-    if button(back_part, 1, 20.0, back_width(), 1.0 - shown_of(WELCOME, at), words.chinese ? 1 : 0) {
+    if button(ui, back_part, 1, 20.0, back_width(), 1.0 - shown_of(WELCOME, at), words.chinese ? 1 : 0) {
         turn_to(step - 1)
         return
     }
     // It stays where its own page has it.
     f32 there = 0.0
-    if !granted { there = shown_of(ACCESS, at) }
+    if !granted { there = shown_of(access_at, at) }
     var skip_w = skip_width()
-    if button(skip_part, 2, pal.W - 20.0 - main_width(ACCESS) - 12.0 - skip_w, skip_w, there, words.chinese ? 1 : 0) {
+    if button(ui, skip_part, 2, pal.W - 20.0 - main_width(access_at) - 12.0 - skip_w, skip_w, there, words.chinese ? 1 : 0) {
         turn_to(step + 1)
         return
     }
     main_page = at as int
     main_far = at - main_page as f32
     var w = main_now()
-    if button(main_part, 3, pal.W - 20.0 - w, w, 1.0, str.hash(main_title(main_page)) ^ ((main_far * 1000.0) as u64)) { primary() }
+    if button(ui, main_part, 3, pal.W - 20.0 - w, w, 1.0, str.hash(main_title(main_page)) ^ ((main_far * 1000.0) as u64)) { primary() }
     mac.glass_tint(main_part.slot as i32, ink.brand())
 }
 
@@ -654,9 +686,19 @@ pub type welcome_t:core.app_t = struct {
     bool ready
 }
 
+// Where the window has no title bar: what closes it, as in those of the system.
+fn cross(ptr<core.ui_core_t> ui) {
+    f32 w = 46.0
+    var on = pal.over(pal.W - w, 0.0, w, 32.0)
+    if on { ui.stack().absolute().left(0.0).top(0.0).w_px(pal.W).h_px(pal.H).rounded(mac.corner(0.0)).overflow_hidden().children(fn(ptr<core.ui_core_t> ui) { ink.round(ui, pal.W - w, 0.0, w, 32.0, 0.0, 0xffc42b1c) }) }
+    ink.symbol(ui, pal.W - w, 0.0, w, 32.0, 'xmark', 8.5, 400, on ? 0xffffffff : ink.label())
+    if pal.tapped(4, pal.W - w, 0.0, w, 32.0) { over = true }
+}
+
 fn page(ptr<core.ui_core_t> ui, int which, f32 x, f32 much) {
+    aside = x
     ui.stack().absolute().left(x).top(0.0).w_px(pal.W).h_px(PAGE).opacity(much).children(fn(ptr<core.ui_core_t> ui) {
-        if which == WELCOME { welcome(ui) } else if which == ACCESS { access(ui) } else { ready(ui) }
+        if which == WELCOME { welcome(ui) } else if which == access_at { access(ui) } else { ready(ui) }
     })
 }
 
@@ -680,14 +722,16 @@ pub fn welcome_t.ui(*self, ptr<core.ui_core_t> ui) {
     pal.again = false
     pal.point(&ui.ctx.input)
     pal.keys(&ui.ctx.input, &pal.query, key, text)
+    if !mac.GLASS { behind(ui) }
     // The pages stand beside each other. The welcome is drawn first: what dissolves the ends of its rows would do that to others too.
     var at = turning.smooth(step as f32, 0.28)
-    for i in 0..STEPS {
+    for i in 0..steps {
         var much = shown_of(i, at)
         if much > 0.0 { page(ui, i, 48.0 * (i as f32 - at), much) }
     }
     buttons(ui, at)
-    if step == ACCESS { pal.due(1.0) }
+    if mac.FRAMED { cross(ui) }
+    if step == access_at { pal.due(1.0) }
     if confirmed > 0.0 {
         f64 rest = 0.44
         if !motion.on { rest = 0.0 }
@@ -737,6 +781,11 @@ fn part(int slot, glass.draw_t draw):ptr<glass.part_t> { return ac.new(glass.par
 
 #inline never
 pub fn run() {
+    if !mac.can('permissions') {
+        access_at = -1
+        ready_at = 1
+        steps = 2
+    }
     back_part = part(0, draw_back)
     skip_part = part(1, draw_skip)
     main_part = part(3, draw_main)
@@ -752,7 +801,7 @@ pub fn run() {
     core.platform_native_pump()
     var s = welcome_t{}
     var nat = pal.window(core.app_runner_app_for(&s), pal.W, pal.H, true, null)
-    if !nat.has_window || !mac.guide('Nacoo', pal.W, pal.H) {
+    if !nat.has_window || !mac.guide(nat.handle, 'Nacoo', pal.W, pal.H) {
         println(mac.NO_WINDOWS)
         return
     }
@@ -775,7 +824,7 @@ pub fn run() {
             e = mac.next()
         }
         if store.version != applied { apply() }
-        if step == ACCESS {
+        if step == access_at {
             var now = mac.allowed(0, false)
             if now != granted {
                 granted = now

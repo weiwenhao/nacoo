@@ -23,7 +23,7 @@ pub fn start() {
     read()
 }
 
-pub fn path(string name):string { return str.cat3(folder, '/', name) }
+pub fn path(string name):string { return str.cat3(folder, mac.SLASH, name) }
 
 // From the file again, as when the other process changed it.
 pub fn read() {

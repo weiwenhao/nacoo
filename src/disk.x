@@ -83,13 +83,14 @@ fn path_of(int entry):string {
     var i = entry
     var path = ''
     for word(parent, i) != i {
-        if path.len() == 0 { path = named(i) } else { path = str.cat3(named(i), '/', path) }
+        if path.len() == 0 { path = named(i) } else { path = str.cat3(named(i), mac.SLASH, path) }
         i = word(parent, i)
     }
     var root = named(i)
     if path.len() == 0 { return root }
-    if root == '/' { return str.cat('/', path) }
-    return str.cat3(root, '/', path)
+    // A root has its slash.
+    if str.ends(root, mac.SLASH) { return str.cat(root, path) }
+    return str.cat3(root, mac.SLASH, path)
 }
 
 // --- what is asked ----------------------------------------------------------------------------------------------------------
@@ -118,11 +119,11 @@ fn mask_of(string s):u64 {
 // The words of a query. No name holds a slash: what is between two is looked for in the folders above.
 pub fn terms(string query):vec<string> {
     var q = query
-    if q == '~' { q = '' } else if str.starts(q, '~/') { q = str.sub(q, 2, q.len()) }
+    if q == '~' { q = '' } else if at_home(q) { q = str.sub(q, 2, q.len()) }
     var o = str.buf()
     var i = 0
     for i < q.len() {
-        if q[i] == 47 { o.byte(32) } else { o.byte(q[i] as int) }
+        if q[i] == 47 || q[i] == mac.SLASH[0] { o.byte(32) } else { o.byte(q[i] as int) }
         i += 1
     }
     return str.words(mac.fold_name(o.done()))
@@ -147,10 +148,12 @@ fn query_t.done(*self) {
     self.masks.deinit()
 }
 
+fn at_home(string path):bool { return str.starts(path, '~/') || str.starts(path, str.cat('~', mac.SLASH)) }
+
 // The path a query is, '' if it is none: it says where something is, not what it is called.
 pub fn place(string query):string {
-    if str.starts(query, '/') { return query }
-    if query == '~' || str.starts(query, '~/') { return str.cat(mac.folder(1), str.sub(query, 1, query.len())) }
+    if mac.rooted(query) { return query }
+    if query == '~' || at_home(query) { return str.cat(mac.folder(1), str.sub(query, 1, query.len())) }
     if str.lower(str.sub(query, 0, 5)) != 'file:' { return '' }
     var path = str.sub(query, 5, query.len())
     if str.starts(path, '//') {
@@ -162,6 +165,8 @@ pub fn place(string query):string {
     if !str.starts(path, '/') || str.starts(path, '//') || str.has(path, '?') || str.has(path, '#') || str.has(str.lower(path), '%2f') { return '' }
     var (well, plain) = link.decoded(path)
     if !well { return '' }
+    // file:///C:/folder
+    if mac.DRIVE > 0 { return str.sub(plain, 1, plain.len()) }
     return plain
 }
 

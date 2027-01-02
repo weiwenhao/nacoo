@@ -5,7 +5,7 @@ import nacoo.src.str
 
 pub fn name(string path):string {
     var i = path.len() - 1
-    for i >= 0 && path[i] != 47 {
+    for i >= 0 && path[i] != mac.SLASH[0] {
         i -= 1
     }
     return str.sub(path, i + 1, path.len())
@@ -13,7 +13,7 @@ pub fn name(string path):string {
 
 pub fn folder(string path):string {
     var n = path.len() - name(path).len() - 1
-    if n <= 0 { return '/' }
+    if n <= mac.DRIVE { return str.sub(path, 0, mac.DRIVE + 1) }
     return str.sub(path, 0, n)
 }
 

@@ -13,38 +13,10 @@ pub const HOTKEY_NAMES = true
 const SHORTCUTS = 'org.freedesktop.portal.GlobalShortcuts'
 
 // The named keys: the engine's, the code that stands for it in the settings (the Mac's), what is on its cap, and its name in XKB. Other keys
-// have their character, from CHARACTERS on.
+// have their character, from CHARACTERS on (own_keys.x).
 const NAMED = '18 49 Space space|16 36 ↵ Return|17 48 ⇥ Tab|19 53 Esc Escape|0 51 ⌫ BackSpace|1 117 ⌦ Delete|2 114 Ins Insert|14 115 Home Home|15 119 End End|20 116 PgUp Page_Up|21 121 PgDn Page_Down|3 123 ← Left|4 124 → Right|6 125 ↓ Down|5 126 ↑ Up|22 122 F1 F1|23 120 F2 F2|24 99 F3 F3|25 118 F4 F4|26 96 F5 F5|27 97 F6 F6|28 98 F7 F7|29 100 F8 F8|30 101 F9 F9|31 109 F10 F10|32 103 F11 F11|33 111 F12 F12'
-const CHARACTERS = 0x400
 // The characters whose name in XKB is not the character.
 const SIGNS = '- minus|= equal|[ bracketleft|] bracketright|\\ backslash|; semicolon|\' apostrophe|, comma|. period|/ slash|` grave'
-
-// The word `give` of the line of `table` whose word `by` is `what`, '' when there is none.
-fn looked_up(string table, int by, string what, int give):string {
-    var lines = str.split(table, 124)
-    var out = ''
-    var i = 0
-    for i < lines.len() && out.len() == 0 {
-        var parts = str.split(lines[i], 32)
-        if parts[by] == what { out = parts[give] }
-        parts.deinit()
-        i += 1
-    }
-    lines.deinit()
-    return out
-}
-
-fn character(int code):string {
-    var o = str.buf()
-    core.text_edit_push_cp(&o.b, code - CHARACTERS)
-    return o.done()
-}
-
-pub fn key_name(int code):string {
-    if code < 0 { return '' }
-    if code < CHARACTERS { return looked_up(NAMED, 1, str.of(code), 2) }
-    return str.capital(character(code))
-}
 
 // A shortcut as the portal's shortcuts specification writes it, such as LOGO+space.
 fn trigger(int code, int mods):string {

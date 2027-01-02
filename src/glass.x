@@ -109,7 +109,7 @@ pub fn edge(ptr<core.ui_core_t> ui, f32 x, f32 y, f32 w, f32 h, f32 radius) {
 pub fn part_t.over(*self, ptr<core.ui_core_t> ui) {
     if mac.GLASS || !self.shown { return }
     if self.slot == MENU {
-        ui.stack().absolute().left(0.0).top(0.0).w_px(whole(pal.W)).h_px(whole(pal.H)).rounded(26.0).overflow_hidden().children(fn(ptr<core.ui_core_t> ui) {
+        ui.stack().absolute().left(0.0).top(0.0).w_px(whole(pal.W)).h_px(whole(pal.H)).rounded(mac.corner(26.0)).overflow_hidden().children(fn(ptr<core.ui_core_t> ui) {
             ui.stack().absolute().left(self.x).top(self.y).w_px(self.w).h_px(self.h).rounded(self.radius).shadow(28.0, 8.0, render.color_hex(0x000000).alpha(0.28)).show()
         })
     }

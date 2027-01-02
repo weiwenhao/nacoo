@@ -1,5 +1,5 @@
-// data.x: writes what is built into the program on Linux, the files of data/, as text of nax:
-//   nax build -o build/data tools/data.x && build/data > src/mac/linux_data.x
+// data.x: writes what is built into the program on Linux or Windows, the files of data/, as text of nax:
+//   nax build -o build/data tools/data.x && SYSTEM=linux build/data > src/mac/linux_data.x
 import allocator as ac
 import libc
 
@@ -77,9 +77,13 @@ fn has(vec<u8> list, vec<u8> all, int i):bool {
     return false
 }
 
-// The words of data/words.tsv, but for those that data/linux.tsv has.
-fn words():vec<u8> {
-    var own = read('data/linux.tsv')
+// The words of data/words.tsv, but for those that data/linux.tsv or data/windows.tsv has.
+fn words(string system):vec<u8> {
+    var name = vec<u8>.alloc(&ac.heap, 0, 0)
+    for c in 'data/' { name.push(c) }
+    for c in system { name.push(c) }
+    for c in '.tsv' { name.push(c) }
+    var own = read(string.alloc(&ac.heap, &name[0] as anyptr, name.len()))
     var all = read('data/words.tsv')
     var both = vec<u8>.alloc(&ac.heap, 0, 0)
     var i = 0
@@ -101,8 +105,20 @@ fn words():vec<u8> {
 
 fn main() {
     made = vec<u8>.alloc(&ac.heap, 0, 0)
-    out('#!target linux\nmod mac\n\n// linux_data.x: made by tools/data.x\n')
-    give('WORDS', words())
+    var named = libc.getenv('SYSTEM'.to_cstr()) as anyptr as ptr<[u8; 8]>
+    var name = vec<u8>.alloc(&ac.heap, 0, 0)
+    for i in 0..8 {
+        if (*named)[i] == 0 { break }
+        name.push((*named)[i])
+    }
+    var system = string.alloc(&ac.heap, &name[0] as anyptr, name.len())
+    out('#!target ')
+    out(system)
+    out('\nmod mac\n\n// ')
+    out(system)
+    out('_data.x: made by tools/data.x\n')
+    give('WORDS', words(system))
+    if system == 'windows' { give('PAGES', read('data/windows_panes.tsv')) }
     give('EMOJI', read('data/emoji.tsv'))
     give('CALCULATOR', read('data/calculator.tsv'))
     give('PINYIN', read('data/pinyin'))

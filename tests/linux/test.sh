@@ -9,7 +9,7 @@ T="$(mktemp -d)"
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$T"' EXIT
 mkdir -p build "$T/bin" "$T/run" "$T/home/sub"
 "$NAX" build -o build/data tools/data.x
-build/data >src/mac/linux_data.x
+SYSTEM=linux build/data >src/mac/linux_data.x
 "$NAX" build -o build/linux_actions tests/linux/actions.x
 # A bus that starts no program of the system.
 cat >"$T/bus.conf" <<END

@@ -377,7 +377,7 @@ fn access(ptr<core.ui_core_t> ui, int what, string symbol, int tint, string key,
     var p = ink.symbol_pic(sign, 13.0, 400, 0, 0.0, c)
     ink.put(ui, p, left - 4.0 - p.width, ink.half(form.y + 18.5 - p.height / 2.0))
     if last_button(ui, button, 6.5, true) {
-        if what == 0 { mac.open('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility') } else { mac.open('x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles') }
+        if what == 0 { mac.open(str.cat(mac.PANES, 'com.apple.preference.security?Privacy_Accessibility')) } else { mac.open(str.cat(mac.PANES, 'com.apple.preference.security?Privacy_AllFiles')) }
     }
 }
 
@@ -439,7 +439,7 @@ fn folder(ptr<core.ui_core_t> ui, string key, string all, string path, int i) {
 string adding = ''
 string adding_to = ''
 
-fn add_folders() { if mac.POPUP { add_all(mac.choose(1)) } else { folder_asked = true } }
+fn add_folders() { if mac.CHOOSES { add_all(mac.choose(1)) } else { folder_asked = true } }
 
 bool folder_asked = false
 

@@ -1,8 +1,7 @@
 #!target linux
 mod mac
 
-// linux.x: what the rest of the layer stands on: room for pixels, what the program waits for besides its windows, the events for `next`, and
-// other programs it runs
+// linux.x: what the rest of the layer stands on: what the program waits for besides its windows, and other programs it runs
 import allocator as ac
 import cpui.src.core
 import libc
@@ -13,13 +12,6 @@ import nacoo.src.str
 pub const SCOPES = ''
 pub const EXCEPT = 'org.keepassxc.KeePassXC\x1fcom.bitwarden.desktop\x1fbitwarden\x1fcom.onepassword.OnePassword\x1f1password\x1forg.gnome.World.Secrets\x1forg.gnome.seahorse.Application'
 pub const IGNORED = 'node_modules\x1f.git\x1f.build\x1fbuild\x1fdist\x1ftarget\x1f.next\x1f.venv\x1f__pycache__\x1f~/.cache\x1f~/.npm\x1f~/.cargo/registry\x1f~/.rustup\x1f~/.var/app\x1f~/.local/share/Trash\x1f~/.local/share/containers\x1f~/.local/share/flatpak\x1f~/.local/share/Steam\x1f**/.claude/worktrees\x1f**/.codex/worktrees\x1f**/.cursor/worktrees\x1f**/.gemini/worktrees\x1f**/.windsurf/worktrees\x1f**/.local/share/opencode/worktree\x1f**/conductor/workspaces'
-
-// Nothing is kept for the turn, and pixels are the heap's: what takes more than 128 KB goes back to the system as soon as it is free.
-pub fn pool():anyptr { return null }
-pub fn drain(anyptr p) {}
-pub fn free(anyptr p) { libc.free(p) }
-pub fn room(u64 n):anyptr { return libc.calloc(n, 1) }
-pub fn room_free(anyptr p) { libc.free(p) }
 
 // --- what the program waits for ---------------------------------------------------------------------------------------------
 
@@ -139,36 +131,6 @@ fn look_at_sources() {
     }
 }
 
-// --- events -----------------------------------------------------------------------------------------------------------------
-
-type event_t = struct {
-    int kind
-    int value
-    string text
-}
-
-vec<event_t> events = []
-int taken = 0
-
-fn post(int kind, int value, string text) {
-    if events.cap() == 0 { events = vec<event_t>.alloc(&ac.heap, event_t{text: ''}, 0) }
-    events.push(event_t{kind: kind, value: value, text: str.keep(text)})
-}
-
-pub fn next():(int, int, string) {
-    if taken == events.len() {
-        str.clear<event_t>(&events)
-        taken = 0
-        look_at_sources()
-        if events.len() == 0 { return (0, 0, '') }
-    }
-    var e = &events[taken]
-    taken += 1
-    var text = str.at(e.text.ref(), e.text.len())
-    str.drop(&e.text)
-    return (e.kind, e.value, text)
-}
-
 // --- this program and others ------------------------------------------------------------------------------------------------
 
 string line = ''
@@ -217,12 +179,6 @@ fn env(string name):string {
     var v = libc.getenv(name.to_cstr())
     if v == null { return '' }
     return str.at(v as anyptr, libc.strlen(v) as int)
-}
-
-fn env_or(string name, string usual):string {
-    var v = env(name)
-    if v.len() == 0 { return usual }
-    return v
 }
 
 fn home():string { return env_or('HOME', '/') }

@@ -1,7 +1,7 @@
-#!target linux
+#!target linux, windows
 mod mac
 
-// linux_text.x: text with the engine's fonts, as pictures. A line stands where that of macOS's font of the same size would, so that the
+// text_pictures.x: text with the engine's fonts, as pictures. A line stands where that of macOS's font of the same size would, so that the
 // layout is the same with every font.
 import allocator as ac
 import cpui.src.core
@@ -13,14 +13,22 @@ import nacoo.src.str
 // What draws all pictures here; made when the first is.
 ptr<core.offscreen_t> drawing = null
 
-// The fonts for an interface, the first that is there: GNOME's, which other desktops have too, then those most like it. After them come
-// the engine's own choice and, for a character none has, fontconfig's.
-const FONT_FILES = '/usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf:/usr/share/fonts/adwaita-sans-fonts/AdwaitaSans-Regular.ttf:/usr/share/fonts/truetype/adwaita/AdwaitaSans-Regular.ttf:/usr/share/fonts/inter/InterVariable.ttf:/usr/share/fonts/cantarell/Cantarell-VF.otf'
+// The fonts for an interface, the first that is there. On Linux GNOME's, which other desktops have too, then those most like it. After them
+// come the engine's own choice and, for a character none has, the system's.
+#target linux
+const FONT_FILES = '/usr/share/fonts/Adwaita/AdwaitaSans-Regular.ttf|/usr/share/fonts/adwaita-sans-fonts/AdwaitaSans-Regular.ttf|/usr/share/fonts/truetype/adwaita/AdwaitaSans-Regular.ttf|/usr/share/fonts/inter/InterVariable.ttf|/usr/share/fonts/cantarell/Cantarell-VF.otf'
+#target windows
+const FONT_FILES = 'C:\\Windows\\Fonts\\SegUIVar.ttf'
+// The system's symbols, as the first font besides those of text.
+#target linux
+const SYMBOL_FONT = ''
+#target windows
+const SYMBOL_FONT = 'C:\\Windows\\Fonts\\SegoeIcons.ttf'
 
 fn canvas():ptr<core.offscreen_t> {
     if drawing == null {
         var order = fonts.font_set_default()
-        var files = str.split(FONT_FILES, 58)
+        var files = str.split(FONT_FILES, 124)
         var i = 0
         for i < files.len() {
             if exists(files[i]) {
@@ -30,6 +38,11 @@ fn canvas():ptr<core.offscreen_t> {
             i += 1
         }
         files.deinit()
+        if SYMBOL_FONT.len() > 0 {
+            var symbols = fonts.font_stack_proportional()
+            symbols.add(fonts.font_spec_path(SYMBOL_FONT))
+            order.add(symbols)
+        }
         drawing = ac.new(core.offscreen_with_fonts(1.0, 1.0, scale, order).with_threads(1))
     }
     drawing.target.state.scale = scale

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# fold.py: src/mac/linux_fold.x, what the letters of Latin, Greek, Cyrillic, Armenian and Georgian are without case and accents.
-#   python3 tools/fold.py > src/mac/linux_fold.x
+# fold.py: src/mac/own_fold.x, what the letters of Latin, Greek, Cyrillic, Armenian and Georgian are without case and accents.
+#   python3 tools/fold.py > src/mac/own_fold.x
 import unicodedata
 
 
@@ -18,8 +18,8 @@ def table(name, first, last):
     print("]")
 
 
-print("#!target linux\nmod mac\n")
-print("// linux_fold.x: letters without case and accents, made by tools/fold.py")
+print("#!target linux, windows\nmod mac\n")
+print("// own_fold.x: letters without case and accents, made by tools/fold.py")
 print("const FOLDS_FIRST = 0xC0\nconst FOLDS_LAST = 0x58F\nconst MORE_FIRST = 0x1E00\nconst MORE_LAST = 0x1FFF\n")
 table("folds", 0xC0, 0x58F)
 print()

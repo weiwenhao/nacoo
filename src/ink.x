@@ -126,8 +126,8 @@ pub fn resting():u32 { return resting_line }
 // The settings' glass, for what is drawn beside it.
 pub fn bubble():u32 { return either(0xff2a2a2c, 0xffffffff) } // drawn by the system: what its glass looks like there
 // Behind the settings and their sidebar where there is no glass.
-pub fn page():u32 { return either(0xff242427, 0xfffafafb) }
-pub fn aside():u32 { return either(0xff2c2c30, 0xfff0f0f2) }
+pub fn page():u32 { return mac.ground(either(0xff242427, 0xfffafafb)) }
+pub fn aside():u32 { return mac.layer(either(0xff2c2c30, 0xfff0f0f2)) }
 // The line around content such as pictures, between rows of facts.
 pub fn divider():u32 { return ink(0.098, 0.098) }
 

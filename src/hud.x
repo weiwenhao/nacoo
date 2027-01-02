@@ -116,8 +116,8 @@ fn draw_note(ptr<core.ui_core_t> ui) {
         p.fill_gradient(render.rect_new(22.0 - 150.0, 20.0 - 150.0, 300.0, 300.0), 0.0, render.gradient_radial(), &glow[0], 3)
         [render.color_stop_t; 3] rim = [stop(c, 0.25, 0.0), stop(c, 0.06, 0.5), stop(c, 0.0, 1.0)]
         var path = render.path_new()
-        path.rounded_rect(render.rect_new(0.0, 0.0, w, 40.0), render.corners_all(20.0))
-        path.rounded_rect(render.rect_new(1.0, 1.0, w - 2.0, 38.0), render.corners_all(19.0))
+        path.rounded_rect(render.rect_new(0.0, 0.0, w, 40.0), render.corners_all(mac.corner(20.0)))
+        path.rounded_rect(render.rect_new(1.0, 1.0, w - 2.0, 38.0), render.corners_all(mac.corner(20.0) - 1.0))
         p.fill_path_gradient(path, render.FILL_RULE_EVEN_ODD, render.gradient_linear(90.0), &rim[0], 3, render.rect_new(0.0, 0.0, w, 40.0))
     })
     var mark = 'info'

@@ -167,7 +167,7 @@ fn run(string key) {
     if e.kind == items.COMMAND { command(str.sub(e.id, 8, e.id.len()), false) } else if e.kind == items.ACTION {
         palette.hide(0)
         actions.run(str.sub(e.id, 14, e.id.len()))
-    } else if e.kind == items.APP { mac.toggle(e.id) } else { mac.open(str.cat('x-apple.systempreferences:', e.key)) }
+    } else if e.kind == items.APP { mac.toggle(e.id) } else { mac.open(str.cat(mac.PANES, e.key)) }
 }
 
 // One that came before the apps were known.
@@ -268,7 +268,8 @@ fn events():bool {
             list_items()
             if first && mac.HOTKEY_NAMES { hotkeys() }
             if early.len() > 0 {
-                open(early, true)
+                // The guide of the first launch may be there.
+                if early == SHOW { open('', true) } else { open(early, true) }
                 str.assign(&early, '')
             }
             if early_toggle.len() > 0 {

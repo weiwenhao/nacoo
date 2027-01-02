@@ -531,5 +531,48 @@ pub fn write_file(string path, anyptr p, int n):bool {
     var put = libc.fwrite(p, 1 as u64, n as u64, f) as int
     libc.fclose(f)
     if put != n { return false }
-    return libc.rename(part.to_cstr(), path.to_cstr()) == 0
+    return moved(part, path)
+}
+
+// Puts a file in the place of another.
+#target darwin, linux
+pub fn moved(string from, string to):bool { return libc.rename(from.to_cstr(), to.to_cstr()) == 0 }
+
+#target windows
+#linkid MoveFileExW
+fn move_file(anyptr from, anyptr to, u32 how):i32
+
+// MOVEFILE_REPLACE_EXISTING, which rename does not do there.
+#target windows
+pub fn moved(string from, string to):bool { return move_file(wide(from), wide(to), 1) != 0 }
+
+#target windows
+#linkid MultiByteToWideChar
+pub fn to_wide(u32 page, u32 how, anyptr from, i32 n, anyptr to, i32 most):i32
+
+#target windows
+#linkid WideCharToMultiByte
+pub fn from_wide(u32 page, u32 how, anyptr from, i32 n, anyptr to, i32 most, anyptr instead, anyptr used):i32
+
+// UTF-16 with a zero at its end, as Windows has all text, for the frame.
+#target windows
+pub fn wide(string s):anyptr {
+    var p = place(s.len() * 2 + 2) as anyptr
+    var n = to_wide(65001, 0, s.ref(), s.len() as i32, p, s.len() as i32) as int
+    *((p as int + n * 2) as anyptr as ptr<u16>) = 0
+    return p
+}
+
+// `n` units of it, or those before its zero with -1, as a string for the frame.
+#target windows
+pub fn narrow(anyptr p, int n):string {
+    var units = n
+    for units < 0 || (n < 0 && *((p as int + units * 2) as anyptr as ptr<u16>) != 0) { units += 1 }
+    if units == 0 { return '' }
+    var most = from_wide(65001, 0, p, units as i32, null, 0, null, null) as int
+    var o = vec<u8>.alloc(&ac.heap, 0, most)
+    from_wide(65001, 0, p, units as i32, &o[0] as anyptr, most as i32, null, null)
+    var s = at(&o[0] as anyptr, most)
+    o.deinit()
+    return s
 }

@@ -5,3 +5,4 @@ target/
 .DS_Store
 *.dylib
 /src/mac/linux_data.x
+/src/mac/windows_data.x

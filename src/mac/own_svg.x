@@ -1,7 +1,7 @@
-#!target linux
+#!target linux, windows
 mod mac
 
-// linux_svg.x: pictures in SVG, as the icons of apps are: shapes and their strokes, gradients, groups, clips, masks and blurs. Text,
+// own_svg.x: pictures in SVG, as the icons of apps are: shapes and their strokes, gradients, groups, clips, masks and blurs. Text,
 // patterns and scripts are left out, as icons do without. It makes no string of the frame, so that any thread can draw.
 import allocator as ac
 import libc

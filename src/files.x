@@ -233,12 +233,12 @@ pub fn row(ptr<core.ui_core_t> ui, int at, f32 x, f32 y, f32 w, bool launcher) {
     f32 left = x + 44.0
     // Half the folders found are some `src`: they are named with what they are in.
     var up = paths.folder(h.path)
-    if !h.folder || up == '/' {
+    if !h.folder || up == paths.folder(up) {
         ink.put(ui, ink.text_pic(name, 13.0, 400, mac.MIDDLE, room, ink.label()), left, y + 11.0)
         return
     }
     // One line in two tones: it is set twice, and each shows on its side.
-    up = str.cat(paths.name(up), '/')
+    up = str.cat(paths.name(up), mac.SLASH)
     var whole = str.cat(up, name)
     var side = ink.first_width(up, name, room)
     ink.within(ui, left - OVER, y, OVER + side, 38.0, fn(ptr<core.ui_core_t> ui) { ink.put(ui, ink.text_pic(whole, 13.0, 400, mac.MIDDLE, room, ink.label2()), OVER, 11.0) })
@@ -509,7 +509,7 @@ pub fn unopened(string text) {
     var tab = str.find(text, '\t', 0)
     var path = str.sub(text, 0, tab)
     var symbol = 'doc'
-    if paths.there(str.cat(path, '/.')) { symbol = 'folder' }
+    if str.starts(mac.facts(path), 'd') { symbol = 'folder' }
     dialog.ask(dialog.NO_MORE, symbol, words.tf('Couldn’t Open %@', paths.name(path)), words.t(str.sub(text, tab + 1, text.len())), words.t('OK'), '', dialog.FAILED, dialog.nothing)
 }
 

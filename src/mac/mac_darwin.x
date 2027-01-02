@@ -30,6 +30,10 @@ pub const HOTKEY_NAMES = false
 
 // What windows and what lies over them have for a background where there is no glass.
 pub fn backing():u32 { return 0 }
+pub fn ground(u32 usual):u32 { return usual }
+pub fn layer(u32 usual):u32 { return usual }
+pub fn corner(f32 r):f32 { return r }
+pub const FRAMED = false
 pub fn shade():u32 { return 0 }
 pub fn raised():u32 { return 0 }
 
@@ -273,7 +277,7 @@ pub fn panel_open(ptr<core.app_runner_native_t> nat):bool { return false }
 // Hands the launcher its events; how many changed something.
 pub fn pump(ptr<core.app_runner_native_t> nat):int { return nat.pump_events() }
 pub fn window(core.platform_native_handle_t window, string title, f32 w, f32 h, f32 sidebar):bool { return c_window(z(title), w, h, sidebar) != 0 }
-pub fn guide(string title, f32 w, f32 h):bool { return c_guide(z(title), w, h) != 0 }
+pub fn guide(core.platform_native_handle_t window, string title, f32 w, f32 h):bool { return c_guide(z(title), w, h) != 0 }
 pub fn guide_open(bool opening, f32 x, f32 y, f32 side):f32 { return c_guide_open(one(opening), x, y, side) }
 pub fn still():bool { return c_still() != 0 }
 pub fn window_name(string title) { c_window_name(z(title)) }

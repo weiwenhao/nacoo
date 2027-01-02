@@ -1,7 +1,7 @@
-#!target linux
+#!target linux, windows
 mod drop
 
-// drop_linux.x: the menu drawn over the page, for the system has none
+// drop_drawn.x: the menu drawn over the page, for the system has none
 import allocator as ac
 import cpui.src.core
 import cpui.src.render

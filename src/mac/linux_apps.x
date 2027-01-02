@@ -70,7 +70,7 @@ fn stat_t.number(*self, int at):int {
 fn stat_t.mode(*self):int { return *(&self.at[STAT_MODE] as anyptr as ptr<u32>) as int }
 fn stat_t.is_folder(*self):bool { return self.ok && (self.mode() & 0xf000) == 0x4000 }
 
-fn changed_at(string path):int {
+fn last_changed(string path):int {
     var s = stat_of(path)
     return s.number(STAT_CHANGED)
 }
@@ -110,7 +110,7 @@ pub fn scan(string more):bool {
     for i < folders.len() {
         now.add(folders[i])
         now.byte(9)
-        now.num(changed_at(folders[i]))
+        now.num(last_changed(folders[i]))
         now.byte(10)
         i += 1
     }

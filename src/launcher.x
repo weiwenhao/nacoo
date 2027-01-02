@@ -386,7 +386,7 @@ pub fn run(ptr<items.entry_t> e, string query) {
         str.assign(&pal.action, str.sub(id, 14, id.len()))
     } else {
         pal.leave = 2
-        if kind == items.APP { mac.open(id) } else { mac.open(str.cat('x-apple.systempreferences:', key)) }
+        if kind == items.APP { mac.open(id) } else { mac.open(str.cat(mac.PANES, key)) }
     }
     rank.visit(key, term)
 }
