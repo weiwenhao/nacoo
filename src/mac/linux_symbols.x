@@ -94,6 +94,7 @@ fn icon_for(string name):int {
     if s == 'text.cursor' || s == 'textformat' { return icons.ICON_TYPE }
     if s == 'trash' || s == 'trash.slash' { return icons.ICON_TRASH }
     if s == 'waveform' { return icons.ICON_MUSIC_NOTE }
+    if s == 'xmark' { return icons.ICON_CLOSE }
     if s == 'xmark.circle' { return icons.ICON_ERROR }
     return -1
 }
