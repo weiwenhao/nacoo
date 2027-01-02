@@ -1,0 +1,87 @@
+display	Display	屏幕	brightness,resolution,scale,hdr,monitor,亮度,分辨率,缩放,显示器
+nightlight	Night Light	夜间模式	blue light,蓝光
+sound	Sound	声音	volume,speaker,microphone,output,input,音量,扬声器,麦克风
+apps-volume	Volume Mixer	音量合成器	sound
+notifications	Notifications	通知	do not disturb,focus,勿扰
+powersleep	Power & Battery	电源和电池	sleep,screen,energy,睡眠,省电
+storagesense	Storage	存储	disk,cleanup,space,磁盘,清理
+crossdevice	Nearby Sharing	就近共享	share
+multitasking	Multitasking	多任务处理	snap,virtual desktop,alt tab,贴靠,虚拟桌面
+activation	Activation	激活	product key,license,密钥
+troubleshoot	Troubleshoot	疑难解答	fix,problem
+recovery	Recovery	恢复	reset,重置
+project	Projecting to This PC	投影到此电脑	cast,screen
+remotedesktop	Remote Desktop	远程桌面	rdp
+clipboard	Clipboard	剪贴板	history,sync
+about	About	系统信息	specifications,computer name,version,rename,规格,版本
+developers	For Developers	开发者选项	developer mode,sudo
+optionalfeatures	Optional Features	可选功能	install
+bluetooth	Bluetooth & Devices	蓝牙和其他设备	pair,headphones,耳机
+printers	Printers & Scanners	打印机和扫描仪	print
+mobile-devices	Mobile Devices	移动设备	phone link,android,iphone,手机
+camera	Cameras	摄像头	webcam
+mousetouchpad	Mouse	鼠标	pointer,scroll,滚轮
+devices-touchpad	Touchpad	触摸板	gestures,手势
+pen	Pen & Windows Ink	笔和 Windows Ink	stylus
+autoplay	AutoPlay	自动播放	usb
+usb	USB	USB	
+network-status	Network & Internet	网络和 Internet	connection,ip,网络
+network-wifi	Wi-Fi	WLAN	wireless,无线
+network-ethernet	Ethernet	以太网	cable,lan,有线
+network-vpn	VPN	VPN	
+network-mobilehotspot	Mobile Hotspot	移动热点	tethering
+network-airplanemode	Airplane Mode	飞行模式	radio
+network-proxy	Proxy	代理	http
+network-advancedsettings	Advanced Network Settings	高级网络设置	adapter,dns,适配器
+datausage	Data Usage	数据使用量	traffic,流量
+personalization	Personalization	个性化	look
+personalization-background	Background	背景	wallpaper,desktop,壁纸,桌面
+colors	Colors	颜色	dark mode,light mode,accent,transparency,深色,浅色,主题色
+themes	Themes	主题	sounds,desktop icons,桌面图标
+lockscreen	Lock Screen	锁屏界面	screen saver,屏保
+personalization-start	Start	开始	menu,开始菜单
+taskbar	Taskbar	任务栏	tray,corner,托盘
+fonts	Fonts	字体	typeface
+appsfeatures	Installed Apps	安装的应用	uninstall,remove,卸载
+defaultapps	Default Apps	默认应用	browser,open with,浏览器
+appsforwebsites	Apps for Websites	可打开网站的应用	links
+videoplayback	Video Playback	视频播放	hdr
+startupapps	Startup	启动	login,boot,开机启动,自启动
+yourinfo	Your Info	帐户信息	account,picture,头像
+emailandaccounts	Email & Accounts	电子邮件和帐户	microsoft account,邮箱
+signinoptions	Sign-in Options	登录选项	password,pin,hello,face,fingerprint,密码,指纹,人脸
+workplace	Access Work or School	连接工作或学校帐户	domain,azure
+otherusers	Other Users	其他用户	add account
+backup	Windows Backup	Windows 备份	onedrive,sync
+dateandtime	Date & Time	日期和时间	time zone,clock,时区,时钟
+regionlanguage	Language & Region	语言和区域	input method,locale,format,输入法,格式
+typing	Typing	输入	keyboard,autocorrect,键盘
+speech	Speech	语音	voice
+gaming-gamebar	Game Bar	Game Bar	xbox
+gaming-gamedvr	Captures	捕获	screen recording,录屏
+gaming-gamemode	Game Mode	游戏模式	
+easeofaccess-display	Text Size	文本大小	accessibility,辅助功能
+easeofaccess-visualeffects	Visual Effects	视觉效果	animation,transparency,scroll bars,动画,透明,辅助功能
+easeofaccess-mousepointer	Mouse Pointer and Touch	鼠标指针和触控	size,辅助功能
+easeofaccess-cursor	Text Cursor	文本光标	caret,辅助功能
+easeofaccess-magnifier	Magnifier	放大镜	zoom,辅助功能
+easeofaccess-colorfilter	Color Filters	颜色滤镜	grayscale,灰度,辅助功能
+easeofaccess-highcontrast	Contrast Themes	对比度主题	high contrast,辅助功能
+easeofaccess-narrator	Narrator	讲述人	screen reader,辅助功能
+easeofaccess-audio	Mono Audio	单声道音频	accessibility,辅助功能
+easeofaccess-closedcaptioning	Captions	字幕	subtitles,辅助功能
+easeofaccess-keyboard	Accessibility Keyboard	辅助功能键盘	sticky keys,粘滞键
+privacy	Privacy & Security	隐私和安全性	permissions,权限
+windowsdefender	Windows Security	Windows 安全中心	virus,firewall,defender,病毒,防火墙
+findmydevice	Find My Device	查找我的设备	lost
+deviceencryption	Device Encryption	设备加密	bitlocker
+privacy-location	Location	位置	gps,定位
+privacy-webcam	Camera Access	摄像头权限	privacy,隐私
+privacy-microphone	Microphone Access	麦克风权限	privacy,隐私
+privacy-feedback	Diagnostics & Feedback	诊断和反馈	telemetry
+search-permissions	Search Permissions	搜索权限	history
+cortana-windowssearch	Searching Windows	搜索 Windows	index,索引
+windowsupdate	Windows Update	Windows 更新	upgrade,升级
+windowsupdate-history	Update History	更新历史记录	
+windowsupdate-optionalupdates	Optional Updates	可选更新	drivers,驱动
+windowsinsider	Windows Insider Program	Windows 预览体验计划	preview,beta
