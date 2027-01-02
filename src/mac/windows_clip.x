@@ -323,7 +323,8 @@ type input_t = struct {
 }
 
 fn press(int key, bool up) {
-    var i = input_t{kind: 1, key: key as u16, how: up ? 2 : 0}
+    // Programs of XAML go by the scan code.
+    var i = input_t{kind: 1, key: key as u16, scan: map_key(key as u32, 0) as u16, how: up ? 2 : 0}
     send_input(1, &i as anyptr, @sizeof(input_t) as i32)
 }
 
@@ -361,7 +362,14 @@ fn press_paste() {
     if lent { after(50, come_back) }
 }
 
+// The system lets a program come to the front that made the last input, so an empty one of the mouse goes before, as PowerToys does it.
+fn pull_forward(anyptr window) {
+    var i = input_t{}
+    send_input(1, &i as anyptr, @sizeof(input_t) as i32)
+    to_front(window)
+}
+
 fn come_back() {
-    if launcher_shown { to_front(hwnd()) }
+    if launcher_shown { pull_forward(hwnd()) }
     lent = false
 }

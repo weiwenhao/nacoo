@@ -264,10 +264,10 @@ fn window_rect(anyptr window, anyptr out):i32
 anyptr before = null
 anyptr engine_proc = null
 
-// WM_NCACTIVATE: a window that does not have the keyboard looks as one that has, or its background would let nothing through.
-// WM_NCCALCSIZE and WM_NCHITTEST: all of it is its inside.
+// WM_NCACTIVATE: a window that does not have the keyboard looks as one that has, or its background would let nothing through;
+// with -1 no frame is painted for it. WM_NCCALCSIZE and WM_NCHITTEST: all of it is its inside.
 fn hears(anyptr window, u32 what, u64 w, i64 l):i64 {
-    if what == 0x0086 { return usual_answer(window, what, 1, l) }
+    if what == 0x0086 { return usual_answer(window, what, 1, -1) }
     if what == 0x0083 && w != 0 { return 0 }
     if what == 0x0084 { return 1 }
     return engine_answer(engine_proc, window, what, w, l)
@@ -332,7 +332,7 @@ pub fn panel_show() {
     set_attribute(hwnd(), 13, 0)
     // SW_RESTORE, for one that is asked for again
     if titled { show_window(hwnd(), 9) }
-    to_front(hwnd())
+    pull_forward(hwnd())
 }
 
 pub fn panel_visible():bool { return launcher_shown }
