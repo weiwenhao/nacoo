@@ -1,7 +1,7 @@
 name = "nacoo"
 version = "0.1.0"
 authors = ["nacoo contributors"]
-description = "A small, fast launcher for macOS and Linux"
+description = "A small, fast launcher for macOS, Linux and Windows"
 license = "Apache-2.0"
 type = "bin"
 
