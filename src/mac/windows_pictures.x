@@ -3,6 +3,7 @@ mod mac
 
 // windows_pictures.x: what the shell shows of files and apps: their icons, and small pictures of what is in them, made on other threads
 import allocator as ac
+import cpui.src.render
 import libc
 import nacoo.src.str
 
@@ -238,8 +239,38 @@ fn thumb_make(anyptr p) {
     if t.own { t.made = read_picture(t.path.ref() as libc.cstr, t.w, t.h, false) } else { t.made = shell_picture(t.name, t.w, t.h, 8) }
 }
 
+const PAGE_LINES = 56
+
+// The top of a text as a sheet of paper, which the shell does not make as macOS does; nothing where it is no text. `h` pixels high.
+fn sheet_of(string path, int h):img_t {
+    var got = mapped(path)
+    var n = least(got[1], 6000)
+    if n == 0 || str.utf8(got[0], n) < n - 3 {
+        unmap(got[0], got[1])
+        return img_t{}
+    }
+    var o = str.buf()
+    for i in 0..str.utf8(got[0], n) {
+        var c = byte_at(got[0] as int + i)
+        if c == 9 { o.add('    ') } else if c >= 32 || c == 10 { o.byte(c) }
+    }
+    unmap(got[0], got[1])
+    var lines = str.split(o.done(), 10)
+    var tall = h as f32 / scale
+    var step = tall / (PAGE_LINES as f32 + 8.0)
+    var f = font_of(step * 0.8, 400, MONO)
+    var m = drawn(libc.roundf(tall * 0.77), tall, 0xff000000, fn(ptr<render.frame_t> frame) {
+        var page = render.rect_new(PAD, PAD, libc.roundf(tall * 0.77), tall)
+        frame.rect(page, render.color_hex(0xffffff))
+        for i in 0..least(lines.len(), PAGE_LINES) { frame.text(f, PAD + step * 4.0, PAD + step * (i as f32 + 5.0), lines[i], render.color_hex(0x1d1d1f), page) }
+    })
+    lines.deinit()
+    return m
+}
+
 fn thumb_made(anyptr p) {
     var t = p as ptr<thumb_t>
+    if t.made.rgba == null && !t.own { t.made = sheet_of(t.path, t.h) }
     thumbs.push(t)
     thumbs_busy -= 1
     post(READY, t.made.rgba != null ? 1 : 0, t.path)
